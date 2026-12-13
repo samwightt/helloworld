@@ -12,53 +12,35 @@ namespace HelloWorld.Output;
 /// </summary>
 internal sealed class GreetingWriterBuilder
 {
-    /// <summary>Where each greeting line is written, once chosen.</summary>
-    private readonly Chosen<ILineSink> _output;
-
-    /// <summary>How each greeting is laid out, once chosen.</summary>
-    private readonly Chosen<IGreetingFormatter> _formatter;
+    /// <summary>The choices made so far.</summary>
+    private readonly WriterChoices _choices;
 
     /// <summary>Creates a builder holding the choices made so far.</summary>
-    /// <param name="output">Where lines are written, if chosen.</param>
-    /// <param name="formatter">How greetings are laid out, if chosen.</param>
-    private GreetingWriterBuilder(Chosen<ILineSink> output, Chosen<IGreetingFormatter> formatter)
-    {
-        _output = output;
-        _formatter = formatter;
-    }
+    /// <param name="choices">The choices made so far.</param>
+    private GreetingWriterBuilder(WriterChoices choices) => _choices = choices;
 
     /// <summary>Starts a builder with nothing chosen yet.</summary>
     /// <returns>An empty builder.</returns>
-    public static GreetingWriterBuilder Create() => new(Chosen<ILineSink>.Nothing, Chosen<IGreetingFormatter>.Nothing);
+    public static GreetingWriterBuilder Create() => new(WriterChoices.None);
 
     /// <summary>Chooses where greeting lines are written.</summary>
     /// <param name="output">The sink each line goes to.</param>
     /// <returns>A new builder with the sink set; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-    public GreetingWriterBuilder WritingTo(ILineSink output) => new(Chosen<ILineSink>.Of(output), _formatter);
+    public GreetingWriterBuilder WritingTo(ILineSink output) => new(_choices.WritingTo(output));
 
     /// <summary>Chooses how greetings are laid out.</summary>
     /// <param name="formatter">Renders each greeting to its line of text.</param>
     /// <returns>A new builder with the layout set; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
-    public GreetingWriterBuilder LaidOutBy(IGreetingFormatter formatter) => new(_output, Chosen<IGreetingFormatter>.Of(formatter));
+    public GreetingWriterBuilder LaidOutBy(IGreetingFormatter formatter) => new(_choices.LaidOutBy(formatter));
 
     /// <summary>Builds the writer from the choices made.</summary>
     /// <returns>The standard stack of writers over the chosen sink and layout.</returns>
     /// <exception cref="InvalidOperationException">The sink or the layout has not been chosen.</exception>
     public IGreetingWriter Build()
     {
-        if (!_output.IsMade)
-        {
-            throw new InvalidOperationException("A greeting writer needs an output.");
-        }
-
-        if (!_formatter.IsMade)
-        {
-            throw new InvalidOperationException("A greeting writer needs a layout.");
-        }
-
-        var text = TextGreetingWriter.To(_output.Value, _formatter.Value);
+        var text = _choices.ToTextWriter();
         return SynchronizedGreetingWriter.Over(NonReentrantGreetingWriter.Over(CompositeGreetingWriter.Of().Then(text)));
     }
 }

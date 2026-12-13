@@ -1,0 +1,70 @@
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Output;
+
+public class WriterChoicesTests
+{
+    private sealed class RecordingSink : ILineSink
+    {
+        public List<string> Lines { get; } = [];
+
+        public void WriteLine(string line) => Lines.Add(line);
+    }
+
+    [Fact]
+    public void ToTextWriter_WritesTheChosenLayoutToTheChosenSink()
+    {
+        var sink = new RecordingSink();
+
+        WriterChoices.None.WritingTo(sink).LaidOutBy(GreetingLayout.Classic).ToTextWriter().Write(Greeting.HelloWorld);
+
+        Assert.Equal(["Hello, World!"], sink.Lines);
+    }
+
+    [Fact]
+    public void ToTextWriter_UsesTheLastLayoutChosen()
+    {
+        var sink = new RecordingSink();
+
+        WriterChoices.None.WritingTo(sink).LaidOutBy(GreetingLayout.Classic).LaidOutBy(new GreetingLayout(" - ", "?")).ToTextWriter()
+            .Write(Greeting.HelloWorld);
+
+        Assert.Equal(["Hello - World?"], sink.Lines);
+    }
+
+    [Fact]
+    public void ToTextWriter_NamesTheMissingOutputFirst()
+    {
+        var neither = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.ToTextWriter());
+        var noOutput = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.LaidOutBy(GreetingLayout.Classic).ToTextWriter());
+
+        Assert.Equal("A greeting writer needs an output.", neither.Message);
+        Assert.Equal("A greeting writer needs an output.", noOutput.Message);
+    }
+
+    [Fact]
+    public void ToTextWriter_NamesTheMissingLayout()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.WritingTo(new RecordingSink()).ToTextWriter());
+
+        Assert.Equal("A greeting writer needs a layout.", failure.Message);
+    }
+
+    [Fact]
+    public void Steps_DoNotChangeTheChoicesTheyStartFrom()
+    {
+        var start = WriterChoices.None;
+
+        start.WritingTo(new RecordingSink()).LaidOutBy(GreetingLayout.Classic);
+
+        Assert.Throws<InvalidOperationException>(() => start.ToTextWriter());
+    }
+
+    [Fact]
+    public void Steps_RejectNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => WriterChoices.None.WritingTo(null!));
+        Assert.Throws<ArgumentNullException>(() => WriterChoices.None.LaidOutBy(null!));
+    }
+}
