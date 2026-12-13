@@ -76,4 +76,31 @@ public class SynchronizedLineSinkTests
         Assert.Equal("out\n", output.ToString());
         Assert.Equal("err\n", error.ToString());
     }
+
+    [Fact]
+    public void Over_WritesLinesToTheWriter()
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+
+        SynchronizedLineSink.Over(writer).WriteLine("hello");
+
+        Assert.Equal("hello\n", writer.ToString());
+    }
+
+    [Fact]
+    public void Over_SerialisesConcurrentWritesToTheWriter()
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+        var sink = SynchronizedLineSink.Over(writer);
+
+        Parallel.For(0, 200, _ => sink.WriteLine("0123456789"));
+
+        var lines = writer.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(200, lines.Length);
+        Assert.All(lines, line => Assert.Equal("0123456789", line));
+    }
+
+    [Fact]
+    public void Over_RejectsNullWriter() =>
+        Assert.Throws<ArgumentNullException>(() => SynchronizedLineSink.Over(null!));
 }

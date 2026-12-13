@@ -22,6 +22,15 @@ internal sealed class SynchronizedLineSink : ILineSink
         _inner = inner;
     }
 
+    /// <summary>
+    /// Creates a serialised sink straight over a text writer, the combination every terminal
+    /// destination needs, so callers do not stack the two sink types by hand.
+    /// </summary>
+    /// <param name="writer">The writer lines are written to, one line at a time.</param>
+    /// <returns>A synchronised sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public static SynchronizedLineSink Over(TextWriter writer) => new(new TextWriterLineSink(writer));
+
     /// <inheritdoc />
     public void WriteLine(string line)
     {
