@@ -61,7 +61,7 @@ public sealed record Punctuation
     /// <returns>The line of <paramref name="first"/> and <paramref name="second"/> framed by this punctuation.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     internal PunctuatedLine LineOf(string first, string second) =>
-        PunctuatedLine.Of(first, second, _framing);
+        _framing.LineOf(first, second);
 
     /// <summary>
     /// Puts two validated domain values together as a <see cref="PunctuatedLine"/>. The typed

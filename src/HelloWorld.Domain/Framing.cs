@@ -47,4 +47,15 @@ internal sealed record Framing
     /// <returns>The framed text.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public string Frame(string first, string second) => Terminator.After(Separator.Between(first, second));
+
+    /// <summary>
+    /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The
+    /// framing is what a line is framed with, so it, not the punctuation that merely holds it,
+    /// says how a line is made from it.
+    /// </summary>
+    /// <param name="first">The text before the separator.</param>
+    /// <param name="second">The text between the separator and the terminator.</param>
+    /// <returns>The line of <paramref name="first"/> and <paramref name="second"/> framed by this framing.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public PunctuatedLine LineOf(string first, string second) => PunctuatedLine.Of(first, second, this);
 }

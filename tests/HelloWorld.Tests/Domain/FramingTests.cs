@@ -60,4 +60,27 @@ public class FramingTests
         Assert.Equal(Framing.Standard().Terminator.Text, punctuation.Terminator);
         Assert.Equal(punctuation, new Punctuation(", ", "!"));
     }
+
+    [Fact]
+    public void LineOf_FramesThePiecesLikeFrame()
+    {
+        var framing = Framing.Of("; ", "?");
+
+        Assert.Equal(framing.Frame("Hi", "Bob"), framing.LineOf("Hi", "Bob").Text);
+    }
+
+    [Fact]
+    public void LineOf_IsEqualToAPunctuatedLineBuiltDirectly()
+    {
+        var framing = Framing.Standard();
+
+        Assert.Equal(PunctuatedLine.Of("Hello", "World", framing), framing.LineOf("Hello", "World"));
+    }
+
+    [Fact]
+    public void LineOf_RejectsNullPieces()
+    {
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf(null!, "x"));
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf("x", null!));
+    }
 }
