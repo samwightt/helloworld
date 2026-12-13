@@ -30,9 +30,8 @@ internal class CommandApplication<TResult> : IApplication
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public CommandApplication(ICommand<TResult> command, IExitCodePolicy<TResult> policy)
     {
-        ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(policy);
-        _command = command;
+        _command = ResultCheckedCommand<TResult>.Over(command);
         _policy = policy;
     }
 
