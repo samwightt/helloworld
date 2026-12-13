@@ -85,4 +85,18 @@ public class CompositeApplicationObserverTests
     [Fact]
     public void Then_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => CompositeApplicationObserver.Of().Then(null!));
+
+    [Fact]
+    public void Silent_IgnoresNotificationsAndCanBeExtended()
+    {
+        var log = new List<string>();
+        var composite = CompositeApplicationObserver.Silent();
+
+        composite.Starting();
+        composite.Finished(ExitCode.Success);
+        var extended = composite.Then(new Recording("r", log));
+        extended.Starting();
+
+        Assert.Equal(["r:start"], log);
+    }
 }

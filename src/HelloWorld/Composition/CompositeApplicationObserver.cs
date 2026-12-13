@@ -18,6 +18,14 @@ internal sealed class CompositeApplicationObserver : Composite<CompositeApplicat
     {
     }
 
+    /// <summary>
+    /// The default observer when nobody has asked to hear about the application: a composite that
+    /// already holds the do-nothing observer, so it can later be extended with <c>Then</c> like any
+    /// other composite. Names the default once instead of each caller spelling it out.
+    /// </summary>
+    /// <returns>A composite of just <see cref="NullApplicationObserver.Instance"/>.</returns>
+    public static CompositeApplicationObserver Silent() => Of().Then(NullApplicationObserver.Instance);
+
     /// <inheritdoc />
     protected override CompositeApplicationObserver Create(Fanout<IApplicationObserver> members) => new(members);
 

@@ -77,4 +77,21 @@ public class CompositeDeliveryObserverTests
     [Fact]
     public void Then_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => CompositeDeliveryObserver.Of().Then(null!));
+
+    [Fact]
+    public void Silent_IgnoresDeliveriesAndCanBeExtended()
+    {
+        var composite = CompositeDeliveryObserver.Silent();
+        var receipts = new List<DeliveryReceipt>();
+
+        composite.Delivered(DeliveryReceipt.For(HelloWorld.Domain.Greeting.HelloWorld));
+        composite.Then(new Collecting(receipts)).Delivered(DeliveryReceipt.For(HelloWorld.Domain.Greeting.HelloWorld));
+
+        Assert.Single(receipts);
+    }
+
+    private sealed class Collecting(List<DeliveryReceipt> receipts) : IDeliveryObserver
+    {
+        public void Delivered(DeliveryReceipt receipt) => receipts.Add(receipt);
+    }
 }
