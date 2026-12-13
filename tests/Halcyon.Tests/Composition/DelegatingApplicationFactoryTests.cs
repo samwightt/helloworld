@@ -1,5 +1,6 @@
 using Halcyon.Application;
 using Halcyon.Composition;
+using Halcyon.Application.ExitCodes;
 
 namespace Halcyon.Tests.Composition;
 
@@ -53,5 +54,5 @@ public class DelegatingApplicationFactoryTests
     [Fact]
     public void ConsoleApplicationFactory_IsADelegatingFactory() =>
         Assert.IsAssignableFrom<DelegatingApplicationFactory>(
-            new ConsoleApplicationFactory(Halcyon.Output.Terminal.Over(new StringWriter(), new StringWriter())));
+            new ConsoleApplicationFactory(Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter())));
 }

@@ -1,7 +1,11 @@
 using Halcyon.Domain;
-using Halcyon.Output;
 using Halcyon.Composition;
 using Halcyon.Application;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Failures;
+using Halcyon.Output.Sinks;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Writers;
 
 namespace Halcyon.Tests.Composition;
 

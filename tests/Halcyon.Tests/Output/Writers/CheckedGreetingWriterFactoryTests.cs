@@ -1,0 +1,59 @@
+using Halcyon.Domain;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Sinks;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Writers;
+
+namespace Halcyon.Tests.Output.Writers;
+
+public class CheckedGreetingWriterFactoryTests
+{
+    private sealed class Writer : IGreetingWriter
+    {
+        public void Write(Greeting greeting)
+        {
+        }
+    }
+
+    private sealed class Factory(IGreetingWriter? writer) : IGreetingWriterFactory
+    {
+        public IGreetingWriter Create(ILineSink output, IGreetingFormatter formatter) => writer!;
+    }
+
+    private static readonly ILineSink Sink = TextWriterLineSink.Over(new StringWriter());
+
+    [Fact]
+    public void Create_ReturnsTheWriterTheFactoryCreates()
+    {
+        var writer = new Writer();
+
+        Assert.Same(writer, CheckedGreetingWriterFactory.Over(new Factory(writer)).Create(Sink, GreetingLayout.Classic));
+    }
+
+    [Fact]
+    public void Create_FailsWhenTheFactoryCreatesNoWriter()
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() =>
+            CheckedGreetingWriterFactory.Over(new Factory(null)).Create(Sink, GreetingLayout.Classic));
+
+        Assert.Equal("The greeting writer factory created no writer.", thrown.Message);
+    }
+
+    [Fact]
+    public void Create_RejectsNullArgumentsBeforeAskingTheFactory()
+    {
+        var checkedFactory = CheckedGreetingWriterFactory.Over(new Factory(new Writer()));
+
+        Assert.Throws<ArgumentNullException>(() => checkedFactory.Create(null!, GreetingLayout.Classic));
+        Assert.Throws<ArgumentNullException>(() => checkedFactory.Create(Sink, null!));
+    }
+
+    [Fact]
+    public void Over_RejectsANullFactory() =>
+        Assert.Throws<ArgumentNullException>(() => CheckedGreetingWriterFactory.Over(null!));
+
+    [Fact]
+    public void Terminal_WriterFrom_RejectsAFactoryThatCreatesNoWriter() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            Terminal.Over(new StringWriter(), new StringWriter()).WriterFrom(new Factory(null), GreetingLayout.Classic));
+}

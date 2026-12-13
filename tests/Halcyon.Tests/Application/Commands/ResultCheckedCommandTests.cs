@@ -1,0 +1,54 @@
+using Halcyon.Application.Commands;
+using Halcyon.Application.ExitCodes;
+
+namespace Halcyon.Tests.Application.Commands;
+
+public class ResultCheckedCommandTests
+{
+    private sealed class ReturningCommand<T>(T result) : ICommand<T>
+    {
+        public T Execute() => result;
+    }
+
+    private sealed class FailingCommand : ICommand<string>
+    {
+        public string Execute() => throw new IOException("boom");
+    }
+
+    [Fact]
+    public void Execute_ReturnsTheWrappedCommandsResult() =>
+        Assert.Equal("done", ResultCheckedCommand<string>.Over(new ReturningCommand<string>("done")).Execute());
+
+    [Fact]
+    public void Execute_AcceptsValueTypeResults() =>
+        Assert.Equal(0, ResultCheckedCommand<int>.Over(new ReturningCommand<int>(0)).Execute());
+
+    [Fact]
+    public void Execute_FailsClearlyWhenNoResultIsProduced()
+    {
+        var error = Assert.Throws<InvalidOperationException>(
+            () => ResultCheckedCommand<string>.Over(new ReturningCommand<string>(null!)).Execute());
+
+        Assert.Contains("without producing a result", error.Message);
+    }
+
+    [Fact]
+    public void Execute_LetsTheWrappedCommandsFailurePropagate() =>
+        Assert.Throws<IOException>(() => ResultCheckedCommand<string>.Over(new FailingCommand()).Execute());
+
+    [Fact]
+    public void Over_RejectsANullCommand() =>
+        Assert.Throws<ArgumentNullException>(() => ResultCheckedCommand<string>.Over(null!));
+
+    [Fact]
+    public void CommandApplication_FailsWhenItsCommandProducesNoResult()
+    {
+        var application = new CommandApplication<string>(new ReturningCommand<string>(null!), ExitCode.Success);
+
+        Assert.Throws<InvalidOperationException>(application.Run);
+    }
+
+    [Fact]
+    public void CommandApplication_StillRejectsANullCommand() =>
+        Assert.Throws<ArgumentNullException>(() => new CommandApplication<string>(null!, ExitCode.Success));
+}

@@ -1,0 +1,33 @@
+using Halcyon.Domain.Patterns;
+
+namespace Halcyon.Output.Writers;
+
+/// <summary>
+/// Decorates an <see cref="IGreetingWriterFactory"/> so a factory that breaks its contract by
+/// creating no writer fails at the factory, with a message naming the problem, instead of handing
+/// a terminal's caller a missing writer that only fails when a greeting is first written. The
+/// writer-side counterpart of <see cref="CheckedLineSinkFactory"/>, now that
+/// <see cref="Terminal.WriterFrom"/> lets any factory be supplied.
+/// </summary>
+internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecorator
+{
+    /// <summary>The breach of a factory that creates nothing.</summary>
+    private static readonly Breach NoWriter = Breach.Of("The greeting writer factory created no writer.");
+
+    /// <summary>Creates a checking decorator.</summary>
+    /// <param name="inner">The factory to check.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    private CheckedGreetingWriterFactory(IGreetingWriterFactory inner) : base(inner)
+    {
+    }
+
+    /// <summary>Wraps a factory so the writers it creates are checked.</summary>
+    /// <param name="factory">The factory to check.</param>
+    /// <returns>A factory that creates <paramref name="factory"/>'s writers, or fails if it creates none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
+    public static CheckedGreetingWriterFactory Over(IGreetingWriterFactory factory) => new(factory);
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">The wrapped factory created no writer.</exception>
+    protected override IGreetingWriter Review(IGreetingWriter? writer) => NoWriter.Unless(writer);
+}

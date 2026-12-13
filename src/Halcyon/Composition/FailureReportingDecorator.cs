@@ -1,10 +1,10 @@
-using Halcyon.Output;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Composition;
 
 /// <summary>
 /// The stack stage that reports failures: applications of the wrapped factory report an uncaught
-/// exception on the terminal's error sink and end with <see cref="Halcyon.Application.ExitCode.Failure"/>.
+/// exception on the terminal's error sink and end with <see cref="Halcyon.Application.ExitCodes.ExitCode.Failure"/>.
 /// </summary>
 internal sealed class FailureReportingDecorator : FactoryDecoratorBase
 {

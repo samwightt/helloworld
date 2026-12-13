@@ -1,6 +1,8 @@
 using Halcyon.Application;
-using Halcyon.Domain;
-using Halcyon.Output;
+using Halcyon.Domain.Sources;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Writers;
 
 namespace Halcyon.Composition;
 

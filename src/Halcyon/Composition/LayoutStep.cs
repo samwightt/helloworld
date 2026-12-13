@@ -1,4 +1,4 @@
-using Halcyon.Output;
+using Halcyon.Output.Formatting;
 
 namespace Halcyon.Composition;
 

@@ -1,6 +1,7 @@
 using Halcyon.Composition;
 using Halcyon.Domain;
-using Halcyon.Output;
+using Halcyon.Domain.Sources;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Tests.Composition;
 
@@ -69,7 +70,7 @@ public class ApplicationSettingsTests
 
         var code = settings.ToGreetingFactory().Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Success, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Success, code);
         Assert.Equal("Hello, Sam!\n", output.ToString());
         Assert.Equal("", error.ToString());
     }
@@ -105,7 +106,7 @@ public class ApplicationSettingsTests
 
         var code = settings.Assemble().Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Failure, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Failure, code);
         Assert.Equal("error: boom\n", error.ToString());
     }
 
@@ -117,7 +118,7 @@ public class ApplicationSettingsTests
 
         var code = settings.Assemble().Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Success, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
     }
 
@@ -158,7 +159,7 @@ public class ApplicationSettingsTests
 
         var code = settings.Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Success, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
     }
 
@@ -172,7 +173,7 @@ public class ApplicationSettingsTests
 
         var code = settings.Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Failure, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Failure, code);
         Assert.Equal("error: boom\n", error.ToString());
     }
 

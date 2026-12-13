@@ -1,4 +1,4 @@
-using Halcyon.Application;
+using Halcyon.Application.ExitCodes;
 
 namespace Halcyon.Composition;
 

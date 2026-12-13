@@ -2,7 +2,16 @@ using System.Reflection;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Domain;
-using Halcyon.Output;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Failures;
+using Halcyon.Domain.Construction;
+using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Rendering;
+using Halcyon.Domain.Sources;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Sinks;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Writers;
 
 namespace Halcyon.Tests;
 

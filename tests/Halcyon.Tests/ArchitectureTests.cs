@@ -1,24 +1,28 @@
 using System.Reflection;
 using Halcyon.Application;
 using Halcyon.Domain;
-using Halcyon.Output;
+using Halcyon.Output.Formatting;
 
 namespace Halcyon.Tests;
 
 /// <summary>Pins down the dependency direction between packages: the domain knows nothing of the layers built on it.</summary>
 public class ArchitectureTests
 {
+    /// <summary>Whether a type lives in a namespace or any namespace nested beneath it.</summary>
+    private static bool IsWithin(Type type, string root) =>
+        type.Namespace == root || (type.Namespace?.StartsWith(root + ".", StringComparison.Ordinal) ?? false);
+
     private static readonly Assembly App = typeof(IApplication).Assembly;
 
     private static readonly Assembly OutputAssembly = typeof(GreetingLayout).Assembly;
 
     private static IEnumerable<Type> OutputTypes() =>
-        OutputAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && t.Namespace == typeof(GreetingLayout).Namespace);
+        OutputAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && IsWithin(t, "Halcyon.Output"));
 
     private static readonly Assembly DomainAssembly = typeof(Greeting).Assembly;
 
     private static IEnumerable<Type> DomainTypes() =>
-        DomainAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && t.Namespace == typeof(Greeting).Namespace);
+        DomainAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && IsWithin(t, "Halcyon.Domain"));
 
     private static IEnumerable<Type> TypesReferencedBy(Type type)
     {
@@ -39,10 +43,9 @@ public class ArchitectureTests
     [Fact]
     public void DomainTypes_DoNotDependOnOtherPackages()
     {
-        var domainNamespace = typeof(Greeting).Namespace!;
         var offenders = DomainTypes()
             .SelectMany(type => TypesReferencedBy(type).Select(dep => (type, dep)))
-            .Where(pair => (pair.dep.Assembly == App || pair.dep.Assembly == DomainAssembly) && pair.dep.Namespace != domainNamespace)
+            .Where(pair => (pair.dep.Assembly == App || pair.dep.Assembly == DomainAssembly) && !IsWithin(pair.dep, "Halcyon.Domain"))
             .Select(pair => $"{pair.type.Name} -> {pair.dep.FullName}")
             .Distinct()
             .ToArray();

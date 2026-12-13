@@ -1,6 +1,6 @@
-using Halcyon.Application;
 using Halcyon.Composition;
-using Halcyon.Output;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Tests.Composition;
 
@@ -26,7 +26,7 @@ public class BuilderApplicationFactoryTests
         Assert.NotSame(factory.Create(), factory.Create());
     }
 
-    private sealed class ThrowingSource : Halcyon.Domain.IGreetingSource
+    private sealed class ThrowingSource : Halcyon.Domain.Sources.IGreetingSource
     {
         public Halcyon.Domain.Greeting Next() => throw new InvalidOperationException("boom");
     }

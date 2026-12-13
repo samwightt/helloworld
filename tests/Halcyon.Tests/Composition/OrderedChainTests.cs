@@ -1,5 +1,5 @@
 using Halcyon.Composition;
-using Halcyon.Domain;
+using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Tests.Composition;
 

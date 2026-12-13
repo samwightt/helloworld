@@ -1,0 +1,50 @@
+using Halcyon.Domain.Patterns;
+
+namespace Halcyon.Tests.Domain.Patterns;
+
+public class ChainTests
+{
+    [Fact]
+    public void Fold_ThreadsTheValueThroughTheLinksInOrder() =>
+        Assert.Equal("seed-a-b-c", Chain<string>.Of(["a", "b", "c"]).Fold("seed", (value, link) => $"{value}-{link}"));
+
+    [Fact]
+    public void Fold_OfAnEmptyChainReturnsTheSeed() =>
+        Assert.Equal("seed", Chain<string>.Of([]).Fold("seed", (value, link) => value + link));
+
+    [Fact]
+    public void Fold_RejectsANullStep() =>
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).Fold("seed", null!));
+
+    [Fact]
+    public void Then_AddsALinkAtTheEndAndLeavesTheOriginalAlone()
+    {
+        var original = Chain<string>.Of(["a"]);
+
+        var grown = original.Then("b");
+
+        Assert.Equal(["a", "b"], grown.Links);
+        Assert.Equal(["a"], original.Links);
+    }
+
+    [Fact]
+    public void Then_RejectsANullLink() => Assert.Throws<ArgumentNullException>(() => Chain<string>.Of([]).Then(null!));
+
+    [Fact]
+    public void Of_CopiesTheSequenceSoLaterChangesDoNotReachTheChain()
+    {
+        var source = new List<string> { "a" };
+        var chain = Chain<string>.Of(source);
+
+        source.Add("b");
+
+        Assert.Equal(["a"], chain.Links);
+    }
+
+    [Fact]
+    public void Of_RejectsANullSequenceOrElement()
+    {
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(null!));
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(new List<string?> { "a", null }!));
+    }
+}

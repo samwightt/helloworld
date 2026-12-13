@@ -1,5 +1,6 @@
 using Halcyon.Composition;
-using Halcyon.Output;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Tests.Composition;
 

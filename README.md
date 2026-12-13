@@ -29,6 +29,15 @@ GitHub Actions (`.github/workflows/test.yml`).
   text (it depends only on the domain).
 - `src/Halcyon.Application`: a separate project for running the application and
   reporting the outcome (it depends on the domain and output projects).
+
+  Each project groups its types into namespaces that match its folders:
+
+  | Project | Namespaces |
+  | --- | --- |
+  | `Halcyon.Domain` | `Sources`, `Construction`, `Rendering`, `Patterns` |
+  | `Halcyon.Output` | `Writers`, `Sinks`, `Formatting`, `Terminals`, `Concurrency` |
+  | `Halcyon.Application` | `Delivery`, `Commands`, `ExitCodes`, `Failures` |
+
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together) and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.

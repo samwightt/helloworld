@@ -1,5 +1,5 @@
-using Halcyon.Application;
-using Halcyon.Domain;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Composition;
 

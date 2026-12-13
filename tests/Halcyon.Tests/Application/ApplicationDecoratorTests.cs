@@ -1,4 +1,6 @@
 using Halcyon.Application;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Failures;
 
 namespace Halcyon.Tests.Application;
 

@@ -1,7 +1,9 @@
 using Halcyon.Composition;
-using Halcyon.Application;
 using Halcyon.Domain;
-using Halcyon.Output;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Sinks;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Writers;
 
 namespace Halcyon.Tests.Composition;
 
@@ -104,7 +106,7 @@ public class GreetingApplicationFactoryTests
 
         var code = GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(output, error), GreetingLayout.Classic).Create().Run();
 
-        Assert.Equal(Halcyon.Application.ExitCode.Success, code);
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
         Assert.Equal("", error.ToString());
     }

@@ -1,5 +1,6 @@
 using Halcyon.Application;
-using Halcyon.Output;
+using Halcyon.Application.Failures;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Composition;
 

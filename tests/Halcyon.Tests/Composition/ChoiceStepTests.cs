@@ -1,5 +1,5 @@
 using Halcyon.Composition;
-using Halcyon.Output;
+using Halcyon.Output.Terminals;
 
 namespace Halcyon.Tests.Composition;
 
@@ -58,7 +58,7 @@ public class ChoiceStepTests
     [Fact]
     public void RealSteps_AreChoiceSteps()
     {
-        Assert.IsAssignableFrom<ChoiceStep<Halcyon.Domain.IGreetingSource>>(new DeliveringStep(Halcyon.Domain.Greeting.HelloWorld));
+        Assert.IsAssignableFrom<ChoiceStep<Halcyon.Domain.Sources.IGreetingSource>>(new DeliveringStep(Halcyon.Domain.Greeting.HelloWorld));
         Assert.IsAssignableFrom<ChoiceStep<FailureHandling>>(new FailureHandlingStep(FailureHandling.Report));
     }
 }

@@ -1,0 +1,23 @@
+namespace Halcyon.Output.Sinks;
+
+/// <summary>
+/// Assembles the production layers around a line sink factory, in one place, as
+/// <see cref="FormatterStack"/> does for formatters and <see cref="LineSinkStack"/> does for sinks:
+/// today the factory's product is checked, so a factory that creates no sink fails where it
+/// happened instead of leaving a terminal with a missing sink. Code that creates a terminal's sinks
+/// asks the stack for "a factory, made safe" rather than choosing the decorator itself, so a layer
+/// added later is added once.
+/// </summary>
+internal static class LineSinkFactoryStack
+{
+    /// <summary>Wraps a sink factory in the standard layers.</summary>
+    /// <param name="factory">The factory to make safe.</param>
+    /// <returns>A factory that creates sinks with <paramref name="factory"/> and verifies each one.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
+    public static ILineSinkFactory Safe(ILineSinkFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var checkedSinks = CheckedLineSinkFactory.Over(factory);
+        return checkedSinks;
+    }
+}

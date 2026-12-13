@@ -1,3 +1,5 @@
+using Halcyon.Application.ExitCodes;
+
 namespace Halcyon.Application;
 
 /// <summary>A runnable unit of work; what the entry point depends on.</summary>

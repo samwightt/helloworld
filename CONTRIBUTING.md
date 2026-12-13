@@ -38,6 +38,9 @@ dotnet test                        # runs the whole test suite
   `Halcyon.Domain`, `Halcyon.Output` and `Halcyon.Application`
   projects; wiring lives in the `Composition` folder of `Halcyon`. Dependencies point inward
   (`Composition` -> `Application` -> `Output` -> `Domain`).
+- **Namespaces match folders.** Within each project, put a type in the folder (and
+  namespace) for its concern, e.g. `Halcyon.Output/Sinks`; tests mirror the same
+  folders under `tests/Halcyon.Tests`.
 - **Prefer small, focused objects** that depend on interfaces and receive their
   collaborators through their constructors.
 - **Commit messages** should explain what changed and why, not just what.

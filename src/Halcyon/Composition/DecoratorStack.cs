@@ -1,4 +1,4 @@
-using Halcyon.Domain;
+using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Composition;
 

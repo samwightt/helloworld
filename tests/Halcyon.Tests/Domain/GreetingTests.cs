@@ -1,4 +1,6 @@
 using Halcyon.Domain;
+using Halcyon.Domain.Rendering;
+using Halcyon.Domain.Sources;
 
 namespace Halcyon.Tests.Domain;
 
