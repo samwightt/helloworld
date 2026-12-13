@@ -40,6 +40,12 @@ internal sealed record LineParts
     public static LineParts Of(NonBlankValue first, NonBlankValue second) =>
         Of(Argument.NotNull(first).ToString(), Argument.NotNull(second).ToString());
 
+    /// <summary>Joins the two pieces with a separator between them, without ending the line.</summary>
+    /// <param name="separator">The text that goes between the pieces.</param>
+    /// <returns>The first piece, the separator, then the second piece.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is <see langword="null"/>.</exception>
+    public string JoinedBy(Separator separator) => Argument.NotNull(separator).Join(First, Second);
+
     /// <summary>Puts the pieces together with a framing's separator and terminator.</summary>
     /// <param name="framing">Says what goes between and after the pieces.</param>
     /// <returns>The framed text.</returns>

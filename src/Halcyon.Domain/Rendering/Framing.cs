@@ -55,10 +55,7 @@ internal sealed record Framing
     /// <returns>The first piece, the separator, the second piece, then the terminator.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
     public string Frame(LineParts parts)
-    {
-        Argument.NotNull(parts);
-        return Frame(parts.First, parts.Second);
-    }
+        => Terminator.End(Separator.Join(parts));
 
     /// <summary>
     /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The
