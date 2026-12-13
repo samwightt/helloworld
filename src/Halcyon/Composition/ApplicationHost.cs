@@ -1,3 +1,4 @@
+using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Composition.Decoration.Stacking;
 using Halcyon.Application.Stacking;
 using Halcyon.Composition.Support;
@@ -18,7 +19,7 @@ namespace Halcyon.Composition;
 internal sealed class ApplicationHost
 {
     /// <summary>Builds the application each time the host runs.</summary>
-    private readonly IApplicationFactory _factory;
+    private readonly SafeApplicationFactory _factory;
 
     /// <summary>Told when a run starts and finishes.</summary>
     private readonly IApplicationObserver _observer;
@@ -35,8 +36,20 @@ internal sealed class ApplicationHost
     /// <param name="observer">Told when a run starts and finishes.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ApplicationHost(IApplicationFactory factory, IApplicationObserver observer)
+        : this(ApplicationFactoryStack.Safe(factory), observer)
     {
-        _factory = ApplicationFactoryStack.Safe(factory);
+    }
+
+    /// <summary>
+    /// Creates a host over a factory that already carries the standard layers, so handing the factory
+    /// from one host to the next (as <see cref="Observing"/> does) neither layers it again nor re-checks it.
+    /// </summary>
+    /// <param name="factory">The layered factory that builds the application to run.</param>
+    /// <param name="observer">Told when a run starts and finishes.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    private ApplicationHost(SafeApplicationFactory factory, IApplicationObserver observer)
+    {
+        _factory = Require.NotNull(factory);
         _observer = Require.NotNull(observer);
     }
 

@@ -100,8 +100,39 @@ public class NonReentrantApplicationFactoryTests
         Assert.IsType<NonReentrantApplicationFactory>(ApplicationFactoryLayers.NonReentrant.Wrap(new CountingFactory()));
 
     [Fact]
-    public void Stack_PutsTheNonReentrantGuardOutermost() =>
-        Assert.IsType<NonReentrantApplicationFactory>(ApplicationFactoryStack.Safe(new CountingFactory()));
+    public void Stack_MarksTheLayeredFactoryAsSafe() =>
+        Assert.IsType<SafeApplicationFactory>(ApplicationFactoryStack.Safe(new CountingFactory()));
+
+    [Fact]
+    public void Stack_DoesNotLayerAnAlreadySafeFactoryAgain()
+    {
+        var safe = ApplicationFactoryStack.Safe(new CountingFactory());
+
+        Assert.Same(safe, ApplicationFactoryStack.Safe(safe));
+    }
+
+    [Fact]
+    public void Safe_StillCreatesThroughTheInnerFactoryOnce()
+    {
+        var inner = new CountingFactory();
+
+        ApplicationFactoryStack.Safe(ApplicationFactoryStack.Safe(inner)).Create();
+
+        Assert.Equal(1, inner.Calls);
+    }
+
+    [Fact]
+    public void Marking_RejectsNull() => Assert.Throws<ArgumentNullException>(() => SafeApplicationFactory.Marking(null!));
+
+    [Fact]
+    public void Marking_CreatesThroughTheLayeredFactory()
+    {
+        var inner = new CountingFactory();
+
+        SafeApplicationFactory.Marking(inner).Create();
+
+        Assert.Equal(1, inner.Calls);
+    }
 
     [Fact]
     public void Stack_RefusesALoopThroughItself()

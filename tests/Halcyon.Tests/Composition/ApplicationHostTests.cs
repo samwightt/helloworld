@@ -28,6 +28,17 @@ public class ApplicationHostTests
         Assert.Equal(new ExitCode(7), new ApplicationHost(new CountingFactory(new ExitCode(7))).Run());
 
     [Fact]
+    public void Observing_KeepsCreatingThroughTheSameFactoryOncePerRun()
+    {
+        var factory = new CountingFactory(ExitCode.Success);
+        var host = new ApplicationHost(factory).Observing(CompositeApplicationObserver.Silent()).Observing(NullApplicationObserver.Instance);
+
+        host.Run();
+
+        Assert.Equal(1, factory.Created);
+    }
+
+    [Fact]
     public void Run_BuildsAFreshApplicationEachTime()
     {
         var factory = new CountingFactory(ExitCode.Success);

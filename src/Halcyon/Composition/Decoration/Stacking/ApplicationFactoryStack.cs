@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Composition.Support;
 
 namespace Halcyon.Composition.Decoration.Stacking;
@@ -17,8 +18,21 @@ internal static class ApplicationFactoryStack
 
     /// <summary>Wraps a factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>
-    /// <returns>A factory that creates <paramref name="factory"/>'s applications and verifies each one exists, one creation at a time.</returns>
+    /// <returns>A factory that creates <paramref name="factory"/>'s applications and verifies each one exists, one creation at a time; <paramref name="factory"/> itself when it is already safe.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
-    public static IApplicationFactory Safe(IApplicationFactory factory) =>
-        Layers.Fold(Require.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+    public static SafeApplicationFactory Safe(IApplicationFactory factory)
+    {
+        if (Require.NotNull(factory) is SafeApplicationFactory safe)
+        {
+            return safe;
+        }
+
+        return Layered(factory);
+    }
+
+    /// <summary>Applies every standard layer, then marks the result so it is never layered twice.</summary>
+    /// <param name="factory">The factory to layer.</param>
+    /// <returns>The layered factory, marked safe.</returns>
+    private static SafeApplicationFactory Layered(IApplicationFactory factory) =>
+        SafeApplicationFactory.Marking(Layers.Fold(factory, static (inner, layer) => layer.Wrap(inner)));
 }
