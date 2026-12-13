@@ -23,15 +23,15 @@ internal sealed class ScopedFlag
     public void Hold<TState>(TState state, Action<TState> work)
     {
         ArgumentNullException.ThrowIfNull(work);
-        _raised = true;
-        try
-        {
-            work(state);
-        }
-        finally
-        {
-            _raised = false;
-        }
+        using var scope = Raise();
+        work(state);
+    }
+
+    /// <summary>Raises the flag and returns the scope that lowers it when disposed.</summary>
+    /// <returns>The scope during which the flag is raised.</returns>
+    public FlagScope Raise()
+    {
+        return FlagScope.Raising(() => _raised = true, () => _raised = false);
     }
 
     /// <summary>

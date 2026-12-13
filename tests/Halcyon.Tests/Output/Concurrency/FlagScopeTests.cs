@@ -1,0 +1,78 @@
+using Halcyon.Output.Concurrency;
+
+namespace Halcyon.Tests.Output.Concurrency;
+
+public class FlagScopeTests
+{
+    [Fact]
+    public void Raising_RaisesImmediatelyAndLowersOnDispose()
+    {
+        var raised = false;
+
+        var scope = FlagScope.Raising(() => raised = true, () => raised = false);
+        Assert.True(raised);
+        Assert.True(scope.IsOpen);
+
+        scope.Dispose();
+        Assert.False(raised);
+        Assert.False(scope.IsOpen);
+    }
+
+    [Fact]
+    public void Dispose_LowersOnlyOnce()
+    {
+        var lowered = 0;
+        var scope = FlagScope.Raising(() => { }, () => lowered++);
+
+        scope.Dispose();
+        scope.Dispose();
+
+        Assert.Equal(1, lowered);
+    }
+
+    [Fact]
+    public void Using_LowersEvenWhenTheBodyThrows()
+    {
+        var raised = false;
+
+        Assert.Throws<InvalidOperationException>(() => RunThenThrow(() => raised = true, () => raised = false));
+
+        Assert.False(raised);
+    }
+
+    private static void RunThenThrow(Action raise, Action lower)
+    {
+        using var scope = FlagScope.Raising(raise, lower);
+        throw new InvalidOperationException();
+    }
+
+    [Fact]
+    public void Raising_RejectsNullDelegates()
+    {
+        Assert.Throws<ArgumentNullException>(() => FlagScope.Raising(null!, () => { }));
+        Assert.Throws<ArgumentNullException>(() => FlagScope.Raising(() => { }, null!));
+    }
+
+    [Fact]
+    public void Raising_DoesNotRaiseWhenTheLowerDelegateIsMissing()
+    {
+        var raised = false;
+
+        Assert.Throws<ArgumentNullException>(() => FlagScope.Raising(() => raised = true, null!));
+
+        Assert.False(raised);
+    }
+
+    [Fact]
+    public void ScopedFlagRaise_HoldsTheFlagUntilDisposed()
+    {
+        var flag = new ScopedFlag();
+
+        using (flag.Raise())
+        {
+            Assert.True(flag.IsRaised);
+        }
+
+        Assert.False(flag.IsRaised);
+    }
+}
