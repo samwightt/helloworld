@@ -52,6 +52,15 @@ internal sealed class FailureHandling
         return _extend(stack, terminal);
     }
 
+    /// <summary>
+    /// Builds the decorator stack this choice calls for on its own, starting from nothing: the
+    /// common case where failure handling is the only concern being stacked.
+    /// </summary>
+    /// <param name="terminal">The terminal failure reports go to.</param>
+    /// <returns>A new stack holding only the stages this choice adds.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public DecoratorStack StackFor(Terminal terminal) => Extend(DecoratorStack.Empty, terminal);
+
     /// <summary>Returns the choice's name.</summary>
     public override string ToString() => _name;
 }

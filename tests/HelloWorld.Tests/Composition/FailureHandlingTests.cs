@@ -52,4 +52,29 @@ public class FailureHandlingTests
         Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Extend(null!, terminal));
         Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Extend(DecoratorStack.Empty, null!));
     }
+
+    [Fact]
+    public void StackFor_Propagate_IsEmpty()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+        var factory = new ThrowingFactory();
+
+        Assert.Same(factory, FailureHandling.Propagate.StackFor(terminal).Apply(factory));
+    }
+
+    [Fact]
+    public void StackFor_Report_HoldsTheReportingStage()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var terminal = Terminal.Over(new StringWriter(), error);
+
+        var code = FailureHandling.Report.StackFor(terminal).Apply(new ThrowingFactory()).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void StackFor_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.StackFor(null!));
 }
