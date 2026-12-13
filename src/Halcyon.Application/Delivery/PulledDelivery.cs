@@ -68,8 +68,6 @@ internal sealed class PulledDelivery
     /// <exception cref="InvalidOperationException">The receipt is missing or for a different greeting.</exception>
     public DeliveryReceipt HandOver(Greeting greeting, IGreetingDeliverer deliverer)
     {
-        Argument.NotNull(greeting);
-        var receipt = Argument.NotNull(deliverer).Deliver(greeting);
-        return ReceiptVerifier.Expecting(greeting).Verify(receipt);
+        return DrawnGreeting.Of(greeting).HandTo(deliverer);
     }
 }
