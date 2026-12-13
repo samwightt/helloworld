@@ -22,9 +22,10 @@ internal sealed class SynchronizedLineSink : LineSinkDecorator
     /// destination needs, so callers do not stack the two sink types by hand.
     /// </summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>
-    /// <returns>A synchronised sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
+    /// <returns>A synchronised, flushing sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public static SynchronizedLineSink Over(TextWriter writer) => new(TextWriterLineSink.Over(writer));
+    public static SynchronizedLineSink Over(TextWriter writer) =>
+        new(FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer));
 
     /// <inheritdoc />
     protected override void Write(string line)
