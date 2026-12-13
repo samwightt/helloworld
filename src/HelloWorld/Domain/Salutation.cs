@@ -2,9 +2,10 @@ namespace HelloWorld.Domain;
 
 /// <summary>
 /// An immutable, valid opening word for a greeting ("Hello", "Howdy", ...).
-/// Owns the knowledge of how to address a <see cref="Recipient"/>.
+/// As an <see cref="IGreeter"/>, a salutation greets a <see cref="Recipient"/> by
+/// opening with itself, so it owns the knowledge of how to address one.
 /// </summary>
-public sealed record Salutation : NonBlankValue
+public sealed record Salutation : NonBlankValue, IGreeter
 {
     /// <summary>The default salutation, "Hello".</summary>
     public static Salutation Hello { get; } = new("Hello");
@@ -24,7 +25,7 @@ public sealed record Salutation : NonBlankValue
     /// <param name="recipient">Who is being greeted.</param>
     /// <returns>A <see cref="Greeting"/> made of this salutation and <paramref name="recipient"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
-    public Greeting AddressTo(Recipient recipient)
+    public Greeting Greet(Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
         return new Greeting(this, recipient);

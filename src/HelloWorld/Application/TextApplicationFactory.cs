@@ -24,7 +24,7 @@ public sealed class TextApplicationFactory : IApplicationFactory
     /// <param name="output">The destination for the greeting (e.g. <see cref="Console.Out"/>).</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     public TextApplicationFactory(TextWriter output)
-        : this(output, new RecipientGreetingSource(new Greeter(), Recipient.World), new PlainGreetingFormatter())
+        : this(output, new RecipientGreetingSource(Salutation.Hello, Recipient.World), new PlainGreetingFormatter())
     {
     }
 

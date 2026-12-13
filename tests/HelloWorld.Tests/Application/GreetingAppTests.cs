@@ -35,7 +35,7 @@ public class GreetingAppTests
     {
         var writer = new RecordingWriter();
 
-        new GreetingApp(new RecipientGreetingSource(new Greeter(), Recipient.World), writer).Run();
+        new GreetingApp(new RecipientGreetingSource(Salutation.Hello, Recipient.World), writer).Run();
 
         Assert.Equal([new Greeting(Salutation.Hello, Recipient.World)], writer.Greetings);
     }
@@ -45,7 +45,7 @@ public class GreetingAppTests
     {
         var writer = new RecordingWriter();
 
-        new GreetingApp(new RecipientGreetingSource(new Greeter(), new Recipient("Ada")), writer).Run();
+        new GreetingApp(new RecipientGreetingSource(Salutation.Hello, new Recipient("Ada")), writer).Run();
 
         Assert.Equal([new Greeting(Salutation.Hello, new Recipient("Ada"))], writer.Greetings);
     }

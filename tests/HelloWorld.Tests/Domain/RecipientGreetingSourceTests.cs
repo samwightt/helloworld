@@ -8,12 +8,12 @@ public class RecipientGreetingSourceTests
     public void Next_GreetsTheFixedRecipientWithTheGreeter() =>
         Assert.Equal(
             new Greeting(new Salutation("Howdy"), new Recipient("Sam")),
-            new RecipientGreetingSource(new Greeter(new Salutation("Howdy")), new Recipient("Sam")).Next());
+            new RecipientGreetingSource(new Salutation("Howdy"), new Recipient("Sam")).Next());
 
     [Fact]
     public void Next_CanBeCalledRepeatedly()
     {
-        var source = new RecipientGreetingSource(new Greeter(), Recipient.World);
+        var source = new RecipientGreetingSource(Salutation.Hello, Recipient.World);
 
         Assert.Equal(source.Next(), source.Next());
     }
@@ -24,5 +24,5 @@ public class RecipientGreetingSourceTests
 
     [Fact]
     public void Constructor_RejectsNullRecipient() =>
-        Assert.Throws<ArgumentNullException>(() => new RecipientGreetingSource(new Greeter(), null!));
+        Assert.Throws<ArgumentNullException>(() => new RecipientGreetingSource(Salutation.Hello, null!));
 }

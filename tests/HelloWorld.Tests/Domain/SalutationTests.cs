@@ -23,12 +23,22 @@ public class SalutationTests
         Assert.Equal("Hello", Salutation.Hello.Text);
 
     [Fact]
-    public void AddressTo_FormatsSalutationAndRecipient() =>
-        Assert.Equal(new Greeting(new Salutation("Howdy"), new Recipient("Sam")), new Salutation("Howdy").AddressTo(new Recipient("Sam")));
+    public void Greet_FormatsSalutationAndRecipient() =>
+        Assert.Equal(new Greeting(new Salutation("Howdy"), new Recipient("Sam")), new Salutation("Howdy").Greet(new Recipient("Sam")));
+
+    [Theory]
+    [InlineData("Sam")]
+    [InlineData("C#")]
+    public void Greet_GreetsGivenRecipient(string name) =>
+        Assert.Equal(new Greeting(Salutation.Hello, new Recipient(name)), Salutation.Hello.Greet(new Recipient(name)));
 
     [Fact]
-    public void AddressTo_RejectsNullRecipient() =>
-        Assert.Throws<ArgumentNullException>(() => Salutation.Hello.AddressTo(null!));
+    public void Salutation_IsAnIGreeter() =>
+        Assert.Equal(new Greeting(Salutation.Hello, Recipient.World), ((IGreeter)Salutation.Hello).Greet(Recipient.World));
+
+    [Fact]
+    public void Greet_RejectsNullRecipient() =>
+        Assert.Throws<ArgumentNullException>(() => Salutation.Hello.Greet(null!));
 
     [Fact]
     public void Salutations_WithSameText_AreEqual() =>
