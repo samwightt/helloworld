@@ -1,11 +1,9 @@
-using HelloWorld.Output;
-
 namespace HelloWorld.Domain;
 
 /// <summary>
 /// An immutable greeting: a <see cref="Salutation"/> addressed to a <see cref="Recipient"/>.
 /// It is pure domain data: how it is rendered as text is the job of an
-/// <see cref="IGreetingFormatter"/>, so presentation can vary independently.
+/// output-layer greeting formatter, so presentation can vary independently.
 /// As an <see cref="IGreetingSource"/> it is the simplest source there is: one that
 /// always supplies itself, so no separate "fixed greeting" source class is needed.
 /// </summary>
