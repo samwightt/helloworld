@@ -17,20 +17,28 @@ internal sealed record ApplicationSettings
     /// <param name="failureHandling">What happens when the application fails.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ApplicationSettings(Terminal terminal, IGreetingSource source, FailureHandling failureHandling)
+        : this(new GreetingDelivery(source, terminal), failureHandling)
     {
-        ArgumentNullException.ThrowIfNull(terminal);
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(failureHandling);
-        Terminal = terminal;
-        Source = source;
-        FailureHandling = failureHandling;
     }
 
+    /// <summary>Creates settings from an already-built delivery and a failure handling.</summary>
+    /// <param name="delivery">What is delivered and where.</param>
+    /// <param name="failureHandling">What happens when the application fails.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    private ApplicationSettings(GreetingDelivery delivery, FailureHandling failureHandling)
+    {
+        Delivery = Require.NotNull(delivery);
+        FailureHandling = Require.NotNull(failureHandling);
+    }
+
+    /// <summary>What is delivered and where.</summary>
+    private GreetingDelivery Delivery { get; }
+
     /// <summary>Where output and failure reports go.</summary>
-    public Terminal Terminal { get; }
+    public Terminal Terminal => Delivery.Terminal;
 
     /// <summary>Supplies the greeting to deliver.</summary>
-    public IGreetingSource Source { get; }
+    public IGreetingSource Source => Delivery.Source;
 
     /// <summary>What happens when the application fails.</summary>
     public FailureHandling FailureHandling { get; }
@@ -45,20 +53,20 @@ internal sealed record ApplicationSettings
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <returns>New settings; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public ApplicationSettings WithSource(IGreetingSource source) => new(Terminal, source, FailureHandling);
+    public ApplicationSettings WithSource(IGreetingSource source) => new(Delivery.WithSource(source), FailureHandling);
 
     /// <summary>Copies the settings with a different way of handling failures.</summary>
     /// <param name="failureHandling">What happens when the application fails.</param>
     /// <returns>New settings; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="failureHandling"/> is <see langword="null"/>.</exception>
-    public ApplicationSettings WithFailureHandling(FailureHandling failureHandling) => new(Terminal, Source, failureHandling);
+    public ApplicationSettings WithFailureHandling(FailureHandling failureHandling) => new(Delivery, failureHandling);
 
     /// <summary>
     /// Creates the factory for the core greeting application these settings describe: the chosen
     /// source, delivered by the chosen terminal's greeting writer, before any decoration.
     /// </summary>
     /// <returns>An undecorated greeting application factory.</returns>
-    public GreetingApplicationFactory ToGreetingFactory() => GreetingApplicationFactory.For(Source, Terminal);
+    public GreetingApplicationFactory ToGreetingFactory() => Delivery.ToFactory();
 
     /// <summary>
     /// Assembles the complete factory these settings describe: the core greeting factory with every
