@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
@@ -12,15 +13,22 @@ namespace Halcyon.Application.Delivery.Deliverers;
 /// </summary>
 internal static class DelivererStack
 {
-    /// <summary>Builds the standard deliverer stack.</summary>
-    /// <param name="writer">Writes each greeting delivered.</param>
-    /// <param name="observer">Told about each delivery once it has been written.</param>
-    /// <returns>An observing deliverer over a receipt-checked deliverer over a plain one that writes to <paramref name="writer"/>.</returns>
+    /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
+    private static readonly Chain<IDelivererLayer> Layers = Chain<IDelivererLayer>.Of(
+    [
+        DelivererLayers.VerifiedReceipts,
+        DelivererLayers.Announced,
+    ]);
+
+    /// <summary>Builds the standard deliverer for a writer and an observer.</summary>
+    /// <param name="writer">Writes each greeting.</param>
+    /// <param name="observer">Told about each delivery after it is verified.</param>
+    /// <returns>A deliverer that writes, verifies the receipt, then announces it.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static IGreetingDeliverer For(IGreetingWriter writer, IDeliveryObserver observer)
     {
+        Argument.NotNull(observer);
         var plain = GreetingDeliverer.Writing(writer);
-        var checkedReceipts = ReceiptCheckedDeliverer.Over(plain);
-        return ObservedGreetingDeliverer.Over(checkedReceipts, observer);
+        return Layers.Fold<IGreetingDeliverer>(plain, (deliverer, layer) => layer.Wrap(deliverer, observer));
     }
 }
