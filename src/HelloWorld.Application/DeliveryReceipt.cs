@@ -18,6 +18,12 @@ internal sealed record DeliveryReceipt
         Greeting = greeting;
     }
 
+    /// <summary>Issues the receipt for a greeting that has just been delivered.</summary>
+    /// <param name="greeting">The greeting that was delivered.</param>
+    /// <returns>A receipt recording <paramref name="greeting"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public static DeliveryReceipt For(Greeting greeting) => new(greeting);
+
     /// <summary>The greeting that was delivered.</summary>
     public Greeting Greeting { get; }
 }

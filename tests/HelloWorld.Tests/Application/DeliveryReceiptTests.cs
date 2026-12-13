@@ -10,6 +10,14 @@ public class DeliveryReceiptTests
         Assert.Same(Greeting.HelloWorld, new DeliveryReceipt(Greeting.HelloWorld).Greeting);
 
     [Fact]
+    public void For_IssuesAReceiptEqualToOneBuiltDirectly() =>
+        Assert.Equal(new DeliveryReceipt(Greeting.HelloWorld), DeliveryReceipt.For(Greeting.HelloWorld));
+
+    [Fact]
+    public void For_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(null!));
+
+    [Fact]
     public void Constructor_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => new DeliveryReceipt(null!));
 

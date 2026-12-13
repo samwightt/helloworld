@@ -41,6 +41,6 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     {
         ArgumentNullException.ThrowIfNull(greeting);
         _writer.Write(greeting);
-        return new DeliveryReceipt(greeting);
+        return DeliveryReceipt.For(greeting);
     }
 }
