@@ -18,4 +18,16 @@ internal static class Require
     public static T NotNull<T>(T? value, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
         where T : class =>
         value ?? throw new ArgumentNullException(parameterName);
+
+    /// <summary>Returns the text, or throws if it is <see langword="null"/>, empty or only white space.</summary>
+    /// <param name="value">The text to check.</param>
+    /// <param name="parameterName">Filled in by the compiler with the argument's expression; names the parameter in the exception.</param>
+    /// <returns><paramref name="value"/>, guaranteed to contain a non-white-space character.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="value"/> is empty or only white space.</exception>
+    public static string NotBlank(string? value, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
+        return value;
+    }
 }

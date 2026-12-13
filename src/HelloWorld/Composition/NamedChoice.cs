@@ -15,8 +15,7 @@ internal abstract class NamedChoice
     /// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty or white space.</exception>
     protected NamedChoice(string name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        _name = name;
+        _name = Require.NotBlank(name);
     }
 
     /// <summary>Returns the choice's name.</summary>

@@ -25,4 +25,28 @@ public class RequireTests
 
         Assert.Equal("missing", ex.ParamName);
     }
+
+    [Fact]
+    public void NotBlank_ReturnsTheSameText() =>
+        Assert.Equal("text", Require.NotBlank("text"));
+
+    [Fact]
+    public void NotBlank_ThrowsArgumentNullForNull() =>
+        Assert.Throws<ArgumentNullException>(() => Require.NotBlank(null));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void NotBlank_ThrowsArgumentExceptionForEmptyOrWhiteSpace(string text) =>
+        Assert.Throws<ArgumentException>(() => Require.NotBlank(text));
+
+    [Fact]
+    public void NotBlank_NamesTheArgumentExpression()
+    {
+        var label = " ";
+
+        var ex = Assert.Throws<ArgumentException>(() => Require.NotBlank(label));
+
+        Assert.Equal("label", ex.ParamName);
+    }
 }
