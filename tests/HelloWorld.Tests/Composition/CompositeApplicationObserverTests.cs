@@ -68,4 +68,21 @@ public class CompositeApplicationObserverTests
     {
         public ExitCode Run() => ExitCode.Success;
     }
+
+    [Fact]
+    public void Then_AppendsAnObserverAndLeavesTheOriginalUnchanged()
+    {
+        var log = new List<string>();
+        var original = CompositeApplicationObserver.Of(new Recording("a", log));
+
+        var extended = original.Then(new Recording("b", log));
+        extended.Starting();
+        original.Starting();
+
+        Assert.Equal(["a:start", "b:start", "a:start"], log);
+    }
+
+    [Fact]
+    public void Then_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeApplicationObserver.Of().Then(null!));
 }
