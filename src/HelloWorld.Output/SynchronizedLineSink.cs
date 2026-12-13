@@ -24,7 +24,7 @@ internal sealed class SynchronizedLineSink : LineSinkDecorator
     /// <param name="writer">The writer lines are written to, one line at a time.</param>
     /// <returns>A synchronised sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public static SynchronizedLineSink Over(TextWriter writer) => new(new TextWriterLineSink(writer));
+    public static SynchronizedLineSink Over(TextWriter writer) => new(TextWriterLineSink.Over(writer));
 
     /// <inheritdoc />
     protected override void Write(string line)

@@ -23,4 +23,20 @@ public class TextWriterLineSinkTests
     [Fact]
     public void Constructor_RejectsNullWriter() =>
         Assert.Throws<ArgumentNullException>(() => new TextWriterLineSink(null!));
+
+    [Fact]
+    public void Over_AppendsLinesToTheGivenWriter()
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+
+        var sink = TextWriterLineSink.Over(writer);
+        sink.WriteLine("one");
+        sink.WriteLine("two");
+
+        Assert.Equal("one\ntwo\n", writer.ToString());
+    }
+
+    [Fact]
+    public void Over_RejectsNullWriter() =>
+        Assert.Throws<ArgumentNullException>(() => TextWriterLineSink.Over(null!));
 }

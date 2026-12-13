@@ -15,6 +15,15 @@ internal sealed class TextWriterLineSink : ILineSink
         _writer = writer;
     }
 
+    /// <summary>
+    /// Creates a sink over a text writer through a named factory, so composing code says what it
+    /// is making ("a sink over this writer") instead of calling the constructor directly.
+    /// </summary>
+    /// <param name="writer">The destination for lines.</param>
+    /// <returns>A sink that appends each line to <paramref name="writer"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public static TextWriterLineSink Over(TextWriter writer) => new(writer);
+
     /// <inheritdoc />
     public void WriteLine(string line)
     {
