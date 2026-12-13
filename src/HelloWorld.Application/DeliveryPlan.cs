@@ -64,21 +64,6 @@ internal sealed record DeliveryPlan
     public DeliveryPlan Observing(IDeliveryObserver observer) => new(Source, Writer, observer);
 
     /// <summary>
-    /// Offers the plan's source with its contract enforced, so the plan, which knows what a delivery
-    /// pulls greetings from, also knows that a source returning nothing must fail loudly before
-    /// anything is written.
-    /// </summary>
-    /// <returns>A source that supplies the plan's greetings, or fails if the plan's source supplies none.</returns>
-    public IGreetingSource CheckedSource() => GreetingSourceStack.Safe(Source);
-
-    /// <summary>
-    /// Creates the deliverer for the plan: its writer, with its observer told about each delivery.
-    /// The plan owns the pairing of writer and observer, so the command no longer assembles it.
-    /// </summary>
-    /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
-    public IGreetingDeliverer ToDeliverer() => DelivererStack.For(Writer, Observer);
-
-    /// <summary>
     /// Carries the plan out: pulls the next greeting from the checked source and delivers it through
     /// the plan's deliverer. The plan knows its own parts and how they fit, so the whole delivery
     /// is one operation of the plan rather than a sequence a caller has to get right.
@@ -89,11 +74,12 @@ internal sealed record DeliveryPlan
     public DeliveryReceipt Deliver() => ToPipeline().Run();
 
     /// <summary>
-    /// Assembles the plan into a runnable pipeline: its checked source joined to its deliverer. The
-    /// plan stays a description; the pipeline is what runs.
+    /// Assembles the plan into a runnable pipeline. The plan stays a description; the
+    /// <see cref="DeliveryAssembler"/> knows how its parts are put together and the pipeline is what
+    /// runs.
     /// </summary>
     /// <returns>A pipeline that pulls from the plan's checked source and delivers through the plan's deliverer.</returns>
-    public DeliveryPipeline ToPipeline() => DeliveryPipeline.Of(CheckedSource(), ToDeliverer());
+    public DeliveryPipeline ToPipeline() => DeliveryAssembler.PipelineFor(this);
 
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>

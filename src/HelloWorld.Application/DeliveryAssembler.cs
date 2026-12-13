@@ -1,0 +1,42 @@
+using HelloWorld.Domain;
+
+namespace HelloWorld.Application;
+
+/// <summary>
+/// Puts a <see cref="DeliveryPlan"/> together into the objects that carry it out (the Builder
+/// role, apart from the data it builds from): the source the plan names, made safe to consume, the
+/// deliverer its writer and observer make up, and the pipeline joining the two. The plan used to
+/// build these itself, so it was both a description and a factory; here it is only the
+/// description and this class owns how the parts become a running delivery, so changing the
+/// assembly never touches the data and the data can be shared and compared without carrying
+/// behaviour.
+/// </summary>
+internal static class DeliveryAssembler
+{
+    /// <summary>Makes a plan's source safe to consume.</summary>
+    /// <param name="plan">The plan whose source is used.</param>
+    /// <returns>A source that supplies the plan's greetings, or fails if the plan's source supplies none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public static IGreetingSource SourceFor(DeliveryPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return GreetingSourceStack.Safe(plan.Source);
+    }
+
+    /// <summary>Makes the deliverer for a plan: its writer, with its observer told about each delivery.</summary>
+    /// <param name="plan">The plan whose writer and observer are used.</param>
+    /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public static IGreetingDeliverer DelivererFor(DeliveryPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return DelivererStack.For(plan.Writer, plan.Observer);
+    }
+
+    /// <summary>Assembles a plan into a runnable pipeline.</summary>
+    /// <param name="plan">The plan to assemble.</param>
+    /// <returns>A pipeline that pulls from the plan's safe source and delivers through the plan's deliverer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public static DeliveryPipeline PipelineFor(DeliveryPlan plan) =>
+        DeliveryPipeline.Of(SourceFor(plan), DelivererFor(plan));
+}

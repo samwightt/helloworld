@@ -108,11 +108,11 @@ public class DeliveryPlanTests
 
     [Fact]
     public void CheckedSource_SuppliesThePlansGreeting() =>
-        Assert.Equal(Greeting.HelloWorld, DeliveryPlan.Of(Source, new RecordingWriter()).CheckedSource().Next());
+        Assert.Equal(Greeting.HelloWorld, DeliveryAssembler.SourceFor(DeliveryPlan.Of(Source, new RecordingWriter())).Next());
 
     [Fact]
     public void CheckedSource_FailsClearlyWhenTheSourceSuppliesNothing() =>
-        Assert.Throws<InvalidOperationException>(() => DeliveryPlan.Of(new EmptySource(), new RecordingWriter()).CheckedSource().Next());
+        Assert.Throws<InvalidOperationException>(() => DeliveryAssembler.SourceFor(DeliveryPlan.Of(new EmptySource(), new RecordingWriter())).Next());
 
     [Fact]
     public void ToDeliverer_WritesToThePlansWriterAndNotifiesItsObserver()
@@ -120,7 +120,7 @@ public class DeliveryPlanTests
         var writer = new RecordingWriter();
         var observer = new RecordingObserver();
 
-        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).ToDeliverer().Deliver(Greeting.HelloWorld);
+        var receipt = DeliveryAssembler.DelivererFor(DeliveryPlan.Of(Source, writer).Observing(observer)).Deliver(Greeting.HelloWorld);
 
         Assert.Equal([Greeting.HelloWorld], writer.Written);
         Assert.Equal([receipt], observer.Receipts);
