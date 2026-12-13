@@ -17,6 +17,13 @@ internal sealed record Separator
         Text = text;
     }
 
+    /// <summary>
+    /// The separator of the standard greeting: a comma and a space. Named on the type it
+    /// describes, so the default is defined with the separator it is a separator of.
+    /// </summary>
+    /// <returns>A separator whose text is <c>", "</c>.</returns>
+    public static Separator CommaSpace() => new(", ");
+
     /// <summary>The fixed text, possibly empty.</summary>
     public string Text { get; }
 

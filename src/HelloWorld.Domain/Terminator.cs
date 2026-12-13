@@ -16,6 +16,13 @@ internal sealed record Terminator
         Text = text;
     }
 
+    /// <summary>
+    /// The terminator of the standard greeting: an exclamation mark. Named on the type it
+    /// describes, so the default is defined with the terminator it is a terminator of.
+    /// </summary>
+    /// <returns>A terminator whose text is <c>"!"</c>.</returns>
+    public static Terminator ExclamationMark() => new("!");
+
     /// <summary>The fixed text, possibly empty.</summary>
     public string Text { get; }
 

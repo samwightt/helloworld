@@ -33,7 +33,7 @@ internal sealed record Framing
     /// separator/terminator pairing is, and punctuation just asks for it.
     /// </summary>
     /// <returns>The framing with separator <c>", "</c> and terminator <c>"!"</c>.</returns>
-    public static Framing Standard() => Of(", ", "!");
+    public static Framing Standard() => new(Separator.CommaSpace(), Terminator.ExclamationMark());
 
     /// <summary>Goes between the two pieces of a line.</summary>
     public Separator Separator { get; }

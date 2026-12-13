@@ -102,4 +102,14 @@ public class FramingTests
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf((NonBlankValue)null!, Recipient.World));
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf(Salutation.Hello, (NonBlankValue)null!));
     }
+
+    [Fact]
+    public void Standard_IsBuiltFromTheStandardSeparatorAndTerminator()
+    {
+        var standard = Framing.Standard();
+
+        Assert.Equal(Separator.CommaSpace(), standard.Separator);
+        Assert.Equal(Terminator.ExclamationMark(), standard.Terminator);
+        Assert.Equal(Framing.Of(", ", "!"), standard);
+    }
 }

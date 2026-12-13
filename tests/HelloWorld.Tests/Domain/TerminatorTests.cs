@@ -24,4 +24,10 @@ public class TerminatorTests
 
     [Fact]
     public void ToString_IsTheText() => Assert.Equal("?", new Terminator("?").ToString());
+
+    [Fact]
+    public void ExclamationMark_IsTheStandardText() => Assert.Equal("!", Terminator.ExclamationMark().Text);
+
+    [Fact]
+    public void ExclamationMark_EqualsOneBuiltFromThatText() => Assert.Equal(new Terminator("!"), Terminator.ExclamationMark());
 }

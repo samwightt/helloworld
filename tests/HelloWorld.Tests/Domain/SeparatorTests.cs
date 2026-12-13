@@ -30,4 +30,10 @@ public class SeparatorTests
 
     [Fact]
     public void ToString_IsTheText() => Assert.Equal("-", new Separator("-").ToString());
+
+    [Fact]
+    public void CommaSpace_IsTheStandardText() => Assert.Equal(", ", Separator.CommaSpace().Text);
+
+    [Fact]
+    public void CommaSpace_EqualsOneBuiltFromThatText() => Assert.Equal(new Separator(", "), Separator.CommaSpace());
 }
