@@ -56,22 +56,34 @@ internal sealed class GreetingChoices
         _salutation.Lacking(GreetingPart.Salutation) ?? _recipient.Lacking(GreetingPart.Recipient);
 
     /// <summary>
+    /// Answers whether both parts have been chosen, so callers ask the question directly instead of
+    /// inferring it from "is there a missing part" and so <see cref="RequireComplete"/> can be
+    /// read as "if complete, carry on; otherwise name what is missing".
+    /// </summary>
+    /// <returns><see langword="true"/> if the salutation and the recipient have both been chosen.</returns>
+    public bool IsComplete() => MissingPart() is null;
+
+    /// <summary>
     /// Insists that both parts have been chosen, as a step of its own, so "are these choices fit
     /// to make a greeting" is a check callers can make before building and not only a failure
     /// buried inside <see cref="ToGreeting"/>.
     /// </summary>
     /// <returns>These same choices, now known to be complete.</returns>
     /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen; the message names the first one missing.</exception>
-    public GreetingChoices RequireComplete()
-    {
-        var missing = MissingPart();
-        if (missing is not null)
-        {
-            throw new InvalidOperationException(missing.Requirement());
-        }
+    public GreetingChoices RequireComplete() =>
+        IsComplete()
+            ? this
+            : throw new InvalidOperationException(MissingPart()!.Requirement());
 
-        return this;
-    }
+    /// <summary>Reads the chosen salutation, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
+    /// <returns>The salutation that was chosen.</returns>
+    /// <exception cref="InvalidOperationException">No salutation has been chosen.</exception>
+    public Salutation ChosenSalutation() => _salutation.Value;
+
+    /// <summary>Reads the chosen recipient, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
+    /// <returns>The recipient that was chosen.</returns>
+    /// <exception cref="InvalidOperationException">No recipient has been chosen.</exception>
+    public Recipient ChosenRecipient() => _recipient.Value;
 
     /// <summary>Makes the greeting the choices describe.</summary>
     /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
@@ -79,6 +91,6 @@ internal sealed class GreetingChoices
     public Greeting ToGreeting()
     {
         var complete = RequireComplete();
-        return complete._recipient.Value.GreetedBy(complete._salutation.Value);
+        return complete.ChosenRecipient().GreetedBy(complete.ChosenSalutation());
     }
 }

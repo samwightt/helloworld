@@ -89,4 +89,40 @@ public class GreetingChoicesTests
         Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
         Assert.Equal("A greeting needs a salutation.", neither.Message);
     }
+
+    [Fact]
+    public void IsComplete_IsFalseUntilBothPartsAreChosen()
+    {
+        Assert.False(GreetingChoices.None.IsComplete());
+        Assert.False(GreetingChoices.None.Saying(Salutation.Hello).IsComplete());
+        Assert.False(GreetingChoices.None.To(Recipient.World).IsComplete());
+    }
+
+    [Fact]
+    public void IsComplete_IsTrueWhenBothPartsAreChosen() =>
+        Assert.True(GreetingChoices.Of(Salutation.Hello, Recipient.World).IsComplete());
+
+    [Fact]
+    public void IsComplete_AgreesWithMissingPart()
+    {
+        var choices = GreetingChoices.None.Saying(Salutation.Hello);
+
+        Assert.Equal(choices.MissingPart() is null, choices.IsComplete());
+    }
+
+    [Fact]
+    public void ChosenParts_AreTheOnesChosen()
+    {
+        var choices = GreetingChoices.Of(Salutation.Hello, Recipient.World);
+
+        Assert.Same(Salutation.Hello, choices.ChosenSalutation());
+        Assert.Same(Recipient.World, choices.ChosenRecipient());
+    }
+
+    [Fact]
+    public void ChosenParts_RejectChoicesNotMade()
+    {
+        Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenSalutation());
+        Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenRecipient());
+    }
 }
