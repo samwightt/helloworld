@@ -63,7 +63,7 @@ internal sealed record DeliveryPlan
     /// The plan owns the pairing of writer and observer, so the command no longer assembles it.
     /// </summary>
     /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
-    public IGreetingDeliverer ToDeliverer() => ObservedGreetingDeliverer.Over(new GreetingDeliverer(Writer), Observer);
+    public IGreetingDeliverer ToDeliverer() => DelivererStack.For(Writer, Observer);
 
     /// <summary>
     /// Carries the plan out: pulls the next greeting from the checked source and delivers it through
