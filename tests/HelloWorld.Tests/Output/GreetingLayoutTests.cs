@@ -13,16 +13,20 @@ public class GreetingLayoutTests
     }
 
     [Fact]
-    public void Apply_JoinsSalutationAndRecipientWithSeparatorAndTerminator() =>
-        Assert.Equal("Hi - Sam.", new GreetingLayout(" - ", ".").Apply(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
+    public void Format_JoinsSalutationAndRecipientWithSeparatorAndTerminator() =>
+        Assert.Equal("Hi - Sam.", new GreetingLayout(" - ", ".").Format(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
 
     [Fact]
-    public void Apply_AllowsEmptyPunctuation() =>
-        Assert.Equal("HiSam", new GreetingLayout("", "").Apply(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
+    public void Format_AllowsEmptyPunctuation() =>
+        Assert.Equal("HiSam", new GreetingLayout("", "").Format(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
 
     [Fact]
-    public void Apply_RejectsNullGreeting() =>
-        Assert.Throws<ArgumentNullException>(() => GreetingLayout.Classic.Apply(null!));
+    public void Format_RejectsNullGreeting() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingLayout.Classic.Format(null!));
+
+    [Fact]
+    public void Layout_IsAGreetingFormatter() =>
+        Assert.Equal("Howdy, Sam!", ((IGreetingFormatter)GreetingLayout.Classic).Format(new Greeting(new Salutation("Howdy"), new Recipient("Sam"))));
 
     [Fact]
     public void Layouts_WithSamePunctuation_AreEqual() =>

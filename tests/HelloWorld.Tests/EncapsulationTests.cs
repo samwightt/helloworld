@@ -17,7 +17,6 @@ public class EncapsulationTests
     [InlineData(typeof(FailureReportingApplication))]
     [InlineData(typeof(FailureReportingApplicationFactory))]
     [InlineData(typeof(TextGreetingWriter))]
-    [InlineData(typeof(PlainGreetingFormatter))]
     [InlineData(typeof(TextFailureReporter))]
     [InlineData(typeof(TextWriterLineSink))]
     [InlineData(typeof(ConsoleApplicationFactory))]

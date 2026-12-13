@@ -23,7 +23,7 @@ public class GreetingApplicationFactoryTests
         var output = new StringWriter { NewLine = "\n" };
         var source = new RecipientGreetingSource(new Salutation("Howdy"), new Recipient("Sam"));
 
-        new GreetingApplicationFactory(new TextWriterLineSink(output), source, new PlainGreetingFormatter()).Create().Run();
+        new GreetingApplicationFactory(new TextWriterLineSink(output), source, GreetingLayout.Classic).Create().Run();
 
         Assert.Equal("Howdy, Sam!\n", output.ToString());
     }
@@ -48,7 +48,7 @@ public class GreetingApplicationFactoryTests
 
     [Fact]
     public void Constructor_RejectsNullSource() =>
-        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()), null!, new PlainGreetingFormatter()));
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()), null!, GreetingLayout.Classic));
 
     [Fact]
     public void Constructor_RejectsNullFormatter() =>

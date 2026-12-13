@@ -11,10 +11,10 @@ internal sealed class TextGreetingWriter : IGreetingWriter
     /// <summary>Renders each greeting to the text that gets written.</summary>
     private readonly IGreetingFormatter _formatter;
 
-    /// <summary>Creates a writer that sends greetings, rendered by <see cref="PlainGreetingFormatter"/>, to the given sink.</summary>
+    /// <summary>Creates a writer that sends greetings, rendered by <see cref="GreetingLayout.Classic"/>, to the given sink.</summary>
     /// <param name="output">The destination for greeting lines.</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-    public TextGreetingWriter(ILineSink output) : this(output, new PlainGreetingFormatter())
+    public TextGreetingWriter(ILineSink output) : this(output, GreetingLayout.Classic)
     {
     }
 

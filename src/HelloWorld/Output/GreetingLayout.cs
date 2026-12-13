@@ -6,9 +6,10 @@ namespace HelloWorld.Output;
 /// The punctuation that joins and closes a rendered greeting: what goes between
 /// the salutation and the recipient, and what ends the line. A value object, so
 /// the layout is data that can be named, shared and compared instead of string
-/// literals buried in a formatter.
+/// literals buried in a formatter. As an <see cref="IGreetingFormatter"/> it renders
+/// greetings itself, so no separate formatter class has to forward to it.
 /// </summary>
-public sealed record GreetingLayout
+public sealed record GreetingLayout : IGreetingFormatter
 {
     /// <summary>The classic layout: <c>Hello, World!</c>.</summary>
     public static GreetingLayout Classic { get; } = new(", ", "!");
@@ -35,7 +36,7 @@ public sealed record GreetingLayout
     /// <param name="greeting">The greeting to lay out.</param>
     /// <returns>The laid-out text, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public string Apply(Greeting greeting)
+    public string Format(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
         return $"{greeting.Salutation}{Separator}{greeting.Recipient}{Terminator}";

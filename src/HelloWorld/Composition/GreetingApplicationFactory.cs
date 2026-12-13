@@ -25,7 +25,7 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
     /// <param name="output">The destination for the greeting (e.g. one over the console).</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     public GreetingApplicationFactory(ILineSink output)
-        : this(output, new RecipientGreetingSource(Salutation.Hello, Recipient.World), new PlainGreetingFormatter())
+        : this(output, new RecipientGreetingSource(Salutation.Hello, Recipient.World), GreetingLayout.Classic)
     {
     }
 
