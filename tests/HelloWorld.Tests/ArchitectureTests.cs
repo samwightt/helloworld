@@ -12,7 +12,10 @@ public class ArchitectureTests
     private static IEnumerable<Type> TypesIn(string ns) =>
         App.GetTypes().Where(t => t.Namespace == ns && !t.IsNested && !t.Name.StartsWith('<'));
 
-    private static IEnumerable<Type> DomainTypes() => TypesIn(typeof(Greeting).Namespace!);
+    private static readonly Assembly DomainAssembly = typeof(Greeting).Assembly;
+
+    private static IEnumerable<Type> DomainTypes() =>
+        DomainAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && t.Namespace == typeof(Greeting).Namespace);
 
     private static IEnumerable<Type> TypesReferencedBy(Type type)
     {
@@ -36,7 +39,7 @@ public class ArchitectureTests
         var domainNamespace = typeof(Greeting).Namespace!;
         var offenders = DomainTypes()
             .SelectMany(type => TypesReferencedBy(type).Select(dep => (type, dep)))
-            .Where(pair => pair.dep.Assembly == App && pair.dep.Namespace != domainNamespace)
+            .Where(pair => (pair.dep.Assembly == App || pair.dep.Assembly == DomainAssembly) && pair.dep.Namespace != domainNamespace)
             .Select(pair => $"{pair.type.Name} -> {pair.dep.FullName}")
             .Distinct()
             .ToArray();
@@ -61,4 +64,8 @@ public class ArchitectureTests
     [Fact]
     public void DomainPackage_HasTypes() =>
         Assert.NotEmpty(DomainTypes());
+
+    [Fact]
+    public void DomainAssembly_DoesNotReferenceTheApplicationAssembly() =>
+        Assert.DoesNotContain(DomainAssembly.GetReferencedAssemblies(), a => a.Name == App.GetName().Name);
 }

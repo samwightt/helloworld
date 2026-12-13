@@ -100,6 +100,12 @@
         }
       },
       "helloworld": {
+        "type": "Project",
+        "dependencies": {
+          "HelloWorld.Domain": "[1.0.0, )"
+        }
+      },
+      "helloworld.domain": {
         "type": "Project"
       }
     }
