@@ -17,7 +17,6 @@ internal static class LineSinkStack
     public static SynchronizedLineSink For(TextWriter writer)
     {
         var written = TextWriterLineSink.Over(writer);
-        var flushed = written.Flushing();
-        return SynchronizedLineSink.Over(flushed);
+        return written.Flushing().Synchronized();
     }
 }
