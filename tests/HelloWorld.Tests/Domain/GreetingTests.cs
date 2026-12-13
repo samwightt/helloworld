@@ -91,4 +91,18 @@ public class GreetingTests
         Assert.Throws<ArgumentNullException>(() => Greeting.Of(null!, Recipient.World));
         Assert.Throws<ArgumentNullException>(() => Greeting.Of(Salutation.Hello, null!));
     }
+
+    [Fact]
+    public void ToSource_SuppliesThisGreetingEveryTime()
+    {
+        var greeting = Greeting.Of(new Salutation("Hi"), new Recipient("Sam"));
+        var source = greeting.ToSource();
+
+        Assert.Same(greeting, source.Next());
+        Assert.Same(greeting, source.Next());
+    }
+
+    [Fact]
+    public void ToSource_IsADistinctObjectFromTheGreeting() =>
+        Assert.NotSame(Greeting.HelloWorld, Greeting.HelloWorld.ToSource());
 }

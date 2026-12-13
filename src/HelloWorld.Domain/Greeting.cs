@@ -46,6 +46,13 @@ public sealed record Greeting : IGreetingSource
     public Greeting Next() => this;
 
     /// <summary>
+    /// Wraps this greeting in a source that always supplies it, making the "source" role explicit
+    /// instead of relying on a greeting happening to be its own source.
+    /// </summary>
+    /// <returns>A source whose every <see cref="IGreetingSource.Next"/> is this greeting.</returns>
+    public IGreetingSource ToSource() => FixedGreetingSource.Of(this);
+
+    /// <summary>
     /// Joins the greeting's parts into one line of text: the salutation, the separator, the
     /// recipient, then the terminator. The greeting owns knowing which parts it has and in what
     /// order they read; callers only choose the punctuation.

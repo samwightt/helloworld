@@ -58,7 +58,7 @@ internal abstract class ApplicationProfile : NamedChoice
     {
         /// <summary>The choices the preset makes, in order.</summary>
         private static readonly StepSequence Steps = StepSequence.Empty
-            .Then(new DeliveringStep(FixedGreetingSource.Of(Greeting.HelloWorld)))
+            .Then(new DeliveringStep(Greeting.HelloWorld.ToSource()))
             .Then(new LayoutStep(GreetingLayout.Classic))
             .Then(new FailureHandlingStep(FailureHandling.Report));
 
