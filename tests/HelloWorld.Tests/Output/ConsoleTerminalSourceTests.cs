@@ -106,4 +106,28 @@ public class ConsoleTerminalSourceTests
     [Fact]
     public void From_RejectsANullSource() =>
         Assert.Throws<ArgumentNullException>(() => Terminal.From(null!));
+
+    [Fact]
+    public void Streams_CapturesTheConsoleAsItIsNow()
+    {
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        var output = new StringWriter();
+        var error = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            Console.SetError(error);
+
+            var streams = ConsoleTerminalSource.Instance.Streams();
+
+            Assert.Same(Console.Out, streams.Output);
+            Assert.Same(Console.Error, streams.Error);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
 }

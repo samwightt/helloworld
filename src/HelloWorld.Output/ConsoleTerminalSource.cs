@@ -13,5 +13,12 @@ internal sealed class ConsoleTerminalSource : ITerminalSource
 
     /// <summary>Opens a terminal over the console streams as they are at this moment.</summary>
     /// <returns>A terminal over <see cref="Console.Out"/> and <see cref="Console.Error"/>, with serialised sinks.</returns>
-    public Terminal Open() => StreamPair.Standard().ToTerminal();
+    public Terminal Open() => Streams().ToTerminal();
+
+    /// <summary>
+    /// Captures the console's streams as they are at this moment, as a step apart from turning them
+    /// into a terminal, so "which streams" can be asked and checked without opening anything.
+    /// </summary>
+    /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>
+    public StreamPair Streams() => StreamPair.Standard();
 }
