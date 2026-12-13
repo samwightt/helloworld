@@ -35,8 +35,8 @@ public sealed record Punctuation
     /// renderer is made from it (a seam for rendering variations to be introduced later without
     /// changing callers).
     /// </summary>
-    /// <returns>A <see cref="GreetingRenderer"/> that frames greetings with this punctuation.</returns>
-    internal GreetingRenderer ToRenderer() => GreetingRenderer.Using(this);
+    /// <returns>A checked <see cref="IGreetingRenderer"/> that frames greetings with this punctuation.</returns>
+    internal IGreetingRenderer ToRenderer() => CheckedGreetingRenderer.Over(GreetingRenderer.Using(this));
 
     /// <summary>Text placed between the salutation and the recipient.</summary>
     public string Separator => _framing.Separator.Text;

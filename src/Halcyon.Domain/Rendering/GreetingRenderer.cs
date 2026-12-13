@@ -7,7 +7,7 @@ namespace Halcyon.Domain.Rendering;
 /// how a greeting becomes a line, so a greeting stays plain data and punctuation stays plain
 /// framing.
 /// </summary>
-internal sealed class GreetingRenderer
+internal sealed class GreetingRenderer : IGreetingRenderer
 {
     /// <summary>The separator and terminator applied to every greeting rendered.</summary>
     private readonly Punctuation _punctuation;
@@ -32,5 +32,5 @@ internal sealed class GreetingRenderer
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
     public GreetingText Render(Greeting greeting)
-        => _punctuation.Render(greeting);
+        => _punctuation.LineFor(greeting).ToGreetingText();
 }
