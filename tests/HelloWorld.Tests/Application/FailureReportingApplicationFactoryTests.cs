@@ -1,0 +1,47 @@
+using HelloWorld.Application;
+
+namespace HelloWorld.Tests.Application;
+
+public class FailureReportingApplicationFactoryTests
+{
+    private sealed class ThrowingFactory : IApplicationFactory
+    {
+        public IApplication Create() => new ThrowingApp();
+
+        private sealed class ThrowingApp : IApplication
+        {
+            public ExitCode Run() => throw new InvalidOperationException("nope");
+        }
+    }
+
+    [Fact]
+    public void Create_WrapsTheInnerAppSoFailuresAreReported()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+
+        var code = new FailureReportingApplicationFactory(new ThrowingFactory(), error).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: nope\n", error.ToString());
+    }
+
+    [Fact]
+    public void Create_KeepsTheNormalBehaviourOfTheInnerFactory()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var factory = new FailureReportingApplicationFactory(new TextApplicationFactory(output), new StringWriter());
+
+        var code = factory.Create().Run();
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullInner() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(null!, new StringWriter()));
+
+    [Fact]
+    public void Constructor_RejectsNullError() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(new ThrowingFactory(), null!));
+}

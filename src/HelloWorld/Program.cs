@@ -1,6 +1,9 @@
 using HelloWorld.Application;
 
-// Entry point: delegates all wiring to the factory and runs the result and exits with its code.
-IApplicationFactory factory = new TextApplicationFactory(Console.Out);
+// Entry point: delegates all wiring to the factory, runs the result and exits with its code.
+// Failures are reported on stderr instead of crashing with a stack trace.
+IApplicationFactory factory = new FailureReportingApplicationFactory(
+    new TextApplicationFactory(Console.Out),
+    Console.Error);
 
 return factory.Create().Run().Value;

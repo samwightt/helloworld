@@ -1,0 +1,29 @@
+namespace HelloWorld.Application;
+
+/// <summary>
+/// Decorates an <see cref="IApplicationFactory"/> so every application it creates
+/// is wrapped in a <see cref="FailureReportingApplication"/>.
+/// </summary>
+public sealed class FailureReportingApplicationFactory : IApplicationFactory
+{
+    /// <summary>The factory whose applications get wrapped.</summary>
+    private readonly IApplicationFactory _inner;
+
+    /// <summary>Where failure messages are written.</summary>
+    private readonly TextWriter _error;
+
+    /// <summary>Creates a decorator around the given factory.</summary>
+    /// <param name="inner">The factory to wrap.</param>
+    /// <param name="error">Where created applications report failures.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public FailureReportingApplicationFactory(IApplicationFactory inner, TextWriter error)
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+        ArgumentNullException.ThrowIfNull(error);
+        _inner = inner;
+        _error = error;
+    }
+
+    /// <inheritdoc />
+    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _error);
+}
