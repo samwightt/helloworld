@@ -21,9 +21,8 @@ internal sealed class FormattedLineChannel<T>
     public FormattedLineChannel(ILineSink output, ITextFormatter<T> formatter)
     {
         ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(formatter);
         _output = output;
-        _formatter = CheckedTextFormatter<T>.Over(formatter);
+        _formatter = FormatterStack.Safe(formatter);
     }
 
     /// <summary>Creates a channel through a named factory, so callers say what they are building rather than calling the constructor.</summary>
