@@ -1,5 +1,4 @@
 using Halcyon.Domain;
-using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Application.Delivery;
 
@@ -11,12 +10,6 @@ namespace Halcyon.Application.Delivery;
 /// </summary>
 internal sealed class ReceiptVerifier
 {
-    /// <summary>The breach of a delivery that issued no receipt.</summary>
-    private static readonly Breach NoReceipt = Breach.Of("The deliverer issued no receipt.");
-
-    /// <summary>The breach of a receipt that is for a different greeting.</summary>
-    private static readonly Breach WrongReceipt = Breach.Of("The deliverer issued a receipt for a different greeting than it delivered.");
-
     /// <summary>What an acceptable receipt must satisfy.</summary>
     private readonly ReceiptExpectation _expected;
 
@@ -36,7 +29,7 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">There is no receipt, or it is for a different greeting.</exception>
     public DeliveryReceipt Verify(DeliveryReceipt? receipt)
     {
-        return VerifyIssued(NoReceipt.Unless(receipt));
+        return ReceiptVerdict.On(receipt, _expected).Enforce(receipt);
     }
 
     /// <summary>
@@ -50,7 +43,6 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        WrongReceipt.UnlessHolds(_expected.IsMetBy(Argument.NotNull(issued)));
-        return issued;
+        return ReceiptVerdict.On(Argument.NotNull(issued), _expected).Enforce(issued);
     }
 }
