@@ -21,14 +21,15 @@ public class HelloWorldAppTests
     }
 
     [Fact]
-    public void Run_GreetsTheWorldAndWritesTheGreeting()
+    public void Run_GreetsTheGivenRecipientAndWritesTheGreeting()
     {
         var greeter = new FakeGreeter();
         var writer = new RecordingWriter();
+        var sam = new Recipient("Sam");
 
-        new HelloWorldApp(greeter, writer).Run();
+        new HelloWorldApp(greeter, writer, sam).Run();
 
-        Assert.Equal(Recipient.World, greeter.LastRecipient);
+        Assert.Equal(sam, greeter.LastRecipient);
         Assert.Equal([new Greeting("fake greeting")], writer.Greetings);
     }
 
@@ -37,16 +38,33 @@ public class HelloWorldAppTests
     {
         var writer = new RecordingWriter();
 
-        new HelloWorldApp(new Greeter(), writer).Run();
+        new HelloWorldApp(new Greeter(), writer, Recipient.World).Run();
 
         Assert.Equal([new Greeting("Hello, World!")], writer.Greetings);
     }
 
     [Fact]
+    public void Run_WithCustomRecipient_PrintsThatGreeting()
+    {
+        var writer = new RecordingWriter();
+
+        new HelloWorldApp(new Greeter(), writer, new Recipient("Ada")).Run();
+
+        Assert.Equal([new Greeting("Hello, Ada!")], writer.Greetings);
+    }
+
+    [Fact]
     public void Constructor_RejectsNullGreeter() =>
-        Assert.Throws<ArgumentNullException>(() => new HelloWorldApp(null!, new RecordingWriter()));
+        Assert.Throws<ArgumentNullException>(() =>
+            new HelloWorldApp(null!, new RecordingWriter(), Recipient.World));
 
     [Fact]
     public void Constructor_RejectsNullWriter() =>
-        Assert.Throws<ArgumentNullException>(() => new HelloWorldApp(new FakeGreeter(), null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            new HelloWorldApp(new FakeGreeter(), null!, Recipient.World));
+
+    [Fact]
+    public void Constructor_RejectsNullRecipient() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            new HelloWorldApp(new FakeGreeter(), new RecordingWriter(), null!));
 }

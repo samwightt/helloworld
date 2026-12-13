@@ -1,18 +1,21 @@
 namespace HelloWorld;
 
-/// <summary>Greets the world using whichever greeter and writer it is given.</summary>
+/// <summary>Greets a recipient using whichever greeter and writer it is given.</summary>
 public sealed class HelloWorldApp
 {
     private readonly IGreeter _greeter;
     private readonly IGreetingWriter _writer;
+    private readonly Recipient _recipient;
 
-    public HelloWorldApp(IGreeter greeter, IGreetingWriter writer)
+    public HelloWorldApp(IGreeter greeter, IGreetingWriter writer, Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(greeter);
         ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(recipient);
         _greeter = greeter;
         _writer = writer;
+        _recipient = recipient;
     }
 
-    public void Run() => _writer.Write(_greeter.Greet(Recipient.World));
+    public void Run() => _writer.Write(_greeter.Greet(_recipient));
 }
