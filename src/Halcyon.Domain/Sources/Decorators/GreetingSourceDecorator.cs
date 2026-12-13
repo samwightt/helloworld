@@ -1,6 +1,10 @@
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Domain.Sources;
+namespace Halcyon.Domain.Sources.Decorators;
+
+using Halcyon.Domain.Sources;
 
 /// <summary>
 /// Base for sources that wrap another <see cref="IGreetingSource"/> and add behaviour around it

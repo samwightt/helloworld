@@ -1,4 +1,8 @@
-namespace Halcyon.Domain.Sources;
+namespace Halcyon.Domain.Sources.Stacking;
+
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
+using Halcyon.Domain.Sources;
 
 /// <summary>
 /// One layer of the standard greeting source stack (a Strategy for how to wrap a greeting source): adds a

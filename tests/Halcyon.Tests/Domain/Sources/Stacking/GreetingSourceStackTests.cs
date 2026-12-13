@@ -1,7 +1,9 @@
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 
-namespace Halcyon.Tests.Domain.Sources;
+namespace Halcyon.Tests.Domain.Sources.Stacking;
 
 public class GreetingSourceStackTests
 {
@@ -19,6 +21,33 @@ public class GreetingSourceStackTests
             Calls++;
             return Greeting.HelloWorld;
         }
+    }
+
+    private sealed class SelfAskingSource : IGreetingSource
+    {
+        public IGreetingSource? Safe { get; set; }
+
+        public Greeting Next() => Safe!.Next();
+    }
+
+    [Fact]
+    public void Safe_WhenTheSourceAsksItselfAgain_ReportsTheLoop()
+    {
+        var source = new SelfAskingSource();
+        var safe = GreetingSourceStack.Safe(source);
+        source.Safe = safe;
+
+        var ex = Assert.Throws<InvalidOperationException>(() => safe.Next());
+
+        Assert.Contains("already producing one", ex.Message);
+    }
+
+    [Fact]
+    public void Safe_WhenAlreadySafe_ReturnsTheSameSourceInsteadOfLayeringAgain()
+    {
+        var once = GreetingSourceStack.Safe(Greeting.HelloWorld.ToSource());
+
+        Assert.Same(once, GreetingSourceStack.Safe(once));
     }
 
     [Fact]

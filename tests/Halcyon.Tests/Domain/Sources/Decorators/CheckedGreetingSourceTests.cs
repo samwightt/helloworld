@@ -1,7 +1,9 @@
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 
-namespace Halcyon.Tests.Domain.Sources;
+namespace Halcyon.Tests.Domain.Sources.Decorators;
 
 public class CheckedGreetingSourceTests
 {

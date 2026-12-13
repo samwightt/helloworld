@@ -1,6 +1,10 @@
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Domain.Sources;
+namespace Halcyon.Domain.Sources.Decorators;
+
+using Halcyon.Domain.Sources;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingSource"/> so a source that breaks its contract by returning

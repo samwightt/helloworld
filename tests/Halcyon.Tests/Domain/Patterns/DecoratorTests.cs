@@ -1,3 +1,5 @@
+using Halcyon.Domain.Sources.Decorators;
+using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers.Decorators;
