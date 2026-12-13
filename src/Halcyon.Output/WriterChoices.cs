@@ -73,10 +73,13 @@ internal sealed class WriterChoices
     /// <summary>Makes the text greeting writer the choices describe, the innermost layer of the writer stack.</summary>
     /// <returns>A writer that lays greetings out with the chosen layout and writes them to the chosen sink.</returns>
     /// <exception cref="InvalidOperationException">The sink (checked first) or the layout has not been chosen.</exception>
-    public TextGreetingWriter ToTextWriter()
-    {
-        var output = ChosenOutput();
-        var formatter = ChosenLayout();
-        return TextGreetingWriter.To(output, formatter);
-    }
+    public TextGreetingWriter ToTextWriter() => ToComplete().ToTextWriter();
+
+    /// <summary>
+    /// Checks both parts were chosen and returns them as <see cref="CompleteWriterChoices"/>, whose
+    /// type says both are present.
+    /// </summary>
+    /// <returns>Complete choices holding the chosen output and layout.</returns>
+    /// <exception cref="InvalidOperationException">The output or the layout has not been chosen.</exception>
+    public CompleteWriterChoices ToComplete() => CompleteWriterChoices.Of(ChosenOutput(), ChosenLayout());
 }
