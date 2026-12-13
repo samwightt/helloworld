@@ -60,10 +60,10 @@ internal abstract class ApplicationProfile : NamedChoice
     private sealed class ProductionProfile : ApplicationProfile
     {
         /// <summary>The choices the preset makes, in order.</summary>
-        private static readonly StepSequence Steps = StepSequence.Empty
+        private static readonly StepSequence Steps = ProfileRequirements.Standard.Verify(StepSequence.Empty
             .Then(new DeliveringStep(Greeting.HelloWorld.ToSource()))
             .Then(new LayoutStep(GreetingLayout.Classic))
-            .Then(new FailureHandlingStep(FailureHandling.Report));
+            .Then(new FailureHandlingStep(FailureHandling.Report)));
 
         /// <summary>Creates the profile.</summary>
         public ProductionProfile() : base(nameof(Production))
