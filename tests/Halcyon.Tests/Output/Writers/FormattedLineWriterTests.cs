@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Writers;

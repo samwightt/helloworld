@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 
 namespace Halcyon.Application.Failures;

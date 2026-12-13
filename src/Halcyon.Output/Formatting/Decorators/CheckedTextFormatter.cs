@@ -1,6 +1,8 @@
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ITextFormatter{T}"/> so a formatter that breaks its contract by

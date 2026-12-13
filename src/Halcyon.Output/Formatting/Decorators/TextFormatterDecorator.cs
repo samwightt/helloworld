@@ -1,6 +1,8 @@
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Decorators;
 
 /// <summary>
 /// Base for formatters that wrap another <see cref="ITextFormatter{T}"/> and add behaviour around

@@ -1,4 +1,6 @@
-namespace Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Decorators;
+namespace Halcyon.Output.Formatting.Decorators;
 
 /// <summary>Renders values of one type as display text.</summary>
 /// <typeparam name="T">The type of value rendered.</typeparam>

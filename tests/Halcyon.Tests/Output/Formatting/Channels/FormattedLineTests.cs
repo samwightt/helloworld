@@ -1,7 +1,9 @@
+using Halcyon.Output.Formatting.Channels;
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 
-namespace Halcyon.Tests.Output.Formatting;
+namespace Halcyon.Tests.Output.Formatting.Channels;
 
 public class FormattedLineTests
 {

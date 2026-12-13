@@ -1,6 +1,8 @@
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Channels;
 using Halcyon.Output.Sinks;
 
-namespace Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Channels;
 
 /// <summary>
 /// One line of text a formatter has produced and that is ready to be written (a value object).

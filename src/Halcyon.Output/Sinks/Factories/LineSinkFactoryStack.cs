@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Decorators;
 namespace Halcyon.Output.Sinks.Factories;
 
 /// <summary>

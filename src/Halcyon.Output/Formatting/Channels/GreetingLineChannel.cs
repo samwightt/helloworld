@@ -1,7 +1,9 @@
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Channels;
 using Halcyon.Domain;
 using Halcyon.Output.Sinks;
 
-namespace Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Channels;
 
 /// <summary>
 /// The "format a greeting, then write it as one line" pipeline, specialised for greetings

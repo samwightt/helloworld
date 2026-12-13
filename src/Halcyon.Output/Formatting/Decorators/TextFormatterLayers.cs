@@ -1,0 +1,29 @@
+using Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Decorators;
+
+/// <summary>
+/// The standard layers of the formatter stack, one named instance per concern, so the stack is
+/// assembled from vocabulary ("checked") rather than from a call to each decorator's factory.
+/// </summary>
+internal static class TextFormatterLayers
+{
+    /// <summary>The layer that fails a formatter which returns no text, at the formatter rather than at first use.</summary>
+    public static ITextFormatterLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that refuses missing values before the formatter sees them.</summary>
+    public static ITextFormatterLayer Guarded { get; } = new GuardedLayer();
+
+    /// <summary>The layer that refuses missing values.</summary>
+    private sealed class GuardedLayer : ITextFormatterLayer
+    {
+        /// <inheritdoc />
+        public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => GuardedTextFormatter<T>.Over(inner);
+    }
+
+    /// <summary>The layer that checks the text a formatter returns.</summary>
+    private sealed class CheckedLayer : ITextFormatterLayer
+    {
+        /// <inheritdoc />
+        public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => CheckedTextFormatter<T>.Over(inner);
+    }
+}

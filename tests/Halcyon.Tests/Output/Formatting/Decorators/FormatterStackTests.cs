@@ -1,6 +1,7 @@
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Tests.Output.Formatting;
+namespace Halcyon.Tests.Output.Formatting.Decorators;
 
 public class FormatterStackTests
 {
@@ -22,6 +23,6 @@ public class FormatterStackTests
         Assert.Throws<ArgumentNullException>(() => FormatterStack.Safe<string>(null!));
 
     [Fact]
-    public void Safe_WrapsTheFormatterInATextCheck() =>
-        Assert.IsType<CheckedTextFormatter<string>>(FormatterStack.Safe<string>(new Formatter("x")));
+    public void Safe_EndsInTheGuardLayer() =>
+        Assert.IsType<GuardedTextFormatter<string>>(FormatterStack.Safe<string>(new Formatter("x")));
 }

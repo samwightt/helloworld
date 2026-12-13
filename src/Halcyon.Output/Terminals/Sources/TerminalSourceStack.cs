@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Output.Terminals.Sources;

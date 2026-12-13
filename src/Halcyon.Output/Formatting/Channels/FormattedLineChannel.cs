@@ -1,6 +1,8 @@
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Sinks;
 
-namespace Halcyon.Output.Formatting;
+namespace Halcyon.Output.Formatting.Channels;
 
 /// <summary>
 /// The "format, then write one line" pipeline as an object of its own: a value goes in, a
@@ -45,7 +47,6 @@ internal sealed class FormattedLineChannel<T>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     public FormattedLine Format(T value)
     {
-        ArgumentNullException.ThrowIfNull(value);
         return FormattedLine.Of(_formatter.Format(value));
     }
 
