@@ -23,6 +23,19 @@ public sealed record ExitCode
     /// <summary>Whether this code means the application succeeded.</summary>
     public bool IsSuccess => Value == 0;
 
+    /// <summary>
+    /// Converts an exit code to the integer the process exits with, so the entry point
+    /// can return a <see cref="ExitCode"/> directly instead of reaching into <see cref="Value"/>.
+    /// </summary>
+    /// <param name="code">The exit code to convert.</param>
+    /// <returns>The process exit value of <paramref name="code"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/> is <see langword="null"/>.</exception>
+    public static implicit operator int(ExitCode code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        return code.Value;
+    }
+
     /// <summary>Returns the numeric exit code as text.</summary>
     public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

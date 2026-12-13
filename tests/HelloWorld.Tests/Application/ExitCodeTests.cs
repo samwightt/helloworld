@@ -27,4 +27,18 @@ public class ExitCodeTests
     [Fact]
     public void ToString_ReturnsTheNumber() =>
         Assert.Equal("42", new ExitCode(42).ToString());
+
+    [Fact]
+    public void ImplicitConversionToInt_YieldsTheProcessValue()
+    {
+        int success = ExitCode.Success;
+        int custom = new ExitCode(42);
+
+        Assert.Equal(0, success);
+        Assert.Equal(42, custom);
+    }
+
+    [Fact]
+    public void ImplicitConversionToInt_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => { int _ = (ExitCode)null!; });
 }
