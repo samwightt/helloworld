@@ -26,6 +26,6 @@ public sealed record FailureLayout : IFailureFormatter
     public string Format(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        return $"{Prefix}{failure.Message}";
+        return $"{Prefix}{FailureMessage.From(failure)}";
     }
 }
