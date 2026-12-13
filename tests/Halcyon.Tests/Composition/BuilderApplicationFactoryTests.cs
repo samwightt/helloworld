@@ -1,6 +1,8 @@
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Output.Terminals;
+using Halcyon.Composition.Decoration;
+using Halcyon.Composition.Profiles;
 
 namespace Halcyon.Tests.Composition;
 

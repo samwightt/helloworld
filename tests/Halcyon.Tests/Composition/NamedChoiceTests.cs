@@ -1,4 +1,6 @@
 using Halcyon.Composition;
+using Halcyon.Composition.Decoration;
+using Halcyon.Composition.Profiles;
 
 namespace Halcyon.Tests.Composition;
 

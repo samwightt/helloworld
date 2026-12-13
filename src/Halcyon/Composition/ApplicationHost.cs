@@ -1,5 +1,7 @@
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Decoration;
+using Halcyon.Composition.Observation;
 
 namespace Halcyon.Composition;
 
@@ -30,7 +32,7 @@ internal sealed class ApplicationHost
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ApplicationHost(IApplicationFactory factory, IApplicationObserver observer)
     {
-        _factory = Require.NotNull(factory);
+        _factory = ApplicationFactoryStack.Safe(factory);
         _observer = Require.NotNull(observer);
     }
 

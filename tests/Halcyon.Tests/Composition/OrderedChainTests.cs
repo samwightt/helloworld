@@ -1,5 +1,7 @@
 using Halcyon.Composition;
 using Halcyon.Domain.Patterns;
+using Halcyon.Composition.Decoration;
+using Halcyon.Composition.Profiles;
 
 namespace Halcyon.Tests.Composition;
 

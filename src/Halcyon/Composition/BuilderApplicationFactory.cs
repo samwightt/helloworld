@@ -1,4 +1,5 @@
 using Halcyon.Application;
+using Halcyon.Composition.Profiles;
 
 namespace Halcyon.Composition;
 

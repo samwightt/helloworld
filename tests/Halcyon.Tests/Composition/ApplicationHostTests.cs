@@ -1,6 +1,7 @@
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Observation;
 
 namespace Halcyon.Tests.Composition;
 

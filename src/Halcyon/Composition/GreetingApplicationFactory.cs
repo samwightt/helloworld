@@ -4,6 +4,7 @@ using Halcyon.Domain.Sources;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
+using Halcyon.Composition.Profiles;
 
 namespace Halcyon.Composition;
 

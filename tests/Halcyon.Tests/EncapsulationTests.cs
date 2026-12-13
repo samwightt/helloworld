@@ -12,6 +12,7 @@ using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
+using Halcyon.Composition.Decoration;
 
 namespace Halcyon.Tests;
 

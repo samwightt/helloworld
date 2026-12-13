@@ -1,3 +1,4 @@
+
 namespace Halcyon.Composition;
 
 /// <summary>
