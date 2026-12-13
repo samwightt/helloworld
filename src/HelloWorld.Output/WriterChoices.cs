@@ -60,13 +60,23 @@ internal sealed class WriterChoices
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
     public WriterChoices LaidOutBy(IGreetingFormatter formatter) => new(_output, Chosen<IGreetingFormatter>.Of(formatter));
 
+    /// <summary>Reads the chosen sink, naming the missing choice if there is none, so each choice is read through the choices' own interface with its own breach.</summary>
+    /// <returns>The sink that was chosen.</returns>
+    /// <exception cref="InvalidOperationException">No sink has been chosen; the message says a writer needs an output.</exception>
+    public ILineSink ChosenOutput() => _output.ValueOr(NoOutput);
+
+    /// <summary>Reads the chosen layout, naming the missing choice if there is none, so each choice is read through the choices' own interface with its own breach.</summary>
+    /// <returns>The layout that was chosen.</returns>
+    /// <exception cref="InvalidOperationException">No layout has been chosen; the message says a writer needs a layout.</exception>
+    public IGreetingFormatter ChosenLayout() => _formatter.ValueOr(NoLayout);
+
     /// <summary>Makes the text greeting writer the choices describe, the innermost layer of the writer stack.</summary>
     /// <returns>A writer that lays greetings out with the chosen layout and writes them to the chosen sink.</returns>
     /// <exception cref="InvalidOperationException">The sink (checked first) or the layout has not been chosen.</exception>
     public TextGreetingWriter ToTextWriter()
     {
-        var output = _output.ValueOr(NoOutput);
-        var formatter = _formatter.ValueOr(NoLayout);
+        var output = ChosenOutput();
+        var formatter = ChosenLayout();
         return TextGreetingWriter.To(output, formatter);
     }
 }

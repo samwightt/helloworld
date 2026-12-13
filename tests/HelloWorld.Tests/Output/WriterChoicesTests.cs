@@ -84,4 +84,32 @@ public class WriterChoicesTests
         Assert.Throws<ArgumentNullException>(() => WriterChoices.Of(null!, GreetingLayout.Classic));
         Assert.Throws<ArgumentNullException>(() => WriterChoices.Of(new RecordingSink(), null!));
     }
+
+    [Fact]
+    public void ChosenOutput_IsTheSinkChosen()
+    {
+        var sink = new RecordingSink();
+
+        Assert.Same(sink, WriterChoices.None.WritingTo(sink).ChosenOutput());
+    }
+
+    [Fact]
+    public void ChosenLayout_IsTheLayoutChosen() =>
+        Assert.Same(GreetingLayout.Classic, WriterChoices.None.LaidOutBy(GreetingLayout.Classic).ChosenLayout());
+
+    [Fact]
+    public void ChosenOutput_WithoutASink_SaysAWriterNeedsAnOutput()
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.ChosenOutput());
+
+        Assert.Equal("A greeting writer needs an output.", thrown.Message);
+    }
+
+    [Fact]
+    public void ChosenLayout_WithoutALayout_SaysAWriterNeedsALayout()
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.ChosenLayout());
+
+        Assert.Equal("A greeting writer needs a layout.", thrown.Message);
+    }
 }
