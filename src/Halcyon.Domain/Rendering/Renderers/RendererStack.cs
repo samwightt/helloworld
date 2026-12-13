@@ -12,7 +12,7 @@ internal static class RendererStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingRendererLayer> Layers =
-        Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Guarded]);
+        Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.Guarded]);
 
     /// <summary>Wraps a renderer in the standard layers.</summary>
     /// <param name="renderer">The renderer to make safe.</param>

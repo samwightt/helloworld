@@ -3,6 +3,16 @@ namespace Halcyon.Domain.Rendering.Renderers;
 /// <summary>The standard layers of the renderer stack, one named instance per concern.</summary>
 internal static class GreetingRendererLayers
 {
+    /// <summary>The layer that renders each distinct greeting once.</summary>
+    public static IGreetingRendererLayer Memoized { get; } = new MemoizedLayer();
+
+    /// <summary>The layer that remembers rendered text.</summary>
+    private sealed class MemoizedLayer : IGreetingRendererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingRenderer Wrap(IGreetingRenderer inner) => MemoizedGreetingRenderer.Over(inner);
+    }
+
     /// <summary>The layer that fails a renderer which returns no text.</summary>
     public static IGreetingRendererLayer Checked { get; } = new CheckedLayer();
 
