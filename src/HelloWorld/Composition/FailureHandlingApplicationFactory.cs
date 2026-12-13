@@ -8,11 +8,8 @@ namespace HelloWorld.Composition;
 /// is wrapped in a <see cref="FailureHandlingApplication"/> that fails with a chosen
 /// <see cref="ExitCode"/> (by default <see cref="ExitCode.Failure"/>).
 /// </summary>
-internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
+internal sealed class FailureHandlingApplicationFactory : WrappingApplicationFactory
 {
-    /// <summary>The factory whose applications get wrapped.</summary>
-    private readonly IApplicationFactory _inner;
-
     /// <summary>Decides how failures of created applications are handled.</summary>
     private readonly IFailurePolicy _policy;
 
@@ -20,12 +17,9 @@ internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
     /// <param name="inner">The factory to wrap.</param>
     /// <param name="policy">Decides how failures are handled.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy)
+    public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        ArgumentNullException.ThrowIfNull(policy);
-        _inner = inner;
-        _policy = policy;
+        _policy = Require.NotNull(policy);
     }
 
     /// <summary>
@@ -43,5 +37,5 @@ internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
     }
 
     /// <inheritdoc />
-    public IApplication Create() => FailureHandlingApplication.Guard(_inner.Create(), _policy);
+    protected override IApplication Wrap(IApplication application) => FailureHandlingApplication.Guard(application, _policy);
 }
