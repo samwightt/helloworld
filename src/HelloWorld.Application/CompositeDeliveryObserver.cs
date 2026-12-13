@@ -38,6 +38,6 @@ internal sealed class CompositeDeliveryObserver : IDeliveryObserver
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
     public void Delivered(DeliveryReceipt receipt)
     {
-        _observers.Each(observer => observer.Delivered(receipt));
+        _observers.Each(receipt, static (observer, delivered) => observer.Delivered(delivered));
     }
 }

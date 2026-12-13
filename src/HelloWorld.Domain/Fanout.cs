@@ -44,9 +44,26 @@ internal sealed class Fanout<T>
     public void Each(Action<T> action)
     {
         ArgumentNullException.ThrowIfNull(action);
+        Each(action, static (member, run) => run(member));
+    }
+
+    /// <summary>
+    /// Runs an action on every member in order, handing each call a value to work with. Callers pass
+    /// what the action needs (a greeting, a receipt, an exit code) instead of capturing it, so a
+    /// composite broadcasts with one static, allocation-free delegate rather than a new closure
+    /// for every call.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to each call.</typeparam>
+    /// <param name="state">The value handed to <paramref name="action"/> with each member.</param>
+    /// <param name="action">The work to run on each member, given the member and <paramref name="state"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates; later members are not reached.</exception>
+    public void Each<TState>(TState state, Action<T, TState> action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
         foreach (var member in _members)
         {
-            action(member);
+            action(member, state);
         }
     }
 }

@@ -74,4 +74,45 @@ public class FanoutTests
         Assert.Equal(["a", "b"], seenExtended);
         Assert.Throws<ArgumentNullException>(() => original.Then(null!));
     }
+
+    [Fact]
+    public void Each_WithState_HandsTheStateToEveryMemberInOrder()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of("a", "b").Each(seen, static (member, into) => into.Add(member + "!"));
+
+        Assert.Equal(["a!", "b!"], seen);
+    }
+
+    [Fact]
+    public void Each_WithState_OnAnEmptyFanoutVisitsNothing()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of().Each(seen, static (member, into) => into.Add(member));
+
+        Assert.Empty(seen);
+    }
+
+    [Fact]
+    public void Each_WithState_StopsAtTheFirstFailure()
+    {
+        var seen = new List<string>();
+
+        Assert.Throws<InvalidOperationException>(() => Fanout<string>.Of("a", "b", "c").Each(seen, static (member, into) =>
+        {
+            into.Add(member);
+            if (member == "b")
+            {
+                throw new InvalidOperationException();
+            }
+        }));
+
+        Assert.Equal(["a", "b"], seen);
+    }
+
+    [Fact]
+    public void Each_WithState_RejectsANullAction() =>
+        Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of("a").Each(1, null!));
 }

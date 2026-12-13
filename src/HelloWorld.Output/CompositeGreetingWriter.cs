@@ -36,6 +36,6 @@ internal sealed class CompositeGreetingWriter : IGreetingWriter
     public void Write(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        _writers.Each(writer => writer.Write(greeting));
+        _writers.Each(greeting, static (writer, written) => writer.Write(written));
     }
 }

@@ -48,5 +48,5 @@ internal sealed class CompositeApplicationObserver : IApplicationObserver
     /// <summary>Tells every observer, in order, how the application finished.</summary>
     /// <param name="outcome">The exit code the application returned.</param>
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
-    public void Finished(ExitCode outcome) => _observers.Each(observer => observer.Finished(outcome));
+    public void Finished(ExitCode outcome) => _observers.Each(outcome, static (observer, code) => observer.Finished(code));
 }
