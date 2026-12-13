@@ -14,17 +14,25 @@ internal sealed class StreamPair
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public StreamPair(TextWriter output, TextWriter error)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(error);
-        Output = output;
-        Error = error;
+        _streams = new OutputErrorPair<TextWriter>(output, error);
     }
 
+    /// <summary>The two streams, held as the pairing that already validates them.</summary>
+    private readonly OutputErrorPair<TextWriter> _streams;
+
+    /// <summary>Converts both streams the same way, output first.</summary>
+    /// <typeparam name="TResult">What each stream becomes.</typeparam>
+    /// <param name="convert">Converts one stream.</param>
+    /// <returns>The converted pair.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="convert"/> is <see langword="null"/>.</exception>
+    public OutputErrorPair<TResult> Map<TResult>(Func<TextWriter, TResult> convert)
+        where TResult : class => _streams.Map(convert);
+
     /// <summary>The stream for normal output.</summary>
-    public TextWriter Output { get; }
+    public TextWriter Output => _streams.Output;
 
     /// <summary>The stream for error output.</summary>
-    public TextWriter Error { get; }
+    public TextWriter Error => _streams.Error;
 
     /// <summary>Captures the process's current standard output and standard error.</summary>
     /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>
@@ -51,5 +59,5 @@ internal sealed class StreamPair
     /// <param name="sinks">Creates the line sink over each stream.</param>
     /// <returns>A pair whose output sink writes to <see cref="Output"/> and error sink to <see cref="Error"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
-    public LineSinkPair ToSinks(ILineSinkFactory sinks) => LineSinkPair.Create(Output, Error, sinks);
+    public LineSinkPair ToSinks(ILineSinkFactory sinks) => LineSinkPair.Create(this, sinks);
 }

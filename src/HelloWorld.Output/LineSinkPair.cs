@@ -33,8 +33,19 @@ internal sealed record LineSinkPair
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static LineSinkPair Create(TextWriter standardOutput, TextWriter standardError, ILineSinkFactory sinks)
     {
-        var checkedSinks = CheckedLineSinkFactory.Over(sinks);
-        return new LineSinkPair(checkedSinks.Create(standardOutput), checkedSinks.Create(standardError));
+        return Create(new StreamPair(standardOutput, standardError), sinks);
+    }
+
+    /// <summary>Creates both sinks of a stream pair from a factory, output first, through one conversion.</summary>
+    /// <param name="streams">The streams behind the sinks.</param>
+    /// <param name="sinks">Creates the sink over each stream.</param>
+    /// <returns>A pair of the sinks <paramref name="sinks"/> creates.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static LineSinkPair Create(StreamPair streams, ILineSinkFactory sinks)
+    {
+        ArgumentNullException.ThrowIfNull(streams);
+        var made = streams.Map(CheckedLineSinkFactory.Over(sinks).Create);
+        return new LineSinkPair(made.Output, made.Error);
     }
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
