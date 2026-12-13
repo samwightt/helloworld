@@ -1,5 +1,6 @@
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
+using Halcyon.Output.Sinks.Factories;
 
 namespace Halcyon.Tests.Output.Sinks;
 

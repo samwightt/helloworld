@@ -1,4 +1,5 @@
 using Halcyon.Output.Sinks;
+using Halcyon.Output.Sinks.Factories;
 
 namespace Halcyon.Output.Terminals;
 

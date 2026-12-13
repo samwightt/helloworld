@@ -14,6 +14,7 @@ using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
 using Halcyon.Composition.Decoration;
+using Halcyon.Output.Writers.Assembly;
 
 namespace Halcyon.Tests;
 

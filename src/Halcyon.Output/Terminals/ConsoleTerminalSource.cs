@@ -12,7 +12,7 @@ internal sealed class ConsoleTerminalSource : ITerminalSource
     }
 
     /// <summary>Where the streams come from: the console, asked afresh every time.</summary>
-    private readonly IStreamSource _streams = ConsoleStreamSource.Instance;
+    private readonly IStreamSource _streams = StreamSourceStack.Safe(ConsoleStreamSource.Instance);
 
     /// <summary>Opens a terminal over the console streams as they are at this moment.</summary>
     /// <returns>A terminal over <see cref="Console.Out"/> and <see cref="Console.Error"/>, with serialised sinks.</returns>

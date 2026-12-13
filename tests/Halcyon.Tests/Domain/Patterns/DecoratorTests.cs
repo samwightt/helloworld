@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
+using Halcyon.Output.Writers.Decorators;
 
 namespace Halcyon.Tests.Domain.Patterns;
 
@@ -21,6 +22,6 @@ public class DecoratorTests
     public void DecoratorBases_AllRejectANullInner()
     {
         Assert.Throws<ArgumentNullException>(() => CheckedGreetingSource.Over(null!));
-        Assert.Throws<ArgumentNullException>(() => Halcyon.Output.Writers.SynchronizedGreetingWriter.Over(null!));
+        Assert.Throws<ArgumentNullException>(() => Halcyon.Output.Writers.Decorators.SynchronizedGreetingWriter.Over(null!));
     }
 }

@@ -1,3 +1,6 @@
+using Halcyon.Output.Writers.Assembly;
+using Halcyon.Output.Sinks.Decorators;
+
 namespace Halcyon.Output.Sinks;
 
 /// <summary>

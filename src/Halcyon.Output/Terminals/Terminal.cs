@@ -1,6 +1,8 @@
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Writers;
+using Halcyon.Output.Writers.Factories;
+using Halcyon.Output.Sinks.Factories;
 
 namespace Halcyon.Output.Terminals;
 
