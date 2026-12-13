@@ -87,4 +87,24 @@ public class ApplicationHostTests
         Assert.Equal(new ExitCode(3), app.Run());
         Assert.Equal(["starting", "finished 3"], observer.Events);
     }
+
+    [Fact]
+    public void Observing_ReplacesTheObserverAndKeepsTheFactoryWithoutChangingTheOriginal()
+    {
+        var factory = new CountingFactory(new ExitCode(5));
+        var original = new RecordingObserver();
+        var replacement = new RecordingObserver();
+        var host = new ApplicationHost(factory, original);
+
+        var changed = host.Observing(replacement);
+
+        Assert.Equal(new ExitCode(5), changed.Run());
+        Assert.Equal(["starting", "finished 5"], replacement.Events);
+        Assert.Empty(original.Events);
+        Assert.Equal(1, factory.Created);
+    }
+
+    [Fact]
+    public void Observing_RejectsNullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => new ApplicationHost(new CountingFactory(ExitCode.Success)).Observing(null!));
 }
