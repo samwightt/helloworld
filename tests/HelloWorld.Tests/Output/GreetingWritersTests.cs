@@ -16,8 +16,8 @@ public class GreetingWritersTests
     }
 
     [Fact]
-    public void For_ReturnsAComposite() =>
-        Assert.IsType<CompositeGreetingWriter>(GreetingWriters.For(TextWriterLineSink.Over(new StringWriter()), GreetingLayout.Classic));
+    public void For_ReturnsASynchronizedWriter() =>
+        Assert.IsType<SynchronizedGreetingWriter>(GreetingWriters.For(TextWriterLineSink.Over(new StringWriter()), GreetingLayout.Classic));
 
     [Fact]
     public void For_RejectsNullArguments()
@@ -28,5 +28,5 @@ public class GreetingWritersTests
 
     [Fact]
     public void Terminal_HandsOutTheSameKindOfWriter() =>
-        Assert.IsType<CompositeGreetingWriter>(Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(GreetingLayout.Classic));
+        Assert.IsType<SynchronizedGreetingWriter>(Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(GreetingLayout.Classic));
 }
