@@ -39,7 +39,7 @@ internal sealed class ApplicationBuilder
     /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>
     public IApplicationFactory Build()
     {
-        IApplicationFactory factory = new GreetingApplicationFactory(_settings.Source, _settings.Terminal.GreetingWriter());
+        IApplicationFactory factory = _settings.ToGreetingFactory();
         return _settings.ReportsFailures ? FailureHandlingApplicationFactory.ReportingTo(factory, _settings.Terminal) : factory;
     }
 

@@ -49,4 +49,11 @@ internal sealed record ApplicationSettings
     /// <summary>Copies the settings with failure reporting switched on.</summary>
     /// <returns>New settings that report failures; this instance is unchanged.</returns>
     public ApplicationSettings WithFailureReporting() => new(Terminal, Source, reportsFailures: true);
+
+    /// <summary>
+    /// Creates the factory for the core greeting application these settings describe: the chosen
+    /// source, delivered by the chosen terminal's greeting writer, before any decoration.
+    /// </summary>
+    /// <returns>An undecorated greeting application factory.</returns>
+    public GreetingApplicationFactory ToGreetingFactory() => new(Source, Terminal.GreetingWriter());
 }

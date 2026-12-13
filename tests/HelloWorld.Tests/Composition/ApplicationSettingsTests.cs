@@ -53,6 +53,34 @@ public class ApplicationSettingsTests
     }
 
     [Fact]
+    public void ToGreetingFactory_CreatesAnApplicationGreetingOnTheTerminalOutput()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter();
+        var settings = ApplicationSettings.For(Terminal.Over(output, error))
+            .WithSource(Salutation.Hello.Greet(new Recipient("Sam")));
+
+        var code = settings.ToGreetingFactory().Create().Run();
+
+        Assert.Equal(HelloWorld.Application.ExitCode.Success, code);
+        Assert.Equal("Hello, Sam!\n", output.ToString());
+        Assert.Equal("", error.ToString());
+    }
+
+    [Fact]
+    public void ToGreetingFactory_DoesNotDecorateFailures()
+    {
+        var settings = ApplicationSettings.For(AnyTerminal()).WithSource(new ThrowingSource()).WithFailureReporting();
+
+        Assert.Throws<InvalidOperationException>(() => settings.ToGreetingFactory().Create().Run());
+    }
+
+    private sealed class ThrowingSource : IGreetingSource
+    {
+        public Greeting Next() => throw new InvalidOperationException("boom");
+    }
+
+    [Fact]
     public void For_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(null!));
 
