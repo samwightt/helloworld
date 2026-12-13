@@ -1,3 +1,5 @@
+using HelloWorld.Output;
+
 namespace HelloWorld.Composition;
 
 /// <summary>
@@ -36,6 +38,15 @@ internal sealed class ApplicationProfile
         ArgumentNullException.ThrowIfNull(builder);
         return _configure(builder);
     }
+
+    /// <summary>
+    /// Starts a builder for a terminal already configured with this profile, so callers that just
+    /// want "the application under this profile" need not spell out the starting builder.
+    /// </summary>
+    /// <param name="terminal">Where the application's output and failure reports go.</param>
+    /// <returns>A builder over <paramref name="terminal"/> with this profile's choices applied.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder BuilderOn(Terminal terminal) => Configure(ApplicationBuilder.On(terminal));
 
     /// <summary>Returns the profile's name.</summary>
     public override string ToString() => _name;

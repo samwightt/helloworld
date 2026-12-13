@@ -52,4 +52,23 @@ public class ApplicationProfileTests
     [Fact]
     public void ToString_NamesTheProfile() =>
         Assert.Equal("Production", ApplicationProfile.Production.ToString());
+
+    [Fact]
+    public void BuilderOn_StartsAConfiguredBuilderOverTheTerminal()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        var builder = ApplicationProfile.Production.BuilderOn(Terminal.Over(output, error));
+
+        Assert.Equal(ExitCode.Success, builder.Create().Run());
+        Assert.Equal("Hello, World!\n", output.ToString());
+        Assert.Equal("", error.ToString());
+        Assert.Equal(ExitCode.Failure, builder.Delivering(new ThrowingSource()).Create().Run());
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void BuilderOn_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationProfile.Production.BuilderOn(null!));
 }

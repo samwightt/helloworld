@@ -20,7 +20,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(terminal);
-        _builder = ApplicationProfile.Production.Configure(ApplicationBuilder.On(terminal));
+        _builder = ApplicationProfile.Production.BuilderOn(terminal);
     }
 
     /// <summary>
