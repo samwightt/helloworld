@@ -38,4 +38,21 @@ public class ChosenTests
     [Fact]
     public void Lacking_RejectsANullPart() =>
         Assert.Throws<ArgumentNullException>(() => Chosen<Recipient>.Nothing.Lacking(null!));
+
+    [Fact]
+    public void ValueOr_ReturnsTheChosenValue() =>
+        Assert.Same(Recipient.World, Chosen<Recipient>.Of(Recipient.World).ValueOr(Breach.Of("unused")));
+
+    [Fact]
+    public void ValueOr_ReportsTheCallersBreachWhenNothingWasChosen()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => Chosen<Recipient>.Nothing.ValueOr(Breach.Of("A greeting needs a recipient.")));
+
+        Assert.Equal("A greeting needs a recipient.", failure.Message);
+    }
+
+    [Fact]
+    public void ValueOr_RejectsANullBreach() =>
+        Assert.Throws<ArgumentNullException>(() => Chosen<Recipient>.Nothing.ValueOr(null!));
 }
