@@ -81,4 +81,29 @@ public class ConsoleTerminalSourceTests
             Console.SetOut(originalOut);
         }
     }
+
+    private sealed class FixedSource(Terminal? terminal) : ITerminalSource
+    {
+        public Terminal Open() => terminal!;
+    }
+
+    [Fact]
+    public void From_ReturnsTheTerminalTheSourceOpens()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+
+        Assert.Same(terminal, Terminal.From(new FixedSource(terminal)));
+    }
+
+    [Fact]
+    public void From_FailsClearlyWhenTheSourceOpensNothing()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Terminal.From(new FixedSource(null)));
+
+        Assert.Contains("no terminal", failure.Message);
+    }
+
+    [Fact]
+    public void From_RejectsANullSource() =>
+        Assert.Throws<ArgumentNullException>(() => Terminal.From(null!));
 }

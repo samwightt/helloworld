@@ -39,9 +39,20 @@ internal sealed class Terminal
         return LineSinkPair.Create(standardOutput, standardError, sinks).ToTerminal();
     }
 
+    /// <summary>Opens the terminal a source provides, validating the source and the terminal it opens.</summary>
+    /// <param name="source">Where the terminal comes from.</param>
+    /// <returns>The terminal <paramref name="source"/> opens.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The source opened no terminal.</exception>
+    public static Terminal From(ITerminalSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return source.Open() ?? throw new InvalidOperationException("The terminal source opened no terminal.");
+    }
+
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
     /// <returns>A terminal writing to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
-    public static Terminal Standard() => ConsoleTerminalSource.Instance.Open();
+    public static Terminal Standard() => From(ConsoleTerminalSource.Instance);
 
     /// <summary>
     /// Creates the writer that delivers greetings to this terminal's normal output, so
