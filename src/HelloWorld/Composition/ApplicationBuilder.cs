@@ -47,4 +47,11 @@ internal sealed class ApplicationBuilder
     /// </summary>
     /// <returns>A new application built from the chosen settings.</returns>
     public IApplication Create() => Build().Create();
+
+    /// <summary>
+    /// Presents this configured builder as an <see cref="IApplicationFactory"/>, so it can be handed
+    /// to code that only knows the factory seam. Each application is still created on demand.
+    /// </summary>
+    /// <returns>A factory that creates applications from this builder's current choices.</returns>
+    public IApplicationFactory AsFactory() => new BuilderApplicationFactory(this);
 }

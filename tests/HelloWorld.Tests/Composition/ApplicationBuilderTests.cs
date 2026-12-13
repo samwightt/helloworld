@@ -110,6 +110,25 @@ public class ApplicationBuilderTests
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(NewTerminal().Terminal).HandlingFailures(null!));
 
     [Fact]
+    public void AsFactory_CreatesApplicationsFromTheBuildersChoices()
+    {
+        var (terminal, _, e) = NewTerminal();
+        var factory = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource())
+            .HandlingFailures(FailureHandling.Report).AsFactory();
+
+        Assert.Equal(ExitCode.Failure, factory.Create().Run());
+        Assert.Equal("error: boom\n", e.ToString());
+    }
+
+    [Fact]
+    public void AsFactory_CreatesAFreshApplicationEachTime()
+    {
+        var factory = ApplicationBuilder.On(NewTerminal().Terminal).AsFactory();
+
+        Assert.NotSame(factory.Create(), factory.Create());
+    }
+
+    [Fact]
     public void On_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(null!));
 
