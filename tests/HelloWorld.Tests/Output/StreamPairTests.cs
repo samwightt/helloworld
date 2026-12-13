@@ -92,4 +92,22 @@ public class StreamPairTests
     [Fact]
     public void ToTerminal_WithANullFactoryIsRejected() =>
         Assert.Throws<ArgumentNullException>(() => new StreamPair(new StringWriter(), new StringWriter()).ToTerminal(null!));
+
+    [Fact]
+    public void ToSinks_WrapsEachStreamInItsOwnSink()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        var sinks = new StreamPair(output, error).ToSinks(SynchronizedLineSinkFactory.Instance);
+        sinks.Output.WriteLine("o");
+        sinks.Error.WriteLine("e");
+
+        Assert.Equal("o\n", output.ToString());
+        Assert.Equal("e\n", error.ToString());
+    }
+
+    [Fact]
+    public void ToSinks_RejectsANullFactory() =>
+        Assert.Throws<ArgumentNullException>(() => new StreamPair(new StringWriter(), new StringWriter()).ToSinks(null!));
 }

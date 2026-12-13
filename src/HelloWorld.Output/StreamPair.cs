@@ -38,5 +38,11 @@ internal sealed class StreamPair
     /// <param name="sinks">Creates the line sink over each stream.</param>
     /// <returns>A terminal writing to <see cref="Output"/> and <see cref="Error"/> through <paramref name="sinks"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
-    public Terminal ToTerminal(ILineSinkFactory sinks) => Terminal.Over(Output, Error, sinks);
+    public Terminal ToTerminal(ILineSinkFactory sinks) => ToSinks(sinks).ToTerminal();
+
+    /// <summary>Wraps both streams as a pair of line sinks, without yet making a terminal of them.</summary>
+    /// <param name="sinks">Creates the line sink over each stream.</param>
+    /// <returns>A pair whose output sink writes to <see cref="Output"/> and error sink to <see cref="Error"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
+    public LineSinkPair ToSinks(ILineSinkFactory sinks) => LineSinkPair.Create(Output, Error, sinks);
 }
