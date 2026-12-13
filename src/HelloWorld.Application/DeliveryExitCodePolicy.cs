@@ -20,7 +20,7 @@ internal sealed class DeliveryExitCodePolicy : IExitCodePolicy<DeliveryReceipt>
     /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
     public DeliveryExitCodePolicy(ExitCode delivered)
     {
-        _policy = NonNullResultExitCodePolicy<DeliveryReceipt>.Over(new FixedExitCodePolicy<DeliveryReceipt>(delivered));
+        _policy = NonNullResultExitCodePolicy<DeliveryReceipt>.Reporting(delivered);
     }
 
     /// <inheritdoc />

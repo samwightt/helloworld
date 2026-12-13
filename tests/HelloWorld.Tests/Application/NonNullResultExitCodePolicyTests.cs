@@ -45,4 +45,21 @@ public class NonNullResultExitCodePolicyTests
         Assert.Equal(new ExitCode(7), policy.CodeFor(DeliveryReceipt.For(HelloWorld.Domain.Greeting.HelloWorld)));
         Assert.Throws<ArgumentNullException>(() => policy.CodeFor(null!));
     }
+
+    [Fact]
+    public void Reporting_ReportsTheCodeForAnyPresentResult()
+    {
+        var policy = NonNullResultExitCodePolicy<string>.Reporting(new ExitCode(5));
+
+        Assert.Equal(new ExitCode(5), policy.CodeFor("a"));
+        Assert.Equal(new ExitCode(5), policy.CodeFor("b"));
+    }
+
+    [Fact]
+    public void Reporting_RejectsANullResult() =>
+        Assert.Throws<ArgumentNullException>(() => NonNullResultExitCodePolicy<string>.Reporting(ExitCode.Success).CodeFor(null!));
+
+    [Fact]
+    public void Reporting_RejectsANullCode() =>
+        Assert.Throws<ArgumentNullException>(() => NonNullResultExitCodePolicy<string>.Reporting(null!));
 }

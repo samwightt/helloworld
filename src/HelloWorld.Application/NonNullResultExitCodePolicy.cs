@@ -27,6 +27,17 @@ internal sealed class NonNullResultExitCodePolicy<TResult> : IExitCodePolicy<TRe
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static NonNullResultExitCodePolicy<TResult> Over(IExitCodePolicy<TResult> policy) => new(policy);
 
+    /// <summary>
+    /// Creates the policy for the common case: one fixed exit code, reported for any result that is
+    /// present. Names the pairing of <see cref="FixedExitCodePolicy{TResult}"/> and this check, so
+    /// policies that need exactly that say "reporting this code" instead of stacking the two by hand.
+    /// </summary>
+    /// <param name="code">The exit code reported for every present result.</param>
+    /// <returns>A policy that rejects a null result and otherwise reports <paramref name="code"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/> is <see langword="null"/>.</exception>
+    public static NonNullResultExitCodePolicy<TResult> Reporting(ExitCode code) =>
+        Over(new FixedExitCodePolicy<TResult>(code));
+
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
     public ExitCode CodeFor(TResult result)
