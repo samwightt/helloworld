@@ -40,7 +40,22 @@ internal sealed class ApplicationBuilder
     public IApplicationFactory Build()
     {
         IApplicationFactory factory = _settings.ToGreetingFactory();
-        return _settings.ReportsFailures ? FailureHandlingApplicationFactory.ReportingTo(factory, _settings.Terminal) : factory;
+        foreach (var stage in Stages())
+        {
+            factory = stage.Decorate(factory);
+        }
+
+        return factory;
+    }
+
+    /// <summary>The decorator stages the settings call for, innermost first.</summary>
+    /// <returns>The stages to apply in order; empty when nothing is requested.</returns>
+    private IEnumerable<IApplicationFactoryDecorator> Stages()
+    {
+        if (_settings.ReportsFailures)
+        {
+            yield return new FailureReportingDecorator(_settings.Terminal);
+        }
     }
 
     /// <summary>

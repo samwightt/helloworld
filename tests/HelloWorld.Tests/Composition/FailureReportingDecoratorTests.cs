@@ -1,0 +1,49 @@
+using HelloWorld.Application;
+using HelloWorld.Composition;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Composition;
+
+public class FailureReportingDecoratorTests
+{
+    private sealed class StubFactory(Func<ExitCode> run) : IApplicationFactory
+    {
+        private sealed class Stub(Func<ExitCode> run) : IApplication
+        {
+            public ExitCode Run() => run();
+        }
+
+        public IApplication Create() => new Stub(run);
+    }
+
+    [Fact]
+    public void Decorate_ReportsFailuresOnTheTerminalErrorSink()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+        var decorator = new FailureReportingDecorator(Terminal.Over(output, error));
+
+        var code = decorator.Decorate(new StubFactory(() => throw new InvalidOperationException("boom"))).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+        Assert.Equal("", output.ToString());
+    }
+
+    [Fact]
+    public void Decorate_PassesThroughSuccess()
+    {
+        var decorator = new FailureReportingDecorator(Terminal.Over(new StringWriter(), new StringWriter()));
+
+        Assert.Equal(new ExitCode(4), decorator.Decorate(new StubFactory(() => new ExitCode(4))).Create().Run());
+    }
+
+    [Fact]
+    public void Decorate_RejectsNullFactory() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            new FailureReportingDecorator(Terminal.Over(new StringWriter(), new StringWriter())).Decorate(null!));
+
+    [Fact]
+    public void Constructor_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingDecorator(null!));
+}
