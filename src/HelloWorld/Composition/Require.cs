@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
 
-using HelloWorld.Domain;
-
 namespace HelloWorld.Composition;
 
 /// <summary>
@@ -31,17 +29,5 @@ internal static class Require
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
         return value;
-    }
-
-    /// <summary>Copies a sequence to an array, throwing if the sequence or any element is <see langword="null"/>.</summary>
-    /// <typeparam name="T">The element type.</typeparam>
-    /// <param name="items">The sequence to copy.</param>
-    /// <param name="parameterName">Filled in by the compiler with the argument's expression; names the parameter in the exception.</param>
-    /// <returns>A new array holding the elements of <paramref name="items"/>, none of them <see langword="null"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="items"/> or one of its elements is <see langword="null"/>.</exception>
-    public static T[] NoNulls<T>(IEnumerable<T?> items, [CallerArgumentExpression(nameof(items))] string? parameterName = null)
-        where T : class
-    {
-        return NonNullElements.CopyOf(items, parameterName);
     }
 }
