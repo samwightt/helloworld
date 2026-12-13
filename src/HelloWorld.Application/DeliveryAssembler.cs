@@ -27,10 +27,23 @@ internal static class DeliveryAssembler
     /// <param name="plan">The plan whose writer and observer are used.</param>
     /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-    public static IGreetingDeliverer DelivererFor(DeliveryPlan plan)
+    public static IGreetingDeliverer DelivererFor(DeliveryPlan plan) =>
+        DelivererFor(plan, StandardGreetingDelivererFactory.Instance);
+
+    /// <summary>
+    /// Makes the deliverer for a plan through a chosen factory, so which deliverer a plan gets is
+    /// the factory's decision and the assembler only supplies what the plan holds (its writer and
+    /// its observer). The standard deliverer is this with the standard factory.
+    /// </summary>
+    /// <param name="plan">The plan whose writer and observer are used.</param>
+    /// <param name="deliverers">Makes the deliverer from the plan's writer and observer.</param>
+    /// <returns>The deliverer <paramref name="deliverers"/> creates for the plan.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static IGreetingDeliverer DelivererFor(DeliveryPlan plan, IGreetingDelivererFactory deliverers)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return StandardGreetingDelivererFactory.Instance.Create(plan.Writer, plan.Observer);
+        ArgumentNullException.ThrowIfNull(deliverers);
+        return deliverers.Create(plan.Writer, plan.Observer);
     }
 
     /// <summary>Assembles a plan into a runnable pipeline.</summary>
