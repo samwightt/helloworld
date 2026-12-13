@@ -51,4 +51,25 @@ public class ExitCodeTests
         Assert.Equal(0, ExitCode.Success.Value);
         Assert.Equal(1, ExitCode.Failure.Value);
     }
+
+    [Fact]
+    public void AsPolicy_ReportsThisCodeForAnyResult()
+    {
+        var policy = ExitCode.Failure.AsPolicy<string>();
+
+        Assert.Equal(ExitCode.Failure, policy.CodeFor("anything"));
+        Assert.Equal(ExitCode.Failure, policy.CodeFor(""));
+    }
+
+    [Fact]
+    public void AsPolicy_IsAFixedExitCodePolicy() =>
+        Assert.IsType<FixedExitCodePolicy<object>>(ExitCode.Success.AsPolicy<object>());
+
+    [Fact]
+    public void Reporting_UsesTheCodeAsItsPolicy() =>
+        Assert.Equal(ExitCode.Success, NonNullResultExitCodePolicy<string>.Reporting(ExitCode.Success).CodeFor("x"));
+
+    [Fact]
+    public void Reporting_RejectsANullCode() =>
+        Assert.Throws<ArgumentNullException>(() => NonNullResultExitCodePolicy<string>.Reporting(null!));
 }

@@ -31,7 +31,7 @@ internal sealed class NonNullResultExitCodePolicy<TResult> : ExitCodePolicyDecor
     /// <returns>A policy that rejects a null result and otherwise reports <paramref name="code"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="code"/> is <see langword="null"/>.</exception>
     public static NonNullResultExitCodePolicy<TResult> Reporting(ExitCode code) =>
-        Over(new FixedExitCodePolicy<TResult>(code));
+        Over(Argument.NotNull(code).AsPolicy<TResult>());
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
