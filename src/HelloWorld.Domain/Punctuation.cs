@@ -94,5 +94,5 @@ public sealed record Punctuation
     /// <returns>The punctuated line, e.g. <c>Hello, World!</c> for standard punctuation, Hello and World.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
-    public GreetingText Render(NonBlankValue first, NonBlankValue second) => GreetingText.Of(Apply(first, second));
+    public GreetingText Render(NonBlankValue first, NonBlankValue second) => LineOf(first, second).ToGreetingText();
 }

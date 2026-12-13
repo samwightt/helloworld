@@ -37,6 +37,18 @@ public class PunctuatedLineTests
         Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", null!, Standard));
         Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", "b", null!));
     }
+
+    [Fact]
+    public void ToGreetingText_HoldsTheFinishedLine()
+    {
+        var text = PunctuatedLine.Of("Hello", "World", Standard).ToGreetingText();
+
+        Assert.Equal("Hello, World!", text.ToString());
+    }
+
+    [Fact]
+    public void ToGreetingText_OfABlankLine_IsRejected() =>
+        Assert.Throws<ArgumentException>(() => PunctuatedLine.Of(" ", "", Framing.Of("", "")).ToGreetingText());
 }
 
 public class PunctuationLineOfTests

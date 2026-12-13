@@ -45,6 +45,15 @@ internal sealed record PunctuatedLine
     /// <summary>The finished text, as the framing puts the two pieces together.</summary>
     public string Text => _framing.Frame(_first, _second);
 
+    /// <summary>
+    /// Promotes the finished line to <see cref="GreetingText"/>, so the step from "a line has been
+    /// assembled" to "this is text a greeting rendered to" is a named operation of the line itself
+    /// and the non-blank rule is applied at that one point.
+    /// </summary>
+    /// <returns>The line's <see cref="Text"/> as greeting text.</returns>
+    /// <exception cref="ArgumentException">The line is empty or only whitespace.</exception>
+    public GreetingText ToGreetingText() => GreetingText.Of(Text);
+
     /// <inheritdoc />
     public override string ToString() => Text;
 }
