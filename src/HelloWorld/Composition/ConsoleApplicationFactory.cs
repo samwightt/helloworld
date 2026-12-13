@@ -1,5 +1,4 @@
 using HelloWorld.Application;
-using HelloWorld.Domain;
 using HelloWorld.Output;
 
 namespace HelloWorld.Composition;
@@ -22,7 +21,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     {
         ArgumentNullException.ThrowIfNull(terminal);
         _wired = new FailureHandlingApplicationFactory(
-            new GreetingApplicationFactory(Greeting.HelloWorld, terminal.GreetingWriter()),
+            GreetingApplicationFactory.On(terminal),
             ReportingFailurePolicy.To(terminal.Error));
     }
 

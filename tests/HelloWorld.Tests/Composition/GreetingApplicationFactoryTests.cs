@@ -95,4 +95,21 @@ public class GreetingApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullWriter() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(AnySource, (IGreetingWriter)null!));
+
+    [Fact]
+    public void On_GreetsHelloWorldOnTheTerminalOutputOnly()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        var code = GreetingApplicationFactory.On(Terminal.Over(output, error)).Create().Run();
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output.ToString());
+        Assert.Equal("", error.ToString());
+    }
+
+    [Fact]
+    public void On_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.On(null!));
 }
