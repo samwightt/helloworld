@@ -1,3 +1,4 @@
+using HelloWorld.Domain;
 using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Output;
@@ -12,12 +13,16 @@ public class GreetingLayoutTests
     }
 
     [Fact]
-    public void Apply_JoinsPartsWithSeparatorAndTerminator() =>
-        Assert.Equal("Hi - Sam.", new GreetingLayout(" - ", ".").Apply("Hi", "Sam"));
+    public void Apply_JoinsSalutationAndRecipientWithSeparatorAndTerminator() =>
+        Assert.Equal("Hi - Sam.", new GreetingLayout(" - ", ".").Apply(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
 
     [Fact]
     public void Apply_AllowsEmptyPunctuation() =>
-        Assert.Equal("HiSam", new GreetingLayout("", "").Apply("Hi", "Sam"));
+        Assert.Equal("HiSam", new GreetingLayout("", "").Apply(new Greeting(new Salutation("Hi"), new Recipient("Sam"))));
+
+    [Fact]
+    public void Apply_RejectsNullGreeting() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingLayout.Classic.Apply(null!));
 
     [Fact]
     public void Layouts_WithSamePunctuation_AreEqual() =>

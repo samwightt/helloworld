@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -29,9 +31,13 @@ public sealed record GreetingLayout
     /// <summary>Text placed after the recipient.</summary>
     public string Terminator { get; }
 
-    /// <summary>Joins a salutation and a recipient according to this layout.</summary>
-    /// <param name="salutation">The opening word.</param>
-    /// <param name="recipient">Who is being greeted.</param>
+    /// <summary>Lays out a greeting: its salutation, the separator, its recipient, then the terminator.</summary>
+    /// <param name="greeting">The greeting to lay out.</param>
     /// <returns>The laid-out text, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
-    public string Apply(string salutation, string recipient) => salutation + Separator + recipient + Terminator;
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public string Apply(Greeting greeting)
+    {
+        ArgumentNullException.ThrowIfNull(greeting);
+        return $"{greeting.Salutation}{Separator}{greeting.Recipient}{Terminator}";
+    }
 }

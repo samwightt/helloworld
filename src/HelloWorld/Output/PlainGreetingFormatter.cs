@@ -26,6 +26,6 @@ internal sealed class PlainGreetingFormatter : IGreetingFormatter
     public string Format(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return _layout.Apply(greeting.Salutation.Text, greeting.Recipient.Name);
+        return _layout.Apply(greeting);
     }
 }
