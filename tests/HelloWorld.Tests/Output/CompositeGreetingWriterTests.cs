@@ -62,4 +62,21 @@ public class CompositeGreetingWriterTests
 
         Assert.Equal(["a:World"], log);
     }
+
+    [Fact]
+    public void Then_AppendsAWriterAndLeavesTheOriginalUnchanged()
+    {
+        var log = new List<string>();
+        var original = CompositeGreetingWriter.Of(new Recording("a", log));
+
+        var extended = original.Then(new Recording("b", log));
+        extended.Write(Greeting.HelloWorld);
+        original.Write(Greeting.HelloWorld);
+
+        Assert.Equal(["a:World", "b:World", "a:World"], log);
+    }
+
+    [Fact]
+    public void Then_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of().Then(null!));
 }

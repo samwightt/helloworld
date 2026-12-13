@@ -32,6 +32,16 @@ internal sealed class CompositeGreetingWriter : IGreetingWriter
     /// <exception cref="ArgumentNullException"><paramref name="writers"/> or one of its elements is <see langword="null"/>.</exception>
     public static CompositeGreetingWriter Of(params IGreetingWriter[] writers) => new(writers);
 
+    /// <summary>Adds a writer to the end of the composite, building it up one destination at a time.</summary>
+    /// <param name="writer">The writer to deliver to after the existing ones.</param>
+    /// <returns>A new composite with <paramref name="writer"/> appended; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public CompositeGreetingWriter Then(IGreetingWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        return new CompositeGreetingWriter([.. _writers, writer]);
+    }
+
     /// <inheritdoc />
     /// <exception cref="Exception">A failing writer's exception propagates and later writers are not called.</exception>
     public void Write(Greeting greeting)
