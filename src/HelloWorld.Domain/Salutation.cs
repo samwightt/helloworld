@@ -25,6 +25,6 @@ public sealed record Salutation : NonBlankValue, IGreeter
     public Greeting Greet(Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
-        return new Greeting(this, recipient);
+        return Greeting.Of(this, recipient);
     }
 }

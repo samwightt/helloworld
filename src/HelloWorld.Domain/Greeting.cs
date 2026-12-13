@@ -12,6 +12,15 @@ public sealed record Greeting : IGreetingSource
     /// <summary>The default greeting, "Hello" addressed to "World", owned by the domain rather than assembled by callers.</summary>
     public static Greeting HelloWorld { get; } = Recipient.World.GreetedBy(Salutation.Hello);
 
+    /// <summary>Pairs a salutation with the recipient it greets, reading as "salutation of recipient".</summary>
+    /// <param name="salutation">The opening word.</param>
+    /// <param name="recipient">Who is being greeted.</param>
+    /// <returns>The greeting of <paramref name="recipient"/> with <paramref name="salutation"/>.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="salutation"/> or <paramref name="recipient"/> is <see langword="null"/>.
+    /// </exception>
+    public static Greeting Of(Salutation salutation, Recipient recipient) => new(salutation, recipient);
+
     /// <summary>Creates a greeting from its two parts.</summary>
     /// <param name="salutation">The opening word.</param>
     /// <param name="recipient">Who is being greeted.</param>

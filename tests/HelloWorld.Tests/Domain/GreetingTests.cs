@@ -74,4 +74,21 @@ public class GreetingTests
     [Fact]
     public void Join_RejectsNullPunctuationObject() =>
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join((Punctuation)null!));
+
+    [Fact]
+    public void Of_PairsTheSalutationWithTheRecipient()
+    {
+        var greeting = Greeting.Of(new Salutation("Hi"), new Recipient("Sam"));
+
+        Assert.Equal(new Salutation("Hi"), greeting.Salutation);
+        Assert.Equal(new Recipient("Sam"), greeting.Recipient);
+        Assert.Equal(new Greeting(new Salutation("Hi"), new Recipient("Sam")), greeting);
+    }
+
+    [Fact]
+    public void Of_RejectsNullParts()
+    {
+        Assert.Throws<ArgumentNullException>(() => Greeting.Of(null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => Greeting.Of(Salutation.Hello, null!));
+    }
 }
