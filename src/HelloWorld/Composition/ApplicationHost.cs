@@ -13,12 +13,24 @@ internal sealed class ApplicationHost
     /// <summary>Builds the application each time the host runs.</summary>
     private readonly IApplicationFactory _factory;
 
-    /// <summary>Creates a host that runs applications built by the given factory.</summary>
+    /// <summary>Told when a run starts and finishes.</summary>
+    private readonly IApplicationObserver _observer;
+
+    /// <summary>Creates a host that runs applications built by the given factory, with nobody observing.</summary>
     /// <param name="factory">Builds the application to run.</param>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
-    public ApplicationHost(IApplicationFactory factory)
+    public ApplicationHost(IApplicationFactory factory) : this(factory, NullApplicationObserver.Instance)
+    {
+    }
+
+    /// <summary>Creates a host that runs applications built by the given factory and tells an observer about each run.</summary>
+    /// <param name="factory">Builds the application to run.</param>
+    /// <param name="observer">Told when a run starts and finishes.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public ApplicationHost(IApplicationFactory factory, IApplicationObserver observer)
     {
         _factory = Require.NotNull(factory);
+        _observer = Require.NotNull(observer);
     }
 
     /// <summary>Creates the host for the real process: the console application on standard output and error.</summary>
@@ -32,7 +44,18 @@ internal sealed class ApplicationHost
     /// <returns>A fresh, ready-to-run application from the host's factory.</returns>
     public IApplication Prepare() => _factory.Create();
 
-    /// <summary>Prepares a new application and runs it.</summary>
+    /// <summary>
+    /// Prepares a new application and runs it, telling the observer before it runs and, if it
+    /// completes, after. If the application throws, the exception propagates and
+    /// <see cref="IApplicationObserver.Finished"/> is not called.
+    /// </summary>
     /// <returns>The outcome of the application, which the entry point returns as the process exit code.</returns>
-    public ExitCode Run() => Prepare().Run();
+    public ExitCode Run()
+    {
+        var application = Prepare();
+        _observer.Starting();
+        var outcome = application.Run();
+        _observer.Finished(outcome);
+        return outcome;
+    }
 }
