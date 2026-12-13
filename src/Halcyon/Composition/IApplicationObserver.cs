@@ -26,12 +26,5 @@ internal interface IApplicationObserver
     /// <returns>The exit code <paramref name="application"/> ended with.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="application"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the application or the observer throws propagates; <see cref="Finished"/> is not called after a failure.</exception>
-    ExitCode Observe(IApplication application)
-    {
-        ArgumentNullException.ThrowIfNull(application);
-        Starting();
-        var outcome = application.Run();
-        Finished(outcome);
-        return outcome;
-    }
+    ExitCode Observe(IApplication application) => ObservedRun.Of(application, this).Execute();
 }
