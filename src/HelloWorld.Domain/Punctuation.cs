@@ -54,7 +54,7 @@ public sealed record Punctuation
     /// <summary>
     /// Puts two pieces of text together as a <see cref="PunctuatedLine"/> using this punctuation's
     /// separator and terminator. The punctuation is the one place that knows which of its parts
-    /// frame a line, so callers get the line as an object and need not pick the affixes themselves.
+    /// frame a line, so callers get the line as an object and need not pick the separator and terminator themselves.
     /// </summary>
     /// <param name="first">The text before the separator.</param>
     /// <param name="second">The text between the separator and the terminator.</param>

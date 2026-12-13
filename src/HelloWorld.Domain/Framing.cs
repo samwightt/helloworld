@@ -2,17 +2,17 @@ namespace HelloWorld.Domain;
 
 /// <summary>
 /// The fixed text that frames a line: the separator that goes between its two pieces and the
-/// terminator that ends it (a value object). Punctuation used to keep the two affixes as loose
+/// terminator that ends it (a value object). Punctuation used to keep the separator and terminator as loose
 /// fields and each line was handed both; as a pair of its own, the framing is passed around and
 /// compared as one thing and it alone knows the order in which the two are applied.
 /// </summary>
 internal sealed record Framing
 {
-    /// <summary>Creates a framing from its two affixes.</summary>
+    /// <summary>Creates a framing from its separator and terminator.</summary>
     /// <param name="separator">Goes between the two pieces of a line.</param>
     /// <param name="terminator">Ends the line.</param>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    private Framing(Affix separator, Affix terminator)
+    private Framing(Separator separator, Terminator terminator)
     {
         ArgumentNullException.ThrowIfNull(separator);
         ArgumentNullException.ThrowIfNull(terminator);
@@ -25,7 +25,7 @@ internal sealed record Framing
     /// <param name="terminator">Text placed after the second piece; may be empty.</param>
     /// <returns>The framing of <paramref name="separator"/> and <paramref name="terminator"/>.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public static Framing Of(string separator, string terminator) => new(new Affix(separator), new Affix(terminator));
+    public static Framing Of(string separator, string terminator) => new(new Separator(separator), new Terminator(terminator));
 
     /// <summary>
     /// The domain's default framing, a comma and space between the pieces and an exclamation mark
@@ -36,17 +36,17 @@ internal sealed record Framing
     public static Framing Standard() => Of(", ", "!");
 
     /// <summary>Goes between the two pieces of a line.</summary>
-    public Affix Separator { get; }
+    public Separator Separator { get; }
 
     /// <summary>Ends the line.</summary>
-    public Affix Terminator { get; }
+    public Terminator Terminator { get; }
 
     /// <summary>Frames two pieces: the first, the separator, the second, then the terminator.</summary>
     /// <param name="first">The text before the separator.</param>
     /// <param name="second">The text between the separator and the terminator.</param>
     /// <returns>The framed text.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public string Frame(string first, string second) => Terminator.After(Separator.Between(first, second));
+    public string Frame(string first, string second) => Terminator.End(Separator.Join(first, second));
 
     /// <summary>
     /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The
