@@ -18,8 +18,7 @@ internal sealed class GreetingDeliverer : IGreetingDeliverer
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public GreetingDeliverer(IGreetingWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        _writer = writer;
+        _writer = Argument.NotNull(writer);
     }
 
     /// <inheritdoc />

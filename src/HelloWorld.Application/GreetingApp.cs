@@ -29,18 +29,8 @@ internal sealed class GreetingApp : CommandApplication<DeliveryReceipt>
     /// <param name="plan">Where the greeting comes from, where it goes, and who is told.</param>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     public GreetingApp(DeliveryPlan plan)
-        : base(Require(plan).ToCommand(), new DeliveryExitCodePolicy())
+        : base(Argument.NotNull(plan).ToCommand(), new DeliveryExitCodePolicy())
     {
-    }
-
-    /// <summary>Rejects a missing plan before the base constructor needs it.</summary>
-    /// <param name="plan">The plan to check.</param>
-    /// <returns><paramref name="plan"/>, unchanged.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-    private static DeliveryPlan Require(DeliveryPlan plan)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        return plan;
     }
 
     /// <summary>

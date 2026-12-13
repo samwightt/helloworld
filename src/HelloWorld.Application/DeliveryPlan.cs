@@ -19,12 +19,9 @@ internal sealed record DeliveryPlan
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliveryPlan(IGreetingSource source, IGreetingWriter writer, IDeliveryObserver observer)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(observer);
-        Source = source;
-        Writer = writer;
-        Observer = observer;
+        Source = Argument.NotNull(source);
+        Writer = Argument.NotNull(writer);
+        Observer = Argument.NotNull(observer);
     }
 
     /// <summary>Supplies the greeting to deliver.</summary>

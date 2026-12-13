@@ -23,10 +23,8 @@ internal sealed class DeliveryPipeline
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private DeliveryPipeline(IGreetingSource source, IGreetingDeliverer deliverer)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(deliverer);
-        _source = source;
-        _deliverer = deliverer;
+        _source = Argument.NotNull(source);
+        _deliverer = Argument.NotNull(deliverer);
     }
 
     /// <summary>Joins a source to a deliverer.</summary>
