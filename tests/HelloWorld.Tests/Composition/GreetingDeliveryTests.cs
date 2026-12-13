@@ -58,4 +58,22 @@ public class GreetingDeliveryTests
     public void WithSource_RejectsNullSource() =>
         Assert.Throws<ArgumentNullException>(() =>
             new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter())).WithSource(null!));
+
+    [Fact]
+    public void Default_DeliversTheDomainDefaultGreetingToTheTerminal()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var terminal = Terminal.Over(output, new StringWriter());
+
+        var delivery = GreetingDelivery.Default(terminal);
+        delivery.ToFactory().Create().Run();
+
+        Assert.Same(Greeting.HelloWorld, delivery.Source);
+        Assert.Same(terminal, delivery.Terminal);
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Default_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingDelivery.Default(null!));
 }

@@ -34,11 +34,30 @@ public class ApplicationSettingsTests
     }
 
     [Fact]
-    public void Constructor_RejectsNullTerminalAndSource()
+    public void For_RejectsNullTerminalAndFailureHandlingIsPropagateByDefault()
     {
-        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(null!, Greeting.HelloWorld, FailureHandling.Propagate));
-        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), null!, FailureHandling.Propagate));
+        Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(null!));
+        Assert.Same(FailureHandling.Propagate, ApplicationSettings.For(AnyTerminal()).FailureHandling);
     }
+
+    [Fact]
+    public void WithDelivery_ReplacesTheDeliveryAndKeepsTheFailureHandling()
+    {
+        var original = ApplicationSettings.For(AnyTerminal()).WithFailureHandling(FailureHandling.Report);
+        var otherTerminal = AnyTerminal();
+        var source = Salutation.Hello.Greet(new Recipient("Sam"));
+
+        var changed = original.WithDelivery(new GreetingDelivery(source, otherTerminal));
+
+        Assert.Same(otherTerminal, changed.Terminal);
+        Assert.Same(source, changed.Source);
+        Assert.Same(FailureHandling.Report, changed.FailureHandling);
+        Assert.NotSame(otherTerminal, original.Terminal);
+    }
+
+    [Fact]
+    public void WithDelivery_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).WithDelivery(null!));
 
     [Fact]
     public void ToGreetingFactory_CreatesAnApplicationGreetingOnTheTerminalOutput()
@@ -104,7 +123,7 @@ public class ApplicationSettingsTests
 
     [Fact]
     public void Constructor_RejectsNullFailureHandling() =>
-        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), Greeting.HelloWorld, null!));
+        Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).WithFailureHandling(null!));
 
     [Fact]
     public void WithFailureHandling_ReplacesOnlyTheHandlingAndCanRevertIt()

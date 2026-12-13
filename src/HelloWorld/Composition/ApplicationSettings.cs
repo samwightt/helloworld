@@ -11,16 +11,6 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed record ApplicationSettings
 {
-    /// <summary>Creates settings from every choice.</summary>
-    /// <param name="terminal">Where output and failure reports go.</param>
-    /// <param name="source">Supplies the greeting to deliver.</param>
-    /// <param name="failureHandling">What happens when the application fails.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public ApplicationSettings(Terminal terminal, IGreetingSource source, FailureHandling failureHandling)
-        : this(new GreetingDelivery(source, terminal), failureHandling)
-    {
-    }
-
     /// <summary>Creates settings from an already-built delivery and a failure handling.</summary>
     /// <param name="delivery">What is delivered and where.</param>
     /// <param name="failureHandling">What happens when the application fails.</param>
@@ -47,13 +37,19 @@ internal sealed record ApplicationSettings
     /// <param name="terminal">Where output and failure reports go.</param>
     /// <returns>Default settings over <paramref name="terminal"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
-    public static ApplicationSettings For(Terminal terminal) => new(terminal, Greeting.HelloWorld, FailureHandling.Propagate);
+    public static ApplicationSettings For(Terminal terminal) => new(GreetingDelivery.Default(terminal), FailureHandling.Propagate);
 
     /// <summary>Copies the settings with a different greeting source.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <returns>New settings; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public ApplicationSettings WithSource(IGreetingSource source) => new(Delivery.WithSource(source), FailureHandling);
+    public ApplicationSettings WithSource(IGreetingSource source) => WithDelivery(Delivery.WithSource(source));
+
+    /// <summary>Copies the settings with a different delivery (what is delivered, and where).</summary>
+    /// <param name="delivery">The delivery to use.</param>
+    /// <returns>New settings with the same failure handling; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="delivery"/> is <see langword="null"/>.</exception>
+    public ApplicationSettings WithDelivery(GreetingDelivery delivery) => new(delivery, FailureHandling);
 
     /// <summary>Copies the settings with a different way of handling failures.</summary>
     /// <param name="failureHandling">What happens when the application fails.</param>

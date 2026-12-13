@@ -27,6 +27,15 @@ internal sealed record GreetingDelivery
     /// <summary>The terminal whose output receives the greeting.</summary>
     public Terminal Terminal { get; }
 
+    /// <summary>
+    /// The default delivery to a terminal: the domain's own default greeting, so callers never name
+    /// <see cref="Greeting.HelloWorld"/> just to say "the usual greeting".
+    /// </summary>
+    /// <param name="terminal">The terminal whose output receives the greeting.</param>
+    /// <returns>A delivery of <see cref="Greeting.HelloWorld"/> to <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public static GreetingDelivery Default(Terminal terminal) => new(Greeting.HelloWorld, terminal);
+
     /// <summary>Copies the delivery with a different greeting source.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <returns>A new delivery to the same terminal; this instance is unchanged.</returns>
