@@ -8,6 +8,7 @@ using Halcyon.Domain.Construction;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Sources;
+using Halcyon.Output.Concurrency;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
@@ -47,6 +48,7 @@ public class EncapsulationTests
     [InlineData(typeof(GreetingBuilder))]
     [InlineData(typeof(GreetingSourceDecorator))]
     [InlineData(typeof(GreetingRenderer))]
+    [InlineData(typeof(AtomicFlag))]
     [InlineData(typeof(ExitCodeRange))]
     [InlineData(typeof(Assembled<object>))]
     [InlineData(typeof(CheckedGreetingRenderer))]

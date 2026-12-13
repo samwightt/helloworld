@@ -112,4 +112,16 @@ public class FlagScopeTests
 
         Assert.True(flag.IsRaised);
     }
+
+    [Fact]
+    public void Dispose_UnderRacingDisposals_LowersExactlyOnce()
+    {
+        var lowered = 0;
+        var scope = FlagScope.Raising(() => { }, () => Interlocked.Increment(ref lowered));
+
+        Parallel.For(0, 1000, _ => scope.Dispose());
+
+        Assert.Equal(1, lowered);
+        Assert.False(scope.IsOpen);
+    }
 }

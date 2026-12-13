@@ -12,8 +12,8 @@ internal sealed class FlagScope : IDisposable
     /// <summary>Lowers the flag this scope raised.</summary>
     private readonly Action _lower;
 
-    /// <summary>Whether the flag has been lowered already.</summary>
-    private bool _lowered;
+    /// <summary>Raised the moment the scope is disposed, so only one caller ever lowers the flag, even if several race to dispose.</summary>
+    private readonly AtomicFlag _closed = new();
 
     /// <summary>Creates a scope that will lower a flag that is already raised.</summary>
     /// <param name="lower">Lowers the flag.</param>
@@ -34,17 +34,16 @@ internal sealed class FlagScope : IDisposable
     }
 
     /// <summary>Whether the flag is still raised by this scope.</summary>
-    public bool IsOpen => !_lowered;
+    public bool IsOpen => !_closed.IsRaised;
 
-    /// <summary>Lowers the flag, the first time only.</summary>
+    /// <summary>Lowers the flag, the first time only, even when disposals race.</summary>
     public void Dispose()
     {
-        if (_lowered)
+        if (!_closed.TryRaise())
         {
             return;
         }
 
-        _lowered = true;
         _lower();
     }
 }

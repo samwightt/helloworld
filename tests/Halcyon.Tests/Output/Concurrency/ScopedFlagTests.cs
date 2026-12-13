@@ -108,4 +108,38 @@ public class ScopedFlagTests
     [Fact]
     public void TryHold_RejectsNullWork() =>
         Assert.Throws<ArgumentNullException>(() => new ScopedFlag().TryHold("x", null!));
+
+    [Fact]
+    public void TryRaise_UnderContention_GivesExactlyOneCallerTheScope()
+    {
+        var flag = new ScopedFlag();
+        var scopes = new System.Collections.Concurrent.ConcurrentBag<FlagScope>();
+
+        Parallel.For(0, 1000, _ =>
+        {
+            var scope = flag.TryRaise();
+            if (scope is not null)
+            {
+                scopes.Add(scope);
+            }
+        });
+
+        Assert.Single(scopes);
+        Assert.True(flag.IsRaised);
+        scopes.Single().Dispose();
+        Assert.False(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryRaise_ScopeLowersTheFlagWhenDisposed()
+    {
+        var flag = new ScopedFlag();
+
+        using (flag.TryRaise())
+        {
+            Assert.True(flag.IsRaised);
+        }
+
+        Assert.False(flag.IsRaised);
+    }
 }

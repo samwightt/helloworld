@@ -4,15 +4,15 @@ namespace Halcyon.Output.Concurrency;
 /// A flag that is raised for exactly as long as some work runs and is always lowered afterwards,
 /// even if the work throws. The "set, try, finally clear" dance that <see cref="ReentryGuard"/>
 /// did by hand is written once here, so the guard only decides what a raised flag means (re-entry
-/// is refused) and cannot forget to lower it. Like the guard it serves, it is not thread-aware.
+/// is refused) and cannot forget to lower it. Its state is an <see cref="AtomicFlag"/>, so claiming it is safe even without a surrounding gate.
 /// </summary>
 internal sealed class ScopedFlag
 {
-    /// <summary>Whether the flag is currently raised.</summary>
-    private bool _raised;
+    /// <summary>The atomic state the scope raises and lowers.</summary>
+    private readonly AtomicFlag _flag = new();
 
     /// <summary>Whether work is running under this flag right now.</summary>
-    public bool IsRaised => _raised;
+    public bool IsRaised => _flag.IsRaised;
 
     /// <summary>Runs work with the flag raised, lowering it again whatever happens.</summary>
     /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
@@ -31,7 +31,7 @@ internal sealed class ScopedFlag
     /// <returns>The scope during which the flag is raised.</returns>
     public FlagScope Raise()
     {
-        return FlagScope.Raising(() => _raised = true, () => _raised = false);
+        return _flag.Hold();
     }
 
     /// <summary>
@@ -66,11 +66,6 @@ internal sealed class ScopedFlag
     /// <returns>The scope that lowers the flag when disposed, or <see langword="null"/> if the flag was already raised.</returns>
     public FlagScope? TryRaise()
     {
-        if (_raised)
-        {
-            return null;
-        }
-
-        return Raise();
+        return _flag.TryHold();
     }
 }
