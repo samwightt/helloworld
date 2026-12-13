@@ -13,7 +13,7 @@ internal static class ApplicationObserverStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IApplicationObserverLayer> Layers =
-        Chain<IApplicationObserverLayer>.Of([ApplicationObserverLayers.Guarded]);
+        Chain<IApplicationObserverLayer>.Of([ApplicationObserverLayers.Ordered, ApplicationObserverLayers.Guarded]);
 
     /// <summary>Wraps an observer in the standard layers.</summary>
     /// <param name="observer">The observer to make safe.</param>

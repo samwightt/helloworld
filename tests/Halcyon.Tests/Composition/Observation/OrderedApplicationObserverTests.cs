@@ -1,0 +1,95 @@
+using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Observation;
+
+namespace Halcyon.Tests.Composition.Observation;
+
+public class OrderedApplicationObserverTests
+{
+    private sealed class Recorder : IApplicationObserver
+    {
+        public List<string> Events { get; } = [];
+
+        public bool FailOnStart { get; set; }
+
+        public void Starting()
+        {
+            if (FailOnStart) throw new IOException("boom");
+            Events.Add("starting");
+        }
+
+        public void Finished(ExitCode outcome) => Events.Add("finished");
+    }
+
+    [Fact]
+    public void StartingThenFinished_IsForwardedInOrder_AndMayRepeat()
+    {
+        var recorder = new Recorder();
+        var observer = OrderedApplicationObserver.Over(recorder);
+
+        observer.Starting();
+        observer.Finished(ExitCode.Success);
+        observer.Starting();
+        observer.Finished(ExitCode.Success);
+
+        Assert.Equal(["starting", "finished", "starting", "finished"], recorder.Events);
+    }
+
+    [Fact]
+    public void Finished_WithoutStarting_IsRefusedAndNotForwarded()
+    {
+        var recorder = new Recorder();
+        var observer = OrderedApplicationObserver.Over(recorder);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => observer.Finished(ExitCode.Success));
+
+        Assert.Contains("had not started", ex.Message);
+        Assert.Empty(recorder.Events);
+    }
+
+    [Fact]
+    public void Starting_WhileARunIsUnfinished_IsRefused()
+    {
+        var recorder = new Recorder();
+        var observer = OrderedApplicationObserver.Over(recorder);
+        observer.Starting();
+
+        var ex = Assert.Throws<InvalidOperationException>(() => observer.Starting());
+
+        Assert.Contains("had not finished", ex.Message);
+        Assert.Single(recorder.Events);
+    }
+
+    [Fact]
+    public void Starting_WhenTheInnerObserverFails_LeavesTheObserverIdle()
+    {
+        var recorder = new Recorder { FailOnStart = true };
+        var observer = OrderedApplicationObserver.Over(recorder);
+
+        Assert.Throws<IOException>(() => observer.Starting());
+        recorder.FailOnStart = false;
+        observer.Starting();
+
+        Assert.Equal(["starting"], recorder.Events);
+    }
+
+    [Fact]
+    public void Over_RejectsNullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => OrderedApplicationObserver.Over(null!));
+
+    [Fact]
+    public void Stack_Safe_RefusesAFinishWithoutAStart()
+    {
+        var safe = ApplicationObserverStack.Safe(new Recorder());
+
+        Assert.Throws<InvalidOperationException>(() => safe.Finished(ExitCode.Success));
+    }
+
+    [Fact]
+    public void Stack_Safe_StillRejectsAMissingOutcomeBeforeTheOrderCheck()
+    {
+        var safe = ApplicationObserverStack.Safe(new Recorder());
+        safe.Starting();
+
+        Assert.Throws<ArgumentNullException>(() => safe.Finished(null!));
+    }
+}
