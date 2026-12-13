@@ -11,8 +11,8 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed class ConsoleApplicationFactory : IApplicationFactory
 {
-    /// <summary>The factory that does the work, already wrapped in failure handling.</summary>
-    private readonly IApplicationFactory _wired;
+    /// <summary>Describes the application to build: the default greeting with failure handling on.</summary>
+    private readonly ApplicationBuilder _builder;
 
     /// <summary>Creates a factory over the given terminal.</summary>
     /// <param name="terminal">Receives the greeting on its output and failure reports on its error sink.</param>
@@ -20,7 +20,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(terminal);
-        _wired = ApplicationBuilder.On(terminal).ReportingFailures().Build();
+        _builder = ApplicationBuilder.On(terminal).ReportingFailures();
     }
 
     /// <summary>
@@ -31,5 +31,5 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public static ConsoleApplicationFactory Standard() => new(Terminal.Standard());
 
     /// <inheritdoc />
-    public IApplication Create() => _wired.Create();
+    public IApplication Create() => _builder.Create();
 }

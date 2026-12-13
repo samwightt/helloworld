@@ -1,3 +1,4 @@
+using HelloWorld.Application;
 using HelloWorld.Domain;
 using HelloWorld.Output;
 
@@ -62,4 +63,11 @@ internal sealed class ApplicationBuilder
         IApplicationFactory factory = new GreetingApplicationFactory(_source, _terminal.GreetingWriter());
         return _reportsFailures ? FailureHandlingApplicationFactory.ReportingTo(factory, _terminal) : factory;
     }
+
+    /// <summary>
+    /// Assembles the factory and immediately asks it for an application, for callers that only
+    /// ever want the finished application and never the factory itself.
+    /// </summary>
+    /// <returns>A new application built from the chosen settings.</returns>
+    public IApplication Create() => Build().Create();
 }

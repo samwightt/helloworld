@@ -72,6 +72,27 @@ public class ApplicationBuilderTests
     }
 
     [Fact]
+    public void Create_BuildsAnApplicationWithoutAnExplicitFactory()
+    {
+        var (terminal, o, e) = NewTerminal();
+
+        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).ReportingFailures().Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", e.ToString());
+        Assert.Equal("", o.ToString());
+    }
+
+    [Fact]
+    public void Create_ReturnsAFreshApplicationEachTime()
+    {
+        var (terminal, _, _) = NewTerminal();
+        var builder = ApplicationBuilder.On(terminal);
+
+        Assert.NotSame(builder.Create(), builder.Create());
+    }
+
+    [Fact]
     public void On_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(null!));
 
