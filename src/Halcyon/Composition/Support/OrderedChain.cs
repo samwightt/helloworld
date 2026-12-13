@@ -43,10 +43,7 @@ internal abstract class OrderedChain<TLink>
     private static Chain<TLink> Distinct(Chain<TLink> links)
     {
         var repeated = links.FirstRepeated();
-        if (repeated is not null)
-        {
-            throw new InvalidOperationException($"{RepeatedLink.Message} Repeated: {repeated.GetType().Name}.");
-        }
+        RepeatedLink.UnlessNone(repeated is null ? [] : [repeated.GetType().Name], "Repeated");
 
         return links;
     }

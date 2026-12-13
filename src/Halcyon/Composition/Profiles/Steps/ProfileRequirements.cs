@@ -80,7 +80,7 @@ internal sealed class ProfileRequirements
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
-        Demand(builder.Decided.Lacking(_required), $" Profile: {profile}.");
+        Demand(builder.Decided.Lacking(_required), $"Profile: {profile}.");
         return builder;
     }
 
@@ -90,9 +90,6 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException"><paramref name="missing"/> is not empty; the message names the aspects.</exception>
     private static void Demand(IReadOnlyList<string> missing, string context)
     {
-        if (missing.Count > 0)
-        {
-            throw new InvalidOperationException($"{AspectUndecided.Message} Missing: {string.Join(", ", missing)}.{context}");
-        }
+        AspectUndecided.UnlessNone(missing, "Missing", context);
     }
 }

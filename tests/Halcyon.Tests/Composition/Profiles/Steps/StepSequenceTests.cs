@@ -49,7 +49,16 @@ public class StepSequenceTests
     {
         var error = Assert.Throws<InvalidOperationException>(() => new StepSequence([Delivering("First"), Delivering("Second")]));
 
-        Assert.Equal("A profile may choose each aspect once.", error.Message);
+        Assert.Equal("A profile may choose each aspect once. Repeated: IGreetingSource.", error.Message);
+    }
+
+    [Fact]
+    public void Constructor_ReportsEveryRepeatedAspectAtOnce()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => new StepSequence(
+            [Delivering("A"), Delivering("B"), new FailureHandlingStep(FailureHandling.Report), new FailureHandlingStep(FailureHandling.Report)]));
+
+        Assert.Equal("A profile may choose each aspect once. Repeated: IGreetingSource, FailureHandling.", error.Message);
     }
 
     [Fact]

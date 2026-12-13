@@ -51,11 +51,7 @@ internal sealed class DecidedAspects
     public void Admit(IProfileStep step)
     {
         ArgumentNullException.ThrowIfNull(step);
-        var repeated = step.Aspects.Where(Contains).ToList();
-        if (repeated.Count > 0)
-        {
-            throw new InvalidOperationException($"{AlreadyDecided.Message} Already decided: {string.Join(", ", repeated)}.");
-        }
+        AlreadyDecided.UnlessNone([.. step.Aspects.Where(Contains)], "Already decided");
     }
 
     /// <summary>Adds the aspects a step decides.</summary>

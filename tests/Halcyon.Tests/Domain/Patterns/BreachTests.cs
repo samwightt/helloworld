@@ -87,4 +87,33 @@ public class BreachTests
 
         Assert.Equal(breach.ToException().Message, thrown.Message);
     }
+
+    [Fact]
+    public void UnlessNone_ReturnsQuietlyWhenThereAreNoOffenders() =>
+        Breach.Of("Broken.").UnlessNone([], "Missing");
+
+    [Fact]
+    public void UnlessNone_NamesTheOffendersAfterTheMessage()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Breach.Of("Broken.").UnlessNone(["a", "b"], "Missing"));
+
+        Assert.Equal("Broken. Missing: a, b.", error.Message);
+    }
+
+    [Fact]
+    public void UnlessNone_AppendsTheNoteWhenThereIsOne()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Breach.Of("Broken.").UnlessNone(["a"], "Repeated", "Profile: Draft."));
+
+        Assert.Equal("Broken. Repeated: a. Profile: Draft.", error.Message);
+    }
+
+    [Fact]
+    public void UnlessNone_RejectsMissingArguments()
+    {
+        var breach = Breach.Of("Broken.");
+
+        Assert.Throws<ArgumentNullException>(() => breach.UnlessNone(null!, "Missing"));
+        Assert.Throws<ArgumentNullException>(() => breach.UnlessNone([], null!));
+    }
 }

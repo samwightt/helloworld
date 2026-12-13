@@ -37,6 +37,30 @@ internal sealed record Breach
     public InvalidOperationException ToException() => new(Message);
 
     /// <summary>
+    /// Checks a promise that is broken by naming particular offenders (aspects not chosen, a link
+    /// used twice): returns quietly when there are none, and otherwise fails with this breach followed
+    /// by the offenders, as "<c>message Label: a, b.</c>" and then an optional note. One place
+    /// states how a breach names what broke it, so every such failure reads the same way.
+    /// </summary>
+    /// <param name="offenders">What broke the promise; empty when it was kept.</param>
+    /// <param name="label">What the offenders are, such as "Missing" or "Repeated".</param>
+    /// <param name="note">Context appended after the offenders, such as the profile concerned; may be empty.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="offenders"/> or <paramref name="label"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="offenders"/> is not empty; the message names them.</exception>
+    public void UnlessNone(IReadOnlyCollection<string> offenders, string label, string note = "")
+    {
+        ArgumentNullException.ThrowIfNull(offenders);
+        ArgumentNullException.ThrowIfNull(label);
+        if (offenders.Count == 0)
+        {
+            return;
+        }
+
+        var suffix = note.Length == 0 ? string.Empty : $" {note}";
+        throw new InvalidOperationException($"{Message} {label}: {string.Join(", ", offenders)}.{suffix}");
+    }
+
+    /// <summary>
     /// Checks a promise that is a condition rather than a value (a receipt is for the greeting
     /// delivered, a writer is not already delivering): returns quietly when it holds, and fails
     /// with this breach when it does not. The condition counterpart of <see cref="Unless{T}"/>, so

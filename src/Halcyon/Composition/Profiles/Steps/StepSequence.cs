@@ -13,6 +13,9 @@ namespace Halcyon.Composition.Profiles.Steps;
 /// </summary>
 internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
 {
+    /// <summary>The breach of a profile that decides one aspect of the application twice.</summary>
+    private static readonly Breach AspectChosenTwice = Breach.Of("A profile may choose each aspect once.");
+
     /// <summary>A sequence with no steps: applying it returns the builder unchanged.</summary>
     public static StepSequence Empty { get; } = new([]);
 
@@ -25,9 +28,6 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
         Aspects = Collected();
     }
 
-    /// <summary>The breach of a profile that decides one aspect of the application twice.</summary>
-    private static readonly Breach AspectChosenTwice = Breach.Of("A profile may choose each aspect once.");
-
     /// <summary>Every aspect the member steps choose, in application order.</summary>
     public IReadOnlyCollection<string> Aspects { get; }
 
@@ -38,16 +38,18 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var ordered = new List<string>();
+        var repeated = new Offenders();
         Fold(ordered, (all, step) =>
         {
             foreach (var aspect in step.Aspects)
             {
-                AspectChosenTwice.UnlessHolds(seen.Add(aspect));
+                repeated.Add(!seen.Add(aspect), aspect);
                 all.Add(aspect);
             }
 
             return all;
         });
+        repeated.Report(AspectChosenTwice, "Repeated");
         return ordered;
     }
 
