@@ -23,7 +23,7 @@ internal sealed class GreetingBuilder
     /// override. Keeps the default's parts next to the builder that assembles them.
     /// </summary>
     /// <returns>A builder that builds <see cref="Greeting.HelloWorld"/>'s parts unless changed.</returns>
-    public static GreetingBuilder Default() => new(GreetingChoices.Of(Salutation.Hello, Recipient.World));
+    public static GreetingBuilder Default() => new(GreetingChoices.Standard());
 
     /// <summary>Chooses the salutation.</summary>
     /// <param name="salutation">The opening word.</param>

@@ -125,4 +125,20 @@ public class GreetingChoicesTests
         Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenSalutation());
         Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenRecipient());
     }
+
+    [Fact]
+    public void Standard_ChoosesHelloAndWorld()
+    {
+        var standard = GreetingChoices.Standard();
+
+        Assert.Same(Salutation.Hello, standard.ChosenSalutation());
+        Assert.Same(Recipient.World, standard.ChosenRecipient());
+    }
+
+    [Fact]
+    public void Standard_IsComplete() => Assert.True(GreetingChoices.Standard().IsComplete());
+
+    [Fact]
+    public void Standard_MakesTheDefaultGreeting() =>
+        Assert.Equal(Greeting.HelloWorld, GreetingChoices.Standard().ToGreeting());
 }

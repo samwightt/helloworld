@@ -24,6 +24,14 @@ internal sealed class GreetingChoices
         _recipient = recipient;
     }
 
+    /// <summary>
+    /// The choices that make the default greeting, "Hello" to "World". Declared on the choices they
+    /// describe, as the standard framing is on <see cref="Framing"/>, so the default is defined
+    /// where the pair of choices is and the builder just asks for it.
+    /// </summary>
+    /// <returns>Choices with <see cref="Salutation.Hello"/> and <see cref="Recipient.World"/> chosen.</returns>
+    public static GreetingChoices Standard() => Of(Salutation.Hello, Recipient.World);
+
     /// <summary>Choices with nothing chosen yet.</summary>
     public static GreetingChoices None { get; } = new(Chosen<Salutation>.Nothing, Chosen<Recipient>.Nothing);
 
