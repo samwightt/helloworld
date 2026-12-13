@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Rendering;
+namespace Halcyon.Domain.Rendering.Renderers;
 
 /// <summary>
 /// The role of turning a <see cref="Greeting"/> into finished <see cref="GreetingText"/> (a Strategy

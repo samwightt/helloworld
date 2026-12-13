@@ -1,0 +1,25 @@
+namespace Halcyon.Domain.Rendering.Renderers;
+
+/// <summary>The standard layers of the renderer stack, one named instance per concern.</summary>
+internal static class GreetingRendererLayers
+{
+    /// <summary>The layer that fails a renderer which returns no text.</summary>
+    public static IGreetingRendererLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that refuses a missing greeting before the renderer sees it.</summary>
+    public static IGreetingRendererLayer Guarded { get; } = new GuardedLayer();
+
+    /// <summary>The layer that checks the text a renderer returns.</summary>
+    private sealed class CheckedLayer : IGreetingRendererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingRenderer Wrap(IGreetingRenderer inner) => CheckedGreetingRenderer.Over(inner);
+    }
+
+    /// <summary>The layer that guards against missing greetings.</summary>
+    private sealed class GuardedLayer : IGreetingRendererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingRenderer Wrap(IGreetingRenderer inner) => GuardedGreetingRenderer.Over(inner);
+    }
+}

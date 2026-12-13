@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Rendering;
+namespace Halcyon.Domain.Rendering.Renderers;
 
 /// <summary>
 /// Turns a <see cref="Greeting"/> into finished <see cref="GreetingText"/> using a given

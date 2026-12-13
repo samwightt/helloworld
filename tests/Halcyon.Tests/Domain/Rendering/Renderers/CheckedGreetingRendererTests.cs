@@ -1,7 +1,8 @@
+using Halcyon.Domain.Rendering.Renderers;
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
 
-namespace Halcyon.Tests.Domain.Rendering;
+namespace Halcyon.Tests.Domain.Rendering.Renderers;
 
 public class CheckedGreetingRendererTests
 {
@@ -36,6 +37,6 @@ public class CheckedGreetingRendererTests
         Assert.Throws<ArgumentNullException>(() => CheckedGreetingRenderer.Over(null!));
 
     [Fact]
-    public void ToRenderer_HandsOutACheckedRenderer() =>
-        Assert.IsType<CheckedGreetingRenderer>(Punctuation.Standard().ToRenderer());
+    public void ToRenderer_HandsOutAGuardedRenderer() =>
+        Assert.IsType<GuardedGreetingRenderer>(Punctuation.Standard().ToRenderer());
 }

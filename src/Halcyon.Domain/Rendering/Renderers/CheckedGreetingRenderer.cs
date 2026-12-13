@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Domain.Rendering;
+namespace Halcyon.Domain.Rendering.Renderers;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingRenderer"/> so a renderer that breaks its contract by returning

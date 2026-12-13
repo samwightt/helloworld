@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Domain.Rendering;
+namespace Halcyon.Domain.Rendering.Renderers;
 
 /// <summary>
 /// Base for renderers that wrap another <see cref="IGreetingRenderer"/> and add behaviour around
