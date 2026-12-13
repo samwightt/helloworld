@@ -4,11 +4,8 @@ namespace HelloWorld;
 /// An immutable, valid opening word for a greeting ("Hello", "Howdy", ...).
 /// Owns the knowledge of how to address a <see cref="Recipient"/>.
 /// </summary>
-public sealed record Salutation
+public sealed record Salutation : NonBlankValue
 {
-    /// <summary>The validated opening word.</summary>
-    private readonly NonBlankText _text;
-
     /// <summary>The default salutation, "Hello".</summary>
     public static Salutation Hello { get; } = new("Hello");
 
@@ -16,10 +13,12 @@ public sealed record Salutation
     /// <param name="text">The opening word; surrounding whitespace is trimmed.</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="text"/> is empty or only whitespace.</exception>
-    public Salutation(string text) => _text = new NonBlankText(text);
+    public Salutation(string text) : base(text)
+    {
+    }
 
     /// <summary>The opening word, trimmed and never blank.</summary>
-    public string Text => _text.Value;
+    public string Text => Value;
 
     /// <summary>Creates a greeting that opens with this salutation and addresses the recipient.</summary>
     /// <param name="recipient">Who is being greeted.</param>
@@ -30,7 +29,4 @@ public sealed record Salutation
         ArgumentNullException.ThrowIfNull(recipient);
         return new Greeting(this, recipient);
     }
-
-    /// <summary>Returns <see cref="Text"/>.</summary>
-    public override string ToString() => Text;
 }
