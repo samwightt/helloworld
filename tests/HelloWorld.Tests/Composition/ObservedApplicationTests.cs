@@ -84,4 +84,31 @@ public class ObservedApplicationTests
         Assert.Throws<ArgumentNullException>(() => ObservedApplication.Observe(null!, new Observer([])));
         Assert.Throws<ArgumentNullException>(() => ObservedApplication.Observe(app, null!));
     }
+
+    [Fact]
+    public void Observe_TellsStartingThenRunsThenTellsFinishedWithTheOutcome()
+    {
+        var log = new List<string>();
+        IApplicationObserver observer = new Observer(log);
+
+        var outcome = observer.Observe(new App(log, () => ExitCode.Success));
+
+        Assert.Equal(ExitCode.Success, outcome);
+        Assert.Equal(["starting", "run", "finished:0"], log);
+    }
+
+    [Fact]
+    public void Observe_DoesNotTellFinishedWhenTheApplicationFails()
+    {
+        var log = new List<string>();
+        IApplicationObserver observer = new Observer(log);
+
+        Assert.Throws<InvalidOperationException>(() => observer.Observe(new App(log, () => throw new InvalidOperationException("boom"))));
+
+        Assert.DoesNotContain(log, entry => entry.StartsWith("finished", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Observe_RejectsANullApplication() =>
+        Assert.Throws<ArgumentNullException>(() => ((IApplicationObserver)new Observer([])).Observe(null!));
 }

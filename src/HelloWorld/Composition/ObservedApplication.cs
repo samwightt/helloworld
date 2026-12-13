@@ -40,9 +40,6 @@ internal sealed class ObservedApplication : ApplicationDecorator
     /// <returns>The inner application's outcome, unchanged.</returns>
     public override ExitCode Run()
     {
-        _observer.Starting();
-        var outcome = Inner.Run();
-        _observer.Finished(outcome);
-        return outcome;
+        return _observer.Observe(Inner);
     }
 }
