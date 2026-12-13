@@ -27,25 +27,38 @@ internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public static NonReentrantGreetingWriter Over(IGreetingWriter writer) => new(writer);
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Marks a delivery as started, refusing if one is already in progress. Re-entry is a question
+    /// of this one flag, so asking and setting it are one step with one wording for the failure.
+    /// </summary>
     /// <exception cref="InvalidOperationException">A delivery is already in progress on this writer.</exception>
-    /// <exception cref="Exception">Whatever the wrapped writer throws propagates, and the writer can be used again.</exception>
-    public override void Write(Greeting greeting)
+    private void Enter()
     {
-        ArgumentNullException.ThrowIfNull(greeting);
         if (_delivering)
         {
             throw new InvalidOperationException("A greeting writer was re-entered while it was already delivering a greeting.");
         }
 
         _delivering = true;
+    }
+
+    /// <summary>Marks the delivery as finished, so the writer can be used again, whether it succeeded or failed.</summary>
+    private void Leave() => _delivering = false;
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">A delivery is already in progress on this writer.</exception>
+    /// <exception cref="Exception">Whatever the wrapped writer throws propagates, and the writer can be used again.</exception>
+    public override void Write(Greeting greeting)
+    {
+        ArgumentNullException.ThrowIfNull(greeting);
+        Enter();
         try
         {
             Inner.Write(greeting);
         }
         finally
         {
-            _delivering = false;
+            Leave();
         }
     }
 }

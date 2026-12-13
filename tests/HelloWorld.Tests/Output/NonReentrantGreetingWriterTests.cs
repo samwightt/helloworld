@@ -101,4 +101,16 @@ public class NonReentrantGreetingWriterTests
 
         Assert.Equal("Hello, World!\n", output.ToString());
     }
+
+    [Fact]
+    public void Write_RefusesWithTheExactReentryMessage()
+    {
+        var inner = new WritesBackIntoItself();
+        var writer = NonReentrantGreetingWriter.Over(inner);
+        inner.Outer = writer;
+
+        var error = Assert.Throws<InvalidOperationException>(() => writer.Write(Greeting.HelloWorld));
+
+        Assert.Equal("A greeting writer was re-entered while it was already delivering a greeting.", error.Message);
+    }
 }
