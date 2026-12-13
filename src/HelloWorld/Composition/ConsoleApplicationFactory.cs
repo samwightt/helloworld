@@ -19,12 +19,19 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     /// <param name="standardError">Receives failure reports (normally <see cref="Console.Error"/>).</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ConsoleApplicationFactory(TextWriter standardOutput, TextWriter standardError)
+        : this(Terminal.Over(standardOutput, standardError))
     {
-        ArgumentNullException.ThrowIfNull(standardOutput);
-        ArgumentNullException.ThrowIfNull(standardError);
+    }
+
+    /// <summary>Creates a factory over the given terminal.</summary>
+    /// <param name="terminal">Receives the greeting on its output and failure reports on its error sink.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public ConsoleApplicationFactory(Terminal terminal)
+    {
+        ArgumentNullException.ThrowIfNull(terminal);
         _wired = new FailureReportingApplicationFactory(
-            new GreetingApplicationFactory(new TextWriterLineSink(standardOutput)),
-            new TextFailureReporter(new TextWriterLineSink(standardError)));
+            new GreetingApplicationFactory(terminal.Output),
+            new TextFailureReporter(terminal.Error));
     }
 
     /// <inheritdoc />

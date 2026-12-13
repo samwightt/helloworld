@@ -1,4 +1,5 @@
 using HelloWorld.Composition;
+using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Composition;
 
@@ -32,4 +33,18 @@ public class ConsoleApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullStandardError() =>
         Assert.Throws<ArgumentNullException>(() => new ConsoleApplicationFactory(new StringWriter(), null!));
+
+    [Fact]
+    public void Create_OverATerminal_GreetsOnItsOutput()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        new ConsoleApplicationFactory(Terminal.Over(output, new StringWriter())).Create().Run();
+
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => new ConsoleApplicationFactory((Terminal)null!));
 }
