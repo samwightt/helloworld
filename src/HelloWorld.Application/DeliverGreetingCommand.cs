@@ -41,8 +41,8 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     public DeliverGreetingCommand(DeliveryPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        _source = CheckedGreetingSource.Over(plan.Source);
-        _deliverer = new GreetingDeliverer(plan.Writer, plan.Observer);
+        _source = plan.CheckedSource();
+        _deliverer = plan.ToDeliverer();
     }
 
     /// <inheritdoc />

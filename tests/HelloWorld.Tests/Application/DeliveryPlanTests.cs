@@ -100,4 +100,29 @@ public class DeliveryPlanTests
         Assert.Throws<ArgumentNullException>(() => new GreetingApp((DeliveryPlan)null!));
         Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand((DeliveryPlan)null!));
     }
+
+    private sealed class EmptySource : IGreetingSource
+    {
+        public Greeting Next() => null!;
+    }
+
+    [Fact]
+    public void CheckedSource_SuppliesThePlansGreeting() =>
+        Assert.Equal(Greeting.HelloWorld, DeliveryPlan.Of(Source, new RecordingWriter()).CheckedSource().Next());
+
+    [Fact]
+    public void CheckedSource_FailsClearlyWhenTheSourceSuppliesNothing() =>
+        Assert.Throws<InvalidOperationException>(() => DeliveryPlan.Of(new EmptySource(), new RecordingWriter()).CheckedSource().Next());
+
+    [Fact]
+    public void ToDeliverer_WritesToThePlansWriterAndNotifiesItsObserver()
+    {
+        var writer = new RecordingWriter();
+        var observer = new RecordingObserver();
+
+        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).ToDeliverer().Deliver(Greeting.HelloWorld);
+
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Equal([receipt], observer.Receipts);
+    }
 }

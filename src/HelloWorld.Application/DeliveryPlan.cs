@@ -50,6 +50,21 @@ internal sealed record DeliveryPlan
     /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
     public DeliveryPlan Observing(IDeliveryObserver observer) => new(Source, Writer, observer);
 
+    /// <summary>
+    /// Offers the plan's source with its contract enforced, so the plan, which knows what a delivery
+    /// pulls greetings from, also knows that a source returning nothing must fail loudly before
+    /// anything is written.
+    /// </summary>
+    /// <returns>A source that supplies the plan's greetings, or fails if the plan's source supplies none.</returns>
+    public IGreetingSource CheckedSource() => CheckedGreetingSource.Over(Source);
+
+    /// <summary>
+    /// Creates the deliverer for the plan: its writer, with its observer told about each delivery.
+    /// The plan owns the pairing of writer and observer, so the command no longer assembles it.
+    /// </summary>
+    /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
+    public GreetingDeliverer ToDeliverer() => new(Writer, Observer);
+
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>
     public DeliverGreetingCommand ToCommand() => new(this);
