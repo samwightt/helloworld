@@ -1,7 +1,8 @@
+using HelloWorld.Application;
 using HelloWorld.Domain;
 using HelloWorld.Output;
 
-namespace HelloWorld.Application;
+namespace HelloWorld.Composition;
 
 /// <summary>
 /// Wires a greeting application that writes to a given <see cref="TextWriter"/>.

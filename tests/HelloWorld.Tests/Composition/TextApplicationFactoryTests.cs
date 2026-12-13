@@ -1,8 +1,9 @@
+using HelloWorld.Composition;
 using HelloWorld.Application;
 using HelloWorld.Domain;
 using HelloWorld.Output;
 
-namespace HelloWorld.Tests.Application;
+namespace HelloWorld.Tests.Composition;
 
 public class TextApplicationFactoryTests
 {

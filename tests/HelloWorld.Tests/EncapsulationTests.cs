@@ -1,5 +1,6 @@
 using System.Reflection;
 using HelloWorld.Application;
+using HelloWorld.Composition;
 using HelloWorld.Domain;
 using HelloWorld.Output;
 

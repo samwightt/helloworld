@@ -34,8 +34,9 @@ GitHub Actions (`.github/workflows/test.yml`).
 ## Project layout
 
 - `src/HelloWorld`: the application, split into `Domain` (greetings and who
-  they are for), `Output` (rendering and writing greetings) and `Application`
-  (wiring and running them).
+  they are for), `Output` (rendering and writing greetings), `Application`
+  (running them and reporting the outcome) and `Composition` (wiring it all
+  together).
 - `tests/HelloWorld.Tests`: unit tests, mirroring the same folders.
 
 ## Contributing

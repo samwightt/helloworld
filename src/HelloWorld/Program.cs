@@ -1,4 +1,4 @@
-using HelloWorld.Application;
+using HelloWorld.Composition;
 
 // Entry point: delegates all wiring to the factory, runs the result and exits with its code.
 // Failures are reported on stderr instead of crashing with a stack trace.

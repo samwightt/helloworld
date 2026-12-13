@@ -1,6 +1,7 @@
+using HelloWorld.Composition;
 using HelloWorld.Application;
 
-namespace HelloWorld.Tests.Application;
+namespace HelloWorld.Tests.Composition;
 
 public class FailureReportingApplicationFactoryTests
 {

@@ -1,4 +1,6 @@
-namespace HelloWorld.Application;
+using HelloWorld.Application;
+
+namespace HelloWorld.Composition;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationFactory"/> so every application it creates
