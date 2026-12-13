@@ -1,0 +1,65 @@
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Output;
+
+public class CompositeGreetingWriterTests
+{
+    private sealed class Recording(string name, List<string> log) : IGreetingWriter
+    {
+        public void Write(Greeting greeting) => log.Add($"{name}:{greeting.Recipient}");
+    }
+
+    private sealed class Failing : IGreetingWriter
+    {
+        public void Write(Greeting greeting) => throw new InvalidOperationException("down");
+    }
+
+    [Fact]
+    public void Write_DeliversToEveryWriterInOrder()
+    {
+        var log = new List<string>();
+
+        CompositeGreetingWriter.Of(new Recording("a", log), new Recording("b", log)).Write(Greeting.HelloWorld);
+
+        Assert.Equal(["a:World", "b:World"], log);
+    }
+
+    [Fact]
+    public void Write_WithNoWritersDoesNothing() =>
+        CompositeGreetingWriter.Of().Write(Greeting.HelloWorld);
+
+    [Fact]
+    public void Write_StopsAtTheFirstFailingWriter()
+    {
+        var log = new List<string>();
+        var composite = CompositeGreetingWriter.Of(new Recording("a", log), new Failing(), new Recording("c", log));
+
+        Assert.Throws<InvalidOperationException>(() => composite.Write(Greeting.HelloWorld));
+        Assert.Equal(["a:World"], log);
+    }
+
+    [Fact]
+    public void Write_RejectsNullGreeting() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of().Write(null!));
+
+    [Fact]
+    public void Of_RejectsNullArrayAndNullElements()
+    {
+        Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of(null!));
+        Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of(new IGreetingWriter[] { null! }));
+    }
+
+    [Fact]
+    public void Of_CopiesTheArray()
+    {
+        var log = new List<string>();
+        var writers = new IGreetingWriter[] { new Recording("a", log) };
+        var composite = CompositeGreetingWriter.Of(writers);
+
+        writers[0] = new Recording("z", log);
+        composite.Write(Greeting.HelloWorld);
+
+        Assert.Equal(["a:World"], log);
+    }
+}
