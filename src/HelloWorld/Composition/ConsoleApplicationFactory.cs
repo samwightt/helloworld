@@ -23,6 +23,13 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
         _wired = FailureHandlingApplicationFactory.ReportingTo(GreetingApplicationFactory.On(terminal), terminal);
     }
 
+    /// <summary>
+    /// Creates the factory for the real process: over the standard output and standard error,
+    /// so the entry point needs no knowledge of terminals at all.
+    /// </summary>
+    /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
+    public static ConsoleApplicationFactory Standard() => new(Terminal.Standard());
+
     /// <inheritdoc />
     public IApplication Create() => _wired.Create();
 }

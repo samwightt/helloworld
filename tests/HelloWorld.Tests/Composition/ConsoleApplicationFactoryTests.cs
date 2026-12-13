@@ -40,4 +40,23 @@ public class ConsoleApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => new ConsoleApplicationFactory((Terminal)null!));
+
+    [Fact]
+    public void Standard_GreetsOnTheRealStandardOutput()
+    {
+        var originalOut = Console.Out;
+        var captured = new StringWriter { NewLine = "\n" };
+        Console.SetOut(captured);
+        try
+        {
+            var code = ConsoleApplicationFactory.Standard().Create().Run();
+
+            Assert.Equal(ExitCode.Success, code);
+            Assert.Equal("Hello, World!\n", captured.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
 }
