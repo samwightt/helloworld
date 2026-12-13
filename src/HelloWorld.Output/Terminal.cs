@@ -41,7 +41,7 @@ internal sealed class Terminal
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
     /// <returns>A terminal writing to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
-    public static Terminal Standard() => StreamPair.Standard().ToTerminal();
+    public static Terminal Standard() => ConsoleTerminalSource.Instance.Open();
 
     /// <summary>
     /// Creates the writer that delivers greetings to this terminal's normal output, so

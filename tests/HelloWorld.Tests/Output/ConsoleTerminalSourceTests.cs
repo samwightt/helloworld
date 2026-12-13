@@ -1,0 +1,84 @@
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Output;
+
+[Collection("Console")]
+public class ConsoleTerminalSourceTests
+{
+    [Fact]
+    public void Open_WritesToTheCurrentConsoleStreams()
+    {
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+            Console.SetError(error);
+
+            var terminal = ConsoleTerminalSource.Instance.Open();
+            terminal.Output.WriteLine("out");
+            terminal.Error.WriteLine("err");
+
+            Assert.Equal("out\n", output.ToString());
+            Assert.Equal("err\n", error.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
+    [Fact]
+    public void Open_ReflectsTheConsoleAtTheMomentItIsCalled()
+    {
+        var originalOut = Console.Out;
+        var first = new StringWriter { NewLine = "\n" };
+        var second = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(first);
+            var firstTerminal = ConsoleTerminalSource.Instance.Open();
+            Console.SetOut(second);
+            var secondTerminal = ConsoleTerminalSource.Instance.Open();
+
+            firstTerminal.Output.WriteLine("a");
+            secondTerminal.Output.WriteLine("b");
+
+            Assert.Equal("a\n", first.ToString());
+            Assert.Equal("b\n", second.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void Instance_IsSharedAndIsATerminalSource()
+    {
+        Assert.Same(ConsoleTerminalSource.Instance, ConsoleTerminalSource.Instance);
+        Assert.IsAssignableFrom<ITerminalSource>(ConsoleTerminalSource.Instance);
+    }
+
+    [Fact]
+    public void Terminal_StandardOpensThroughTheConsoleSource()
+    {
+        var originalOut = Console.Out;
+        var output = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+
+            Terminal.Standard().Output.WriteLine("via standard");
+
+            Assert.Equal("via standard\n", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+}
