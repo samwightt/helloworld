@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -29,5 +31,5 @@ internal sealed class CheckedTextFormatter<T> : ITextFormatter<T>
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
     public string Format(T value) =>
-        _inner.Format(value) ?? throw new InvalidOperationException("The formatter returned no text.");
+        Contract.Honoured(_inner.Format(value), "The formatter returned no text.");
 }

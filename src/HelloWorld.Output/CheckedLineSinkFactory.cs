@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -28,5 +30,5 @@ internal sealed class CheckedLineSinkFactory : ILineSinkFactory
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
     public ILineSink Create(TextWriter writer) =>
-        _inner.Create(writer) ?? throw new InvalidOperationException("The line sink factory created no sink.");
+        Contract.Honoured(_inner.Create(writer), "The line sink factory created no sink.");
 }

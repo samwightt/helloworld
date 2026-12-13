@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -47,7 +49,7 @@ internal sealed class Terminal
     public static Terminal From(ITerminalSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return source.Open() ?? throw new InvalidOperationException("The terminal source opened no terminal.");
+        return Contract.Honoured(source.Open(), "The terminal source opened no terminal.");
     }
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
