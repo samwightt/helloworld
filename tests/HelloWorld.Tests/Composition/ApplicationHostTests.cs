@@ -38,6 +38,27 @@ public class ApplicationHostTests
     }
 
     [Fact]
+    public void Prepare_BuildsAnApplicationWithoutRunningIt()
+    {
+        var factory = new CountingFactory(new ExitCode(9));
+        var host = new ApplicationHost(factory);
+
+        var app = host.Prepare();
+
+        Assert.Equal(1, factory.Created);
+        Assert.Equal(new ExitCode(9), app.Run());
+        Assert.Equal(1, factory.Created);
+    }
+
+    [Fact]
+    public void Prepare_ReturnsAFreshApplicationEachTime()
+    {
+        var host = new ApplicationHost(new CountingFactory(ExitCode.Success));
+
+        Assert.NotSame(host.Prepare(), host.Prepare());
+    }
+
+    [Fact]
     public void Constructor_RejectsNullFactory() =>
         Assert.Throws<ArgumentNullException>(() => new ApplicationHost(null!));
 

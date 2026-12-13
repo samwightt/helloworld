@@ -26,7 +26,14 @@ internal sealed class ApplicationHost
     /// <returns>A host over <see cref="ConsoleApplicationFactory.Standard"/>.</returns>
     public static ApplicationHost Console() => new(ConsoleApplicationFactory.Standard());
 
-    /// <summary>Builds a new application and runs it.</summary>
+    /// <summary>
+    /// Builds a new application without running it, separating the "compose" phase from the
+    /// "execute" phase so each can be reasoned about (and tested) on its own.
+    /// </summary>
+    /// <returns>A fresh, ready-to-run application from the host's factory.</returns>
+    public IApplication Prepare() => _factory.Create();
+
+    /// <summary>Prepares a new application and runs it.</summary>
     /// <returns>The outcome of the application, which the entry point returns as the process exit code.</returns>
-    public ExitCode Run() => _factory.Create().Run();
+    public ExitCode Run() => Prepare().Run();
 }
