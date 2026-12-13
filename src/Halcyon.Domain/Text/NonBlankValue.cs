@@ -1,4 +1,4 @@
-namespace Halcyon.Domain;
+namespace Halcyon.Domain.Text;
 
 /// <summary>
 /// Base for domain value objects that are a single non-blank piece of text

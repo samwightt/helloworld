@@ -1,4 +1,4 @@
-namespace Halcyon.Domain;
+namespace Halcyon.Domain.Text;
 
 /// <summary>
 /// The standard rules for domain text, one named instance per concern, so the order they apply in is

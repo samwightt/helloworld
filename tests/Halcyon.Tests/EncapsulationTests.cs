@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using System.Reflection;
 using Halcyon.Application;
 using Halcyon.Composition;

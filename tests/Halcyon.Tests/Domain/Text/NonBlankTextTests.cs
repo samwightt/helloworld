@@ -1,6 +1,6 @@
-using Halcyon.Domain;
+using Halcyon.Domain.Text;
 
-namespace Halcyon.Tests.Domain;
+namespace Halcyon.Tests.Domain.Text;
 
 public class NonBlankTextTests
 {

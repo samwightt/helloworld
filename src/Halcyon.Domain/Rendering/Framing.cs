@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
 
 /// <summary>
