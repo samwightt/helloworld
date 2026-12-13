@@ -9,6 +9,9 @@ namespace HelloWorld.Domain;
 /// </summary>
 public sealed record Greeting : IGreetingSource
 {
+    /// <summary>The default greeting, "Hello" addressed to "World", owned by the domain rather than assembled by callers.</summary>
+    public static Greeting HelloWorld { get; } = Salutation.Hello.Greet(Recipient.World);
+
     /// <summary>Creates a greeting from its two parts.</summary>
     /// <param name="salutation">The opening word.</param>
     /// <param name="recipient">Who is being greeted.</param>

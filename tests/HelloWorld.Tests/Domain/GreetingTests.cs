@@ -48,4 +48,8 @@ public class GreetingTests
 
         Assert.Equal(greeting.Next(), greeting.Next());
     }
+
+    [Fact]
+    public void HelloWorld_IsHelloAddressedToWorld() =>
+        Assert.Equal(new Greeting(Salutation.Hello, Recipient.World), Greeting.HelloWorld);
 }
