@@ -86,4 +86,24 @@ public class OutputErrorPairTests
     [Fact]
     public void LineSinkPair_Create_RejectsNullStreams() =>
         Assert.Throws<ArgumentNullException>(() => LineSinkPair.Create((StreamPair)null!, SynchronizedLineSinkFactory.Instance));
+
+    [Fact]
+    public void Of_PairsTheHalvesInTheirRoles()
+    {
+        var pair = OutputErrorPair<string>.Of("out", "err");
+
+        Assert.Equal("out", pair.Output);
+        Assert.Equal("err", pair.Error);
+    }
+
+    [Fact]
+    public void Of_EqualsAPairBuiltDirectly() =>
+        Assert.Equal(new OutputErrorPair<string>("a", "b"), OutputErrorPair<string>.Of("a", "b"));
+
+    [Fact]
+    public void Of_RejectsNullHalves()
+    {
+        Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Of(null!, "b"));
+        Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Of("a", null!));
+    }
 }

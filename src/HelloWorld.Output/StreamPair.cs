@@ -14,7 +14,7 @@ internal sealed class StreamPair
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public StreamPair(TextWriter output, TextWriter error)
     {
-        _streams = new OutputErrorPair<TextWriter>(output, error);
+        _streams = OutputErrorPair<TextWriter>.Of(output, error);
     }
 
     /// <summary>The two streams, held as the pairing that already validates them.</summary>

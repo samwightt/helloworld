@@ -11,7 +11,7 @@ internal sealed record LineSinkPair
     /// <param name="output">Receives normal output.</param>
     /// <param name="error">Receives error output.</param>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public LineSinkPair(ILineSink output, ILineSink error) : this(new OutputErrorPair<ILineSink>(output, error))
+    public LineSinkPair(ILineSink output, ILineSink error) : this(OutputErrorPair<ILineSink>.Of(output, error))
     {
     }
 

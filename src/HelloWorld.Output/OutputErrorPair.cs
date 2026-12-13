@@ -20,6 +20,17 @@ internal sealed record OutputErrorPair<T>
         Error = Argument.NotNull(error);
     }
 
+    /// <summary>
+    /// Pairs two halves through a named factory, so code that holds a pair says what it is making
+    /// ("the pair of this output and this error") instead of calling the constructor, as the other
+    /// output-layer values (<c>Over</c>, <c>From</c>) do.
+    /// </summary>
+    /// <param name="output">The half for normal output.</param>
+    /// <param name="error">The half for error output.</param>
+    /// <returns>A pair of <paramref name="output"/> and <paramref name="error"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static OutputErrorPair<T> Of(T output, T error) => new(output, error);
+
     /// <summary>The half for normal output.</summary>
     public T Output { get; }
 
@@ -39,6 +50,6 @@ internal sealed record OutputErrorPair<T>
         where TResult : class
     {
         ArgumentNullException.ThrowIfNull(convert);
-        return new OutputErrorPair<TResult>(convert(Output), convert(Error));
+        return OutputErrorPair<TResult>.Of(convert(Output), convert(Error));
     }
 }
