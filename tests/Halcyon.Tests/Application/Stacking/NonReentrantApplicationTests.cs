@@ -91,8 +91,8 @@ public class NonReentrantApplicationTests
         Assert.IsType<NonReentrantApplication>(ApplicationLayers.NonReentrant.Wrap(new CountingApplication(ExitCode.Success)));
 
     [Fact]
-    public void Stack_PutsTheNonReentrantGuardOutermost() =>
-        Assert.IsType<NonReentrantApplication>(ApplicationStack.Safe(new CountingApplication(ExitCode.Success)));
+    public void Stack_PutsTheSynchronizingLayerOutsideTheNonReentrantGuard() =>
+        Assert.IsType<SynchronizedApplication>(ApplicationStack.Safe(new CountingApplication(ExitCode.Success)));
 
     [Fact]
     public void Stack_RefusesALoopThroughItself()

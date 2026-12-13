@@ -1,4 +1,4 @@
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 
 namespace Halcyon.Output.Writers.Decorators;
 

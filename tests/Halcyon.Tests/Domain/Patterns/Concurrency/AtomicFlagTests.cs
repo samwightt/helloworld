@@ -1,6 +1,6 @@
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 
-namespace Halcyon.Tests.Output.Concurrency;
+namespace Halcyon.Tests.Domain.Patterns.Concurrency;
 
 public class AtomicFlagTests
 {

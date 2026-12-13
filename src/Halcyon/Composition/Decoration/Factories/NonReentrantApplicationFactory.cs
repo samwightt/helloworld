@@ -1,6 +1,7 @@
 using Halcyon.Application;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Concurrency;
 
 namespace Halcyon.Composition.Decoration.Factories;
 
@@ -18,8 +19,8 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     /// <summary>The factory that does the creating.</summary>
     private readonly IApplicationFactory _inner;
 
-    /// <summary>Whether a creation is in progress.</summary>
-    private bool _creating;
+    /// <summary>Refuses a creation started while another is in progress, and always releases afterwards.</summary>
+    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
 
     /// <summary>Creates a factory guarding the given one.</summary>
     /// <param name="inner">The factory that does the creating.</param>
@@ -40,15 +41,6 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     /// <exception cref="InvalidOperationException">A creation is already in progress.</exception>
     public IApplication Create()
     {
-        Reentered.UnlessHolds(!_creating);
-        _creating = true;
-        try
-        {
-            return _inner.Create();
-        }
-        finally
-        {
-            _creating = false;
-        }
+        return _guard.Compute(_inner, static factory => factory.Create());
     }
 }

@@ -1,4 +1,4 @@
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;
 

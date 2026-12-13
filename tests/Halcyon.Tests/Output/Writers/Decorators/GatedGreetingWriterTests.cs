@@ -1,5 +1,5 @@
 using Halcyon.Domain;
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Writers;
 using Halcyon.Output.Writers.Decorators;
 

@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// A boolean state whose changes are atomic (a small state object over an interlocked integer).

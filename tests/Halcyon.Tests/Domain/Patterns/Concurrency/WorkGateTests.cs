@@ -1,6 +1,6 @@
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 
-namespace Halcyon.Tests.Output.Concurrency;
+namespace Halcyon.Tests.Domain.Patterns.Concurrency;
 
 public class WorkGateTests
 {
@@ -92,5 +92,41 @@ public class WorkGateTests
         Assert.Throws<ArgumentNullException>(() => gate.Admitting<string>(_ => { })(null!));
 
         Assert.Equal(0, gate.Executions);
+    }
+
+    [Fact]
+    public void Compute_ReturnsWhatTheWorkProducedThroughTheRule()
+    {
+        var gate = new RecordingGate();
+
+        var result = gate.Compute(20, n => n + 1);
+
+        Assert.Equal(21, result);
+        Assert.Equal(1, gate.Executions);
+    }
+
+    [Fact]
+    public void Compute_RejectsNullWorkWithoutConsultingTheRule()
+    {
+        var gate = new RecordingGate();
+
+        Assert.Throws<ArgumentNullException>(() => gate.Compute<int, int>(1, null!));
+
+        Assert.Equal(0, gate.Executions);
+    }
+
+    [Fact]
+    public void Compute_PropagatesWhatTheWorkThrows() =>
+        Assert.Throws<InvalidOperationException>(() => new RecordingGate().Compute<int, int>(1, _ => throw new InvalidOperationException()));
+
+    [Fact]
+    public void Compute_OnAReentryGuard_RefusesANestedComputation()
+    {
+        var guard = ReentryGuard.Reporting(Halcyon.Domain.Patterns.Breach.Of("nested"));
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => guard.Compute(guard, outer => outer.Compute(1, n => n)));
+
+        Assert.Equal("nested", error.Message);
     }
 }

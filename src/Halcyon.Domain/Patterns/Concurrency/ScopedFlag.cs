@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// A flag that is raised for exactly as long as some work runs and is always lowered afterwards,

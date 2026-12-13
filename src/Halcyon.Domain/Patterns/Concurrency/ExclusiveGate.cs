@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// A mutual-exclusion gate: work passed to <see cref="Run{TState}"/> runs one caller at a time.

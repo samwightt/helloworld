@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// Base for objects that decide whether, and how, a piece of work may run: an
@@ -9,6 +9,33 @@ namespace Halcyon.Output.Concurrency;
 /// </summary>
 internal abstract class WorkGate
 {
+    /// <summary>
+    /// Runs work that produces a value through the gate, for gates guarding calls that answer
+    /// something (an application's exit code, a factory's product) and not only ones that act.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
+    /// <typeparam name="TResult">The type of value the work produces.</typeparam>
+    /// <param name="state">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work to run through the gate.</param>
+    /// <returns>What <paramref name="work"/> produced.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="work"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the gate refuses with, or <paramref name="work"/> throws, propagates.</exception>
+    public TResult Compute<TState, TResult>(TState state, Func<TState, TResult> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        var computation = new Computation<TResult>();
+        Run((computation, state, work), static pending => pending.computation.Value = pending.work(pending.state));
+        return computation.Value!;
+    }
+
+    /// <summary>Holds the value a computed piece of work produced, so the gate can run it as plain work.</summary>
+    /// <typeparam name="TResult">The type of value produced.</typeparam>
+    private sealed class Computation<TResult>
+    {
+        /// <summary>The value produced; set once the work has run.</summary>
+        public TResult? Value { get; set; }
+    }
+
     /// <summary>
     /// Runs work on a value under this gate's rule. Rejecting missing work is the same for every
     /// gate, so it happens here, before the rule is consulted; the rule itself is

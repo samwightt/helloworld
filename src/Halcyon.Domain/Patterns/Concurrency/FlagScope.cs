@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// The span during which a flag is raised (the Scope Guard / RAII idiom): created with the flag

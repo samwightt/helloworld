@@ -1,7 +1,7 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
 /// Runs work that must not be started again while it is still running: a call made from inside the

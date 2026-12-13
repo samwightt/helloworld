@@ -1,5 +1,6 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Concurrency;
 
 namespace Halcyon.Application.Stacking;
 
@@ -15,8 +16,8 @@ internal sealed class NonReentrantApplication : ApplicationDecorator
     /// <summary>The breach of an application asked to run from inside its own run.</summary>
     private static readonly Breach Reentered = Breach.Of("The application was asked to run while it was already running.");
 
-    /// <summary>Whether a run is in progress.</summary>
-    private bool _running;
+    /// <summary>Refuses a run started while another is in progress, and always releases afterwards.</summary>
+    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The application to guard.</param>
@@ -35,15 +36,6 @@ internal sealed class NonReentrantApplication : ApplicationDecorator
     /// <exception cref="InvalidOperationException">A run is already in progress.</exception>
     public override ExitCode Run()
     {
-        Reentered.UnlessHolds(!_running);
-        _running = true;
-        try
-        {
-            return Inner.Run();
-        }
-        finally
-        {
-            _running = false;
-        }
+        return _guard.Compute(Inner, static application => application.Run());
     }
 }

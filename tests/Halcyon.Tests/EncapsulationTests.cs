@@ -17,7 +17,7 @@ using Halcyon.Domain.Construction;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Sources;
-using Halcyon.Output.Concurrency;
+using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;

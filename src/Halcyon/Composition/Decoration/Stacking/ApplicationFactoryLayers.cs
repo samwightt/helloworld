@@ -11,6 +11,9 @@ internal static class ApplicationFactoryLayers
     /// <summary>The layer that refuses to create from inside a creation, reporting a looping factory graph by name.</summary>
     public static IApplicationFactoryLayer NonReentrant { get; } = new NonReentrantLayer();
 
+    /// <summary>The layer that makes creations take turns across threads.</summary>
+    public static IApplicationFactoryLayer Synchronized { get; } = new SynchronizedLayer();
+
     /// <summary>The layer that checks created applications are present.</summary>
     private sealed class CheckedLayer : IApplicationFactoryLayer
     {
@@ -23,5 +26,12 @@ internal static class ApplicationFactoryLayers
     {
         /// <inheritdoc />
         public IApplicationFactory Wrap(IApplicationFactory inner) => NonReentrantApplicationFactory.Over(inner);
+    }
+
+    /// <summary>The layer that serialises creations.</summary>
+    private sealed class SynchronizedLayer : IApplicationFactoryLayer
+    {
+        /// <inheritdoc />
+        public IApplicationFactory Wrap(IApplicationFactory inner) => SynchronizedApplicationFactory.Over(inner);
     }
 }
