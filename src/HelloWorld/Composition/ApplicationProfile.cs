@@ -43,4 +43,13 @@ internal sealed class ApplicationProfile : NamedChoice
     /// <returns>A builder over <paramref name="terminal"/> with this profile's choices applied.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public ApplicationBuilder BuilderOn(Terminal terminal) => Configure(ApplicationBuilder.On(terminal));
+
+    /// <summary>
+    /// Creates a factory for a terminal that builds applications under this profile, so a caller
+    /// that only needs the factory seam never touches builders at all.
+    /// </summary>
+    /// <param name="terminal">Where the application's output and failure reports go.</param>
+    /// <returns>A factory creating applications configured by this profile.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public IApplicationFactory FactoryOn(Terminal terminal) => BuilderOn(terminal).AsFactory();
 }

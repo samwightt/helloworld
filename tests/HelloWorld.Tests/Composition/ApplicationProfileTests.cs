@@ -71,4 +71,29 @@ public class ApplicationProfileTests
     [Fact]
     public void BuilderOn_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationProfile.Production.BuilderOn(null!));
+
+    [Fact]
+    public void FactoryOn_CreatesApplicationsUnderTheProfile()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        var factory = ApplicationProfile.Production.FactoryOn(Terminal.Over(output, error));
+
+        Assert.Equal(ExitCode.Success, factory.Create().Run());
+        Assert.Equal("Hello, World!\n", output.ToString());
+        Assert.Equal("", error.ToString());
+    }
+
+    [Fact]
+    public void FactoryOn_CreatesAFreshApplicationEachTime()
+    {
+        var factory = ApplicationProfile.Production.FactoryOn(Terminal.Over(new StringWriter(), new StringWriter()));
+
+        Assert.NotSame(factory.Create(), factory.Create());
+    }
+
+    [Fact]
+    public void FactoryOn_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationProfile.Production.FactoryOn(null!));
 }
