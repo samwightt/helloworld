@@ -1,4 +1,6 @@
-namespace HelloWorld;
+using HelloWorld.Output;
+
+namespace HelloWorld.Domain;
 
 /// <summary>
 /// An immutable greeting: a <see cref="Salutation"/> addressed to a <see cref="Recipient"/>.

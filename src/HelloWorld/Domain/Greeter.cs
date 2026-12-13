@@ -1,4 +1,4 @@
-namespace HelloWorld;
+namespace HelloWorld.Domain;
 
 /// <summary>Greets recipients using a configured <see cref="Salutation"/>.</summary>
 public sealed class Greeter : IGreeter

@@ -1,4 +1,4 @@
-namespace HelloWorld;
+namespace HelloWorld.Domain;
 
 /// <summary>
 /// An immutable, valid opening word for a greeting ("Hello", "Howdy", ...).

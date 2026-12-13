@@ -1,4 +1,6 @@
-namespace HelloWorld.Tests;
+using HelloWorld.Domain;
+
+namespace HelloWorld.Tests.Domain;
 
 public class RecipientTests
 {

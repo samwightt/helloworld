@@ -1,4 +1,6 @@
-namespace HelloWorld;
+using HelloWorld.Domain;
+
+namespace HelloWorld.Output;
 
 /// <summary>Writes greetings as lines to any <see cref="TextWriter"/> (console, file, string, ...).</summary>
 public sealed class TextGreetingWriter : IGreetingWriter

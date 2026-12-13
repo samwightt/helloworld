@@ -1,4 +1,4 @@
-namespace HelloWorld;
+namespace HelloWorld.Domain;
 
 /// <summary>
 /// A valid, immutable greeting recipient. Its name is non-blank (see

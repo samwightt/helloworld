@@ -1,4 +1,6 @@
-namespace HelloWorld;
+using HelloWorld.Domain;
+
+namespace HelloWorld.Output;
 
 /// <summary>Delivers a greeting somewhere (console, file, ...).</summary>
 public interface IGreetingWriter

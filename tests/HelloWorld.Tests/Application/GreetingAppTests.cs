@@ -1,4 +1,8 @@
-namespace HelloWorld.Tests;
+using HelloWorld.Application;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Application;
 
 public class GreetingAppTests
 {

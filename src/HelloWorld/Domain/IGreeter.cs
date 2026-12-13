@@ -1,4 +1,4 @@
-namespace HelloWorld;
+namespace HelloWorld.Domain;
 
 /// <summary>Creates greeting messages.</summary>
 public interface IGreeter

@@ -1,4 +1,4 @@
-namespace HelloWorld;
+namespace HelloWorld.Application;
 
 /// <summary>Builds a fully wired <see cref="IApplication"/>; the composition root's seam.</summary>
 public interface IApplicationFactory

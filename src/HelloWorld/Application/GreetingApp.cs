@@ -1,4 +1,7 @@
-namespace HelloWorld;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Application;
 
 /// <summary>Greets a configured recipient using whichever greeter and writer it is given.</summary>
 public sealed class GreetingApp : IApplication

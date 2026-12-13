@@ -1,4 +1,7 @@
-namespace HelloWorld.Tests;
+using HelloWorld.Application;
+using HelloWorld.Domain;
+
+namespace HelloWorld.Tests.Application;
 
 public class TextApplicationFactoryTests
 {
