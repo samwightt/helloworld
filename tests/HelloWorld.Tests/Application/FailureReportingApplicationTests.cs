@@ -58,4 +58,16 @@ public class FailureReportingApplicationTests
     [Fact]
     public void Constructor_RejectsNullReporter() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), null!));
+
+    [Fact]
+    public void Run_WhenInnerThrows_ReturnsTheConfiguredFailureCode()
+    {
+        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new RecordingReporter(), new ExitCode(70));
+
+        Assert.Equal(new ExitCode(70), app.Run());
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullFailureCode() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), new RecordingReporter(), null!));
 }
