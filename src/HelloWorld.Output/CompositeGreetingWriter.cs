@@ -7,17 +7,16 @@ namespace HelloWorld.Output;
 /// pattern), so a caller holds one <see cref="IGreetingWriter"/> however many destinations
 /// there are.
 /// </summary>
-internal sealed class CompositeGreetingWriter : IGreetingWriter
+internal sealed class CompositeGreetingWriter : Composite<CompositeGreetingWriter, IGreetingWriter>, IGreetingWriter
 {
-    /// <summary>The writers each greeting is delivered to, in order.</summary>
-    private readonly Fanout<IGreetingWriter> _writers;
-
     /// <summary>Creates a composite over a fanout of writers.</summary>
     /// <param name="writers">The writers to deliver to.</param>
-    private CompositeGreetingWriter(Fanout<IGreetingWriter> writers)
+    private CompositeGreetingWriter(Fanout<IGreetingWriter> writers) : base(writers)
     {
-        _writers = writers;
     }
+
+    /// <inheritdoc />
+    protected override CompositeGreetingWriter Create(Fanout<IGreetingWriter> members) => new(members);
 
     /// <summary>Combines writers into one that delivers to each of them in order.</summary>
     /// <param name="writers">The writers to deliver to; may be empty.</param>
@@ -25,17 +24,11 @@ internal sealed class CompositeGreetingWriter : IGreetingWriter
     /// <exception cref="ArgumentNullException"><paramref name="writers"/> or one of its elements is <see langword="null"/>.</exception>
     public static CompositeGreetingWriter Of(params IGreetingWriter[] writers) => new(Fanout<IGreetingWriter>.Of(writers));
 
-    /// <summary>Adds a writer to the end of the composite, building it up one destination at a time.</summary>
-    /// <param name="writer">The writer to deliver to after the existing ones.</param>
-    /// <returns>A new composite with <paramref name="writer"/> appended; this instance is unchanged.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public CompositeGreetingWriter Then(IGreetingWriter writer) => new(_writers.Then(writer));
-
     /// <inheritdoc />
     /// <exception cref="Exception">A failing writer's exception propagates and later writers are not called.</exception>
     public void Write(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        _writers.Each(greeting, static (writer, written) => writer.Write(written));
+        Members.Each(greeting, static (writer, written) => writer.Write(written));
     }
 }

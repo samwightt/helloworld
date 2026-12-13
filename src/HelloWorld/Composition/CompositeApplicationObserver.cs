@@ -10,17 +10,16 @@ namespace HelloWorld.Composition;
 /// <see cref="Fanout{T}"/>, shared with the other composites, so this class only says what each
 /// member is told.
 /// </summary>
-internal sealed class CompositeApplicationObserver : IApplicationObserver
+internal sealed class CompositeApplicationObserver : Composite<CompositeApplicationObserver, IApplicationObserver>, IApplicationObserver
 {
-    /// <summary>The observers to notify, in the order they were given.</summary>
-    private readonly Fanout<IApplicationObserver> _observers;
-
     /// <summary>Creates a composite over a fanout of observers.</summary>
     /// <param name="observers">The observers to notify.</param>
-    private CompositeApplicationObserver(Fanout<IApplicationObserver> observers)
+    private CompositeApplicationObserver(Fanout<IApplicationObserver> observers) : base(observers)
     {
-        _observers = observers;
     }
+
+    /// <inheritdoc />
+    protected override CompositeApplicationObserver Create(Fanout<IApplicationObserver> members) => new(members);
 
     /// <summary>
     /// Combines observers into one that notifies each of them in order. Passing none gives an
@@ -32,21 +31,12 @@ internal sealed class CompositeApplicationObserver : IApplicationObserver
     public static CompositeApplicationObserver Of(params IApplicationObserver[] observers) =>
         new(Fanout<IApplicationObserver>.Of(observers));
 
-    /// <summary>
-    /// Adds an observer to the end of the composite, building it up one listener at a time, the
-    /// same way the greeting writer composite is built up.
-    /// </summary>
-    /// <param name="observer">The observer to notify after the existing ones.</param>
-    /// <returns>A new composite with <paramref name="observer"/> appended; this instance is unchanged.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
-    public CompositeApplicationObserver Then(IApplicationObserver observer) => new(_observers.Then(observer));
-
     /// <summary>Tells every observer, in order, that the application is about to run.</summary>
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
-    public void Starting() => _observers.Each(observer => observer.Starting());
+    public void Starting() => Members.Each(observer => observer.Starting());
 
     /// <summary>Tells every observer, in order, how the application finished.</summary>
     /// <param name="outcome">The exit code the application returned.</param>
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
-    public void Finished(ExitCode outcome) => _observers.Each(outcome, static (observer, code) => observer.Finished(code));
+    public void Finished(ExitCode outcome) => Members.Each(outcome, static (observer, code) => observer.Finished(code));
 }
