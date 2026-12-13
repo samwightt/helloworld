@@ -78,4 +78,29 @@ public class TerminalTests
     public void GreetingWriter_RejectsNullFormatter() =>
         Assert.Throws<ArgumentNullException>(() =>
             Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(null!));
+
+    [Fact]
+    public void Over_Pair_ExposesThePairsSinks()
+    {
+        var output = TextWriterLineSink.Over(new StringWriter());
+        var error = TextWriterLineSink.Over(new StringWriter());
+
+        var terminal = Terminal.Over(new LineSinkPair(output, error));
+
+        Assert.Same(output, terminal.Output);
+        Assert.Same(error, terminal.Error);
+    }
+
+    [Fact]
+    public void Over_Pair_RejectsNull() => Assert.Throws<ArgumentNullException>(() => Terminal.Over((LineSinkPair)null!));
+
+    [Fact]
+    public void Constructor_StillRejectsNullSinksAndExposesTheGivenOnes()
+    {
+        var sink = TextWriterLineSink.Over(new StringWriter());
+
+        Assert.Throws<ArgumentNullException>(() => new Terminal(null!, sink));
+        Assert.Throws<ArgumentNullException>(() => new Terminal(sink, null!));
+        Assert.Same(sink, new Terminal(sink, sink).Output);
+    }
 }

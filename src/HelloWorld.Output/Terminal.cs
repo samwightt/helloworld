@@ -14,12 +14,25 @@ internal sealed class Terminal
     /// <param name="output">Receives normal output.</param>
     /// <param name="error">Receives error output.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public Terminal(ILineSink output, ILineSink error)
+    public Terminal(ILineSink output, ILineSink error) : this(new LineSinkPair(output, error))
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(error);
-        Output = output;
-        Error = error;
+    }
+
+    /// <summary>The two destinations, held as the pair that already owns validating them.</summary>
+    private readonly LineSinkPair _sinks;
+
+    /// <summary>Creates a terminal around a ready-made pair of sinks, the one place they are stored.</summary>
+    /// <param name="sinks">The output and error destinations.</param>
+    private Terminal(LineSinkPair sinks) => _sinks = sinks;
+
+    /// <summary>Creates a terminal that writes to an already validated pair of sinks.</summary>
+    /// <param name="sinks">The output and error destinations.</param>
+    /// <returns>A terminal whose <see cref="Output"/> and <see cref="Error"/> are the pair's sinks.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
+    public static Terminal Over(LineSinkPair sinks)
+    {
+        ArgumentNullException.ThrowIfNull(sinks);
+        return new Terminal(sinks);
     }
 
     /// <summary>Creates a terminal that writes to the given text writers.</summary>
@@ -38,7 +51,7 @@ internal sealed class Terminal
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static Terminal Over(TextWriter standardOutput, TextWriter standardError, ILineSinkFactory sinks)
     {
-        return LineSinkPair.Create(standardOutput, standardError, sinks).ToTerminal();
+        return Over(LineSinkPair.Create(standardOutput, standardError, sinks));
     }
 
     /// <summary>Opens the terminal a source provides, validating the source and the terminal it opens.</summary>
@@ -74,8 +87,8 @@ internal sealed class Terminal
         GreetingWriters.For(Output, formatter);
 
     /// <summary>Where normal output goes.</summary>
-    public ILineSink Output { get; }
+    public ILineSink Output => _sinks.Output;
 
     /// <summary>Where error output goes.</summary>
-    public ILineSink Error { get; }
+    public ILineSink Error => _sinks.Error;
 }

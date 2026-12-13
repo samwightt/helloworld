@@ -39,5 +39,5 @@ internal sealed record LineSinkPair
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
     /// <returns>A terminal whose output and error are this pair's sinks.</returns>
-    public Terminal ToTerminal() => new(Output, Error);
+    public Terminal ToTerminal() => Terminal.Over(this);
 }
