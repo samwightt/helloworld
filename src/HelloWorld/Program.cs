@@ -1,6 +1,6 @@
 using HelloWorld;
 
-// Composition root: the only place that knows which concrete types and values are used.
-IApplication app = new GreetingApp(new Greeter(), new TextGreetingWriter(Console.Out), Recipient.World);
+// Entry point: delegates all wiring to the factory and just runs the result.
+IApplicationFactory factory = new TextApplicationFactory(Console.Out);
 
-app.Run();
+factory.Create().Run();
