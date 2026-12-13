@@ -24,6 +24,16 @@ internal sealed class CompositeGreetingWriter : Composite<CompositeGreetingWrite
     /// <exception cref="ArgumentNullException"><paramref name="writers"/> or one of its elements is <see langword="null"/>.</exception>
     public static CompositeGreetingWriter Of(params IGreetingWriter[] writers) => new(Fanout<IGreetingWriter>.Of(writers));
 
+    /// <summary>
+    /// Makes a composite whose only destination is one writer, the shape the standard stack starts
+    /// from: later destinations are added with <c>Then</c>. Names "a composite of this one writer" so
+    /// callers do not spell it as an empty composite extended by one.
+    /// </summary>
+    /// <param name="writer">The first, and so far only, destination.</param>
+    /// <returns>A composite that delivers each greeting to <paramref name="writer"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public static CompositeGreetingWriter Over(IGreetingWriter writer) => Of().Then(writer);
+
     /// <inheritdoc />
     /// <exception cref="Exception">A failing writer's exception propagates and later writers are not called.</exception>
     public void Write(Greeting greeting)

@@ -16,7 +16,7 @@ internal static class GreetingWriterStack
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static IGreetingWriter Around(IGreetingWriter text)
     {
-        var destinations = CompositeGreetingWriter.Of().Then(text);
+        var destinations = CompositeGreetingWriter.Over(text);
         var guarded = NonReentrantGreetingWriter.Over(destinations);
         return SynchronizedGreetingWriter.Over(guarded);
     }

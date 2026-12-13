@@ -79,4 +79,28 @@ public class CompositeGreetingWriterTests
     [Fact]
     public void Then_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of().Then(null!));
+
+    [Fact]
+    public void Over_DeliversToTheOneWriter()
+    {
+        var log = new List<string>();
+
+        CompositeGreetingWriter.Over(new Recording("a", log)).Write(Greeting.HelloWorld);
+
+        Assert.Equal(["a:World"], log);
+    }
+
+    [Fact]
+    public void Over_CanBeExtendedWithMoreDestinationsInOrder()
+    {
+        var log = new List<string>();
+
+        CompositeGreetingWriter.Over(new Recording("a", log)).Then(new Recording("b", log)).Write(Greeting.HelloWorld);
+
+        Assert.Equal(["a:World", "b:World"], log);
+    }
+
+    [Fact]
+    public void Over_RejectsANullWriter() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Over(null!));
 }
