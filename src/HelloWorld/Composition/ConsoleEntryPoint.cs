@@ -12,5 +12,15 @@ internal static class ConsoleEntryPoint
 {
     /// <summary>Builds the console application on the real standard streams and runs it.</summary>
     /// <returns>The application's outcome, which becomes the process exit code.</returns>
-    public static ExitCode Run() => ApplicationHost.Console().Run();
+    public static ExitCode Run() => Run(ApplicationHost.Console());
+
+    /// <summary>
+    /// Runs the application of a given host. The seam the parameterless <see cref="Run()"/> goes
+    /// through, so the entry logic can be exercised with any host (a fake, a differently wired
+    /// one) without touching the real console.
+    /// </summary>
+    /// <param name="host">The host whose application is run.</param>
+    /// <returns>The application's outcome, which becomes the process exit code.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
+    public static ExitCode Run(ApplicationHost host) => Require.NotNull(host).Run();
 }

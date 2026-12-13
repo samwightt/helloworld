@@ -50,4 +50,38 @@ public class ConsoleEntryPointTests
             Console.SetOut(originalOut);
         }
     }
+
+    private sealed class FixedApplication(ExitCode code) : IApplication
+    {
+        public ExitCode Run() => code;
+    }
+
+    private sealed class FixedFactory(ExitCode code) : IApplicationFactory
+    {
+        public IApplication Create() => new FixedApplication(code);
+    }
+
+    [Fact]
+    public void Run_WithAHost_ReturnsThatHostsExitCodeWithoutTouchingTheConsole()
+    {
+        var originalOut = Console.Out;
+        var output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+
+            var code = ConsoleEntryPoint.Run(new ApplicationHost(new FixedFactory(new ExitCode(42))));
+
+            Assert.Equal(new ExitCode(42), code);
+            Assert.Equal("", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void Run_WithAHost_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run(null!));
 }
