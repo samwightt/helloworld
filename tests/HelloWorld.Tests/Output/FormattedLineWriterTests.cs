@@ -13,6 +13,8 @@ public class FormattedLineWriterTests
         : FormattedLineWriter<string>(output, formatter)
     {
         public void Write(string value) => WriteFormatted(value);
+
+        public string RenderOnly(string value) => Render(value);
     }
 
     [Fact]
@@ -36,4 +38,19 @@ public class FormattedLineWriterTests
     [Fact]
     public void Constructor_RejectsNullFormatter() =>
         Assert.Throws<ArgumentNullException>(() => new StringLineWriter(new TextWriterLineSink(new StringWriter()), null!));
+
+    [Fact]
+    public void Render_ReturnsTheFormattedTextWithoutWritingIt()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        var text = new StringLineWriter(new TextWriterLineSink(output), new UpperCase()).RenderOnly("hi");
+
+        Assert.Equal("HI", text);
+        Assert.Equal("", output.ToString());
+    }
+
+    [Fact]
+    public void Render_RejectsNullValue() =>
+        Assert.Throws<ArgumentNullException>(() => new StringLineWriter(new TextWriterLineSink(new StringWriter()), new UpperCase()).RenderOnly(null!));
 }

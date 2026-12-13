@@ -27,12 +27,21 @@ public abstract class FormattedLineWriter<T>
         _formatter = formatter;
     }
 
+    /// <summary>
+    /// Renders a value to the text of its line without writing it, so the "format" half of the
+    /// work is a step of its own that subclasses can reuse or tests can observe.
+    /// </summary>
+    /// <param name="value">The value to render.</param>
+    /// <returns>The text the formatter produces for <paramref name="value"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    protected string Render(T value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return _formatter.Format(value);
+    }
+
     /// <summary>Formats the value and writes it as one line.</summary>
     /// <param name="value">The value to write.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    protected void WriteFormatted(T value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        _output.WriteLine(_formatter.Format(value));
-    }
+    protected void WriteFormatted(T value) => _output.WriteLine(Render(value));
 }
