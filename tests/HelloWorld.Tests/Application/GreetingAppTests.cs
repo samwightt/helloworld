@@ -6,15 +6,9 @@ namespace HelloWorld.Tests.Application;
 
 public class GreetingAppTests
 {
-    private sealed class FakeGreeter : IGreeter
+    private sealed class FixedSource(Greeting greeting) : IGreetingSource
     {
-        public Recipient? LastRecipient { get; private set; }
-
-        public Greeting Greet(Recipient recipient)
-        {
-            LastRecipient = recipient;
-            return new Greeting(new Salutation("Fake"), recipient);
-        }
+        public Greeting Next() => greeting;
     }
 
     private sealed class RecordingWriter : IGreetingWriter
@@ -24,17 +18,16 @@ public class GreetingAppTests
         public void Write(Greeting greeting) => Greetings.Add(greeting);
     }
 
+    private static readonly Greeting HiSam = new(new Salutation("Hi"), new Recipient("Sam"));
+
     [Fact]
-    public void Run_GreetsTheGivenRecipientAndWritesTheGreeting()
+    public void Run_WritesTheGreetingFromTheSource()
     {
-        var greeter = new FakeGreeter();
         var writer = new RecordingWriter();
-        var sam = new Recipient("Sam");
 
-        new GreetingApp(greeter, writer, sam).Run();
+        new GreetingApp(new FixedSource(HiSam), writer).Run();
 
-        Assert.Equal(sam, greeter.LastRecipient);
-        Assert.Equal([new Greeting(new Salutation("Fake"), sam)], writer.Greetings);
+        Assert.Equal([HiSam], writer.Greetings);
     }
 
     [Fact]
@@ -42,7 +35,7 @@ public class GreetingAppTests
     {
         var writer = new RecordingWriter();
 
-        new GreetingApp(new Greeter(), writer, Recipient.World).Run();
+        new GreetingApp(new RecipientGreetingSource(new Greeter(), Recipient.World), writer).Run();
 
         Assert.Equal([new Greeting(Salutation.Hello, Recipient.World)], writer.Greetings);
     }
@@ -52,7 +45,7 @@ public class GreetingAppTests
     {
         var writer = new RecordingWriter();
 
-        new GreetingApp(new Greeter(), writer, new Recipient("Ada")).Run();
+        new GreetingApp(new RecipientGreetingSource(new Greeter(), new Recipient("Ada")), writer).Run();
 
         Assert.Equal([new Greeting(Salutation.Hello, new Recipient("Ada"))], writer.Greetings);
     }
@@ -61,25 +54,18 @@ public class GreetingAppTests
     public void Run_CanBeInvokedThroughIApplication()
     {
         var writer = new RecordingWriter();
-        IApplication app = new GreetingApp(new Greeter(), writer, Recipient.World);
+        IApplication app = new GreetingApp(new FixedSource(HiSam), writer);
 
         app.Run();
 
-        Assert.Equal([new Greeting(Salutation.Hello, Recipient.World)], writer.Greetings);
+        Assert.Equal([HiSam], writer.Greetings);
     }
 
     [Fact]
-    public void Constructor_RejectsNullGreeter() =>
-        Assert.Throws<ArgumentNullException>(() =>
-            new GreetingApp(null!, new RecordingWriter(), Recipient.World));
+    public void Constructor_RejectsNullSource() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingApp(null!, new RecordingWriter()));
 
     [Fact]
     public void Constructor_RejectsNullWriter() =>
-        Assert.Throws<ArgumentNullException>(() =>
-            new GreetingApp(new FakeGreeter(), null!, Recipient.World));
-
-    [Fact]
-    public void Constructor_RejectsNullRecipient() =>
-        Assert.Throws<ArgumentNullException>(() =>
-            new GreetingApp(new FakeGreeter(), new RecordingWriter(), null!));
+        Assert.Throws<ArgumentNullException>(() => new GreetingApp(new FixedSource(HiSam), null!));
 }

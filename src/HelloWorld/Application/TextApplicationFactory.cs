@@ -44,5 +44,5 @@ public sealed class TextApplicationFactory : IApplicationFactory
 
     /// <inheritdoc />
     public IApplication Create() =>
-        new GreetingApp(_greeter, new TextGreetingWriter(_output), _recipient);
+        new GreetingApp(new RecipientGreetingSource(_greeter, _recipient), new TextGreetingWriter(_output));
 }
