@@ -11,6 +11,9 @@ internal sealed class ConsoleTerminalSource : ITerminalSource
     {
     }
 
+    /// <summary>Where the streams come from: the console, asked afresh every time.</summary>
+    private readonly IStreamSource _streams = ConsoleStreamSource.Instance;
+
     /// <summary>Opens a terminal over the console streams as they are at this moment.</summary>
     /// <returns>A terminal over <see cref="Console.Out"/> and <see cref="Console.Error"/>, with serialised sinks.</returns>
     public Terminal Open() => Streams().AsSource().Open();
@@ -20,5 +23,5 @@ internal sealed class ConsoleTerminalSource : ITerminalSource
     /// into a terminal, so "which streams" can be asked and checked without opening anything.
     /// </summary>
     /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>
-    public StreamPair Streams() => StreamPair.Standard();
+    public StreamPair Streams() => _streams.Streams();
 }
