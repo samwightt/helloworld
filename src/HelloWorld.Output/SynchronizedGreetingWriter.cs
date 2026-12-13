@@ -30,7 +30,6 @@ internal sealed class SynchronizedGreetingWriter : GreetingWriterDecorator
     /// <exception cref="Exception">Whatever the wrapped writer throws propagates, and the gate is released.</exception>
     public override void Write(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
-        _gate.Run(greeting, Inner.Write);
+        _gate.Admit(greeting, Inner.Write);
     }
 }

@@ -52,4 +52,59 @@ public class ExclusiveGateTests
 
         Assert.False(overlapped);
     }
+
+    [Fact]
+    public void Admit_RunsTheActionOnTheValue()
+    {
+        var seen = new List<string>();
+
+        new ExclusiveGate().Admit("line", seen.Add);
+
+        Assert.Equal(["line"], seen);
+    }
+
+    [Fact]
+    public void Admit_RejectsANullValueWithoutRunningTheAction()
+    {
+        var ran = false;
+
+        Assert.Throws<ArgumentNullException>(() => new ExclusiveGate().Admit<string>(null!, _ => ran = true));
+        Assert.False(ran);
+    }
+
+    [Fact]
+    public void Admit_RejectsANullAction() =>
+        Assert.Throws<ArgumentNullException>(() => new ExclusiveGate().Admit("line", null!));
+
+    [Fact]
+    public void Admit_ReleasesTheGateWhenTheActionThrows()
+    {
+        var gate = new ExclusiveGate();
+        Assert.Throws<IOException>(() => gate.Admit("line", _ => throw new IOException("boom")));
+
+        var ran = false;
+        gate.Admit("again", _ => ran = true);
+
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void Admit_SerialisesConcurrentCallers()
+    {
+        var gate = new ExclusiveGate();
+        var inside = 0;
+        var overlapped = false;
+
+        Parallel.For(0, 200, _ => gate.Admit("x", _ =>
+        {
+            if (Interlocked.Increment(ref inside) > 1)
+            {
+                overlapped = true;
+            }
+
+            Interlocked.Decrement(ref inside);
+        }));
+
+        Assert.False(overlapped);
+    }
 }

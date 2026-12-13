@@ -20,6 +20,6 @@ internal sealed class SynchronizedLineSink : LineSinkDecorator
     /// <inheritdoc />
     protected override void Write(string line)
     {
-        _gate.Run(line, Inner.WriteLine);
+        _gate.Admit(line, Inner.WriteLine);
     }
 }
