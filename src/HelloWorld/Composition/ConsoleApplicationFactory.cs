@@ -20,7 +20,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(terminal);
-        _wired = FailureHandlingApplicationFactory.ReportingTo(GreetingApplicationFactory.On(terminal), terminal);
+        _wired = ApplicationBuilder.On(terminal).ReportingFailures().Build();
     }
 
     /// <summary>

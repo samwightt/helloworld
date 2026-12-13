@@ -1,0 +1,81 @@
+using HelloWorld.Application;
+using HelloWorld.Composition;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Composition;
+
+public class ApplicationBuilderTests
+{
+    private sealed class ThrowingSource : IGreetingSource
+    {
+        public Greeting Next() => throw new InvalidOperationException("boom");
+    }
+
+    private static (Terminal Terminal, StringWriter Out, StringWriter Err) NewTerminal()
+    {
+        var o = new StringWriter { NewLine = "\n" };
+        var e = new StringWriter { NewLine = "\n" };
+        return (Terminal.Over(o, e), o, e);
+    }
+
+    [Fact]
+    public void Build_ByDefaultDeliversHelloWorld()
+    {
+        var (terminal, o, _) = NewTerminal();
+
+        var code = ApplicationBuilder.On(terminal).Build().Create().Run();
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", o.ToString());
+    }
+
+    [Fact]
+    public void Delivering_ChoosesTheGreeting()
+    {
+        var (terminal, o, _) = NewTerminal();
+
+        ApplicationBuilder.On(terminal).Delivering(Salutation.Hello.Greet(new Recipient("Sam"))).Build().Create().Run();
+
+        Assert.Equal("Hello, Sam!\n", o.ToString());
+    }
+
+    [Fact]
+    public void ReportingFailures_TurnsAThrownFailureIntoAnErrorLine()
+    {
+        var (terminal, _, e) = NewTerminal();
+
+        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).ReportingFailures().Build().Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", e.ToString());
+    }
+
+    [Fact]
+    public void Build_WithoutReportingFailures_LetsFailuresEscape()
+    {
+        var (terminal, _, _) = NewTerminal();
+        var app = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).Build().Create();
+
+        Assert.Throws<InvalidOperationException>(() => app.Run());
+    }
+
+    [Fact]
+    public void Steps_DoNotMutateTheBuilderTheyWereCalledOn()
+    {
+        var (terminal, _, _) = NewTerminal();
+        var plain = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource());
+
+        plain.ReportingFailures();
+
+        Assert.Throws<InvalidOperationException>(() => plain.Build().Create().Run());
+    }
+
+    [Fact]
+    public void On_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(null!));
+
+    [Fact]
+    public void Delivering_RejectsNullSource() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(NewTerminal().Terminal).Delivering(null!));
+}

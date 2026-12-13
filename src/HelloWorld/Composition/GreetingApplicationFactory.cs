@@ -29,19 +29,6 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
         _writer = writer;
     }
 
-    /// <summary>
-    /// Creates the factory for the default "Hello, World!" application on a terminal:
-    /// the domain's <see cref="Greeting.HelloWorld"/>, delivered by the terminal's own greeting writer.
-    /// </summary>
-    /// <param name="terminal">The terminal whose output receives the greeting.</param>
-    /// <returns>A factory for the default greeting application.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
-    public static GreetingApplicationFactory On(Terminal terminal)
-    {
-        ArgumentNullException.ThrowIfNull(terminal);
-        return new GreetingApplicationFactory(Greeting.HelloWorld, terminal.GreetingWriter());
-    }
-
     /// <inheritdoc />
     public IApplication Create() => new GreetingApp(_source, _writer);
 }
