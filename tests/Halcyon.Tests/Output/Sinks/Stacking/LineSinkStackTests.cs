@@ -77,13 +77,13 @@ public class LineSinkStackTests
     }
 
     [Fact]
-    public void For_WithALayerThatReturnsNoSink_FailsWithANamedBreach()
+    public void For_WithALayerThatReturnsNoSink_FailsNamingTheLayer()
     {
         var layers = Halcyon.Domain.Patterns.Sequencing.Chain<ILineSinkLayer>.Of([new RefusingLayer()]);
 
         var error = Assert.Throws<InvalidOperationException>(() => LineSinkStack.For(new StringWriter(), layers));
 
-        Assert.Equal("A line sink layer returned no sink.", error.Message);
+        Assert.Equal("Layer 1 (RefusingLayer) returned nothing.", error.Message);
     }
 
     [Fact]

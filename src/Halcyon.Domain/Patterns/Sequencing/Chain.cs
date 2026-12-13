@@ -40,4 +40,51 @@ internal sealed class Chain<TLink>
     /// <returns>The value after the last link, or <paramref name="seed"/> for an empty chain.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
     public TResult Fold<TResult>(TResult seed, Func<TResult, TLink, TResult> step) => _links.Fold(seed, step);
+
+    /// <summary>
+    /// Wraps a subject in every link, first to last, where each link is a layer that returns the
+    /// wrapped subject: the fold every layered stack performs, with the one rule they all need, that
+    /// a layer which returns nothing is a failure naming the layer, not a null handed to the next one.
+    /// </summary>
+    /// <typeparam name="TSubject">The type being wrapped.</typeparam>
+    /// <param name="seed">The subject to wrap first.</param>
+    /// <param name="wrap">Wraps the subject so far in one link.</param>
+    /// <returns>The subject after every link; <paramref name="seed"/> itself when the chain is empty.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seed"/> or <paramref name="wrap"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    public TSubject Wrapped<TSubject>(TSubject seed, Func<TSubject, TLink, TSubject?> wrap)
+        where TSubject : class
+    {
+        ArgumentNullException.ThrowIfNull(wrap);
+        return Wrapped(seed, wrap, static (subject, link, wrapper) => wrapper(subject, link));
+    }
+
+    /// <summary>
+    /// Wraps a subject in every link like <c>Wrapped</c>,
+    /// for layers that also need a value from the caller (the observer, the writer) without a closure per call.
+    /// </summary>
+    /// <typeparam name="TSubject">The type being wrapped.</typeparam>
+    /// <typeparam name="TContext">The type of the value every layer receives.</typeparam>
+    /// <param name="seed">The subject to wrap first.</param>
+    /// <param name="context">The value handed to every layer.</param>
+    /// <param name="wrap">Wraps the subject so far in one link, given the context.</param>
+    /// <returns>The subject after every link; <paramref name="seed"/> itself when the chain is empty.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seed"/> or <paramref name="wrap"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    public TSubject Wrapped<TSubject, TContext>(TSubject seed, TContext context, Func<TSubject, TLink, TContext, TSubject?> wrap)
+        where TSubject : class
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        ArgumentNullException.ThrowIfNull(wrap);
+        var subject = seed;
+        var position = 0;
+        foreach (var link in Links)
+        {
+            position++;
+            subject = wrap(subject, link, context)
+                ?? throw Breach.Of($"Layer {position} ({link.GetType().Name}) returned nothing.").ToException();
+        }
+
+        return subject;
+    }
 }

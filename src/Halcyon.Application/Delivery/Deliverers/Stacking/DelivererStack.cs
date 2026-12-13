@@ -34,6 +34,6 @@ internal static class DelivererStack
     {
         Argument.NotNull(observer);
         var plain = GreetingDeliverer.Writing(writer);
-        return Layers.Fold<IGreetingDeliverer>(plain, (deliverer, layer) => layer.Wrap(deliverer, observer));
+        return Layers.Wrapped<IGreetingDeliverer, IDeliveryObserver>(plain, observer, static (deliverer, layer, watcher) => layer.Wrap(deliverer, watcher));
     }
 }

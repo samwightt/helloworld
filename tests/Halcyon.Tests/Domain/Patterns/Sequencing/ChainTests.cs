@@ -49,4 +49,55 @@ public class ChainTests
         Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(null!));
         Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(new List<string?> { "a", null }!));
     }
+
+    private sealed class Tag(string name)
+    {
+        public string Name { get; } = name;
+    }
+
+    [Fact]
+    public void Wrapped_AppliesEveryLinkInOrder()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        var result = chain.Wrapped(new Tag("seed"), static (subject, link) => new Tag($"{subject.Name}-{link}"));
+
+        Assert.Equal("seed-a-b", result.Name);
+    }
+
+    [Fact]
+    public void Wrapped_OfAnEmptyChain_ReturnsTheSeedItself()
+    {
+        var seed = new Tag("seed");
+
+        Assert.Same(seed, Chain<string>.Of([]).Wrapped(seed, static (subject, link) => new Tag(link)));
+    }
+
+    [Fact]
+    public void Wrapped_HandsEveryLinkTheContext()
+    {
+        var result = Chain<string>.Of(["a", "b"]).Wrapped(new Tag("x"), "ctx", static (subject, link, context) => new Tag($"{subject.Name}{link}{context}"));
+
+        Assert.Equal("xactxbctx", result.Name);
+    }
+
+    [Fact]
+    public void Wrapped_WhenALinkReturnsNothing_NamesItsPositionAndType()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => chain.Wrapped(new Tag("seed"), static (subject, link) => link == "b" ? null : subject));
+
+        Assert.Equal("Layer 2 (String) returned nothing.", error.Message);
+    }
+
+    [Fact]
+    public void Wrapped_RejectsNullArguments()
+    {
+        var chain = Chain<string>.Of(["a"]);
+
+        Assert.Throws<ArgumentNullException>(() => chain.Wrapped<Tag>(null!, static (subject, link) => subject));
+        Assert.Throws<ArgumentNullException>(() => chain.Wrapped(new Tag("x"), (Func<Tag, string, Tag?>)null!));
+    }
 }

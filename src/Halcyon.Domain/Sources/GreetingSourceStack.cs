@@ -17,5 +17,5 @@ internal static class GreetingSourceStack
     /// <returns>A greeting source that delegates to <paramref name="source"/> and verifies what it produces.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static IGreetingSource Safe(IGreetingSource source) =>
-        Layers.Fold(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }

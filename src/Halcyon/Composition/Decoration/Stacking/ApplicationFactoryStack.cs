@@ -34,5 +34,5 @@ internal static class ApplicationFactoryStack
     /// <param name="factory">The factory to layer.</param>
     /// <returns>The layered factory, marked safe.</returns>
     private static SafeApplicationFactory Layered(IApplicationFactory factory) =>
-        SafeApplicationFactory.Marking(Layers.Fold(factory, static (inner, layer) => layer.Wrap(inner)));
+        SafeApplicationFactory.Marking(Layers.Wrapped(factory, static (inner, layer) => layer.Wrap(inner)));
 }

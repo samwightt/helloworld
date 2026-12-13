@@ -19,5 +19,5 @@ internal static class ApplicationStack
     /// <returns>An application that runs <paramref name="application"/> and verifies the exit code it returns.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="application"/> is <see langword="null"/>.</exception>
     public static IApplication Safe(IApplication application) =>
-        Layers.Fold(Argument.NotNull(application), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(application), static (inner, layer) => layer.Wrap(inner));
 }

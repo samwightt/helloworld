@@ -17,5 +17,5 @@ internal static class DeliveryPipelineFactoryStack
     /// <returns>A factory that creates through <paramref name="factory"/> and verifies what it creates.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static IDeliveryPipelineFactory Safe(IDeliveryPipelineFactory factory) =>
-        Layers.Fold(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
 }

@@ -23,5 +23,5 @@ internal static class TerminalSourceStack
     /// <returns>A source that opens terminals with <paramref name="source"/> and verifies each one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static ITerminalSource Safe(ITerminalSource source) =>
-        Layers.Fold(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }

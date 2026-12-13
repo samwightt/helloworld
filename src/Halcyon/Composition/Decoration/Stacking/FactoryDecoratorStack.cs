@@ -20,5 +20,5 @@ internal static class FactoryDecoratorStack
     /// <returns>A decorator that decorates with <paramref name="decorator"/> and verifies the factory it returns.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="decorator"/> is <see langword="null"/>.</exception>
     public static IApplicationFactoryDecorator Safe(IApplicationFactoryDecorator decorator) =>
-        Layers.Fold(Require.NotNull(decorator), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Require.NotNull(decorator), static (inner, layer) => layer.Wrap(inner));
 }

@@ -19,5 +19,5 @@ internal static class FailureReporterStack
     /// <returns>A reporter that tells <paramref name="reporter"/> only of failures that exist.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="reporter"/> is <see langword="null"/>.</exception>
     public static IFailureReporter Safe(IFailureReporter reporter) =>
-        Layers.Fold(Argument.NotNull(reporter), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(reporter), static (inner, layer) => layer.Wrap(inner));
 }

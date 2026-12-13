@@ -20,5 +20,5 @@ internal static class FailurePolicyStack
     /// <returns>A policy that refuses missing failures and verifies the code <paramref name="policy"/> answers.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IFailurePolicy Safe(IFailurePolicy policy) =>
-        Layers.Fold(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
 }

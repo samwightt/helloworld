@@ -28,5 +28,5 @@ internal static class GreetingWriterStack
     /// <returns>A synchronised, re-entrancy-guarded composite whose only destination is <paramref name="text"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static IGreetingWriter Around(IGreetingWriter text) =>
-        Layers.Fold(Argument.NotNull(text), static (writer, layer) => layer.Wrap(writer));
+        Layers.Wrapped(Argument.NotNull(text), static (writer, layer) => layer.Wrap(writer));
 }

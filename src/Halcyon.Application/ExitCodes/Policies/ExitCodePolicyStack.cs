@@ -17,5 +17,5 @@ internal static class ExitCodePolicyStack
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IExitCodePolicy<TResult> Safe<TResult>(IExitCodePolicy<TResult> policy) =>
         Chain<IExitCodePolicyLayer<TResult>>.Of([ExitCodePolicyLayers.Checked<TResult>()])
-            .Fold(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+            .Wrapped(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
 }

@@ -20,5 +20,5 @@ internal static class ApplicationObserverStack
     /// <returns>An observer that tells <paramref name="observer"/> only of outcomes that exist.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
     public static IApplicationObserver Safe(IApplicationObserver observer) =>
-        Layers.Fold(Require.NotNull(observer), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Require.NotNull(observer), static (inner, layer) => layer.Wrap(inner));
 }

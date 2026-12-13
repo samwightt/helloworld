@@ -16,5 +16,5 @@ internal static class CommandStack
     /// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
     public static ICommand<TResult> Safe<TResult>(ICommand<TResult> command) =>
         Chain<ICommandLayer<TResult>>.Of([CommandLayers.Checked<TResult>()])
-            .Fold(Argument.NotNull(command), static (inner, layer) => layer.Wrap(inner));
+            .Wrapped(Argument.NotNull(command), static (inner, layer) => layer.Wrap(inner));
 }

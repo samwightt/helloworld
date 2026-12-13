@@ -20,9 +20,6 @@ internal static class LineSinkStack
         LineSinkLayers.Synchronized,
     ]);
 
-    /// <summary>The breach of a layer that wraps a sink and returns nothing.</summary>
-    private static readonly Breach LayerRefused = Breach.Of("A line sink layer returned no sink.");
-
     /// <summary>Builds the standard sink stack over a text writer.</summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>
     /// <returns>A synchronised sink over a flushing sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
@@ -34,10 +31,10 @@ internal static class LineSinkStack
     /// <param name="layers">The layers, innermost first.</param>
     /// <returns>The writer's sink with every layer applied.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">A layer returned no sink.</exception>
+    /// <exception cref="InvalidOperationException">A layer returned no sink; the message names the layer.</exception>
     internal static ILineSink For(TextWriter writer, Chain<ILineSinkLayer> layers)
     {
         ILineSink written = TextWriterLineSink.Over(Argument.NotNull(writer));
-        return Argument.NotNull(layers).Fold(written, (sink, layer) => LayerRefused.Unless(layer.Wrap(sink, writer)));
+        return Argument.NotNull(layers).Wrapped(written, writer, static (sink, layer, destination) => layer.Wrap(sink, destination));
     }
 }

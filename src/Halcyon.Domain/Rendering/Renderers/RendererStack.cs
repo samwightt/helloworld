@@ -19,5 +19,5 @@ internal static class RendererStack
     /// <returns>A renderer that renders with <paramref name="renderer"/>, guarding its input and verifying its text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
     public static IGreetingRenderer Safe(IGreetingRenderer renderer) =>
-        Layers.Fold(Argument.NotNull(renderer), static (inner, layer) => layer.Wrap(inner));
+        Layers.Wrapped(Argument.NotNull(renderer), static (inner, layer) => layer.Wrap(inner));
 }
