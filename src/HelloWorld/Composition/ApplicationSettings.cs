@@ -65,16 +65,11 @@ internal sealed record ApplicationSettings
     /// <returns>The decorated factory, or the plain greeting factory when no stage is requested.</returns>
     public IApplicationFactory Assemble()
     {
-        return new DecoratorStack(Stages()).Apply(ToGreetingFactory());
+        return Stack().Apply(ToGreetingFactory());
     }
 
-    /// <summary>The decorator stages the choices call for, innermost first.</summary>
-    /// <returns>The stages to apply in order; empty when nothing is requested.</returns>
-    private IEnumerable<IApplicationFactoryDecorator> Stages()
-    {
-        if (ReportsFailures)
-        {
-            yield return new FailureReportingDecorator(Terminal);
-        }
-    }
+    /// <summary>The decorator stack the choices call for, innermost stage first.</summary>
+    /// <returns>A stack with a stage for each requested concern; empty when nothing is requested.</returns>
+    private DecoratorStack Stack() =>
+        ReportsFailures ? DecoratorStack.Empty.Then(new FailureReportingDecorator(Terminal)) : DecoratorStack.Empty;
 }

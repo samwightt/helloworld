@@ -70,4 +70,34 @@ public class DecoratorStackTests
     [Fact]
     public void Apply_RejectsNullFactory() =>
         Assert.Throws<ArgumentNullException>(() => new DecoratorStack([]).Apply(null!));
+
+    [Fact]
+    public void Empty_AppliesNothing()
+    {
+        var factory = new Factory("core");
+
+        Assert.Same(factory, DecoratorStack.Empty.Apply(factory));
+    }
+
+    [Fact]
+    public void Then_AddsTheStageOutermost()
+    {
+        var stack = DecoratorStack.Empty.Then(new Tagging("a")).Then(new Tagging("b"));
+
+        Assert.Equal("b(a(core))", ((Factory)stack.Apply(new Factory("core"))).Name);
+    }
+
+    [Fact]
+    public void Then_DoesNotChangeTheStackItWasCalledOn()
+    {
+        var original = new DecoratorStack([new Tagging("a")]);
+
+        original.Then(new Tagging("b"));
+
+        Assert.Equal("a(core)", ((Factory)original.Apply(new Factory("core"))).Name);
+    }
+
+    [Fact]
+    public void Then_RejectsNullStage() =>
+        Assert.Throws<ArgumentNullException>(() => DecoratorStack.Empty.Then(null!));
 }
