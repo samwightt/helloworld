@@ -14,7 +14,7 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     private readonly IGreetingSource _source;
 
     /// <summary>Delivers the greeting once it has been supplied.</summary>
-    private readonly IGreetingWriter _writer;
+    private readonly GreetingDeliverer _deliverer;
 
     /// <summary>Creates the command from its collaborators.</summary>
     /// <param name="source">Supplies the greeting.</param>
@@ -22,9 +22,8 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
         _source = CheckedGreetingSource.Over(source);
-        _writer = writer;
+        _deliverer = new GreetingDeliverer(writer);
     }
 
     /// <inheritdoc />
@@ -37,10 +36,5 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <param name="greeting">The greeting to write.</param>
     /// <returns>A receipt for the greeting that was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public DeliveryReceipt Deliver(Greeting greeting)
-    {
-        ArgumentNullException.ThrowIfNull(greeting);
-        _writer.Write(greeting);
-        return DeliveryReceipt.For(greeting);
-    }
+    public DeliveryReceipt Deliver(Greeting greeting) => _deliverer.Deliver(greeting);
 }
