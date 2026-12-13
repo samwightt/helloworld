@@ -61,4 +61,35 @@ public class StreamPairTests
             Console.SetError(originalError);
         }
     }
+
+    private sealed class CountingFactory : ILineSinkFactory
+    {
+        public int Created { get; private set; }
+
+        public ILineSink Create(TextWriter writer)
+        {
+            Created++;
+            return TextWriterLineSink.Over(writer);
+        }
+    }
+
+    [Fact]
+    public void ToTerminal_WithAFactoryBuildsBothSinksThroughIt()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+        var factory = new CountingFactory();
+
+        var terminal = new StreamPair(output, error).ToTerminal(factory);
+        terminal.Output.WriteLine("out");
+        terminal.Error.WriteLine("err");
+
+        Assert.Equal(2, factory.Created);
+        Assert.Equal("out\n", output.ToString());
+        Assert.Equal("err\n", error.ToString());
+    }
+
+    [Fact]
+    public void ToTerminal_WithANullFactoryIsRejected() =>
+        Assert.Throws<ArgumentNullException>(() => new StreamPair(new StringWriter(), new StringWriter()).ToTerminal(null!));
 }
