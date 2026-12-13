@@ -37,7 +37,25 @@ internal sealed class DrawnGreeting
     /// <exception cref="Exception">Whatever the deliverer throws propagates.</exception>
     public DeliveryReceipt HandTo(IGreetingDeliverer deliverer)
     {
-        var receipt = Argument.NotNull(deliverer).Deliver(_greeting);
+        return Accept(Issue(deliverer));
+    }
+
+    /// <summary>The delivering half of <see cref="HandTo"/>: gives the greeting to a deliverer, trusting nothing about what returns.</summary>
+    /// <param name="deliverer">Delivers the greeting.</param>
+    /// <returns>Whatever the deliverer returned, which may be missing if it broke its contract.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="deliverer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the deliverer throws propagates.</exception>
+    public DeliveryReceipt? Issue(IGreetingDeliverer deliverer)
+    {
+        return Argument.NotNull(deliverer).Deliver(_greeting);
+    }
+
+    /// <summary>The vetting half of <see cref="HandTo"/>: accepts a receipt only if it exists and is for this greeting.</summary>
+    /// <param name="receipt">The receipt a deliverer returned, if any.</param>
+    /// <returns><paramref name="receipt"/>, now known to be for the drawn greeting.</returns>
+    /// <exception cref="InvalidOperationException">The receipt is missing or for a different greeting.</exception>
+    public DeliveryReceipt Accept(DeliveryReceipt? receipt)
+    {
         return ReceiptVerifier.Expecting(_greeting).Verify(receipt);
     }
 }

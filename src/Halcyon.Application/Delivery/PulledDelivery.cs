@@ -1,4 +1,3 @@
-using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
 
@@ -31,43 +30,27 @@ internal sealed class PulledDelivery
     /// <summary>The breach of a source that supplies nothing when asked for the next greeting.</summary>
     private static readonly Breach NothingDrawn = Breach.Of("The source supplied no greeting to deliver.");
 
-    /// <summary>Pulls the next greeting and delivers it: draws it, hands it over, and vets the receipt.</summary>
+    /// <summary>Pulls the next greeting and delivers it: draws it, then hands it to the deliverer.</summary>
     /// <param name="deliverer">Delivers the greeting the source supplies.</param>
-    /// <returns>The receipt <paramref name="deliverer"/> issues for the pulled greeting.</returns>
+    /// <returns>The verified receipt <paramref name="deliverer"/> issues for the pulled greeting.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="deliverer"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The source supplied nothing, or the deliverer's receipt is missing or for another greeting.</exception>
     /// <exception cref="Exception">Whatever the source or the deliverer throws propagates; nothing is delivered if the source fails.</exception>
     public DeliveryReceipt Through(IGreetingDeliverer deliverer)
     {
         Argument.NotNull(deliverer);
-        var greeting = Draw();
-        return HandOver(greeting, deliverer);
+        return Draw().HandTo(deliverer);
     }
 
     /// <summary>
-    /// The first half of the step: takes the next greeting from the source and insists there is one,
-    /// so a source that breaks its contract fails here, before any deliverer is involved.
+    /// Takes the next greeting from the source and insists there is one, so a source that breaks
+    /// its contract fails here, before any deliverer is involved.
     /// </summary>
-    /// <returns>The greeting the source supplied.</returns>
+    /// <returns>The drawn greeting, pending delivery.</returns>
     /// <exception cref="InvalidOperationException">The source supplied nothing.</exception>
     /// <exception cref="Exception">Whatever the source throws propagates.</exception>
-    public Greeting Draw()
+    public DrawnGreeting Draw()
     {
-        return NothingDrawn.Unless(_source.Next());
-    }
-
-    /// <summary>
-    /// The second half of the step: hands a drawn greeting to a deliverer and accepts only a receipt
-    /// that is for that greeting, so the pairing of "what was pulled" and "what was receipted" is
-    /// settled where the pulling happens.
-    /// </summary>
-    /// <param name="greeting">The greeting that was drawn.</param>
-    /// <param name="deliverer">Delivers the greeting.</param>
-    /// <returns>The verified receipt for <paramref name="greeting"/>.</returns>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The receipt is missing or for a different greeting.</exception>
-    public DeliveryReceipt HandOver(Greeting greeting, IGreetingDeliverer deliverer)
-    {
-        return DrawnGreeting.Of(greeting).HandTo(deliverer);
+        return DrawnGreeting.Of(NothingDrawn.Unless(_source.Next()));
     }
 }

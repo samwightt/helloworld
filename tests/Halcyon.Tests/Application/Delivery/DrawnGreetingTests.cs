@@ -51,4 +51,37 @@ public class DrawnGreetingTests
     [Fact]
     public void HandTo_RejectsANullDeliverer() =>
         Assert.Throws<ArgumentNullException>(() => DrawnGreeting.Of(Greeting.HelloWorld).HandTo(null!));
+
+    [Fact]
+    public void Issue_ReturnsWhatTheDelivererReturnsWithoutVetting()
+    {
+        var other = Greeting.Of(Salutation.Hello, new Recipient("Moon"));
+        var log = new List<Greeting>();
+
+        var receipt = DrawnGreeting.Of(Greeting.HelloWorld).Issue(new Deliverer(_ => DeliveryReceipt.For(other), log));
+
+        Assert.True(receipt!.IsFor(other));
+        Assert.Equal([Greeting.HelloWorld], log);
+    }
+
+    [Fact]
+    public void Issue_RejectsANullDeliverer() =>
+        Assert.Throws<ArgumentNullException>(() => DrawnGreeting.Of(Greeting.HelloWorld).Issue(null!));
+
+    [Fact]
+    public void Accept_ReturnsAReceiptForTheGreeting()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        Assert.Same(receipt, DrawnGreeting.Of(Greeting.HelloWorld).Accept(receipt));
+    }
+
+    [Fact]
+    public void Accept_RefusesAReceiptForAnotherGreeting() =>
+        Assert.Throws<InvalidOperationException>(() => DrawnGreeting.Of(Greeting.HelloWorld)
+            .Accept(DeliveryReceipt.For(Greeting.Of(Salutation.Hello, new Recipient("Moon")))));
+
+    [Fact]
+    public void Accept_RefusesAMissingReceipt() =>
+        Assert.Throws<InvalidOperationException>(() => DrawnGreeting.Of(Greeting.HelloWorld).Accept(null));
 }

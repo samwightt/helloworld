@@ -66,19 +66,9 @@ public class PulledDeliveryTests
         public Greeting Next() => null!;
     }
 
-    private sealed class WrongReceiptDeliverer : IGreetingDeliverer
-    {
-        public DeliveryReceipt Deliver(Greeting greeting) => DeliveryReceipt.For(Greeting.HelloWorld);
-    }
-
-    private sealed class NoReceiptDeliverer : IGreetingDeliverer
-    {
-        public DeliveryReceipt Deliver(Greeting greeting) => null!;
-    }
-
     [Fact]
     public void Draw_ReturnsTheSourcesGreeting() =>
-        Assert.Equal(Greeting.HelloWorld, PulledDelivery.From(FixedGreetingSource.Of(Greeting.HelloWorld)).Draw());
+        Assert.Equal(Greeting.HelloWorld, PulledDelivery.From(FixedGreetingSource.Of(Greeting.HelloWorld)).Draw().Greeting);
 
     [Fact]
     public void Draw_RefusesASourceThatSuppliesNothing() =>
@@ -92,39 +82,5 @@ public class PulledDeliveryTests
         Assert.Throws<InvalidOperationException>(() => PulledDelivery.From(new NullSource()).Through(new Deliverer(log)));
 
         Assert.Empty(log);
-    }
-
-    [Fact]
-    public void HandOver_ReturnsTheReceiptForTheGreeting()
-    {
-        var log = new List<Greeting>();
-
-        var receipt = PulledDelivery.From(new NullSource()).HandOver(Greeting.HelloWorld, new Deliverer(log));
-
-        Assert.True(receipt.IsFor(Greeting.HelloWorld));
-        Assert.Equal([Greeting.HelloWorld], log);
-    }
-
-    [Fact]
-    public void HandOver_RefusesAReceiptForAnotherGreeting()
-    {
-        var other = Greeting.Of(Salutation.Hello, new Recipient("Moon"));
-
-        Assert.Throws<InvalidOperationException>(() =>
-            PulledDelivery.From(new NullSource()).HandOver(other, new WrongReceiptDeliverer()));
-    }
-
-    [Fact]
-    public void HandOver_RefusesAMissingReceipt() =>
-        Assert.Throws<InvalidOperationException>(() =>
-            PulledDelivery.From(new NullSource()).HandOver(Greeting.HelloWorld, new NoReceiptDeliverer()));
-
-    [Fact]
-    public void HandOver_RejectsNullArguments()
-    {
-        var pulled = PulledDelivery.From(new NullSource());
-
-        Assert.Throws<ArgumentNullException>(() => pulled.HandOver(null!, new Deliverer([])));
-        Assert.Throws<ArgumentNullException>(() => pulled.HandOver(Greeting.HelloWorld, null!));
     }
 }
