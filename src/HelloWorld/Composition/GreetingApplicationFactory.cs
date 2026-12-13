@@ -5,21 +5,19 @@ using HelloWorld.Output;
 namespace HelloWorld.Composition;
 
 /// <summary>
-/// Wires a greeting application that writes its greeting to a given <see cref="ILineSink"/>.
-/// By default it greets <see cref="Recipient.World"/> with <see cref="Salutation.Hello"/>,
-/// but the greeting source and formatter can be supplied, so the choice of concrete
-/// types and values lives in one testable class rather than in the entry point.
+/// Wires a greeting application from a greeting source and an <see cref="IGreetingWriter"/>.
+/// It depends only on those abstractions: how the greeting is rendered and where it goes
+/// is decided by the writer it is handed. Convenience constructors assemble the usual
+/// writer over an <see cref="ILineSink"/>, and by default greet <see cref="Recipient.World"/>
+/// with <see cref="Salutation.Hello"/>.
 /// </summary>
 internal sealed class GreetingApplicationFactory : IApplicationFactory
 {
-    /// <summary>The destination the created application writes its greeting to.</summary>
-    private readonly ILineSink _output;
-
     /// <summary>Supplies the greeting the created application delivers.</summary>
     private readonly IGreetingSource _source;
 
-    /// <summary>Renders the greeting to the text that is written.</summary>
-    private readonly IGreetingFormatter _formatter;
+    /// <summary>Delivers the greeting the source supplies.</summary>
+    private readonly IGreetingWriter _writer;
 
     /// <summary>Creates a factory for the default "Hello, World!" application.</summary>
     /// <param name="output">The destination for the greeting (e.g. one over the console).</param>
@@ -29,22 +27,28 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
     {
     }
 
-    /// <summary>Creates a factory for an application with the given greeting source and formatter.</summary>
+    /// <summary>Creates a factory that writes the given source's greeting, rendered by the formatter, to the sink.</summary>
     /// <param name="output">The destination for the greeting.</param>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <param name="formatter">Renders the greeting as text.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public GreetingApplicationFactory(ILineSink output, IGreetingSource source, IGreetingFormatter formatter)
+        : this(source, new TextGreetingWriter(output, formatter))
     {
-        ArgumentNullException.ThrowIfNull(output);
+    }
+
+    /// <summary>Creates a factory for an application with the given greeting source and writer.</summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <param name="writer">Delivers the greeting.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public GreetingApplicationFactory(IGreetingSource source, IGreetingWriter writer)
+    {
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(formatter);
-        _output = output;
+        ArgumentNullException.ThrowIfNull(writer);
         _source = source;
-        _formatter = formatter;
+        _writer = writer;
     }
 
     /// <inheritdoc />
-    public IApplication Create() =>
-        new GreetingApp(_source, new TextGreetingWriter(_output, _formatter));
+    public IApplication Create() => new GreetingApp(_source, _writer);
 }

@@ -86,4 +86,29 @@ public class GreetingApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullSink() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!));
+
+    private sealed class RecordingWriter : IGreetingWriter
+    {
+        public List<Greeting> Written { get; } = [];
+
+        public void Write(Greeting greeting) => Written.Add(greeting);
+    }
+
+    [Fact]
+    public void Create_DeliversTheSourcesGreetingThroughTheGivenWriter()
+    {
+        var writer = new RecordingWriter();
+
+        new GreetingApplicationFactory(AnySource, writer).Create().Run();
+
+        Assert.Equal([AnySource], writer.Written);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullSourceWithWriter() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!, new RecordingWriter()));
+
+    [Fact]
+    public void Constructor_RejectsNullWriter() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(AnySource, (IGreetingWriter)null!));
 }
