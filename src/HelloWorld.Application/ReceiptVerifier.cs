@@ -16,12 +16,12 @@ internal sealed class ReceiptVerifier
     /// <summary>The breach of a receipt that is for a different greeting.</summary>
     private static readonly Breach WrongReceipt = Breach.Of("The deliverer issued a receipt for a different greeting than it delivered.");
 
-    /// <summary>The greeting a receipt must be for.</summary>
-    private readonly Greeting _expected;
+    /// <summary>What an acceptable receipt must satisfy.</summary>
+    private readonly ReceiptExpectation _expected;
 
     /// <summary>Creates a verifier for one expected greeting.</summary>
     /// <param name="expected">The greeting a receipt must be for.</param>
-    private ReceiptVerifier(Greeting expected) => _expected = Argument.NotNull(expected);
+    private ReceiptVerifier(Greeting expected) => _expected = ReceiptExpectation.For(expected);
 
     /// <summary>Creates a verifier that accepts only receipts for the given greeting.</summary>
     /// <param name="greeting">The greeting that was to be delivered.</param>
@@ -49,7 +49,7 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        WrongReceipt.UnlessHolds(Argument.NotNull(issued).IsFor(_expected));
+        WrongReceipt.UnlessHolds(_expected.IsMetBy(Argument.NotNull(issued)));
         return issued;
     }
 }
