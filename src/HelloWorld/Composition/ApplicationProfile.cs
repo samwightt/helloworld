@@ -8,7 +8,7 @@ namespace HelloWorld.Composition;
 /// The <see cref="Production"/> profile is what the executable runs with; tests and future entry
 /// points can supply their own profiles without touching the factories.
 /// </summary>
-internal sealed class ApplicationProfile
+internal sealed class ApplicationProfile : NamedChoice
 {
     /// <summary>The configuration the real executable runs with: failures are reported on the error sink.</summary>
     public static ApplicationProfile Production { get; } = new(
@@ -17,16 +17,12 @@ internal sealed class ApplicationProfile
     /// <summary>Applies the preset's choices to a builder.</summary>
     private readonly Func<ApplicationBuilder, ApplicationBuilder> _configure;
 
-    /// <summary>The profile's name, for diagnostics.</summary>
-    private readonly string _name;
-
     /// <summary>Creates a profile from the way it configures a builder.</summary>
     /// <param name="configure">Applies the preset's choices to a builder.</param>
     /// <param name="name">The profile's name.</param>
-    private ApplicationProfile(Func<ApplicationBuilder, ApplicationBuilder> configure, string name)
+    private ApplicationProfile(Func<ApplicationBuilder, ApplicationBuilder> configure, string name) : base(name)
     {
         _configure = configure;
-        _name = name;
     }
 
     /// <summary>Configures a builder with this profile's choices.</summary>
@@ -47,7 +43,4 @@ internal sealed class ApplicationProfile
     /// <returns>A builder over <paramref name="terminal"/> with this profile's choices applied.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public ApplicationBuilder BuilderOn(Terminal terminal) => Configure(ApplicationBuilder.On(terminal));
-
-    /// <summary>Returns the profile's name.</summary>
-    public override string ToString() => _name;
 }

@@ -8,7 +8,7 @@ namespace HelloWorld.Composition;
 /// error sink and end with a failure code. Each choice knows which stages it adds to a
 /// <see cref="DecoratorStack"/> (a Strategy), so settings carry the choice and never branch on it.
 /// </summary>
-internal sealed class FailureHandling
+internal sealed class FailureHandling : NamedChoice
 {
     /// <summary>Failures are not handled: the exception escapes the application.</summary>
     public static FailureHandling Propagate { get; } = new(stack => stack, nameof(Propagate));
@@ -20,16 +20,12 @@ internal sealed class FailureHandling
     /// <summary>Adds this choice's stages to a stack.</summary>
     private readonly Func<DecoratorStack, Terminal, DecoratorStack> _extend;
 
-    /// <summary>The choice's name, for diagnostics.</summary>
-    private readonly string _name;
-
     /// <summary>Creates a choice from the way it extends a stack.</summary>
     /// <param name="extend">Adds this choice's stages to a stack for a terminal.</param>
     /// <param name="name">The choice's name.</param>
-    private FailureHandling(Func<DecoratorStack, Terminal, DecoratorStack> extend, string name)
+    private FailureHandling(Func<DecoratorStack, Terminal, DecoratorStack> extend, string name) : base(name)
     {
         _extend = extend;
-        _name = name;
     }
 
     /// <summary>Creates a choice that ignores the terminal.</summary>
@@ -60,7 +56,4 @@ internal sealed class FailureHandling
     /// <returns>A new stack holding only the stages this choice adds.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public DecoratorStack StackFor(Terminal terminal) => Extend(DecoratorStack.Empty, terminal);
-
-    /// <summary>Returns the choice's name.</summary>
-    public override string ToString() => _name;
 }
