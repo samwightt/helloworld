@@ -51,4 +51,21 @@ public class FormattedLineChannelTests
         Assert.Throws<ArgumentNullException>(() => new FormattedLineChannel<string>(null!, new UpperFormatter()));
         Assert.Throws<ArgumentNullException>(() => new FormattedLineChannel<string>(TextWriterLineSink.Over(new StringWriter()), null!));
     }
+
+    [Fact]
+    public void Over_BuildsAChannelThatFormatsAndWrites()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        FormattedLineChannel<string>.Over(TextWriterLineSink.Over(output), new UpperFormatter()).Send("ok");
+
+        Assert.Equal("OK\n", output.ToString());
+    }
+
+    [Fact]
+    public void Over_RejectsNullCollaborators()
+    {
+        Assert.Throws<ArgumentNullException>(() => FormattedLineChannel<string>.Over(null!, new UpperFormatter()));
+        Assert.Throws<ArgumentNullException>(() => FormattedLineChannel<string>.Over(TextWriterLineSink.Over(new StringWriter()), null!));
+    }
 }

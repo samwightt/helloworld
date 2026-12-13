@@ -26,6 +26,13 @@ internal sealed class FormattedLineChannel<T>
         _formatter = CheckedTextFormatter<T>.Over(formatter);
     }
 
+    /// <summary>Creates a channel through a named factory, so callers say what they are building rather than calling the constructor.</summary>
+    /// <param name="output">The destination for lines.</param>
+    /// <param name="formatter">Renders each value to text.</param>
+    /// <returns>A channel that formats values with <paramref name="formatter"/> and writes them to <paramref name="output"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static FormattedLineChannel<T> Over(ILineSink output, ITextFormatter<T> formatter) => new(output, formatter);
+
     /// <summary>Renders a value to the text of its line without writing it.</summary>
     /// <param name="value">The value to render.</param>
     /// <returns>The text the formatter produces for <paramref name="value"/>.</returns>

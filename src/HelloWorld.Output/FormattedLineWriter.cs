@@ -18,7 +18,7 @@ public abstract class FormattedLineWriter<T>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     protected FormattedLineWriter(ILineSink output, ITextFormatter<T> formatter)
     {
-        _channel = new FormattedLineChannel<T>(output, formatter);
+        _channel = FormattedLineChannel<T>.Over(output, formatter);
     }
 
     /// <summary>
