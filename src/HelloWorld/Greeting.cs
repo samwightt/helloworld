@@ -7,6 +7,12 @@ namespace HelloWorld;
 /// </summary>
 public sealed record Greeting
 {
+    /// <summary>Creates a greeting from its two parts.</summary>
+    /// <param name="salutation">The opening word.</param>
+    /// <param name="recipient">Who is being greeted.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="salutation"/> or <paramref name="recipient"/> is <see langword="null"/>.
+    /// </exception>
     public Greeting(Salutation salutation, Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(salutation);
@@ -15,11 +21,15 @@ public sealed record Greeting
         Recipient = recipient;
     }
 
+    /// <summary>The opening word of the greeting.</summary>
     public Salutation Salutation { get; }
 
+    /// <summary>The person or thing being greeted.</summary>
     public Recipient Recipient { get; }
 
+    /// <summary>The greeting rendered as display text, e.g. <c>Hello, World!</c>.</summary>
     public string Text => $"{Salutation}, {Recipient}!";
 
+    /// <summary>Returns <see cref="Text"/>.</summary>
     public override string ToString() => Text;
 }
