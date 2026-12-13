@@ -85,6 +85,6 @@ internal abstract class FailureHandling : NamedChoice
 
         /// <inheritdoc />
         protected override DecoratorStack ExtendCore(DecoratorStack stack, Terminal terminal) =>
-            stack.Then(new FailureReportingDecorator(terminal));
+            stack.Then(FailureReportingDecorator.On(terminal));
     }
 }

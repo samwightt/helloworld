@@ -46,4 +46,20 @@ public class FailureReportingDecoratorTests
     [Fact]
     public void Constructor_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingDecorator(null!));
+
+    [Fact]
+    public void On_CreatesAStageThatReportsOnTheTerminalErrorSink()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var stage = FailureReportingDecorator.On(Terminal.Over(new StringWriter(), error));
+
+        var code = stage.Decorate(new StubFactory(() => throw new InvalidOperationException("bang"))).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: bang\n", error.ToString());
+    }
+
+    [Fact]
+    public void On_RejectsNullTerminal() =>
+        Assert.Throws<ArgumentNullException>(() => FailureReportingDecorator.On(null!));
 }

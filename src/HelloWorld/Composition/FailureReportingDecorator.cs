@@ -19,6 +19,15 @@ internal sealed class FailureReportingDecorator : FactoryDecoratorBase
         _terminal = Require.NotNull(terminal);
     }
 
+    /// <summary>
+    /// Creates the stage for a terminal: the named, intention-revealing way for strategies and
+    /// stacks to say "report failures there" without constructing the stage themselves.
+    /// </summary>
+    /// <param name="terminal">Whose error sink receives failure reports.</param>
+    /// <returns>A stage that reports failures to <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public static FailureReportingDecorator On(Terminal terminal) => new(terminal);
+
     /// <inheritdoc />
     protected override IApplicationFactory DecorateCore(IApplicationFactory inner) =>
         FailureHandlingApplicationFactory.ReportingTo(inner, _terminal);
