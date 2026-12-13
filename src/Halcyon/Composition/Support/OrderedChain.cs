@@ -19,9 +19,10 @@ internal abstract class OrderedChain<TLink>
     /// <summary>Stores a private copy of the links.</summary>
     /// <param name="links">The links in application order; copied, so later changes to the source do not affect the chain.</param>
     /// <exception cref="ArgumentNullException"><paramref name="links"/> or any link is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A link instance occurs more than once.</exception>
     protected OrderedChain(IEnumerable<TLink> links)
     {
-        _links = Chain<TLink>.Of(links);
+        _links = Distinct(Chain<TLink>.Of(links));
     }
 
     /// <summary>Takes over a chain that has already been checked, so growing a chain does not copy and re-check every link again.</summary>
@@ -29,7 +30,25 @@ internal abstract class OrderedChain<TLink>
     /// <exception cref="ArgumentNullException"><paramref name="links"/> is <see langword="null"/>.</exception>
     protected OrderedChain(Chain<TLink> links)
     {
-        _links = Require.NotNull(links);
+        _links = Distinct(Require.NotNull(links));
+    }
+
+    /// <summary>The breach of a chain that holds the same link twice, which would apply it twice.</summary>
+    private static readonly Breach RepeatedLink = Breach.Of("An ordered chain may hold each link once.");
+
+    /// <summary>Checks that no link instance occurs twice.</summary>
+    /// <param name="links">The chain to check.</param>
+    /// <returns><paramref name="links"/>, known to hold each link once.</returns>
+    /// <exception cref="InvalidOperationException">A link occurs more than once; the message names its type.</exception>
+    private static Chain<TLink> Distinct(Chain<TLink> links)
+    {
+        var repeated = links.FirstRepeated();
+        if (repeated is not null)
+        {
+            throw new InvalidOperationException($"{RepeatedLink.Message} Repeated: {repeated.GetType().Name}.");
+        }
+
+        return links;
     }
 
     /// <summary>The chain of this one's links plus one more at the end, for building the next chain.</summary>

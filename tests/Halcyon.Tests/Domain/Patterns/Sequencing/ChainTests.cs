@@ -100,4 +100,36 @@ public class ChainTests
         Assert.Throws<ArgumentNullException>(() => chain.Wrapped<Tag>(null!, static (subject, link) => subject));
         Assert.Throws<ArgumentNullException>(() => chain.Wrapped(new Tag("x"), (Func<Tag, string, Tag?>)null!));
     }
+
+    [Fact]
+    public void FirstRepeated_FindsALinkThatOccursAgainByIdentity()
+    {
+        var link = new Tag("x");
+
+        Assert.Same(link, Chain<Tag>.Of([link, new Tag("y"), link]).FirstRepeated());
+    }
+
+    [Fact]
+    public void FirstRepeated_IgnoresEqualButDistinctInstances() =>
+        Assert.Null(Chain<Tag>.Of([new Tag("x"), new Tag("x")]).FirstRepeated());
+
+    [Fact]
+    public void FirstRepeated_OfAnEmptyChain_IsNull() => Assert.Null(Chain<Tag>.Of([]).FirstRepeated());
+
+    [Fact]
+    public void Wrapped_WhenTheSameLinkIsInTheChainTwice_RefusesBeforeWrappingAnything()
+    {
+        var link = new Tag("x");
+        var calls = 0;
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            Chain<Tag>.Of([link, link]).Wrapped(new Tag("seed"), (subject, _) =>
+            {
+                calls++;
+                return subject;
+            }));
+
+        Assert.Equal("Layer Tag is in the stack at positions 1 and 2.", error.Message);
+        Assert.Equal(0, calls);
+    }
 }

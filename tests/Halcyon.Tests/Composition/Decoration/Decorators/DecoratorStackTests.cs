@@ -128,4 +128,19 @@ public class DecoratorStackTests
     [Fact]
     public void AStack_IsAStage() =>
         Assert.IsAssignableFrom<IApplicationFactoryDecorator>(DecoratorStack.Empty);
+
+    [Fact]
+    public void Then_WithAStageAlreadyInTheStack_ThrowsNamingTheStage()
+    {
+        var stage = new Tagging("a");
+        var stack = DecoratorStack.Empty.Then(stage);
+
+        var error = Assert.Throws<InvalidOperationException>(() => stack.Then(stage));
+
+        Assert.Equal("An ordered chain may hold each link once. Repeated: Tagging.", error.Message);
+    }
+
+    [Fact]
+    public void Constructor_AcceptsTwoEqualStagesThatAreDifferentInstances() =>
+        Assert.NotNull(new DecoratorStack([new Tagging("a"), new Tagging("a")]));
 }

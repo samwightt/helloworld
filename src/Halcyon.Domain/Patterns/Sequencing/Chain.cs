@@ -41,6 +41,14 @@ internal sealed class Chain<TLink>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
     public TResult Fold<TResult>(TResult seed, Func<TResult, TLink, TResult> step) => _links.Fold(seed, step);
 
+    /// <summary>Finds a link that occurs more than once, compared by identity, so a chain can refuse to hold the same instance twice.</summary>
+    /// <returns>The first link that appears again later in the chain, or <see langword="null"/> when every link is a different instance.</returns>
+    public TLink? FirstRepeated()
+    {
+        var seen = new HashSet<TLink>(ReferenceEqualityComparer.Instance);
+        return Links.FirstOrDefault(link => !seen.Add(link));
+    }
+
     /// <summary>
     /// Wraps a subject in every link, first to last, where each link is a layer that returns the
     /// wrapped subject: the fold every layered stack performs, with the one rule they all need, that
@@ -70,12 +78,19 @@ internal sealed class Chain<TLink>
     /// <param name="wrap">Wraps the subject so far in one link, given the context.</param>
     /// <returns>The subject after every link; <paramref name="seed"/> itself when the chain is empty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="seed"/> or <paramref name="wrap"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    /// <exception cref="InvalidOperationException">A link occurs twice, or returned nothing; the message names the link.</exception>
     public TSubject Wrapped<TSubject, TContext>(TSubject seed, TContext context, Func<TSubject, TLink, TContext, TSubject?> wrap)
         where TSubject : class
     {
         ArgumentNullException.ThrowIfNull(seed);
         ArgumentNullException.ThrowIfNull(wrap);
+        var repeated = FirstRepeated();
+        if (repeated is not null)
+        {
+            var positions = Enumerable.Range(1, Links.Count).Where(position => ReferenceEquals(Links[position - 1], repeated));
+            throw Breach.Of($"Layer {repeated.GetType().Name} is in the stack at positions {string.Join(" and ", positions)}.").ToException();
+        }
+
         var subject = seed;
         var position = 0;
         foreach (var link in Links)
