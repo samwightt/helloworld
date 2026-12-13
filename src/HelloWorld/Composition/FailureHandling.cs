@@ -1,0 +1,57 @@
+using HelloWorld.Output;
+
+namespace HelloWorld.Composition;
+
+/// <summary>
+/// What the application does when it fails, as a named choice rather than a boolean flag: either
+/// <see cref="Propagate"/> the exception untouched, or <see cref="Report"/> it on the terminal's
+/// error sink and end with a failure code. Each choice knows which stages it adds to a
+/// <see cref="DecoratorStack"/> (a Strategy), so settings carry the choice and never branch on it.
+/// </summary>
+internal sealed class FailureHandling
+{
+    /// <summary>Failures are not handled: the exception escapes the application.</summary>
+    public static FailureHandling Propagate { get; } = new(stack => stack, nameof(Propagate));
+
+    /// <summary>Failures are reported on the terminal's error sink and the application ends with failure.</summary>
+    public static FailureHandling Report { get; } = new(
+        (stack, terminal) => stack.Then(new FailureReportingDecorator(terminal)), nameof(Report));
+
+    /// <summary>Adds this choice's stages to a stack.</summary>
+    private readonly Func<DecoratorStack, Terminal, DecoratorStack> _extend;
+
+    /// <summary>The choice's name, for diagnostics.</summary>
+    private readonly string _name;
+
+    /// <summary>Creates a choice from the way it extends a stack.</summary>
+    /// <param name="extend">Adds this choice's stages to a stack for a terminal.</param>
+    /// <param name="name">The choice's name.</param>
+    private FailureHandling(Func<DecoratorStack, Terminal, DecoratorStack> extend, string name)
+    {
+        _extend = extend;
+        _name = name;
+    }
+
+    /// <summary>Creates a choice that ignores the terminal.</summary>
+    /// <param name="extend">Adds this choice's stages to a stack.</param>
+    /// <param name="name">The choice's name.</param>
+    private FailureHandling(Func<DecoratorStack, DecoratorStack> extend, string name)
+        : this((stack, _) => extend(stack), name)
+    {
+    }
+
+    /// <summary>Extends a stack with the stages this choice calls for.</summary>
+    /// <param name="stack">The stack to extend.</param>
+    /// <param name="terminal">The terminal failure reports go to.</param>
+    /// <returns>The extended stack; <paramref name="stack"/> itself is unchanged.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public DecoratorStack Extend(DecoratorStack stack, Terminal terminal)
+    {
+        ArgumentNullException.ThrowIfNull(stack);
+        ArgumentNullException.ThrowIfNull(terminal);
+        return _extend(stack, terminal);
+    }
+
+    /// <summary>Returns the choice's name.</summary>
+    public override string ToString() => _name;
+}

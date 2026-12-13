@@ -17,7 +17,7 @@ public class ApplicationSettingsTests
 
         Assert.Same(terminal, settings.Terminal);
         Assert.Same(Greeting.HelloWorld, settings.Source);
-        Assert.False(settings.ReportsFailures);
+        Assert.Same(FailureHandling.Propagate, settings.FailureHandling);
     }
 
     [Fact]
@@ -40,16 +40,16 @@ public class ApplicationSettingsTests
 
         var changed = original.WithFailureReporting();
 
-        Assert.True(changed.ReportsFailures);
-        Assert.False(original.ReportsFailures);
+        Assert.Same(FailureHandling.Report, changed.FailureHandling);
+        Assert.Same(FailureHandling.Propagate, original.FailureHandling);
         Assert.Same(original.Source, changed.Source);
     }
 
     [Fact]
     public void Constructor_RejectsNullTerminalAndSource()
     {
-        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(null!, Greeting.HelloWorld, false));
-        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), null!, false));
+        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(null!, Greeting.HelloWorld, FailureHandling.Propagate));
+        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), null!, FailureHandling.Propagate));
     }
 
     [Fact]
@@ -113,6 +113,10 @@ public class ApplicationSettingsTests
         Assert.Equal(HelloWorld.Application.ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
     }
+
+    [Fact]
+    public void Constructor_RejectsNullFailureHandling() =>
+        Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), Greeting.HelloWorld, null!));
 
     [Fact]
     public void For_RejectsNullTerminal() =>
