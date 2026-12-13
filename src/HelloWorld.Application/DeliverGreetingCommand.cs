@@ -14,7 +14,7 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     private readonly IGreetingSource _source;
 
     /// <summary>Delivers the greeting once it has been supplied.</summary>
-    private readonly GreetingDeliverer _deliverer;
+    private readonly IGreetingDeliverer _deliverer;
 
     /// <summary>Creates the command from its collaborators.</summary>
     /// <param name="source">Supplies the greeting.</param>
