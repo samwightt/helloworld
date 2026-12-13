@@ -18,8 +18,7 @@ internal sealed class FlushingLineSink : LineSinkDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private FlushingLineSink(ILineSink inner, TextWriter writer) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        _writer = writer;
+        _writer = Argument.NotNull(writer);
     }
 
     /// <summary>Wraps a sink so its destination is flushed after every line.</summary>

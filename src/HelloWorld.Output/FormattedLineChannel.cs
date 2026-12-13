@@ -20,8 +20,7 @@ internal sealed class FormattedLineChannel<T>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public FormattedLineChannel(ILineSink output, ITextFormatter<T> formatter)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        _output = output;
+        _output = Argument.NotNull(output);
         _formatter = FormatterStack.Safe(formatter);
     }
 

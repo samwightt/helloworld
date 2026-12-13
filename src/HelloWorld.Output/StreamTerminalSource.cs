@@ -17,8 +17,7 @@ internal sealed class StreamTerminalSource : ITerminalSource
     /// <exception cref="ArgumentNullException"><paramref name="streams"/> is <see langword="null"/>.</exception>
     private StreamTerminalSource(StreamPair streams)
     {
-        ArgumentNullException.ThrowIfNull(streams);
-        _streams = streams;
+        _streams = Argument.NotNull(streams);
     }
 
     /// <summary>Creates a terminal source over a pair of streams.</summary>

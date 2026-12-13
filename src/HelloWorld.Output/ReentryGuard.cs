@@ -23,8 +23,7 @@ internal sealed class ReentryGuard : WorkGate
     /// <exception cref="ArgumentNullException"><paramref name="reentered"/> is <see langword="null"/>.</exception>
     private ReentryGuard(Breach reentered)
     {
-        ArgumentNullException.ThrowIfNull(reentered);
-        _reentered = reentered;
+        _reentered = Argument.NotNull(reentered);
     }
 
     /// <summary>Makes a guard that refuses re-entry with the given breach.</summary>

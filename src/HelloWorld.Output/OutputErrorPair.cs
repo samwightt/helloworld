@@ -16,10 +16,8 @@ internal sealed record OutputErrorPair<T>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public OutputErrorPair(T output, T error)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(error);
-        Output = output;
-        Error = error;
+        Output = Argument.NotNull(output);
+        Error = Argument.NotNull(error);
     }
 
     /// <summary>The half for normal output.</summary>
