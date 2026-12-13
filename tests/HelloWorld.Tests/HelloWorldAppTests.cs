@@ -4,9 +4,9 @@ public class HelloWorldAppTests
 {
     private sealed class FakeGreeter : IGreeter
     {
-        public string? LastRecipient { get; private set; }
+        public Recipient? LastRecipient { get; private set; }
 
-        public string Greet(string recipient)
+        public string Greet(Recipient recipient)
         {
             LastRecipient = recipient;
             return "fake greeting";
@@ -28,7 +28,7 @@ public class HelloWorldAppTests
 
         new HelloWorldApp(greeter, writer).Run();
 
-        Assert.Equal("World", greeter.LastRecipient);
+        Assert.Equal(Recipient.World, greeter.LastRecipient);
         Assert.Equal(["fake greeting"], writer.Messages);
     }
 

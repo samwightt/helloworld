@@ -3,5 +3,5 @@ namespace HelloWorld;
 /// <summary>Creates greeting messages.</summary>
 public interface IGreeter
 {
-    string Greet(string recipient);
+    string Greet(Recipient recipient);
 }

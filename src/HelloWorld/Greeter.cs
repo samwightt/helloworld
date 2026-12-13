@@ -11,9 +11,9 @@ public sealed class Greeter : IGreeter
         _salutation = salutation;
     }
 
-    public string Greet(string recipient)
+    public string Greet(Recipient recipient)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(recipient);
+        ArgumentNullException.ThrowIfNull(recipient);
         return $"{_salutation}, {recipient}!";
     }
 }
