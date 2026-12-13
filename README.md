@@ -38,6 +38,11 @@ GitHub Actions (`.github/workflows/test.yml`).
   (wiring and running them).
 - `tests/HelloWorld.Tests`: unit tests, mirroring the same folders.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## License
 
-[MIT](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+[MIT](LICENSE).
