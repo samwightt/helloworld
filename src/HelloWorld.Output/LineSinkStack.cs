@@ -18,6 +18,6 @@ internal static class LineSinkStack
     {
         var written = TextWriterLineSink.Over(writer);
         var flushed = FlushingLineSink.Over(written, writer);
-        return new SynchronizedLineSink(flushed);
+        return SynchronizedLineSink.Over(flushed);
     }
 }

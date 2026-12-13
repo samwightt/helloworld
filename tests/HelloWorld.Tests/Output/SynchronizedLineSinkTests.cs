@@ -76,4 +76,24 @@ public class SynchronizedLineSinkTests
         Assert.Equal("out\n", output.ToString());
         Assert.Equal("err\n", error.ToString());
     }
+
+    [Fact]
+    public void Over_WritesLinesThroughToTheWrappedSink()
+    {
+        var sink = new RecordingSink();
+
+        SynchronizedLineSink.Over(sink).WriteLine("hello");
+
+        Assert.Equal(["hello"], sink.Lines);
+    }
+
+    [Fact]
+    public void Over_RejectsANullSink() =>
+        Assert.Throws<ArgumentNullException>(() => SynchronizedLineSink.Over(null!));
+
+    [Fact]
+    public void LineSinkStack_BuildsItsOuterLayerWithTheSynchronisedSink()
+    {
+        Assert.IsType<SynchronizedLineSink>(LineSinkStack.For(new StringWriter()));
+    }
 }
