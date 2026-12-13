@@ -61,27 +61,6 @@ public class DeliverGreetingCommandTests
         Assert.Empty(writer.Written);
     }
 
-    [Fact]
-    public void Deliver_WritesTheGivenGreetingWithoutConsultingTheSource()
-    {
-        var writer = new RecordingWriter();
-        var command = new DeliverGreetingCommand(new ThrowingSource(), writer);
-
-        var receipt = command.Deliver(Greeting.HelloWorld);
-
-        Assert.Equal([Greeting.HelloWorld], writer.Written);
-        Assert.Equal(new DeliveryReceipt(Greeting.HelloWorld), receipt);
-    }
-
-    [Fact]
-    public void Deliver_RejectsNullWithoutWriting()
-    {
-        var writer = new RecordingWriter();
-
-        Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(FixedGreetingSource.Of(Greeting.HelloWorld), writer).Deliver(null!));
-        Assert.Empty(writer.Written);
-    }
-
     private sealed class ReceiptSpy : IDeliveryObserver
     {
         public List<DeliveryReceipt> Receipts { get; } = [];

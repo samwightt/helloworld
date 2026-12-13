@@ -54,4 +54,18 @@ internal sealed class GreetingDeliverer
         _observer.Delivered(receipt);
         return receipt;
     }
+
+    /// <summary>
+    /// Pulls the next greeting from a source and delivers it: the whole "obtain, then deliver"
+    /// step as one operation of the deliverer, so a command only has to say where greetings come from.
+    /// </summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <returns>A receipt for the greeting that was supplied and written.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the source or the writer throws propagates; nothing is written if the source fails.</exception>
+    public DeliveryReceipt DeliverNext(IGreetingSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return Deliver(source.Next());
+    }
 }

@@ -37,14 +37,5 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     }
 
     /// <inheritdoc />
-    public DeliveryReceipt Execute() => Deliver(_source.Next());
-
-    /// <summary>
-    /// Writes a greeting that is already in hand, separating "obtain the greeting" (the source)
-    /// from "deliver it" (the writer and the receipt) so delivery can be used and tested alone.
-    /// </summary>
-    /// <param name="greeting">The greeting to write.</param>
-    /// <returns>A receipt for the greeting that was written.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public DeliveryReceipt Deliver(Greeting greeting) => _deliverer.Deliver(greeting);
+    public DeliveryReceipt Execute() => _deliverer.DeliverNext(_source);
 }

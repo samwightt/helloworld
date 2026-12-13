@@ -102,4 +102,49 @@ public class GreetingDelivererTests
     [Fact]
     public void Observing_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(new RecordingWriter()).Observing(null!));
+
+    private sealed class OneGreetingSource : IGreetingSource
+    {
+        public Greeting Next() => Greeting.HelloWorld;
+    }
+
+    private sealed class FailingSource : IGreetingSource
+    {
+        public Greeting Next() => throw new InvalidOperationException("empty");
+    }
+
+    [Fact]
+    public void DeliverNext_WritesTheSourcesGreetingAndIssuesItsReceipt()
+    {
+        var writer = new RecordingWriter();
+
+        var receipt = new GreetingDeliverer(writer).DeliverNext(new OneGreetingSource());
+
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Equal(new DeliveryReceipt(Greeting.HelloWorld), receipt);
+    }
+
+    [Fact]
+    public void DeliverNext_TellsTheObserverAboutTheDelivery()
+    {
+        var observer = new RecordingObserver();
+        var deliverer = new GreetingDeliverer(new RecordingWriter(), observer);
+
+        deliverer.DeliverNext(new OneGreetingSource());
+
+        Assert.Single(observer.Receipts);
+    }
+
+    [Fact]
+    public void DeliverNext_WritesNothingWhenTheSourceFails()
+    {
+        var writer = new RecordingWriter();
+
+        Assert.Throws<InvalidOperationException>(() => new GreetingDeliverer(writer).DeliverNext(new FailingSource()));
+        Assert.Empty(writer.Written);
+    }
+
+    [Fact]
+    public void DeliverNext_RejectsNullSource() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(new RecordingWriter()).DeliverNext(null!));
 }
