@@ -7,11 +7,8 @@ namespace HelloWorld.Application;
 /// about each delivery once it has happened. Keeps "who hears about deliveries" out of the class
 /// that delivers, which then only writes and issues receipts.
 /// </summary>
-internal sealed class ObservedGreetingDeliverer : IGreetingDeliverer
+internal sealed class ObservedGreetingDeliverer : GreetingDelivererDecorator
 {
-    /// <summary>The deliverer that does the delivering.</summary>
-    private readonly IGreetingDeliverer _inner;
-
     /// <summary>Told about each delivery after it has happened.</summary>
     private readonly IDeliveryObserver _observer;
 
@@ -19,11 +16,9 @@ internal sealed class ObservedGreetingDeliverer : IGreetingDeliverer
     /// <param name="inner">The deliverer to observe.</param>
     /// <param name="observer">Told about each delivery.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    private ObservedGreetingDeliverer(IGreetingDeliverer inner, IDeliveryObserver observer)
+    private ObservedGreetingDeliverer(IGreetingDeliverer inner, IDeliveryObserver observer) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(observer);
-        _inner = inner;
         _observer = observer;
     }
 
@@ -36,9 +31,11 @@ internal sealed class ObservedGreetingDeliverer : IGreetingDeliverer
         new(deliverer, observer);
 
     /// <inheritdoc />
-    /// <exception cref="Exception">Whatever the wrapped deliverer throws propagates, and the observer is not told.</exception>
-    public DeliveryReceipt Deliver(Greeting greeting)
+    /// <exception cref="ArgumentNullException">The wrapped deliverer issued no receipt, so there is nothing to announce.</exception>
+    /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
+    protected override DeliveryReceipt Review(Greeting greeting, DeliveryReceipt? receipt)
     {
-        return _inner.Deliver(greeting).AnnouncedTo(_observer);
+        ArgumentNullException.ThrowIfNull(receipt);
+        return receipt.AnnouncedTo(_observer);
     }
 }
