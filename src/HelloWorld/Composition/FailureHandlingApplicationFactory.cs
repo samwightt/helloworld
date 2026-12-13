@@ -43,5 +43,5 @@ internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
     }
 
     /// <inheritdoc />
-    public IApplication Create() => new FailureHandlingApplication(_inner.Create(), _policy);
+    public IApplication Create() => FailureHandlingApplication.Guard(_inner.Create(), _policy);
 }

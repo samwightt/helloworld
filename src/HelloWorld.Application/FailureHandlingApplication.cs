@@ -25,6 +25,17 @@ internal sealed class FailureHandlingApplication : IApplication
         _policy = policy;
     }
 
+    /// <summary>
+    /// Protects an application: the named way to say "run this, but hand its failures to that policy",
+    /// so callers decorate through the domain vocabulary instead of calling the constructor.
+    /// </summary>
+    /// <param name="application">The application to protect.</param>
+    /// <param name="policy">Decides how a failure of <paramref name="application"/> is handled.</param>
+    /// <returns>An application that runs <paramref name="application"/> and routes its exceptions to <paramref name="policy"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static FailureHandlingApplication Guard(IApplication application, IFailurePolicy policy) =>
+        new(application, policy);
+
     /// <summary>Runs the inner application; if it throws, lets the failure policy handle it.</summary>
     /// <returns>The inner application's code, or the failure policy's outcome if it threw.</returns>
     public ExitCode Run()

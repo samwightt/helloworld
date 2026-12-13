@@ -11,6 +11,29 @@ public class FailureHandlingApplicationTests
     }
 
     [Fact]
+    public void Guard_ReturnsAnApplicationThatPassesThroughTheInnerCode() =>
+        Assert.Equal(new ExitCode(3), FailureHandlingApplication.Guard(new StubApp(() => new ExitCode(3)), ReportingFailurePolicy.To(new TextWriterLineSink(new StringWriter()))).Run());
+
+    [Fact]
+    public void Guard_RoutesFailuresToThePolicy()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+
+        var code = FailureHandlingApplication.Guard(new StubApp(() => throw new InvalidOperationException("bad")), ReportingFailurePolicy.To(new TextWriterLineSink(error))).Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: bad\n", error.ToString());
+    }
+
+    [Fact]
+    public void Guard_RejectsNullArguments()
+    {
+        var policy = ReportingFailurePolicy.To(new TextWriterLineSink(new StringWriter()));
+        Assert.Throws<ArgumentNullException>(() => FailureHandlingApplication.Guard(null!, policy));
+        Assert.Throws<ArgumentNullException>(() => FailureHandlingApplication.Guard(new StubApp(() => ExitCode.Success), null!));
+    }
+
+    [Fact]
     public void Run_PassesThroughTheInnerExitCode()
     {
         var error = new StringWriter();
