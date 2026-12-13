@@ -68,7 +68,7 @@ internal sealed record DeliveryReceipt
     public bool IsFor(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return Greeting.Equals(greeting);
+        return Greeting.IsSameAs(greeting);
     }
 
     /// <summary>The greeting that was delivered.</summary>

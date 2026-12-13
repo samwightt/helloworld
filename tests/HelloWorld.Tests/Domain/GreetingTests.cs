@@ -94,4 +94,27 @@ public class GreetingTests
     [Fact]
     public void ToSource_IsADistinctObjectFromTheGreeting() =>
         Assert.NotSame(Greeting.HelloWorld, Greeting.HelloWorld.ToSource());
+
+    [Fact]
+    public void IsSameAs_IsTrueForTheSameSalutationAndRecipient() =>
+        Assert.True(Greeting.HelloWorld.IsSameAs(Greeting.Of(new Salutation("Hello"), new Recipient("World"))));
+
+    [Fact]
+    public void IsSameAs_IsFalseWhenEitherPartDiffers()
+    {
+        Assert.False(Greeting.HelloWorld.IsSameAs(Greeting.Of(new Salutation("Goodbye"), Recipient.World)));
+        Assert.False(Greeting.HelloWorld.IsSameAs(Greeting.Of(Salutation.Hello, new Recipient("Moon"))));
+    }
+
+    [Fact]
+    public void IsSameAs_IsSymmetric()
+    {
+        var other = Greeting.Of(new Salutation("Hi"), Recipient.World);
+
+        Assert.Equal(Greeting.HelloWorld.IsSameAs(other), other.IsSameAs(Greeting.HelloWorld));
+    }
+
+    [Fact]
+    public void IsSameAs_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.IsSameAs(null!));
 }

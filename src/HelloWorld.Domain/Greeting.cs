@@ -39,6 +39,17 @@ public sealed record Greeting : IGreetingSource
     /// <summary>The person or thing being greeted.</summary>
     public Recipient Recipient { get; }
 
+    /// <summary>
+    /// Answers whether another greeting says the same thing: the same salutation to the same
+    /// recipient. What "the same greeting" means is the greeting's own business, so callers that
+    /// check a greeting against another (a receipt against what was delivered, say) ask it instead
+    /// of comparing it from outside.
+    /// </summary>
+    /// <param name="other">The greeting to compare with.</param>
+    /// <returns><see langword="true"/> if <paramref name="other"/> has an equal salutation and recipient.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
+    public bool IsSameAs(Greeting other) => Equals(Argument.NotNull(other));
+
     /// <summary>Supplies this greeting; a fixed greeting is its own source.</summary>
     /// <returns>This greeting, every time.</returns>
     public Greeting Next() => this;
