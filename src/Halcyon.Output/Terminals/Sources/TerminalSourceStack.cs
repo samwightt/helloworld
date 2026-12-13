@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting.Decorators;

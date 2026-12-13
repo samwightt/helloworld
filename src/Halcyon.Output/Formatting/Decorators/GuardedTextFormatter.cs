@@ -1,3 +1,4 @@
+using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Output.Formatting.Decorators;

@@ -1,5 +1,7 @@
 using Halcyon.Output.Formatting;
-namespace Halcyon.Output.Formatting.Decorators;
+namespace Halcyon.Output.Formatting.Stacking;
+
+using Halcyon.Output.Formatting.Decorators;
 
 /// <summary>
 /// The standard layers of the formatter stack, one named instance per concern, so the stack is
@@ -7,6 +9,16 @@ namespace Halcyon.Output.Formatting.Decorators;
 /// </summary>
 internal static class TextFormatterLayers
 {
+    /// <summary>The layer that refuses to format a value from inside the formatting of one.</summary>
+    public static ITextFormatterLayer NonReentrant { get; } = new NonReentrantLayer();
+
+    /// <summary>The layer that guards against re-entrant formatting.</summary>
+    private sealed class NonReentrantLayer : ITextFormatterLayer
+    {
+        /// <inheritdoc />
+        public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => NonReentrantTextFormatter<T>.Over(inner);
+    }
+
     /// <summary>The layer that fails a formatter which returns no text, at the formatter rather than at first use.</summary>
     public static ITextFormatterLayer Checked { get; } = new CheckedLayer();
 

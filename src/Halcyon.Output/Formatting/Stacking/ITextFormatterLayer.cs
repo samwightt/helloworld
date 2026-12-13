@@ -1,6 +1,8 @@
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
-namespace Halcyon.Output.Formatting.Decorators;
+namespace Halcyon.Output.Formatting.Stacking;
+
+using Halcyon.Output.Formatting.Decorators;
 
 /// <summary>
 /// One layer of the standard formatter stack (a Strategy for how to wrap a formatter): adds a single

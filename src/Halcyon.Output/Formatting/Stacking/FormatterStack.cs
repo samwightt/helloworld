@@ -3,7 +3,9 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Formatting.Decorators;
+namespace Halcyon.Output.Formatting.Stacking;
+
+using Halcyon.Output.Formatting.Decorators;
 
 /// <summary>
 /// Assembles the production layers around a text formatter, in one place, as
@@ -16,7 +18,7 @@ internal static class FormatterStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ITextFormatterLayer> Layers =
-        Chain<ITextFormatterLayer>.Of([TextFormatterLayers.Checked, TextFormatterLayers.Guarded]);
+        Chain<ITextFormatterLayer>.Of([TextFormatterLayers.Checked, TextFormatterLayers.NonReentrant, TextFormatterLayers.Guarded]);
 
     /// <summary>Wraps a formatter in the standard layers.</summary>
     /// <typeparam name="T">The type of value the formatter renders.</typeparam>
@@ -24,5 +26,5 @@ internal static class FormatterStack
     /// <returns>A formatter that renders with <paramref name="formatter"/> and verifies the text it returns.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
     public static ITextFormatter<T> Safe<T>(ITextFormatter<T> formatter) =>
-        Layers.Wrapped(Argument.NotNull(formatter), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<ITextFormatter<T>, GuardedTextFormatter<T>>(Argument.NotNull(formatter), static (inner, layer) => layer.Wrap(inner));
 }

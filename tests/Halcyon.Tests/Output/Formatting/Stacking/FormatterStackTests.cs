@@ -1,7 +1,8 @@
+using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Tests.Output.Formatting.Decorators;
+namespace Halcyon.Tests.Output.Formatting.Stacking;
 
 public class FormatterStackTests
 {
