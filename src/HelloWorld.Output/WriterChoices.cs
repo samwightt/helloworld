@@ -36,6 +36,18 @@ internal sealed class WriterChoices
     /// <summary>Choices with nothing chosen yet.</summary>
     public static WriterChoices None { get; } = new(Chosen<ILineSink>.Nothing, Chosen<IGreetingFormatter>.Nothing);
 
+    /// <summary>
+    /// Makes choices with both parts already chosen, the complete state that the standard writer
+    /// wants, without replaying the two steps one by one (as <c>GreetingChoices.Of</c> does for
+    /// greetings).
+    /// </summary>
+    /// <param name="output">The sink each line goes to.</param>
+    /// <param name="formatter">Renders each greeting to its line of text.</param>
+    /// <returns>Choices with both parts chosen.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static WriterChoices Of(ILineSink output, IGreetingFormatter formatter) =>
+        new(Chosen<ILineSink>.Of(output), Chosen<IGreetingFormatter>.Of(formatter));
+
     /// <summary>Records where lines are written.</summary>
     /// <param name="output">The sink each line goes to.</param>
     /// <returns>New choices with the sink set; this instance is unchanged.</returns>

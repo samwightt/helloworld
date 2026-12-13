@@ -67,4 +67,21 @@ public class WriterChoicesTests
         Assert.Throws<ArgumentNullException>(() => WriterChoices.None.WritingTo(null!));
         Assert.Throws<ArgumentNullException>(() => WriterChoices.None.LaidOutBy(null!));
     }
+
+    [Fact]
+    public void Of_ChoosesBothParts()
+    {
+        var sink = new RecordingSink();
+
+        WriterChoices.Of(sink, GreetingLayout.Classic).ToTextWriter().Write(Greeting.HelloWorld);
+
+        Assert.Equal(["Hello, World!"], sink.Lines);
+    }
+
+    [Fact]
+    public void Of_RejectsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => WriterChoices.Of(null!, GreetingLayout.Classic));
+        Assert.Throws<ArgumentNullException>(() => WriterChoices.Of(new RecordingSink(), null!));
+    }
 }

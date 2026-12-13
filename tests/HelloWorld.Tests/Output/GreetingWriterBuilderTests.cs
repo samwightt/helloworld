@@ -66,4 +66,35 @@ public class GreetingWriterBuilderTests
         Assert.Throws<ArgumentNullException>(() => GreetingWriterBuilder.Create().WritingTo(null!));
         Assert.Throws<ArgumentNullException>(() => GreetingWriterBuilder.Create().LaidOutBy(null!));
     }
+
+    [Fact]
+    public void For_BuildsTheSameWriterAsTheSteps()
+    {
+        var viaFor = new StringWriter { NewLine = "\n" };
+        var viaSteps = new StringWriter { NewLine = "\n" };
+
+        GreetingWriterBuilder.For(Sink(viaFor), new GreetingLayout(" ~ ", ".")).Write(Greeting.HelloWorld);
+        GreetingWriterBuilder.Create().WritingTo(Sink(viaSteps)).LaidOutBy(new GreetingLayout(" ~ ", ".")).Build().Write(Greeting.HelloWorld);
+
+        Assert.Equal(viaSteps.ToString(), viaFor.ToString());
+    }
+
+    [Fact]
+    public void For_AllowsSuccessiveWrites()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        var writer = GreetingWriterBuilder.For(Sink(output), GreetingLayout.Classic);
+        writer.Write(Greeting.HelloWorld);
+        writer.Write(Greeting.HelloWorld);
+
+        Assert.Equal("Hello, World!\nHello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void For_RejectsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingWriterBuilder.For(null!, GreetingLayout.Classic));
+        Assert.Throws<ArgumentNullException>(() => GreetingWriterBuilder.For(Sink(new StringWriter()), null!));
+    }
 }

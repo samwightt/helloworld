@@ -16,5 +16,5 @@ internal static class GreetingWriters
     /// <returns>A writer that renders greetings with <paramref name="formatter"/> and writes them to <paramref name="output"/>.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static IGreetingWriter For(ILineSink output, IGreetingFormatter formatter) =>
-        GreetingWriterBuilder.Create().WritingTo(output).LaidOutBy(formatter).Build();
+        GreetingWriterBuilder.For(output, formatter);
 }

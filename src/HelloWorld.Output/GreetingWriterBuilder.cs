@@ -22,6 +22,17 @@ internal sealed class GreetingWriterBuilder
     /// <returns>An empty builder.</returns>
     public static GreetingWriterBuilder Create() => new(WriterChoices.None);
 
+    /// <summary>
+    /// Builds the standard writer for a sink and a layout in one step, for callers that already
+    /// hold both and have nothing to fill in gradually.
+    /// </summary>
+    /// <param name="output">The sink each line goes to.</param>
+    /// <param name="formatter">Renders each greeting to its line of text.</param>
+    /// <returns>The standard stack of writers over <paramref name="output"/> and <paramref name="formatter"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static IGreetingWriter For(ILineSink output, IGreetingFormatter formatter) =>
+        new GreetingWriterBuilder(WriterChoices.Of(output, formatter)).Build();
+
     /// <summary>Chooses where greeting lines are written.</summary>
     /// <param name="output">The sink each line goes to.</param>
     /// <returns>A new builder with the sink set; this instance is unchanged.</returns>
