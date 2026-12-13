@@ -10,7 +10,7 @@ namespace HelloWorld.Output;
 /// used to carry inline: the terminal is the thing opened, and "was it really opened" is not its
 /// concern.
 /// </summary>
-internal sealed class CheckedTerminalSource : Decorator<ITerminalSource>, ITerminalSource
+internal sealed class CheckedTerminalSource : TerminalSourceDecorator
 {
     /// <summary>The breach of a source that opens nothing.</summary>
     private static readonly Breach NoTerminal = Breach.Of("The terminal source opened no terminal.");
@@ -30,6 +30,5 @@ internal sealed class CheckedTerminalSource : Decorator<ITerminalSource>, ITermi
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source opened no terminal.</exception>
-    /// <exception cref="Exception">Whatever the wrapped source throws propagates.</exception>
-    public Terminal Open() => NoTerminal.Unless(Inner.Open());
+    protected override Terminal Review(Terminal? terminal) => NoTerminal.Unless(terminal);
 }
