@@ -32,6 +32,13 @@ internal sealed class Terminal
     /// <returns>A terminal writing to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
     public static Terminal Standard() => Over(Console.Out, Console.Error);
 
+    /// <summary>
+    /// Creates the writer that delivers greetings to this terminal's normal output, so
+    /// callers ask the terminal for "a way to greet" instead of assembling one from its sink.
+    /// </summary>
+    /// <returns>A writer rendering greetings with <see cref="GreetingLayout.Classic"/> onto <see cref="Output"/>.</returns>
+    public IGreetingWriter GreetingWriter() => new TextGreetingWriter(Output);
+
     /// <summary>Where normal output goes.</summary>
     public ILineSink Output { get; }
 

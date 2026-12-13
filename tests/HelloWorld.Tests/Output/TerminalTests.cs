@@ -1,3 +1,4 @@
+using HelloWorld.Domain;
 using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Output;
@@ -16,6 +17,18 @@ public class TerminalTests
 
         Assert.Equal("out\n", output.ToString());
         Assert.Equal("err\n", error.ToString());
+    }
+
+    [Fact]
+    public void GreetingWriter_WritesClassicGreetingsToOutputOnly()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        Terminal.Over(output, error).GreetingWriter().Write(Greeting.HelloWorld);
+
+        Assert.Equal("Hello, World!\n", output.ToString());
+        Assert.Equal("", error.ToString());
     }
 
     [Fact]
