@@ -1,4 +1,4 @@
 using HelloWorld.Composition;
 
-// Entry point: the host builds and runs the console application; exit with its code.
-return ApplicationHost.Console().Run();
+// Entry point: delegate to the testable entry logic and exit with its code.
+return ConsoleEntryPoint.Run();
