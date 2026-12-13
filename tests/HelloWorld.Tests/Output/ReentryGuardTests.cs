@@ -1,0 +1,84 @@
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Output;
+
+public class ReentryGuardTests
+{
+    private static readonly Breach Reentered = Breach.Of("Re-entered.");
+
+    [Fact]
+    public void Run_RunsTheWorkOnTheState()
+    {
+        var seen = new List<string>();
+
+        ReentryGuard.Reporting(Reentered).Run("a", seen.Add);
+
+        Assert.Equal(["a"], seen);
+    }
+
+    [Fact]
+    public void Run_AllowsSuccessiveRuns()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        var count = 0;
+
+        guard.Run(0, _ => count++);
+        guard.Run(0, _ => count++);
+
+        Assert.Equal(2, count);
+    }
+
+    [Fact]
+    public void Run_RefusesAReentrantRunWithTheBreachsMessage()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        InvalidOperationException? refused = null;
+
+        guard.Run(0, _ =>
+        {
+            try
+            {
+                guard.Run(0, _ => { });
+            }
+            catch (InvalidOperationException failure)
+            {
+                refused = failure;
+            }
+        });
+
+        Assert.Equal("Re-entered.", refused?.Message);
+    }
+
+    [Fact]
+    public void Run_CanBeUsedAgainAfterTheWorkFails()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        Assert.Throws<IOException>(() => guard.Run(0, _ => throw new IOException("down")));
+
+        var ran = false;
+        guard.Run(0, _ => ran = true);
+
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void Run_CanBeUsedAgainAfterARefusedReentry()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => guard.Run(0, _ => { })));
+
+        var ran = false;
+        guard.Run(0, _ => ran = true);
+
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void Run_RejectsNullWork() =>
+        Assert.Throws<ArgumentNullException>(() => ReentryGuard.Reporting(Reentered).Run(0, null!));
+
+    [Fact]
+    public void Reporting_RejectsANullBreach() =>
+        Assert.Throws<ArgumentNullException>(() => ReentryGuard.Reporting(null!));
+}
