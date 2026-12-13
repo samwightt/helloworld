@@ -75,6 +75,12 @@ public sealed record Punctuation
     internal PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second) =>
         _framing.LineOf(first, second);
 
+    /// <summary>Frames a whole greeting as a line with this punctuation.</summary>
+    /// <param name="greeting">The greeting to frame.</param>
+    /// <returns>The line of the greeting's salutation and recipient.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    internal PunctuatedLine LineFor(Greeting greeting) => _framing.LineFor(greeting);
+
     /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of
     /// <see cref="Apply(string, string)"/>: a greeting hands over its salutation and recipient as

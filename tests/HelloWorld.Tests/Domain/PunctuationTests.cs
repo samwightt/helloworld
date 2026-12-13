@@ -87,4 +87,8 @@ public class PunctuationTests
         Assert.Throws<ArgumentNullException>(() => punctuation.Render(null!, Recipient.World));
         Assert.Throws<ArgumentNullException>(() => punctuation.Render(Salutation.Hello, null!));
     }
+
+    [Fact]
+    public void LineFor_FramesAGreetingWithThePunctuation() =>
+        Assert.Equal("Hello; World.", new Punctuation("; ", ".").LineFor(Greeting.HelloWorld).Text);
 }

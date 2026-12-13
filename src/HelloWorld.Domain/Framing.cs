@@ -72,4 +72,18 @@ internal sealed record Framing
         ArgumentNullException.ThrowIfNull(second);
         return LineOf(first.ToString(), second.ToString());
     }
+
+    /// <summary>
+    /// Frames a whole greeting as a <see cref="PunctuatedLine"/>: its salutation, then its
+    /// recipient. Which parts of a greeting make up its line, and in what order, is decided here
+    /// with the framing rather than by each renderer reaching into the greeting.
+    /// </summary>
+    /// <param name="greeting">The greeting to frame.</param>
+    /// <returns>The line of the greeting's salutation and recipient framed by this framing.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public PunctuatedLine LineFor(Greeting greeting)
+    {
+        Argument.NotNull(greeting);
+        return LineOf(greeting.Salutation, greeting.Recipient);
+    }
 }

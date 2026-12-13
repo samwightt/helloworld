@@ -112,4 +112,16 @@ public class FramingTests
         Assert.Equal(Terminator.ExclamationMark(), standard.Terminator);
         Assert.Equal(Framing.Of(", ", "!"), standard);
     }
+
+    [Fact]
+    public void LineFor_FramesTheSalutationThenTheRecipient() =>
+        Assert.Equal("Hello, World!", Framing.Standard().LineFor(Greeting.HelloWorld).Text);
+
+    [Fact]
+    public void LineFor_UsesTheFramingsOwnAffixes() =>
+        Assert.Equal("Hello-World?", Framing.Of("-", "?").LineFor(Greeting.HelloWorld).Text);
+
+    [Fact]
+    public void LineFor_RejectsANullGreeting() =>
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineFor(null!));
 }

@@ -33,7 +33,6 @@ internal sealed class GreetingRenderer
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
     public GreetingText Render(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
-        return _punctuation.Render(greeting.Salutation, greeting.Recipient);
+        return _punctuation.LineFor(greeting).ToGreetingText();
     }
 }
