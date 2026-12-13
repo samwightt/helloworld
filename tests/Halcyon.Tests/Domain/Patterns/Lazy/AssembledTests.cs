@@ -70,4 +70,26 @@ public class AssembledTests
     [Fact]
     public void By_RejectsNullAssembly() =>
         Assert.Throws<ArgumentNullException>(() => Assembled<string>.By(null!));
+
+    [Fact]
+    public void Value_WhenTheAssemblyAsksForItself_ReportsTheLoopInsteadOfRecursing()
+    {
+        Assembled<string>? self = null;
+        self = Assembled<string>.By(() => self!.Value);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => self.Value);
+
+        Assert.Contains("asked for the value it was assembling", ex.Message);
+        Assert.False(self.IsAssembled);
+    }
+
+    [Fact]
+    public void IsAssembled_FlipsOnceTheValueIsRead()
+    {
+        var assembled = Assembled<string>.By(() => "x");
+
+        Assert.False(assembled.IsAssembled);
+        _ = assembled.Value;
+        Assert.True(assembled.IsAssembled);
+    }
 }

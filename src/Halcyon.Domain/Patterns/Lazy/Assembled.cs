@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Concurrency;
 namespace Halcyon.Domain.Patterns.Lazy;
 
 /// <summary>
@@ -15,11 +16,17 @@ internal sealed class Assembled<T>
     /// <summary>The breach of an assembly that yields nothing.</summary>
     private static readonly Breach NothingAssembled = Breach.Of("The assembly produced nothing.");
 
+    /// <summary>The breach of an assembly that asks for its own value.</summary>
+    private static readonly Breach SelfReferential = Breach.Of("The assembly asked for the value it was assembling.");
+
     /// <summary>Puts the value together; called at most once.</summary>
     private readonly Func<T?> _assembly;
 
     /// <summary>Guards the single run of the assembly.</summary>
-    private readonly object _gate = new();
+    private readonly ExclusiveGate _gate = new();
+
+    /// <summary>Refuses an assembly that asks for the very value it is assembling, which would otherwise recurse forever.</summary>
+    private readonly ReentryGuard _assembling = ReentryGuard.Reporting(SelfReferential);
 
     /// <summary>The assembled value; <see langword="null"/> until first use.</summary>
     private T? _value;
@@ -39,29 +46,14 @@ internal sealed class Assembled<T>
     public static Assembled<T> By(Func<T?> assembly) => new(assembly);
 
     /// <summary>Whether the value has been assembled yet.</summary>
-    public bool IsAssembled
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _value is not null;
-            }
-        }
-    }
+    public bool IsAssembled => _gate.Compute(this, static self => self._value is not null);
 
-    /// <summary>The value, assembled on the first read and the same instance on every later read.</summary>
-    /// <exception cref="InvalidOperationException">The assembly produced nothing; it is tried again on the next read.</exception>
-    /// <exception cref="Exception">Whatever the assembly throws propagates; it is tried again on the next read.</exception>
-    public T Value
-    {
-        get
-        {
-            lock (_gate)
-            {
-                _value ??= NothingAssembled.Unless(_assembly());
-                return _value;
-            }
-        }
-    }
+    /// <summary>The assembled value, produced on first read and the same instance afterwards.</summary>
+    /// <exception cref="InvalidOperationException">The assembly produced nothing, or asked for its own value.</exception>
+    public T Value => _gate.Compute(this, static self => self._value ??= self.Assemble());
+
+    /// <summary>Runs the assembly once, refusing a re-entrant request for the value being assembled.</summary>
+    /// <returns>The assembled value.</returns>
+    /// <exception cref="InvalidOperationException">The assembly produced nothing, or asked for its own value.</exception>
+    private T Assemble() => NothingAssembled.Unless(_assembling.Compute(_assembly, static assembly => assembly()));
 }

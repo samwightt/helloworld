@@ -22,6 +22,10 @@ public class CommandStackTests
         Assert.Throws<ArgumentNullException>(() => CommandStack.Safe<string>(null!));
 
     [Fact]
-    public void Safe_WrapsTheCommandInAResultCheck() =>
-        Assert.IsType<ResultCheckedCommand<string>>(CommandStack.Safe<string>(new Command("x")));
+    public void Safe_PutsTheSynchronizingLayerOutermost() =>
+        Assert.IsType<SynchronizedCommand<string>>(CommandStack.Safe<string>(new Command("x")));
+
+    [Fact]
+    public void Safe_StillReturnsTheCommandResult() =>
+        Assert.Equal("x", CommandStack.Safe<string>(new Command("x")).Execute());
 }
