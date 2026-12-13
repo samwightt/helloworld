@@ -48,12 +48,29 @@ internal sealed class ScopedFlag
     public bool TryHold<TState>(TState state, Action<TState> work)
     {
         ArgumentNullException.ThrowIfNull(work);
-        if (_raised)
+        using var scope = TryRaise();
+        if (scope is null)
         {
             return false;
         }
 
-        Hold(state, work);
+        work(state);
         return true;
+    }
+
+    /// <summary>
+    /// Raises the flag only if it is free. The check and the raising are one operation, so a caller
+    /// holding a scope knows it, and nobody else, raised the flag; a refused attempt leaves the
+    /// flag exactly as it was.
+    /// </summary>
+    /// <returns>The scope that lowers the flag when disposed, or <see langword="null"/> if the flag was already raised.</returns>
+    public FlagScope? TryRaise()
+    {
+        if (_raised)
+        {
+            return null;
+        }
+
+        return Raise();
     }
 }

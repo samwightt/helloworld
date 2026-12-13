@@ -75,4 +75,41 @@ public class FlagScopeTests
 
         Assert.False(flag.IsRaised);
     }
+
+    [Fact]
+    public void TryRaise_WhenFree_RaisesUntilDisposed()
+    {
+        var flag = new ScopedFlag();
+
+        using (var scope = flag.TryRaise())
+        {
+            Assert.NotNull(scope);
+            Assert.True(flag.IsRaised);
+        }
+
+        Assert.False(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryRaise_WhenRaised_ReturnsNullAndLeavesTheFlagRaised()
+    {
+        var flag = new ScopedFlag();
+        using var outer = flag.Raise();
+
+        Assert.Null(flag.TryRaise());
+        Assert.True(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryRaise_RefusedAttemptDoesNotLowerTheOwnersFlag()
+    {
+        var flag = new ScopedFlag();
+        using var outer = flag.Raise();
+
+        using (flag.TryRaise())
+        {
+        }
+
+        Assert.True(flag.IsRaised);
+    }
 }
