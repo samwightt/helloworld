@@ -60,4 +60,21 @@ public class CompositeDeliveryObserverTests
 
         Assert.Equal(["a:World"], log);
     }
+
+    [Fact]
+    public void Then_AppendsAnObserverAndLeavesTheOriginalUnchanged()
+    {
+        var log = new List<string>();
+        var original = CompositeDeliveryObserver.Of(new Recording("a", log));
+
+        var extended = original.Then(new Recording("b", log));
+        extended.Delivered(Receipt());
+        original.Delivered(Receipt());
+
+        Assert.Equal(["a:World", "b:World", "a:World"], log);
+    }
+
+    [Fact]
+    public void Then_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeDeliveryObserver.Of().Then(null!));
 }
