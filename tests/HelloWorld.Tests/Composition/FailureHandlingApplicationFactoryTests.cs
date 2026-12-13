@@ -1,3 +1,4 @@
+using HelloWorld.Domain;
 using HelloWorld.Output;
 using HelloWorld.Composition;
 using HelloWorld.Application;
@@ -21,7 +22,7 @@ public class FailureHandlingApplicationFactoryTests
     {
         var error = new StringWriter { NewLine = "\n" };
 
-        var code = new FailureHandlingApplicationFactory(new ThrowingFactory(), new TextFailureReporter(new TextWriterLineSink(error))).Create().Run();
+        var code = new FailureHandlingApplicationFactory(new ThrowingFactory(), ReportingFailurePolicy.To(new TextWriterLineSink(error))).Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("error: nope\n", error.ToString());
@@ -31,7 +32,7 @@ public class FailureHandlingApplicationFactoryTests
     public void Create_KeepsTheNormalBehaviourOfTheInnerFactory()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var factory = new FailureHandlingApplicationFactory(new GreetingApplicationFactory(new TextWriterLineSink(output)), new TextFailureReporter(new TextWriterLineSink(new StringWriter())));
+        var factory = new FailureHandlingApplicationFactory(new GreetingApplicationFactory(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output))), ReportingFailurePolicy.To(new TextWriterLineSink(new StringWriter())));
 
         var code = factory.Create().Run();
 
@@ -41,26 +42,7 @@ public class FailureHandlingApplicationFactoryTests
 
     [Fact]
     public void Constructor_RejectsNullInner() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplicationFactory(null!, new TextFailureReporter(new TextWriterLineSink(new StringWriter()))));
-
-    [Fact]
-    public void Constructor_RejectsNullReporter() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplicationFactory(new ThrowingFactory(), (IFailureReporter)null!));
-
-    [Fact]
-    public void Create_UsesTheConfiguredFailureCode()
-    {
-        var reporter = new TextFailureReporter(new TextWriterLineSink(new StringWriter()));
-
-        var code = new FailureHandlingApplicationFactory(new ThrowingFactory(), reporter, new ExitCode(70)).Create().Run();
-
-        Assert.Equal(new ExitCode(70), code);
-    }
-
-    [Fact]
-    public void Constructor_RejectsNullFailureCode() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplicationFactory(
-            new ThrowingFactory(), new TextFailureReporter(new TextWriterLineSink(new StringWriter())), null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplicationFactory(null!, ReportingFailurePolicy.To(new TextWriterLineSink(new StringWriter()))));
 
     private sealed class FixedPolicy(ExitCode code) : IFailurePolicy
     {

@@ -1,3 +1,4 @@
+using HelloWorld.Application;
 using HelloWorld.Composition;
 using HelloWorld.Output;
 
@@ -11,9 +12,9 @@ public class ConsoleApplicationFactoryTests
         var output = new StringWriter { NewLine = "\n" };
         var error = new StringWriter();
 
-        var code = new ConsoleApplicationFactory(output, error).Create().Run();
+        var code = new ConsoleApplicationFactory(Terminal.Over(output, error)).Create().Run();
 
-        Assert.True(code.IsSuccess);
+        Assert.Equal(ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
         Assert.Equal("", error.ToString());
     }
@@ -21,18 +22,10 @@ public class ConsoleApplicationFactoryTests
     [Fact]
     public void Create_ReturnsAFreshAppEachTime()
     {
-        var factory = new ConsoleApplicationFactory(new StringWriter(), new StringWriter());
+        var factory = new ConsoleApplicationFactory(Terminal.Over(new StringWriter(), new StringWriter()));
 
         Assert.NotSame(factory.Create(), factory.Create());
     }
-
-    [Fact]
-    public void Constructor_RejectsNullStandardOutput() =>
-        Assert.Throws<ArgumentNullException>(() => new ConsoleApplicationFactory(null!, new StringWriter()));
-
-    [Fact]
-    public void Constructor_RejectsNullStandardError() =>
-        Assert.Throws<ArgumentNullException>(() => new ConsoleApplicationFactory(new StringWriter(), null!));
 
     [Fact]
     public void Create_OverATerminal_GreetsOnItsOutput()

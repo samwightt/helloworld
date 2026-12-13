@@ -6,11 +6,11 @@ public class RecipientTests
 {
     [Fact]
     public void Constructor_StoresName() =>
-        Assert.Equal("Sam", new Recipient("Sam").Name);
+        Assert.Equal("Sam", new Recipient("Sam").ToString());
 
     [Fact]
     public void Constructor_TrimsSurroundingWhitespace() =>
-        Assert.Equal("Sam", new Recipient("  Sam ").Name);
+        Assert.Equal("Sam", new Recipient("  Sam ").ToString());
 
     [Theory]
     [InlineData("")]
@@ -24,7 +24,7 @@ public class RecipientTests
 
     [Fact]
     public void World_IsNamedWorld() =>
-        Assert.Equal("World", Recipient.World.Name);
+        Assert.Equal("World", Recipient.World.ToString());
 
     [Fact]
     public void Recipients_WithSameName_AreEqual() =>

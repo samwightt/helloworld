@@ -6,7 +6,7 @@ public class SalutationTests
 {
     [Fact]
     public void Constructor_StoresAndTrimsText() =>
-        Assert.Equal("Howdy", new Salutation("  Howdy ").Text);
+        Assert.Equal("Howdy", new Salutation("  Howdy ").ToString());
 
     [Theory]
     [InlineData("")]
@@ -20,7 +20,7 @@ public class SalutationTests
 
     [Fact]
     public void Hello_IsHello() =>
-        Assert.Equal("Hello", Salutation.Hello.Text);
+        Assert.Equal("Hello", Salutation.Hello.ToString());
 
     [Fact]
     public void Greet_FormatsSalutationAndRecipient() =>

@@ -20,9 +20,6 @@ public sealed record ExitCode
     /// <summary>The integer the process exits with.</summary>
     public int Value { get; }
 
-    /// <summary>Whether this code means the application succeeded.</summary>
-    public bool IsSuccess => Value == 0;
-
     /// <summary>
     /// Converts an exit code to the integer the process exits with, so the entry point
     /// can return a <see cref="ExitCode"/> directly instead of reaching into <see cref="Value"/>.

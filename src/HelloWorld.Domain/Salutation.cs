@@ -18,9 +18,6 @@ public sealed record Salutation : NonBlankValue, IGreeter
     {
     }
 
-    /// <summary>The opening word, trimmed and never blank.</summary>
-    public string Text => Value;
-
     /// <summary>Creates a greeting that opens with this salutation and addresses the recipient.</summary>
     /// <param name="recipient">Who is being greeted.</param>
     /// <returns>A <see cref="Greeting"/> made of this salutation and <paramref name="recipient"/>.</returns>

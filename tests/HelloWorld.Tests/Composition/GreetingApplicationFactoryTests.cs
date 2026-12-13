@@ -12,7 +12,7 @@ public class GreetingApplicationFactoryTests
     {
         var output = new StringWriter { NewLine = "\n" };
 
-        new GreetingApplicationFactory(new TextWriterLineSink(output)).Create().Run();
+        new GreetingApplicationFactory(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output))).Create().Run();
 
         Assert.Equal("Hello, World!\n", output.ToString());
     }
@@ -49,14 +49,10 @@ public class GreetingApplicationFactoryTests
     [Fact]
     public void Create_ReturnsAFreshAppEachTime()
     {
-        var factory = new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()));
+        var factory = new GreetingApplicationFactory(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(new StringWriter())));
 
         Assert.NotSame(factory.Create(), factory.Create());
     }
-
-    [Fact]
-    public void Constructor_RejectsNullOutput() =>
-        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!));
 
     private sealed class ListSink : ILineSink
     {
@@ -70,14 +66,10 @@ public class GreetingApplicationFactoryTests
     {
         var sink = new ListSink();
 
-        new GreetingApplicationFactory(sink).Create().Run();
+        new GreetingApplicationFactory(Greeting.HelloWorld, new TextGreetingWriter(sink)).Create().Run();
 
         Assert.Equal(["Hello, World!"], sink.Lines);
     }
-
-    [Fact]
-    public void Constructor_RejectsNullSink() =>
-        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!));
 
     private sealed class RecordingWriter : IGreetingWriter
     {

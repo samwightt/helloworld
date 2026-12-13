@@ -16,7 +16,4 @@ public sealed record Recipient : NonBlankValue
     public Recipient(string name) : base(name)
     {
     }
-
-    /// <summary>The recipient's name, trimmed and never blank.</summary>
-    public string Name => Value;
 }

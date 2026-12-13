@@ -13,25 +13,6 @@ internal sealed class FailureHandlingApplication : IApplication
     /// <summary>Decides what to do, and how to end, when the inner application fails.</summary>
     private readonly IFailurePolicy _policy;
 
-    /// <summary>Creates a decorator that reports failures and fails with <see cref="ExitCode.Failure"/>.</summary>
-    /// <param name="inner">The application to run.</param>
-    /// <param name="reporter">Told about any failure.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureHandlingApplication(IApplication inner, IFailureReporter reporter)
-        : this(inner, new ReportingFailurePolicy(reporter))
-    {
-    }
-
-    /// <summary>Creates a decorator that reports failures and fails with the given code.</summary>
-    /// <param name="inner">The application to run.</param>
-    /// <param name="reporter">Told about any failure.</param>
-    /// <param name="failureCode">The outcome to return when the inner application throws.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureHandlingApplication(IApplication inner, IFailureReporter reporter, ExitCode failureCode)
-        : this(inner, new ReportingFailurePolicy(reporter, failureCode))
-    {
-    }
-
     /// <summary>Creates a decorator that hands failures to the given policy.</summary>
     /// <param name="inner">The application to run.</param>
     /// <param name="policy">Decides how a failure is handled and what outcome it ends with.</param>
