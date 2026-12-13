@@ -18,8 +18,7 @@ internal sealed class ApplicationHost
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public ApplicationHost(IApplicationFactory factory)
     {
-        ArgumentNullException.ThrowIfNull(factory);
-        _factory = factory;
+        _factory = Require.NotNull(factory);
     }
 
     /// <summary>Creates the host for the real process: the console application on standard output and error.</summary>

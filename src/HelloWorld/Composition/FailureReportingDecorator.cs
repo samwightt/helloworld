@@ -16,8 +16,7 @@ internal sealed class FailureReportingDecorator : FactoryDecoratorBase
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public FailureReportingDecorator(Terminal terminal)
     {
-        ArgumentNullException.ThrowIfNull(terminal);
-        _terminal = terminal;
+        _terminal = Require.NotNull(terminal);
     }
 
     /// <inheritdoc />

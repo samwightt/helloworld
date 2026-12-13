@@ -18,8 +18,7 @@ internal sealed class BuilderApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     public BuilderApplicationFactory(ApplicationBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
-        _builder = builder;
+        _builder = Require.NotNull(builder);
     }
 
     /// <inheritdoc />
