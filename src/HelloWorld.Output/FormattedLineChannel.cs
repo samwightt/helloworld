@@ -1,0 +1,43 @@
+namespace HelloWorld.Output;
+
+/// <summary>
+/// The "format, then write one line" pipeline as an object of its own: a value goes in, a
+/// formatter turns it into text, and the text goes to a sink as one line. Writers use it by
+/// composition, so the behaviour is not tied to a base class and can be used and tested alone.
+/// </summary>
+/// <typeparam name="T">The type of value sent through the channel.</typeparam>
+internal sealed class FormattedLineChannel<T>
+{
+    /// <summary>The destination each line is written to.</summary>
+    private readonly ILineSink _output;
+
+    /// <summary>Renders each value to the text that gets written.</summary>
+    private readonly ITextFormatter<T> _formatter;
+
+    /// <summary>Creates a channel from its sink and formatter.</summary>
+    /// <param name="output">The destination for lines.</param>
+    /// <param name="formatter">Renders each value to text.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public FormattedLineChannel(ILineSink output, ITextFormatter<T> formatter)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(formatter);
+        _output = output;
+        _formatter = formatter;
+    }
+
+    /// <summary>Renders a value to the text of its line without writing it.</summary>
+    /// <param name="value">The value to render.</param>
+    /// <returns>The text the formatter produces for <paramref name="value"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public string Render(T value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return _formatter.Format(value);
+    }
+
+    /// <summary>Renders a value and writes the text as one line.</summary>
+    /// <param name="value">The value to send.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public void Send(T value) => _output.WriteLine(Render(value));
+}

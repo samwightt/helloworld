@@ -9,11 +9,8 @@ namespace HelloWorld.Output;
 /// <typeparam name="T">The type of value written.</typeparam>
 public abstract class FormattedLineWriter<T>
 {
-    /// <summary>The destination each line is written to.</summary>
-    private readonly ILineSink _output;
-
-    /// <summary>Renders each value to the text that gets written.</summary>
-    private readonly ITextFormatter<T> _formatter;
+    /// <summary>The pipeline that renders each value and writes its line.</summary>
+    private readonly FormattedLineChannel<T> _channel;
 
     /// <summary>Stores the sink and formatter.</summary>
     /// <param name="output">The destination for lines.</param>
@@ -21,10 +18,7 @@ public abstract class FormattedLineWriter<T>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     protected FormattedLineWriter(ILineSink output, ITextFormatter<T> formatter)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(formatter);
-        _output = output;
-        _formatter = formatter;
+        _channel = new FormattedLineChannel<T>(output, formatter);
     }
 
     /// <summary>
@@ -34,14 +28,10 @@ public abstract class FormattedLineWriter<T>
     /// <param name="value">The value to render.</param>
     /// <returns>The text the formatter produces for <paramref name="value"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    protected string Render(T value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        return _formatter.Format(value);
-    }
+    protected string Render(T value) => _channel.Render(value);
 
     /// <summary>Formats the value and writes it as one line.</summary>
     /// <param name="value">The value to write.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    protected void WriteFormatted(T value) => _output.WriteLine(Render(value));
+    protected void WriteFormatted(T value) => _channel.Send(value);
 }
