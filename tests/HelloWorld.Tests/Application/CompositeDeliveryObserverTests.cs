@@ -94,4 +94,32 @@ public class CompositeDeliveryObserverTests
     {
         public void Delivered(DeliveryReceipt receipt) => receipts.Add(receipt);
     }
+
+    [Fact]
+    public void Over_TellsTheOneObserver()
+    {
+        var log = new List<string>();
+
+        CompositeDeliveryObserver.Over(new Recording("a", log)).Delivered(Receipt());
+
+        Assert.Equal(["a:World"], log);
+    }
+
+    [Fact]
+    public void Over_CanBeExtendedWithMoreObserversInOrder()
+    {
+        var log = new List<string>();
+
+        CompositeDeliveryObserver.Over(new Recording("a", log)).Then(new Recording("b", log)).Delivered(Receipt());
+
+        Assert.Equal(["a:World", "b:World"], log);
+    }
+
+    [Fact]
+    public void Over_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeDeliveryObserver.Over(null!));
+
+    [Fact]
+    public void Silent_IsAnOverTheNullObserverThatToleratesDeliveries() =>
+        CompositeDeliveryObserver.Silent().Delivered(Receipt());
 }
