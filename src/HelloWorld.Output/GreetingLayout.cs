@@ -53,9 +53,15 @@ public sealed record GreetingLayout : IGreetingFormatter
     /// <param name="greeting">The greeting to lay out.</param>
     /// <returns>The laid-out text, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public string Format(Greeting greeting)
+    public string Format(Greeting greeting) => Render(greeting).ToString();
+
+    /// <summary>Lays out a greeting as domain <see cref="GreetingText"/>, keeping the guarantee that it is real text.</summary>
+    /// <param name="greeting">The greeting to lay out.</param>
+    /// <returns>The laid-out greeting, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public GreetingText Render(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return greeting.Render(ToPunctuation()).ToString();
+        return greeting.Render(ToPunctuation());
     }
 }

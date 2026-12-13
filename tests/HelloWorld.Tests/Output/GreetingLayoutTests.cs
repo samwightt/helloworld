@@ -60,4 +60,16 @@ public class GreetingLayoutTests
     [Fact]
     public void From_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => GreetingLayout.From(null!));
+
+    [Fact]
+    public void Render_ReturnsTheLaidOutGreetingAsGreetingText() =>
+        Assert.Equal(new GreetingText("Hello ~ World."), new GreetingLayout(" ~ ", ".").Render(Greeting.HelloWorld));
+
+    [Fact]
+    public void Render_RejectsNullGreeting() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingLayout.Classic.Render(null!));
+
+    [Fact]
+    public void Format_IsTheTextOfRender() =>
+        Assert.Equal(GreetingLayout.Classic.Render(Greeting.HelloWorld).ToString(), GreetingLayout.Classic.Format(Greeting.HelloWorld));
 }
