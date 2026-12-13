@@ -58,8 +58,8 @@ internal sealed record Framing
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
     public string Frame(LineParts parts) => Template.Fill(parts);
 
-    /// <summary>The shape of a line framed by this framing, rebuilt from the separator and terminator it holds so equal framings give equal lines.</summary>
-    private LineTemplate Template => LineTemplate.Framed(Separator, Terminator);
+    /// <summary>The shape of a line framed by this framing, taken from <see cref="LineTemplatePool"/> by the separator and terminator it holds, so equal framings share one template and give equal lines.</summary>
+    private LineTemplate Template => LineTemplatePool.Shared.Framed(Separator, Terminator);
 
     /// <summary>
     /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The
