@@ -5,14 +5,14 @@ using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Composition;
 
-public class TextApplicationFactoryTests
+public class GreetingApplicationFactoryTests
 {
     [Fact]
     public void Create_ProducesAnAppThatWritesHelloWorldToTheOutput()
     {
         var output = new StringWriter { NewLine = "\n" };
 
-        new TextApplicationFactory(output).Create().Run();
+        new GreetingApplicationFactory(new TextWriterLineSink(output)).Create().Run();
 
         Assert.Equal("Hello, World!\n", output.ToString());
     }
@@ -23,7 +23,7 @@ public class TextApplicationFactoryTests
         var output = new StringWriter { NewLine = "\n" };
         var source = new RecipientGreetingSource(new Salutation("Howdy"), new Recipient("Sam"));
 
-        new TextApplicationFactory(output, source, new PlainGreetingFormatter()).Create().Run();
+        new GreetingApplicationFactory(new TextWriterLineSink(output), source, new PlainGreetingFormatter()).Create().Run();
 
         Assert.Equal("Howdy, Sam!\n", output.ToString());
     }
@@ -34,7 +34,7 @@ public class TextApplicationFactoryTests
         var output = new StringWriter { NewLine = "\n" };
         var source = new RecipientGreetingSource(Salutation.Hello, Recipient.World);
 
-        new TextApplicationFactory(output, source, new ShoutingFormatter()).Create().Run();
+        new GreetingApplicationFactory(new TextWriterLineSink(output), source, new ShoutingFormatter()).Create().Run();
 
         Assert.Equal("HELLO WORLD\n", output.ToString());
     }
@@ -48,21 +48,42 @@ public class TextApplicationFactoryTests
 
     [Fact]
     public void Constructor_RejectsNullSource() =>
-        Assert.Throws<ArgumentNullException>(() => new TextApplicationFactory(new StringWriter(), null!, new PlainGreetingFormatter()));
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()), null!, new PlainGreetingFormatter()));
 
     [Fact]
     public void Constructor_RejectsNullFormatter() =>
-        Assert.Throws<ArgumentNullException>(() => new TextApplicationFactory(new StringWriter(), AnySource, null!));
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()), AnySource, null!));
 
     [Fact]
     public void Create_ReturnsAFreshAppEachTime()
     {
-        var factory = new TextApplicationFactory(new StringWriter());
+        var factory = new GreetingApplicationFactory(new TextWriterLineSink(new StringWriter()));
 
         Assert.NotSame(factory.Create(), factory.Create());
     }
 
     [Fact]
     public void Constructor_RejectsNullOutput() =>
-        Assert.Throws<ArgumentNullException>(() => new TextApplicationFactory(null!));
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!));
+
+    private sealed class ListSink : ILineSink
+    {
+        public List<string> Lines { get; } = [];
+
+        public void WriteLine(string line) => Lines.Add(line);
+    }
+
+    [Fact]
+    public void Create_WritesToAnyLineSink()
+    {
+        var sink = new ListSink();
+
+        new GreetingApplicationFactory(sink).Create().Run();
+
+        Assert.Equal(["Hello, World!"], sink.Lines);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullSink() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingApplicationFactory(null!));
 }

@@ -13,7 +13,7 @@ public class EncapsulationTests
 
     [Theory]
     [InlineData(typeof(GreetingApp))]
-    [InlineData(typeof(TextApplicationFactory))]
+    [InlineData(typeof(GreetingApplicationFactory))]
     [InlineData(typeof(FailureReportingApplication))]
     [InlineData(typeof(FailureReportingApplicationFactory))]
     [InlineData(typeof(TextGreetingWriter))]

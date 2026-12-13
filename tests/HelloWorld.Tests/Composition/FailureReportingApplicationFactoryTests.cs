@@ -31,7 +31,7 @@ public class FailureReportingApplicationFactoryTests
     public void Create_KeepsTheNormalBehaviourOfTheInnerFactory()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var factory = new FailureReportingApplicationFactory(new TextApplicationFactory(output), new TextFailureReporter(new TextWriterLineSink(new StringWriter())));
+        var factory = new FailureReportingApplicationFactory(new GreetingApplicationFactory(new TextWriterLineSink(output)), new TextFailureReporter(new TextWriterLineSink(new StringWriter())));
 
         var code = factory.Create().Run();
 

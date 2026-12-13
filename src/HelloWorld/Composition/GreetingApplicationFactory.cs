@@ -5,15 +5,15 @@ using HelloWorld.Output;
 namespace HelloWorld.Composition;
 
 /// <summary>
-/// Wires a greeting application that writes to a given <see cref="TextWriter"/>.
+/// Wires a greeting application that writes its greeting to a given <see cref="ILineSink"/>.
 /// By default it greets <see cref="Recipient.World"/> with <see cref="Salutation.Hello"/>,
 /// but the greeting source and formatter can be supplied, so the choice of concrete
 /// types and values lives in one testable class rather than in the entry point.
 /// </summary>
-internal sealed class TextApplicationFactory : IApplicationFactory
+internal sealed class GreetingApplicationFactory : IApplicationFactory
 {
     /// <summary>The destination the created application writes its greeting to.</summary>
-    private readonly TextWriter _output;
+    private readonly ILineSink _output;
 
     /// <summary>Supplies the greeting the created application delivers.</summary>
     private readonly IGreetingSource _source;
@@ -22,9 +22,9 @@ internal sealed class TextApplicationFactory : IApplicationFactory
     private readonly IGreetingFormatter _formatter;
 
     /// <summary>Creates a factory for the default "Hello, World!" application.</summary>
-    /// <param name="output">The destination for the greeting (e.g. <see cref="Console.Out"/>).</param>
+    /// <param name="output">The destination for the greeting (e.g. one over the console).</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-    public TextApplicationFactory(TextWriter output)
+    public GreetingApplicationFactory(ILineSink output)
         : this(output, new RecipientGreetingSource(Salutation.Hello, Recipient.World), new PlainGreetingFormatter())
     {
     }
@@ -34,7 +34,7 @@ internal sealed class TextApplicationFactory : IApplicationFactory
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <param name="formatter">Renders the greeting as text.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public TextApplicationFactory(TextWriter output, IGreetingSource source, IGreetingFormatter formatter)
+    public GreetingApplicationFactory(ILineSink output, IGreetingSource source, IGreetingFormatter formatter)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(source);
@@ -46,5 +46,5 @@ internal sealed class TextApplicationFactory : IApplicationFactory
 
     /// <inheritdoc />
     public IApplication Create() =>
-        new GreetingApp(_source, new TextGreetingWriter(new TextWriterLineSink(_output), _formatter));
+        new GreetingApp(_source, new TextGreetingWriter(_output, _formatter));
 }
