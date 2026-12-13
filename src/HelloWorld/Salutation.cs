@@ -6,15 +6,13 @@ namespace HelloWorld;
 /// </summary>
 public sealed record Salutation
 {
+    private readonly NonBlankText _text;
+
     public static Salutation Hello { get; } = new("Hello");
 
-    public string Text { get; }
+    public Salutation(string text) => _text = new NonBlankText(text);
 
-    public Salutation(string text)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        Text = text.Trim();
-    }
+    public string Text => _text.Value;
 
     public Greeting AddressTo(Recipient recipient)
     {

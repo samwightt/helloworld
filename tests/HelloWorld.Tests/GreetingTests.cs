@@ -6,6 +6,10 @@ public class GreetingTests
     public void Constructor_StoresText() =>
         Assert.Equal("Hello, World!", new Greeting("Hello, World!").Text);
 
+    [Fact]
+    public void Constructor_TrimsSurroundingWhitespace() =>
+        Assert.Equal("Hi", new Greeting("  Hi ").Text);
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

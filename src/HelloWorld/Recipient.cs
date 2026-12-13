@@ -1,20 +1,18 @@
 namespace HelloWorld;
 
 /// <summary>
-/// A valid, immutable greeting recipient. Construction is the only place the
-/// "must have a name" rule is enforced, so holders of a Recipient never re-check it.
+/// A valid, immutable greeting recipient. Its name is a <see cref="NonBlankText"/>,
+/// so holders of a Recipient never re-check it.
 /// </summary>
 public sealed record Recipient
 {
+    private readonly NonBlankText _name;
+
     public static Recipient World { get; } = new("World");
 
-    public string Name { get; }
+    public Recipient(string name) => _name = new NonBlankText(name);
 
-    public Recipient(string name)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        Name = name.Trim();
-    }
+    public string Name => _name.Value;
 
     public override string ToString() => Name;
 }
