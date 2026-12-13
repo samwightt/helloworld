@@ -58,7 +58,7 @@ internal sealed record ApplicationSettings
     /// source, delivered by the chosen terminal's greeting writer, before any decoration.
     /// </summary>
     /// <returns>An undecorated greeting application factory.</returns>
-    public GreetingApplicationFactory ToGreetingFactory() => new(Source, Terminal.GreetingWriter());
+    public GreetingApplicationFactory ToGreetingFactory() => GreetingApplicationFactory.For(Source, Terminal);
 
     /// <summary>
     /// Assembles the complete factory these settings describe: the core greeting factory with every

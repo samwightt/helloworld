@@ -29,6 +29,17 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
         _writer = writer;
     }
 
+    /// <summary>
+    /// Creates a factory that delivers a source's greeting to a terminal's output, so callers hand
+    /// over "where" (the terminal) and never assemble the writer themselves.
+    /// </summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <param name="terminal">The terminal whose output receives the greeting.</param>
+    /// <returns>A factory for applications that greet on <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static GreetingApplicationFactory For(IGreetingSource source, Terminal terminal) =>
+        new(source, Require.NotNull(terminal).GreetingWriter());
+
     /// <inheritdoc />
     public IApplication Create() => new GreetingApp(_source, _writer);
 }
