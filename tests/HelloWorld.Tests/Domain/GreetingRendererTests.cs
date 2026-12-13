@@ -35,4 +35,18 @@ public class GreetingRendererTests
     [Fact]
     public void Render_RejectsNullGreeting() =>
         Assert.Throws<ArgumentNullException>(() => GreetingRenderer.Using(Punctuation.Standard()).Render(null!));
+
+    [Fact]
+    public void ToRenderer_RendersWithThePunctuationItCameFrom()
+    {
+        var renderer = new Punctuation(" / ", ".").ToRenderer();
+
+        Assert.Equal("Hello / World.", renderer.Render(Greeting.HelloWorld).ToString());
+    }
+
+    [Fact]
+    public void ToRenderer_ForStandardPunctuation_MatchesGreetingRender() =>
+        Assert.Equal(
+            Greeting.HelloWorld.Render(Punctuation.Standard()),
+            Punctuation.Standard().ToRenderer().Render(Greeting.HelloWorld));
 }

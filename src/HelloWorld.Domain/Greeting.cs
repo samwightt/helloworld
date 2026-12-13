@@ -60,6 +60,6 @@ public sealed record Greeting : IGreetingSource
     public GreetingText Render(Punctuation punctuation)
     {
         ArgumentNullException.ThrowIfNull(punctuation);
-        return GreetingRenderer.Using(punctuation).Render(this);
+        return punctuation.ToRenderer().Render(this);
     }
 }

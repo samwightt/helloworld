@@ -29,6 +29,15 @@ public sealed record Punctuation
     /// <returns>Punctuation with separator <c>", "</c> and terminator <c>"!"</c>.</returns>
     public static Punctuation Standard() => new(Framing.Standard());
 
+    /// <summary>
+    /// Hands out the renderer that applies this punctuation to whole greetings. Punctuation is the
+    /// one place that knows what it is made of, so it, rather than each caller, decides how a
+    /// renderer is made from it (a seam for rendering variations to be introduced later without
+    /// changing callers).
+    /// </summary>
+    /// <returns>A <see cref="GreetingRenderer"/> that frames greetings with this punctuation.</returns>
+    internal GreetingRenderer ToRenderer() => GreetingRenderer.Using(this);
+
     /// <summary>Text placed between the salutation and the recipient.</summary>
     public string Separator => _framing.Separator.Text;
 
