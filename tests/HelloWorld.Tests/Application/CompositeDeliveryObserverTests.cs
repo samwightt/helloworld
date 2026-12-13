@@ -1,0 +1,63 @@
+using HelloWorld.Application;
+using HelloWorld.Domain;
+
+namespace HelloWorld.Tests.Application;
+
+public class CompositeDeliveryObserverTests
+{
+    private sealed class Recording(string name, List<string> log) : IDeliveryObserver
+    {
+        public void Delivered(DeliveryReceipt receipt) => log.Add($"{name}:{receipt.Greeting.Recipient}");
+    }
+
+    private sealed class Failing : IDeliveryObserver
+    {
+        public void Delivered(DeliveryReceipt receipt) => throw new InvalidOperationException("boom");
+    }
+
+    private static DeliveryReceipt Receipt() => DeliveryReceipt.For(Greeting.HelloWorld);
+
+    [Fact]
+    public void Delivered_TellsEveryObserverInOrder()
+    {
+        var log = new List<string>();
+
+        CompositeDeliveryObserver.Of(new Recording("a", log), new Recording("b", log)).Delivered(Receipt());
+
+        Assert.Equal(["a:World", "b:World"], log);
+    }
+
+    [Fact]
+    public void Delivered_WithNoObserversDoesNothing() =>
+        CompositeDeliveryObserver.Of().Delivered(Receipt());
+
+    [Fact]
+    public void Delivered_StopsAtTheFirstFailingObserver()
+    {
+        var log = new List<string>();
+        var composite = CompositeDeliveryObserver.Of(new Recording("a", log), new Failing(), new Recording("c", log));
+
+        Assert.Throws<InvalidOperationException>(() => composite.Delivered(Receipt()));
+        Assert.Equal(["a:World"], log);
+    }
+
+    [Fact]
+    public void Of_RejectsNullArrayAndNullElements()
+    {
+        Assert.Throws<ArgumentNullException>(() => CompositeDeliveryObserver.Of(null!));
+        Assert.Throws<ArgumentNullException>(() => CompositeDeliveryObserver.Of(new IDeliveryObserver[] { null! }));
+    }
+
+    [Fact]
+    public void Of_CopiesTheArray()
+    {
+        var log = new List<string>();
+        var observers = new IDeliveryObserver[] { new Recording("a", log) };
+        var composite = CompositeDeliveryObserver.Of(observers);
+
+        observers[0] = new Recording("z", log);
+        composite.Delivered(Receipt());
+
+        Assert.Equal(["a:World"], log);
+    }
+}

@@ -21,7 +21,7 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <param name="writer">Delivers the greeting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer)
-        : this(source, writer, NullDeliveryObserver.Instance)
+        : this(source, writer, CompositeDeliveryObserver.Of())
     {
     }
 
