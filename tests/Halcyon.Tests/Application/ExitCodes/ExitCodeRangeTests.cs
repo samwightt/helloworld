@@ -43,15 +43,8 @@ public class ExitCodeRangeTests
     }
 
     [Fact]
-    public void Values_ListsEveryValueLowestFirst()
-    {
-        var values = ExitCodeRange.Process.Values().ToArray();
-
-        Assert.Equal(256, values.Length);
-        Assert.Equal(0, values[0]);
-        Assert.Equal(255, values[^1]);
-        Assert.Equal(values.Order(), values);
-    }
+    public void Count_IsTheNumberOfValuesEndsIncluded() =>
+        Assert.Equal(256, ExitCodeRange.Process.Count);
 
     [Theory]
     [InlineData(0, 0)]

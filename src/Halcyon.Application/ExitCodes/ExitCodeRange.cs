@@ -29,15 +29,8 @@ internal sealed record ExitCodeRange
     /// <summary>The highest value in the range.</summary>
     public int Max { get; }
 
-    /// <summary>Every value in the range, lowest first.</summary>
-    /// <returns>The integers from <see cref="Min"/> to <see cref="Max"/> inclusive.</returns>
-    public IEnumerable<int> Values()
-    {
-        for (var value = Min; value <= Max; value++)
-        {
-            yield return value;
-        }
-    }
+    /// <summary>How many values the range holds, ends included.</summary>
+    public int Count => Max - Min + 1;
 
     /// <summary>The position of a value within the range, counting from zero.</summary>
     /// <param name="value">The value to locate.</param>
