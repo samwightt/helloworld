@@ -25,6 +25,25 @@ public class TextGreetingWriterTests
     }
 
     [Fact]
+    public void Write_UsesTheGivenFormatter()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        new TextGreetingWriter(output, new ShoutingFormatter()).Write(new Greeting(new Salutation("hi"), Recipient.World));
+
+        Assert.Equal("HI WORLD\n", output.ToString());
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullFormatter() =>
+        Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new StringWriter(), null!));
+
+    private sealed class ShoutingFormatter : IGreetingFormatter
+    {
+        public string Format(Greeting greeting) => $"{greeting.Salutation} {greeting.Recipient}".ToUpperInvariant();
+    }
+
+    [Fact]
     public void Write_RejectsNullGreeting() =>
         Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new StringWriter()).Write(null!));
 

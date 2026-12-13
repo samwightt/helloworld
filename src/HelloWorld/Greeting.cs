@@ -2,8 +2,8 @@ namespace HelloWorld;
 
 /// <summary>
 /// An immutable greeting: a <see cref="Salutation"/> addressed to a <see cref="Recipient"/>.
-/// It keeps its parts as objects and only renders them to text on demand, so
-/// writers and other consumers can still reach the structure if they need it.
+/// It is pure domain data: how it is rendered as text is the job of an
+/// <see cref="IGreetingFormatter"/>, so presentation can vary independently.
 /// </summary>
 public sealed record Greeting
 {
@@ -26,10 +26,4 @@ public sealed record Greeting
 
     /// <summary>The person or thing being greeted.</summary>
     public Recipient Recipient { get; }
-
-    /// <summary>The greeting rendered as display text, e.g. <c>Hello, World!</c>.</summary>
-    public string Text => $"{Salutation}, {Recipient}!";
-
-    /// <summary>Returns <see cref="Text"/>.</summary>
-    public override string ToString() => Text;
 }

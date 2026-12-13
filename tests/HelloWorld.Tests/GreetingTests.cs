@@ -15,10 +15,6 @@ public class GreetingTests
     }
 
     [Fact]
-    public void Text_RendersSalutationAndRecipient() =>
-        Assert.Equal("Howdy, Sam!", new Greeting(Howdy, Sam).Text);
-
-    [Fact]
     public void Constructor_RejectsNullSalutation() =>
         Assert.Throws<ArgumentNullException>(() => new Greeting(null!, Sam));
 
@@ -33,8 +29,4 @@ public class GreetingTests
     [Fact]
     public void Greetings_WithDifferentPartsAreNotEqual() =>
         Assert.NotEqual(new Greeting(Howdy, Sam), new Greeting(Howdy, Recipient.World));
-
-    [Fact]
-    public void ToString_ReturnsText() =>
-        Assert.Equal("Howdy, Sam!", new Greeting(Howdy, Sam).ToString());
 }
