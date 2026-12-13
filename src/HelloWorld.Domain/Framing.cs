@@ -68,9 +68,7 @@ internal sealed record Framing
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second)
     {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(second);
-        return LineOf(first.ToString(), second.ToString());
+        return PunctuatedLine.Of(LineParts.Of(first, second), this);
     }
 
     /// <summary>

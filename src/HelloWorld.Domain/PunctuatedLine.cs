@@ -9,24 +9,19 @@ namespace HelloWorld.Domain;
 /// </summary>
 internal sealed record PunctuatedLine
 {
-    /// <summary>The text before the separator.</summary>
-    private readonly string _first;
-
-    /// <summary>The text between the separator and the terminator.</summary>
-    private readonly string _second;
+    /// <summary>The pieces the line is made of.</summary>
+    private readonly LineParts _parts;
 
     /// <summary>The fixed text that joins and ends the pieces.</summary>
     private readonly Framing _framing;
 
     /// <summary>Creates a line from its pieces and punctuation.</summary>
-    /// <param name="first">The text before the separator.</param>
-    /// <param name="second">The text between the separator and the terminator.</param>
+    /// <param name="parts">The pieces the line is made of.</param>
     /// <param name="framing">The separator and terminator that frame the pieces.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    private PunctuatedLine(string first, string second, Framing framing)
+    private PunctuatedLine(LineParts parts, Framing framing)
     {
-        _first = Argument.NotNull(first);
-        _second = Argument.NotNull(second);
+        _parts = Argument.NotNull(parts);
         _framing = Argument.NotNull(framing);
     }
 
@@ -37,10 +32,17 @@ internal sealed record PunctuatedLine
     /// <returns>The line made of the pieces and framing.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static PunctuatedLine Of(string first, string second, Framing framing) =>
-        new(first, second, framing);
+        new(LineParts.Of(first, second), framing);
+
+    /// <summary>Puts a line together from ready-made pieces and the punctuation that frames them.</summary>
+    /// <param name="parts">The pieces the line is made of.</param>
+    /// <param name="framing">The separator and terminator that frame the pieces.</param>
+    /// <returns>The line made of the pieces and framing.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static PunctuatedLine Of(LineParts parts, Framing framing) => new(parts, framing);
 
     /// <summary>The finished text, as the framing puts the two pieces together.</summary>
-    public string Text => _framing.Frame(_first, _second);
+    public string Text => _parts.FramedBy(_framing);
 
     /// <summary>
     /// Promotes the finished line to <see cref="GreetingText"/>, so the step from "a line has been
