@@ -46,5 +46,5 @@ internal sealed class TextApplicationFactory : IApplicationFactory
 
     /// <inheritdoc />
     public IApplication Create() =>
-        new GreetingApp(_source, new TextGreetingWriter(_output, _formatter));
+        new GreetingApp(_source, new TextGreetingWriter(new TextWriterLineSink(_output), _formatter));
 }

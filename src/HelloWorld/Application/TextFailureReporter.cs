@@ -1,15 +1,17 @@
+using HelloWorld.Output;
+
 namespace HelloWorld.Application;
 
-/// <summary>Reports failures as a single <c>error: message</c> line on a <see cref="TextWriter"/>.</summary>
+/// <summary>Reports failures as a single <c>error: message</c> line on an <see cref="ILineSink"/>.</summary>
 internal sealed class TextFailureReporter : IFailureReporter
 {
-    /// <summary>Where failure lines are written (e.g. <see cref="Console.Error"/>).</summary>
-    private readonly TextWriter _output;
+    /// <summary>Where failure lines are written (e.g. the error stream).</summary>
+    private readonly ILineSink _output;
 
-    /// <summary>Creates a reporter that writes to the given text writer.</summary>
+    /// <summary>Creates a reporter that writes to the given sink.</summary>
     /// <param name="output">The destination for failure lines.</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-    public TextFailureReporter(TextWriter output)
+    public TextFailureReporter(ILineSink output)
     {
         ArgumentNullException.ThrowIfNull(output);
         _output = output;

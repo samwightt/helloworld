@@ -1,3 +1,4 @@
+using HelloWorld.Output;
 using HelloWorld.Composition;
 using HelloWorld.Application;
 
@@ -20,7 +21,7 @@ public class FailureReportingApplicationFactoryTests
     {
         var error = new StringWriter { NewLine = "\n" };
 
-        var code = new FailureReportingApplicationFactory(new ThrowingFactory(), new TextFailureReporter(error)).Create().Run();
+        var code = new FailureReportingApplicationFactory(new ThrowingFactory(), new TextFailureReporter(new TextWriterLineSink(error))).Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("error: nope\n", error.ToString());
@@ -30,7 +31,7 @@ public class FailureReportingApplicationFactoryTests
     public void Create_KeepsTheNormalBehaviourOfTheInnerFactory()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var factory = new FailureReportingApplicationFactory(new TextApplicationFactory(output), new TextFailureReporter(new StringWriter()));
+        var factory = new FailureReportingApplicationFactory(new TextApplicationFactory(output), new TextFailureReporter(new TextWriterLineSink(new StringWriter())));
 
         var code = factory.Create().Run();
 
@@ -40,7 +41,7 @@ public class FailureReportingApplicationFactoryTests
 
     [Fact]
     public void Constructor_RejectsNullInner() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(null!, new TextFailureReporter(new StringWriter())));
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(null!, new TextFailureReporter(new TextWriterLineSink(new StringWriter()))));
 
     [Fact]
     public void Constructor_RejectsNullReporter() =>

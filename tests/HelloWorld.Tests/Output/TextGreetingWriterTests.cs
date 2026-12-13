@@ -10,7 +10,7 @@ public class TextGreetingWriterTests
     {
         var output = new StringWriter { NewLine = "\n" };
 
-        new TextGreetingWriter(output).Write(new Greeting(new Salutation("hi"), new Recipient("you")));
+        new TextGreetingWriter(new TextWriterLineSink(output)).Write(new Greeting(new Salutation("hi"), new Recipient("you")));
 
         Assert.Equal("hi, you!\n", output.ToString());
     }
@@ -19,7 +19,7 @@ public class TextGreetingWriterTests
     public void Write_AppendsEachGreetingOnItsOwnLine()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var writer = new TextGreetingWriter(output);
+        var writer = new TextGreetingWriter(new TextWriterLineSink(output));
 
         writer.Write(new Greeting(new Salutation("one"), Recipient.World));
         writer.Write(new Greeting(new Salutation("two"), Recipient.World));
@@ -32,14 +32,14 @@ public class TextGreetingWriterTests
     {
         var output = new StringWriter { NewLine = "\n" };
 
-        new TextGreetingWriter(output, new ShoutingFormatter()).Write(new Greeting(new Salutation("hi"), Recipient.World));
+        new TextGreetingWriter(new TextWriterLineSink(output), new ShoutingFormatter()).Write(new Greeting(new Salutation("hi"), Recipient.World));
 
         Assert.Equal("HI WORLD\n", output.ToString());
     }
 
     [Fact]
     public void Constructor_RejectsNullFormatter() =>
-        Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new StringWriter(), null!));
+        Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new TextWriterLineSink(new StringWriter()), null!));
 
     private sealed class ShoutingFormatter : IGreetingFormatter
     {
@@ -48,9 +48,26 @@ public class TextGreetingWriterTests
 
     [Fact]
     public void Write_RejectsNullGreeting() =>
-        Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new StringWriter()).Write(null!));
+        Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(new TextWriterLineSink(new StringWriter())).Write(null!));
 
     [Fact]
     public void Constructor_RejectsNullOutput() =>
         Assert.Throws<ArgumentNullException>(() => new TextGreetingWriter(null!));
+
+    private sealed class ListSink : ILineSink
+    {
+        public List<string> Lines { get; } = [];
+
+        public void WriteLine(string line) => Lines.Add(line);
+    }
+
+    [Fact]
+    public void Write_SendsOneFormattedLineToAnyLineSink()
+    {
+        var sink = new ListSink();
+
+        new TextGreetingWriter(sink).Write(new Greeting(Salutation.Hello, Recipient.World));
+
+        Assert.Equal(["Hello, World!"], sink.Lines);
+    }
 }

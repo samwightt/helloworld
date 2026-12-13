@@ -1,3 +1,4 @@
+using HelloWorld.Output;
 using HelloWorld.Application;
 
 namespace HelloWorld.Tests.Application;
@@ -14,7 +15,7 @@ public class FailureReportingApplicationTests
     {
         var error = new StringWriter();
 
-        var code = new FailureReportingApplication(new StubApp(() => new ExitCode(7)), new TextFailureReporter(error)).Run();
+        var code = new FailureReportingApplication(new StubApp(() => new ExitCode(7)), new TextFailureReporter(new TextWriterLineSink(error))).Run();
 
         Assert.Equal(new ExitCode(7), code);
         Assert.Equal("", error.ToString());
@@ -24,7 +25,7 @@ public class FailureReportingApplicationTests
     public void Run_WhenInnerThrows_ReportsTheMessageAndFails()
     {
         var error = new StringWriter { NewLine = "\n" };
-        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new TextFailureReporter(error));
+        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new TextFailureReporter(new TextWriterLineSink(error)));
 
         var code = app.Run();
 
@@ -52,7 +53,7 @@ public class FailureReportingApplicationTests
 
     [Fact]
     public void Constructor_RejectsNullInner() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(null!, new TextFailureReporter(new StringWriter())));
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(null!, new TextFailureReporter(new TextWriterLineSink(new StringWriter()))));
 
     [Fact]
     public void Constructor_RejectsNullReporter() =>
