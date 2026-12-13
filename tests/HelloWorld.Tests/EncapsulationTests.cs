@@ -27,6 +27,7 @@ public class EncapsulationTests
     [InlineData(typeof(NonBlankText))]
     [InlineData(typeof(Contract))]
     [InlineData(typeof(NonNullElements))]
+    [InlineData(typeof(Fanout<object>))]
     [InlineData(typeof(GreetingBuilder))]
     [InlineData(typeof(GreetingSourceDecorator))]
     public void ConcreteImplementations_AreNotPublic(Type type) =>

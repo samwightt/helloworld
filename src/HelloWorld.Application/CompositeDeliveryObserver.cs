@@ -10,29 +10,25 @@ namespace HelloWorld.Application;
 internal sealed class CompositeDeliveryObserver : IDeliveryObserver
 {
     /// <summary>The observers told about each delivery, in order.</summary>
-    private readonly IDeliveryObserver[] _observers;
+    private readonly Fanout<IDeliveryObserver> _observers;
 
-    /// <summary>Creates a composite over a copy of the given observers.</summary>
-    /// <param name="observers">The observers to tell; may be empty.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="observers"/> or one of its elements is <see langword="null"/>.</exception>
-    private CompositeDeliveryObserver(IDeliveryObserver[] observers)
+    /// <summary>Creates a composite over a fanout of observers.</summary>
+    /// <param name="observers">The observers to tell.</param>
+    private CompositeDeliveryObserver(Fanout<IDeliveryObserver> observers)
     {
-        _observers = NonNullElements.Copy(observers);
+        _observers = observers;
     }
 
     /// <summary>Combines observers into one that tells each of them in order.</summary>
     /// <param name="observers">The observers to tell; may be empty.</param>
     /// <returns>A composite over a copy of <paramref name="observers"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="observers"/> or one of its elements is <see langword="null"/>.</exception>
-    public static CompositeDeliveryObserver Of(params IDeliveryObserver[] observers) => new(observers);
+    public static CompositeDeliveryObserver Of(params IDeliveryObserver[] observers) => new(Fanout<IDeliveryObserver>.Of(observers));
 
     /// <inheritdoc />
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
     public void Delivered(DeliveryReceipt receipt)
     {
-        foreach (var observer in _observers)
-        {
-            observer.Delivered(receipt);
-        }
+        _observers.Each(observer => observer.Delivered(receipt));
     }
 }
