@@ -36,7 +36,7 @@ public class CommandApplicationTests
     public void Constructor_RejectsNullArguments()
     {
         Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(null!, ExitCode.Success));
-        Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(new CountingCommand(), null!));
+        Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(new CountingCommand(), (ExitCode)null!));
     }
 
     private sealed class ResultMappingApplication(ICommand<int> command) : CommandApplication<int>(command, ExitCode.Success)

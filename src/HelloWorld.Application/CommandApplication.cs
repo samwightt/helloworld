@@ -12,19 +12,28 @@ internal class CommandApplication<TResult> : IApplication
     /// <summary>The work performed on each run.</summary>
     private readonly ICommand<TResult> _command;
 
-    /// <summary>The exit code reported when the command completes.</summary>
-    private readonly ExitCode _onCompletion;
+    /// <summary>Chooses the exit code reported when the command completes.</summary>
+    private readonly IExitCodePolicy<TResult> _policy;
 
-    /// <summary>Creates an application around a command.</summary>
+    /// <summary>Creates an application around a command that reports a fixed exit code.</summary>
     /// <param name="command">The work to perform on each run.</param>
     /// <param name="onCompletion">The exit code reported when the command completes.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public CommandApplication(ICommand<TResult> command, ExitCode onCompletion)
+        : this(command, new FixedExitCodePolicy<TResult>(onCompletion))
+    {
+    }
+
+    /// <summary>Creates an application around a command whose exit code a policy chooses.</summary>
+    /// <param name="command">The work to perform on each run.</param>
+    /// <param name="policy">Chooses the exit code from the command's result.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public CommandApplication(ICommand<TResult> command, IExitCodePolicy<TResult> policy)
     {
         ArgumentNullException.ThrowIfNull(command);
-        ArgumentNullException.ThrowIfNull(onCompletion);
+        ArgumentNullException.ThrowIfNull(policy);
         _command = command;
-        _onCompletion = onCompletion;
+        _policy = policy;
     }
 
     /// <inheritdoc />
@@ -33,10 +42,10 @@ internal class CommandApplication<TResult> : IApplication
 
     /// <summary>
     /// Chooses the exit code once the command has completed (a Template Method hook). The default
-    /// ignores the result and reports the configured code; a subclass can override it to map what
+    /// asks the exit code policy; a subclass can override it to map what
     /// the command produced to an exit code.
     /// </summary>
     /// <param name="result">What the command produced.</param>
-    /// <returns>The exit code to report; by default the one given at construction.</returns>
-    protected virtual ExitCode Complete(TResult result) => _onCompletion;
+    /// <returns>The exit code to report; by default the one the policy chooses.</returns>
+    protected virtual ExitCode Complete(TResult result) => _policy.CodeFor(result);
 }
