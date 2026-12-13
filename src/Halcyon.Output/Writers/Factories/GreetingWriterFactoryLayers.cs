@@ -1,0 +1,15 @@
+namespace Halcyon.Output.Writers.Factories;
+
+/// <summary>The standard layers of the greeting writer factory stack, one named instance per concern.</summary>
+internal static class GreetingWriterFactoryLayers
+{
+    /// <summary>The layer that turns a factory creating no writer into a named failure.</summary>
+    public static IGreetingWriterFactoryLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that checks created writers are present.</summary>
+    private sealed class CheckedLayer : IGreetingWriterFactoryLayer
+    {
+        /// <inheritdoc />
+        public IGreetingWriterFactory Wrap(IGreetingWriterFactory inner) => CheckedGreetingWriterFactory.Over(inner);
+    }
+}

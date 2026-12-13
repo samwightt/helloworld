@@ -1,0 +1,15 @@
+namespace Halcyon.Output.Sinks.Factories;
+
+/// <summary>The standard layers of the line sink factory stack, one named instance per concern.</summary>
+internal static class LineSinkFactoryLayers
+{
+    /// <summary>The layer that turns a factory creating no sink into a named failure.</summary>
+    public static ILineSinkFactoryLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that checks created sinks are present.</summary>
+    private sealed class CheckedLayer : ILineSinkFactoryLayer
+    {
+        /// <inheritdoc />
+        public ILineSinkFactory Wrap(ILineSinkFactory inner) => CheckedLineSinkFactory.Over(inner);
+    }
+}

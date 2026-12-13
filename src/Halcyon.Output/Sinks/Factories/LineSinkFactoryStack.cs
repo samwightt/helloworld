@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting.Decorators;
 namespace Halcyon.Output.Sinks.Factories;
 
@@ -11,14 +12,14 @@ namespace Halcyon.Output.Sinks.Factories;
 /// </summary>
 internal static class LineSinkFactoryStack
 {
+    /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
+    private static readonly Chain<ILineSinkFactoryLayer> Layers =
+        Chain<ILineSinkFactoryLayer>.Of([LineSinkFactoryLayers.Checked]);
+
     /// <summary>Wraps a sink factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>
     /// <returns>A factory that creates sinks with <paramref name="factory"/> and verifies each one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
-    public static ILineSinkFactory Safe(ILineSinkFactory factory)
-    {
-        ArgumentNullException.ThrowIfNull(factory);
-        var checkedSinks = CheckedLineSinkFactory.Over(factory);
-        return checkedSinks;
-    }
+    public static ILineSinkFactory Safe(ILineSinkFactory factory) =>
+        Layers.Fold(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
 }

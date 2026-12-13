@@ -103,7 +103,7 @@ internal sealed class Terminal
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public IGreetingWriter WriterFrom(IGreetingWriterFactory writers, IGreetingFormatter formatter)
     {
-        return CheckedGreetingWriterFactory.Over(writers).Create(Output, formatter);
+        return GreetingWriterFactoryStack.Safe(writers).Create(Output, formatter);
     }
 
     /// <summary>Where normal output goes.</summary>
