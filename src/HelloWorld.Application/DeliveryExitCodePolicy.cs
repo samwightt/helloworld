@@ -5,11 +5,8 @@ namespace HelloWorld.Application;
 /// so any receipt means success. Deriving the code from the receipt, rather than hard-coding it
 /// in the application, ties "the process succeeded" to the fact that a delivery happened.
 /// </summary>
-internal sealed class DeliveryExitCodePolicy : IExitCodePolicy<DeliveryReceipt>
+internal sealed class DeliveryExitCodePolicy : ExitCodePolicyDecorator<DeliveryReceipt>
 {
-    /// <summary>Reports the delivered code for any receipt, and rejects a missing one.</summary>
-    private readonly IExitCodePolicy<DeliveryReceipt> _policy;
-
     /// <summary>Creates the policy reporting <see cref="ExitCode.Success"/> for a delivery.</summary>
     public DeliveryExitCodePolicy() : this(ExitCode.Success)
     {
@@ -19,11 +16,7 @@ internal sealed class DeliveryExitCodePolicy : IExitCodePolicy<DeliveryReceipt>
     /// <param name="delivered">The exit code reported when a greeting was delivered.</param>
     /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
     public DeliveryExitCodePolicy(ExitCode delivered)
+        : base(NonNullResultExitCodePolicy<DeliveryReceipt>.Reporting(delivered))
     {
-        _policy = NonNullResultExitCodePolicy<DeliveryReceipt>.Reporting(delivered);
     }
-
-    /// <inheritdoc />
-    /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
-    public ExitCode CodeFor(DeliveryReceipt result) => _policy.CodeFor(result);
 }

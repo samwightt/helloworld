@@ -7,18 +7,13 @@ namespace HelloWorld.Application;
 /// rule composes it instead of repeating the check.
 /// </summary>
 /// <typeparam name="TResult">What the command produced.</typeparam>
-internal sealed class NonNullResultExitCodePolicy<TResult> : IExitCodePolicy<TResult>
+internal sealed class NonNullResultExitCodePolicy<TResult> : ExitCodePolicyDecorator<TResult>
 {
-    /// <summary>The policy that chooses the code once the result is known to be present.</summary>
-    private readonly IExitCodePolicy<TResult> _inner;
-
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to protect.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private NonNullResultExitCodePolicy(IExitCodePolicy<TResult> inner)
+    private NonNullResultExitCodePolicy(IExitCodePolicy<TResult> inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        _inner = inner;
     }
 
     /// <summary>Wraps a policy so it never sees a missing result.</summary>
@@ -40,9 +35,9 @@ internal sealed class NonNullResultExitCodePolicy<TResult> : IExitCodePolicy<TRe
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
-    public ExitCode CodeFor(TResult result)
+    protected override TResult Vet(TResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        return _inner.CodeFor(result);
+        return result;
     }
 }
