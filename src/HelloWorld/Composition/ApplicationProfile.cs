@@ -1,3 +1,4 @@
+using HelloWorld.Domain;
 using HelloWorld.Output;
 
 namespace HelloWorld.Composition;
@@ -52,9 +53,16 @@ internal abstract class ApplicationProfile : NamedChoice
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public IApplicationFactory FactoryOn(Terminal terminal) => BuilderOn(terminal).AsFactory();
 
-    /// <summary>The production preset: failures are reported on the terminal's error sink.</summary>
+    /// <summary>The production preset: the default greeting, and failures reported on the terminal's error sink.</summary>
     private sealed class ProductionProfile : ApplicationProfile
     {
+        /// <summary>The choices the preset makes, in order.</summary>
+        private static readonly IProfileStep[] Steps =
+        [
+            new DeliveringStep(Greeting.HelloWorld),
+            new FailureHandlingStep(FailureHandling.Report),
+        ];
+
         /// <summary>Creates the profile.</summary>
         public ProductionProfile() : base(nameof(Production))
         {
@@ -62,6 +70,6 @@ internal abstract class ApplicationProfile : NamedChoice
 
         /// <inheritdoc />
         protected override ApplicationBuilder ConfigureCore(ApplicationBuilder builder) =>
-            builder.HandlingFailures(FailureHandling.Report);
+            Steps.Aggregate(builder, (configured, step) => step.Apply(configured));
     }
 }

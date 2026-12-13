@@ -12,16 +12,32 @@ public class ApplicationProfileTests
         public Greeting Next() => throw new InvalidOperationException("boom");
     }
 
+    private sealed class BrokenWriter : StringWriter
+    {
+        public override void WriteLine(string? value) => throw new InvalidOperationException("boom");
+    }
+
     [Fact]
     public void Production_ReportsFailuresOnTheErrorSinkAndFails()
     {
         var error = new StringWriter { NewLine = "\n" };
-        var builder = ApplicationBuilder.On(Terminal.Over(new StringWriter(), error)).Delivering(new ThrowingSource());
+        var builder = ApplicationBuilder.On(Terminal.Over(new BrokenWriter(), error));
 
         var code = ApplicationProfile.Production.Configure(builder).Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void Production_DeliversTheDefaultGreetingEvenIfTheBuilderChoseAnotherOne()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var builder = ApplicationBuilder.On(Terminal.Over(output, new StringWriter())).Delivering(new ThrowingSource());
+
+        ApplicationProfile.Production.Configure(builder).Create().Run();
+
+        Assert.Equal("Hello, World!\n", output.ToString());
     }
 
     [Fact]
