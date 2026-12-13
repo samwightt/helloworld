@@ -39,6 +39,6 @@ public sealed record GreetingLayout : IGreetingFormatter
     public string Format(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return $"{greeting.Salutation}{Separator}{greeting.Recipient}{Terminator}";
+        return greeting.Join(Separator, Terminator);
     }
 }

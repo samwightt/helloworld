@@ -35,4 +35,20 @@ public sealed record Greeting : IGreetingSource
     /// <summary>Supplies this greeting; a fixed greeting is its own source.</summary>
     /// <returns>This greeting, every time.</returns>
     public Greeting Next() => this;
+
+    /// <summary>
+    /// Joins the greeting's parts into one line of text: the salutation, the separator, the
+    /// recipient, then the terminator. The greeting owns knowing which parts it has and in what
+    /// order they read; callers only choose the punctuation.
+    /// </summary>
+    /// <param name="separator">Text placed between the salutation and the recipient.</param>
+    /// <param name="terminator">Text placed after the recipient.</param>
+    /// <returns>The joined text, e.g. <c>Hello, World!</c> for <c>", "</c> and <c>"!"</c>.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public string Join(string separator, string terminator)
+    {
+        ArgumentNullException.ThrowIfNull(separator);
+        ArgumentNullException.ThrowIfNull(terminator);
+        return $"{Salutation}{separator}{Recipient}{terminator}";
+    }
 }

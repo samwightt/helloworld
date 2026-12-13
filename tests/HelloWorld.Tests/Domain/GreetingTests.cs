@@ -52,4 +52,18 @@ public class GreetingTests
     [Fact]
     public void HelloWorld_IsHelloAddressedToWorld() =>
         Assert.Equal(new Greeting(Salutation.Hello, Recipient.World), Greeting.HelloWorld);
+
+    [Theory]
+    [InlineData(", ", "!", "Hello, World!")]
+    [InlineData(" ~ ", ".", "Hello ~ World.")]
+    [InlineData("", "", "HelloWorld")]
+    public void Join_PlacesThePunctuationAroundTheParts(string separator, string terminator, string expected) =>
+        Assert.Equal(expected, Greeting.HelloWorld.Join(separator, terminator));
+
+    [Fact]
+    public void Join_RejectsNullPunctuation()
+    {
+        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(null!, "!"));
+        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(", ", null!));
+    }
 }
