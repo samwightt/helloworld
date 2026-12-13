@@ -12,7 +12,7 @@ namespace Halcyon.Application.Stacking;
 internal static class ApplicationStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
-    private static readonly Chain<IApplicationLayer> Layers = Chain<IApplicationLayer>.Of([ApplicationLayers.Checked]);
+    private static readonly Chain<IApplicationLayer> Layers = Chain<IApplicationLayer>.Of([ApplicationLayers.Checked, ApplicationLayers.NonReentrant]);
 
     /// <summary>Wraps an application in the standard layers.</summary>
     /// <param name="application">The application to make safe.</param>
