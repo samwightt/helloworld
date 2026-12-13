@@ -34,9 +34,9 @@ dotnet test                           # runs the whole test suite
 - **Document everything.** All code in `src/` carries XML doc comments on every
   type and member (with `param`, `returns`, and `exception` tags where they
   apply).
-- **Keep it organized.** Domain code lives in its own `HelloWorld.Domain`
-  project; the rest lives in the `Output`, `Application`, or `Composition`
-  folder and namespace of `HelloWorld`. Dependencies point inward
+- **Keep it organized.** Domain and output code live in their own
+  `HelloWorld.Domain` and `HelloWorld.Output` projects; the rest lives in the
+  `Application` or `Composition` folder and namespace of `HelloWorld`. Dependencies point inward
   (`Composition` -> `Application` -> `Output` -> `Domain`).
 - **Prefer small, focused objects** that depend on interfaces and receive their
   collaborators through their constructors.

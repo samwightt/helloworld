@@ -1,6 +1,7 @@
 using System.Reflection;
 using HelloWorld.Application;
 using HelloWorld.Domain;
+using HelloWorld.Output;
 
 namespace HelloWorld.Tests;
 
@@ -9,8 +10,10 @@ public class ArchitectureTests
 {
     private static readonly Assembly App = typeof(IApplication).Assembly;
 
-    private static IEnumerable<Type> TypesIn(string ns) =>
-        App.GetTypes().Where(t => t.Namespace == ns && !t.IsNested && !t.Name.StartsWith('<'));
+    private static readonly Assembly OutputAssembly = typeof(GreetingLayout).Assembly;
+
+    private static IEnumerable<Type> OutputTypes() =>
+        OutputAssembly.GetTypes().Where(t => !t.IsNested && !t.Name.StartsWith('<') && t.Namespace == typeof(GreetingLayout).Namespace);
 
     private static readonly Assembly DomainAssembly = typeof(Greeting).Assembly;
 
@@ -50,10 +53,9 @@ public class ArchitectureTests
     [Fact]
     public void OutputTypes_DoNotDependOnApplicationOrComposition()
     {
-        string[] forbidden = [typeof(IApplication).Namespace!, "HelloWorld.Composition"];
-        var offenders = TypesIn("HelloWorld.Output")
+        var offenders = OutputTypes()
             .SelectMany(type => TypesReferencedBy(type).Select(dep => (type, dep)))
-            .Where(pair => pair.dep.Assembly == App && forbidden.Contains(pair.dep.Namespace))
+            .Where(pair => pair.dep.Assembly == App)
             .Select(pair => $"{pair.type.Name} -> {pair.dep.FullName}")
             .Distinct()
             .ToArray();
@@ -68,4 +70,12 @@ public class ArchitectureTests
     [Fact]
     public void DomainAssembly_DoesNotReferenceTheApplicationAssembly() =>
         Assert.DoesNotContain(DomainAssembly.GetReferencedAssemblies(), a => a.Name == App.GetName().Name);
+
+    [Fact]
+    public void OutputAssembly_DoesNotReferenceTheApplicationAssembly() =>
+        Assert.DoesNotContain(OutputAssembly.GetReferencedAssemblies(), a => a.Name == App.GetName().Name);
+
+    [Fact]
+    public void OutputPackage_HasTypes() =>
+        Assert.NotEmpty(OutputTypes());
 }

@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\HelloWorld\HelloWorld.csproj" />
     <ProjectReference Include="..\..\src\HelloWorld.Domain\HelloWorld.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HelloWorld.Output\HelloWorld.Output.csproj" />
   </ItemGroup>
 
 </Project>
