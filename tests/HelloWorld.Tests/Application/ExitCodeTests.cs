@@ -33,4 +33,22 @@ public class ExitCodeTests
     [Fact]
     public void ImplicitConversionToInt_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => { int _ = (ExitCode)null!; });
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(42)]
+    [InlineData(-1)]
+    public void Of_CreatesAnExitCodeWithThatValue(int value)
+    {
+        Assert.Equal(value, ExitCode.Of(value).Value);
+        Assert.Equal(new ExitCode(value), ExitCode.Of(value));
+    }
+
+    [Fact]
+    public void WellKnownCodes_AreBuiltWithTheirProcessValues()
+    {
+        Assert.Equal(0, ExitCode.Success.Value);
+        Assert.Equal(1, ExitCode.Failure.Value);
+    }
 }

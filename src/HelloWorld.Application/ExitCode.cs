@@ -8,10 +8,18 @@ namespace HelloWorld.Application;
 public sealed record ExitCode
 {
     /// <summary>The application completed normally (process exit code 0).</summary>
-    public static ExitCode Success { get; } = new(0);
+    public static ExitCode Success { get; } = Of(0);
 
     /// <summary>The application failed (process exit code 1).</summary>
-    public static ExitCode Failure { get; } = new(1);
+    public static ExitCode Failure { get; } = Of(1);
+
+    /// <summary>
+    /// Names an exit code from its process value, so the well-known codes and any custom one are
+    /// made the same way and read as "the exit code of N" at the call site.
+    /// </summary>
+    /// <param name="value">The integer the process exits with.</param>
+    /// <returns>An exit code whose <see cref="Value"/> is <paramref name="value"/>.</returns>
+    public static ExitCode Of(int value) => new(value);
 
     /// <summary>Creates an exit code with the given process value.</summary>
     /// <param name="value">The integer the process exits with.</param>
