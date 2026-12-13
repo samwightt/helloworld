@@ -56,6 +56,6 @@ public sealed record GreetingLayout : IGreetingFormatter
     public string Format(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return greeting.Join(ToPunctuation());
+        return greeting.Render(ToPunctuation()).ToString();
     }
 }
