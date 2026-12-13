@@ -90,13 +90,16 @@ public class StreamTerminalSourceTests
     }
 
     [Fact]
-    public void Open_CreatesBothSinksThroughTheSourcesFactory()
+    public void Open_CreatesTheOutputSinkAtOnceAndTheErrorSinkOnFirstUseThroughTheSourcesFactory()
     {
         var output = new StringWriter { NewLine = "\n" };
         var factory = new MarkingFactory();
 
         var terminal = StreamTerminalSource.Over(new StreamPair(output, new StringWriter()), factory).Open();
         terminal.Output.WriteLine("hi");
+        Assert.Equal(1, factory.Created);
+
+        terminal.Error.WriteLine("oops");
 
         Assert.Equal(2, factory.Created);
         Assert.Equal("hi\n", output.ToString());

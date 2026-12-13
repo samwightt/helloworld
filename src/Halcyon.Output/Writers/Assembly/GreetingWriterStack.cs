@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 

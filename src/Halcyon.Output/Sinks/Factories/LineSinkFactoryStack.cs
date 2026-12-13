@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting.Decorators;
 namespace Halcyon.Output.Sinks.Factories;

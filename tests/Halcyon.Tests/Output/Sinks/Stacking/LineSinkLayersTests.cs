@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Output.Sinks;
 
 namespace Halcyon.Tests.Output.Sinks;

@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Factories;
@@ -53,15 +54,21 @@ internal sealed record LineSinkPair
         return Create(new StreamPair(standardOutput, standardError), sinks);
     }
 
-    /// <summary>Creates both sinks of a stream pair from a factory, output first, through one conversion.</summary>
+    /// <summary>
+    /// Creates the sinks of a stream pair from a factory: the output sink at once and the error sink
+    /// when something is first written to it, since most runs never fail and never need it.
+    /// </summary>
     /// <param name="streams">The streams behind the sinks.</param>
     /// <param name="sinks">Creates the sink over each stream.</param>
-    /// <returns>A pair of the sinks <paramref name="sinks"/> creates.</returns>
+    /// <returns>A pair of the sinks <paramref name="sinks"/> creates, the error one on demand.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static LineSinkPair Create(StreamPair streams, ILineSinkFactory sinks)
     {
         ArgumentNullException.ThrowIfNull(streams);
-        return From(streams.Map<ILineSink>(LineSinkFactoryStack.Safe(sinks).Create));
+        var safe = LineSinkFactoryStack.Safe(sinks);
+        var output = safe.Create(streams.Output);
+        var error = LazyLineSink.Of(() => safe.Create(streams.Error));
+        return From(OutputErrorPair<ILineSink>.Of(output, error));
     }
 
     /// <summary>Builds the terminal that writes to this pair.</summary>

@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Decorators;
@@ -74,7 +75,7 @@ public class SynchronizedLineSinkTests
         terminal.Error.WriteLine("err");
 
         Assert.IsType<SynchronizedLineSink>(terminal.Output);
-        Assert.IsType<SynchronizedLineSink>(terminal.Error);
+        Assert.IsType<LazyLineSink>(terminal.Error);
         Assert.Equal("out\n", output.ToString());
         Assert.Equal("err\n", error.ToString());
     }

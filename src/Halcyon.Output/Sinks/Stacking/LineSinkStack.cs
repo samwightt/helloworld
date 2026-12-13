@@ -1,7 +1,7 @@
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Sinks;
+namespace Halcyon.Output.Sinks.Stacking;
 
 /// <summary>
 /// Assembles the production line sink for a text writer, in one place: the writer's lines are
@@ -20,13 +20,24 @@ internal static class LineSinkStack
         LineSinkLayers.Synchronized,
     ]);
 
+    /// <summary>The breach of a layer that wraps a sink and returns nothing.</summary>
+    private static readonly Breach LayerRefused = Breach.Of("A line sink layer returned no sink.");
+
     /// <summary>Builds the standard sink stack over a text writer.</summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>
     /// <returns>A synchronised sink over a flushing sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public static ILineSink For(TextWriter writer)
+    public static ILineSink For(TextWriter writer) => For(writer, Layers);
+
+    /// <summary>Builds a sink stack over a text writer from the given layers, so the fold and its checks are one piece of code whichever layers it is given.</summary>
+    /// <param name="writer">Where lines end up.</param>
+    /// <param name="layers">The layers, innermost first.</param>
+    /// <returns>The writer's sink with every layer applied.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A layer returned no sink.</exception>
+    internal static ILineSink For(TextWriter writer, Chain<ILineSinkLayer> layers)
     {
         ILineSink written = TextWriterLineSink.Over(Argument.NotNull(writer));
-        return Layers.Fold(written, (sink, layer) => layer.Wrap(sink, writer));
+        return Argument.NotNull(layers).Fold(written, (sink, layer) => LayerRefused.Unless(layer.Wrap(sink, writer)));
     }
 }

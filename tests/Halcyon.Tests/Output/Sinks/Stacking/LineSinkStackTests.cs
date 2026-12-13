@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Sinks.Factories;
@@ -69,4 +70,33 @@ public class LineSinkStackTests
 
         Assert.Equal(1, writer.Flushes);
     }
+
+    private sealed class RefusingLayer : ILineSinkLayer
+    {
+        public ILineSink Wrap(ILineSink inner, TextWriter writer) => null!;
+    }
+
+    [Fact]
+    public void For_WithALayerThatReturnsNoSink_FailsWithANamedBreach()
+    {
+        var layers = Halcyon.Domain.Patterns.Sequencing.Chain<ILineSinkLayer>.Of([new RefusingLayer()]);
+
+        var error = Assert.Throws<InvalidOperationException>(() => LineSinkStack.For(new StringWriter(), layers));
+
+        Assert.Equal("A line sink layer returned no sink.", error.Message);
+    }
+
+    [Fact]
+    public void For_WithNoLayers_WritesStraightToTheWriter()
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+
+        LineSinkStack.For(writer, Halcyon.Domain.Patterns.Sequencing.Chain<ILineSinkLayer>.Of([])).WriteLine("x");
+
+        Assert.Equal("x\n", writer.ToString());
+    }
+
+    [Fact]
+    public void For_RejectsNullLayers() =>
+        Assert.Throws<ArgumentNullException>(() => LineSinkStack.For(new StringWriter(), null!));
 }

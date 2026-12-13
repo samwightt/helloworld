@@ -1,7 +1,7 @@
 using Halcyon.Output.Writers.Assembly;
 using Halcyon.Output.Sinks.Decorators;
 
-namespace Halcyon.Output.Sinks;
+namespace Halcyon.Output.Sinks.Stacking;
 
 /// <summary>
 /// The standard layers of the line sink stack, one named instance per concern, so the stack is

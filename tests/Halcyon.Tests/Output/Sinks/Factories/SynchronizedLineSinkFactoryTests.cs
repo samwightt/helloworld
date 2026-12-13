@@ -36,13 +36,16 @@ public class SynchronizedLineSinkFactoryTests
         Assert.Same(SynchronizedLineSinkFactory.Instance, SynchronizedLineSinkFactory.Instance);
 
     [Fact]
-    public void Terminal_UsesTheGivenFactoryForOutputThenError()
+    public void Terminal_UsesTheGivenFactoryForOutputAtOnceAndForErrorOnFirstUse()
     {
         var output = new StringWriter();
         var error = new StringWriter();
         var factory = new RecordingFactory();
 
-        Terminal.Over(output, error, factory);
+        var terminal = Terminal.Over(output, error, factory);
+        Assert.Equal([output], factory.Requested);
+
+        terminal.Error.WriteLine("e");
 
         Assert.Equal([output, error], factory.Requested);
     }

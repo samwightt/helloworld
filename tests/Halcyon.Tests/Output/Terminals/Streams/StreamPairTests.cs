@@ -129,6 +129,6 @@ public class StreamPairTests
         Assert.Equal("o\n", output.ToString());
         Assert.Equal("e\n", error.ToString());
         Assert.IsType<SynchronizedLineSink>(sinks.Output);
-        Assert.IsType<SynchronizedLineSink>(sinks.Error);
+        Assert.IsType<LazyLineSink>(sinks.Error);
     }
 }

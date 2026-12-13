@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Sinks;
+namespace Halcyon.Output.Sinks.Stacking;
 
 /// <summary>
 /// One layer of the standard line sink stack (a Strategy for how to wrap a sink): adds a single

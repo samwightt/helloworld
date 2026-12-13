@@ -1,3 +1,5 @@
+using Halcyon.Output.Sinks.Stacking;
+
 namespace Halcyon.Output.Sinks.Factories;
 
 /// <summary>The production sink factory: every sink serialises its writes with a lock, so concurrent writers never interleave lines.</summary>
