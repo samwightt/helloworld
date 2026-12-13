@@ -45,14 +45,6 @@ public sealed record ExitCode
         return code.Value;
     }
 
-    /// <summary>
-    /// Turns this exit code into the policy that reports it for every result, so "always this
-    /// code" is said by the code itself and callers need not know which policy class stands for it.
-    /// </summary>
-    /// <typeparam name="TResult">The type of result the policy is asked about.</typeparam>
-    /// <returns>A policy whose code is this one, whatever the result.</returns>
-    internal IExitCodePolicy<TResult> AsPolicy<TResult>() => new FixedExitCodePolicy<TResult>(this);
-
     /// <summary>Returns the numeric exit code as text.</summary>
     public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

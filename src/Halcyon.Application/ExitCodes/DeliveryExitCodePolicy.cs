@@ -19,7 +19,8 @@ internal sealed class DeliveryExitCodePolicy : ExitCodePolicyDecorator<DeliveryR
     /// <param name="delivered">The exit code reported when a greeting was delivered.</param>
     /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
     public DeliveryExitCodePolicy(ExitCode delivered)
-        : base(NonNullResultExitCodePolicy<DeliveryReceipt>.Reporting(delivered))
+        : base(NonNullResultExitCodePolicy<DeliveryReceipt>.Over(
+            RuledExitCodePolicy<DeliveryReceipt>.Of([ExitCodeRules.Always<DeliveryReceipt>(delivered)])))
     {
     }
 }
