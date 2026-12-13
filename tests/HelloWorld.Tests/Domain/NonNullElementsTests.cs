@@ -49,4 +49,27 @@ public class NonNullElementsTests
 
         Assert.Equal("items", failure.ParamName);
     }
+
+    [Fact]
+    public void Append_ReturnsANewArrayWithTheItemAtTheEnd()
+    {
+        string[] original = ["a", "b"];
+
+        var grown = NonNullElements.Append(original, "c");
+
+        Assert.Equal(["a", "b", "c"], grown);
+        Assert.Equal(["a", "b"], original);
+        Assert.NotSame(original, grown);
+    }
+
+    [Fact]
+    public void Append_ToAnEmptySequenceYieldsJustTheItem() =>
+        Assert.Equal(["a"], NonNullElements.Append([], "a"));
+
+    [Fact]
+    public void Append_RejectsANullItemOrSequence()
+    {
+        Assert.Throws<ArgumentNullException>(() => NonNullElements.Append(["a"], (string)null!));
+        Assert.Throws<ArgumentNullException>(() => NonNullElements.Append((string[])null!, "a"));
+    }
 }

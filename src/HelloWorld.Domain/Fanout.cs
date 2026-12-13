@@ -13,19 +13,18 @@ internal sealed class Fanout<T>
     /// <summary>The members, in the order they are visited.</summary>
     private readonly T[] _members;
 
-    /// <summary>Creates a fanout over a checked copy of the members.</summary>
-    /// <param name="members">The members; may be empty.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="members"/> or one of its elements is <see langword="null"/>.</exception>
-    private Fanout(T[] members)
+    /// <summary>Creates a fanout over members that have already been checked and are owned by no one else.</summary>
+    /// <param name="checkedMembers">The checked members, owned by the fanout from now on.</param>
+    private Fanout(T[] checkedMembers)
     {
-        _members = NonNullElements.Copy(members);
+        _members = checkedMembers;
     }
 
     /// <summary>Groups members into a fanout.</summary>
     /// <param name="members">The members; may be empty.</param>
     /// <returns>A fanout over a copy of <paramref name="members"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="members"/> or one of its elements is <see langword="null"/>.</exception>
-    public static Fanout<T> Of(params T[] members) => new(members);
+    public static Fanout<T> Of(params T[] members) => new(NonNullElements.Copy(members));
 
     /// <summary>Copies the fanout with one more member at the end.</summary>
     /// <param name="member">The member to add.</param>
@@ -33,8 +32,7 @@ internal sealed class Fanout<T>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is <see langword="null"/>.</exception>
     public Fanout<T> Then(T member)
     {
-        ArgumentNullException.ThrowIfNull(member);
-        return new Fanout<T>([.. _members, member]);
+        return new Fanout<T>(NonNullElements.Append(_members, member));
     }
 
     /// <summary>Applies an action to every member, in order.</summary>

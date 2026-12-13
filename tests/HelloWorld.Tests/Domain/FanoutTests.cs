@@ -115,4 +115,19 @@ public class FanoutTests
     [Fact]
     public void Each_WithState_RejectsANullAction() =>
         Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of("a").Each(1, null!));
+
+    [Fact]
+    public void Then_KeepsEarlierMembersFirstAndLeavesTheOriginalAlone()
+    {
+        var original = Fanout<string>.Of("a");
+        var grown = original.Then("b").Then("c");
+        var seenGrown = new List<string>();
+        var seenOriginal = new List<string>();
+
+        grown.Each(seenGrown.Add);
+        original.Each(seenOriginal.Add);
+
+        Assert.Equal(["a", "b", "c"], seenGrown);
+        Assert.Equal(["a"], seenOriginal);
+    }
 }

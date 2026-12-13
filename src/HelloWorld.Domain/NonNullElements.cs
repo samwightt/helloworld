@@ -24,4 +24,25 @@ internal static class NonNullElements
 
         return (T[])items.Clone();
     }
+
+    /// <summary>
+    /// Adds one element to the end of a sequence that has already passed <see cref="Copy{T}"/>,
+    /// checking only what is new, so growing a checked sequence one element at a time does not
+    /// re-scan and re-copy everything already known to be fine.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="checkedItems">A sequence already known to be present and free of null elements.</param>
+    /// <param name="item">The element to add.</param>
+    /// <returns>A new array of <paramref name="checkedItems"/> followed by <paramref name="item"/>; <paramref name="checkedItems"/> is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="checkedItems"/> or <paramref name="item"/> is <see langword="null"/>.</exception>
+    public static T[] Append<T>(T[] checkedItems, T item)
+        where T : class?
+    {
+        ArgumentNullException.ThrowIfNull(checkedItems);
+        ArgumentNullException.ThrowIfNull(item);
+        var grown = new T[checkedItems.Length + 1];
+        checkedItems.CopyTo(grown, 0);
+        grown[^1] = item;
+        return grown;
+    }
 }
