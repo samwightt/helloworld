@@ -50,8 +50,10 @@ internal static class DeliveryAssembler
 
     /// <summary>Assembles a plan into a runnable pipeline.</summary>
     /// <param name="plan">The plan to assemble.</param>
-    /// <returns>A pipeline that pulls from the plan's safe source and delivers through the plan's deliverer.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-    public static DeliveryPipeline PipelineFor(DeliveryPlan plan) =>
-        DeliveryPipeline.Of(SourceFor(plan), DelivererFor(plan));
+    /// <param name="deliverers">Makes the pipeline's deliverer from the plan's writer and observer.</param>
+    /// <returns>A pipeline that pulls from the plan's safe source and delivers through the deliverer <paramref name="deliverers"/> creates.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The factory created no deliverer.</exception>
+    public static DeliveryPipeline PipelineFor(DeliveryPlan plan, IGreetingDelivererFactory deliverers) =>
+        DeliveryPipeline.Of(SourceFor(plan), DelivererFor(plan, deliverers));
 }

@@ -64,4 +64,53 @@ public class StandardDeliveryPipelineFactoryTests
 
         Assert.Throws<ArgumentNullException>(() => plan.ToPipeline(null!));
     }
+
+    private sealed class MarkingDelivererFactory : Halcyon.Application.Delivery.Deliverers.IGreetingDelivererFactory
+    {
+        public int Created { get; private set; }
+
+        public Halcyon.Application.Delivery.Deliverers.IGreetingDeliverer Create(
+            Halcyon.Output.Writers.IGreetingWriter writer,
+            Halcyon.Application.Delivery.Observation.IDeliveryObserver observer)
+        {
+            Created++;
+            return Halcyon.Application.Delivery.Deliverers.GreetingDeliverer.Writing(writer);
+        }
+    }
+
+    private sealed class SinkWriter : Halcyon.Output.Writers.IGreetingWriter
+    {
+        public List<Halcyon.Domain.Greeting> Written { get; } = [];
+
+        public void Write(Halcyon.Domain.Greeting greeting) => Written.Add(greeting);
+    }
+
+    [Fact]
+    public void Using_AssemblesPipelinesWithTheGivenDelivererFactory()
+    {
+        var deliverers = new MarkingDelivererFactory();
+        var writer = new SinkWriter();
+        var plan = DeliveryPlan.Silently(Halcyon.Domain.Greeting.HelloWorld, writer);
+
+        var receipt = StandardDeliveryPipelineFactory.Using(deliverers).Create(plan).Run();
+
+        Assert.Equal(1, deliverers.Created);
+        Assert.Equal([Halcyon.Domain.Greeting.HelloWorld], writer.Written);
+        Assert.Equal(Halcyon.Domain.Greeting.HelloWorld, receipt.Greeting);
+    }
+
+    [Fact]
+    public void Using_RejectsANullDelivererFactory() =>
+        Assert.Throws<ArgumentNullException>(() => StandardDeliveryPipelineFactory.Using(null!));
+
+    [Fact]
+    public void Instance_UsesTheStandardDelivererStack()
+    {
+        var writer = new SinkWriter();
+
+        var receipt = StandardDeliveryPipelineFactory.Instance.Create(DeliveryPlan.Silently(Halcyon.Domain.Greeting.HelloWorld, writer)).Run();
+
+        Assert.Equal(Halcyon.Domain.Greeting.HelloWorld, receipt.Greeting);
+        Assert.Single(writer.Written);
+    }
 }

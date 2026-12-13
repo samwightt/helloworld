@@ -38,7 +38,7 @@ public class DeliveryAssemblerTests
         var writer = new RecordingWriter();
         var observer = new RecordingObserver();
 
-        var receipt = DeliveryAssembler.PipelineFor(new DeliveryPlan(Source, writer, observer)).Run();
+        var receipt = StandardDeliveryPipelineFactory.Instance.Create(new DeliveryPlan(Source, writer, observer)).Run();
 
         Assert.Equal([Greeting.HelloWorld], writer.Written);
         Assert.Equal([receipt], observer.Receipts);
@@ -49,7 +49,7 @@ public class DeliveryAssemblerTests
     {
         var writer = new RecordingWriter();
 
-        var pipeline = DeliveryAssembler.PipelineFor(DeliveryPlan.Of(new EmptySource(), writer));
+        var pipeline = StandardDeliveryPipelineFactory.Instance.Create(DeliveryPlan.Of(new EmptySource(), writer));
 
         Assert.Throws<InvalidOperationException>(pipeline.Run);
         Assert.Empty(writer.Written);
@@ -82,7 +82,7 @@ public class DeliveryAssemblerTests
     {
         Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.SourceFor(null!));
         Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.DelivererFor(null!));
-        Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.PipelineFor(null!));
+        Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.PipelineFor(null!, StandardGreetingDelivererFactory.Instance));
     }
 
     private sealed class CapturingFactory : IGreetingDelivererFactory
