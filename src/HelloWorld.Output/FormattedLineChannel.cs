@@ -23,7 +23,7 @@ internal sealed class FormattedLineChannel<T>
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(formatter);
         _output = output;
-        _formatter = formatter;
+        _formatter = CheckedTextFormatter<T>.Over(formatter);
     }
 
     /// <summary>Renders a value to the text of its line without writing it.</summary>
