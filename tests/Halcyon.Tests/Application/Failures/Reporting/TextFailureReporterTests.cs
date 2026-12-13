@@ -1,3 +1,4 @@
+using Halcyon.Application.Failures.Reporting;
 using Halcyon.Application.Failures;
 using Halcyon.Output.Sinks;
 

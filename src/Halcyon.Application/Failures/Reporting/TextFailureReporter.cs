@@ -1,7 +1,7 @@
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Application.Failures;
+namespace Halcyon.Application.Failures.Reporting;
 
 /// <summary>Reports each failure, rendered by an <see cref="IFailureFormatter"/>, as one line on an <see cref="ILineSink"/>.</summary>
 internal sealed class TextFailureReporter : FormattedLineWriter<Exception>, IFailureReporter

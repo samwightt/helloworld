@@ -1,0 +1,17 @@
+using Halcyon.Application.Failures.Reporting;
+
+namespace Halcyon.Application.Failures.Stacking;
+
+/// <summary>The standard layers of the failure reporter stack, one named instance per concern.</summary>
+internal static class FailureReporterLayers
+{
+    /// <summary>The layer that refuses a missing failure before any reporter starts.</summary>
+    public static IFailureReporterLayer Guarded { get; } = new GuardedLayer();
+
+    /// <summary>The layer that guards against missing failures.</summary>
+    private sealed class GuardedLayer : IFailureReporterLayer
+    {
+        /// <inheritdoc />
+        public IFailureReporter Wrap(IFailureReporter inner) => GuardedFailureReporter.Over(inner);
+    }
+}

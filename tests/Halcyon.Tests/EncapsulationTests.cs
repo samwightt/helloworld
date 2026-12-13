@@ -1,3 +1,4 @@
+using Halcyon.Application.Failures.Reporting;
 using Halcyon.Application.Failures.Policies;
 using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Domain.Patterns.Lazy;

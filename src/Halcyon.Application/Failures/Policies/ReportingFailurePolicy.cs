@@ -1,4 +1,8 @@
 using Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes.Policies;
+using Halcyon.Application.ExitCodes.Rules;
+using Halcyon.Application.Failures.Reporting;
+using Halcyon.Application.Failures.Stacking;
 using Halcyon.Output.Sinks;
 
 namespace Halcyon.Application.Failures.Policies;
@@ -9,8 +13,8 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     /// <summary>Told about each failure.</summary>
     private readonly IFailureReporter _reporter;
 
-    /// <summary>The outcome every handled failure ends with.</summary>
-    private readonly ExitCode _code;
+    /// <summary>Decides the outcome every handled failure ends with.</summary>
+    private readonly IExitCodePolicy<Exception> _outcome;
 
     /// <summary>Creates a policy that reports failures and ends with <see cref="ExitCode.Failure"/>.</summary>
     /// <param name="reporter">Told about each failure.</param>
@@ -24,11 +28,18 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     /// <param name="code">The outcome every handled failure ends with.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ReportingFailurePolicy(IFailureReporter reporter, ExitCode code)
+        : this(reporter, RuledExitCodePolicy<Exception>.Of([ExitCodeRules.Always<Exception>(Argument.NotNull(code))]))
     {
-        ArgumentNullException.ThrowIfNull(reporter);
-        ArgumentNullException.ThrowIfNull(code);
-        _reporter = reporter;
-        _code = code;
+    }
+
+    /// <summary>Creates a policy that reports failures and lets an exit code policy decide how each one ends.</summary>
+    /// <param name="reporter">Told about each failure.</param>
+    /// <param name="outcome">Decides the exit code for the failure.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    private ReportingFailurePolicy(IFailureReporter reporter, IExitCodePolicy<Exception> outcome)
+    {
+        _reporter = FailureReporterStack.Safe(reporter);
+        _outcome = Argument.NotNull(outcome);
     }
 
     /// <summary>
@@ -47,6 +58,6 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     {
         ArgumentNullException.ThrowIfNull(failure);
         _reporter.Report(failure);
-        return _code;
+        return _outcome.CodeFor(failure);
     }
 }

@@ -1,4 +1,4 @@
-namespace Halcyon.Application.Failures;
+namespace Halcyon.Application.Failures.Reporting;
 
 /// <summary>Tells someone (a log, the terminal, ...) that an application failed.</summary>
 public interface IFailureReporter
