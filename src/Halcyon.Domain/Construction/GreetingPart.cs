@@ -23,7 +23,18 @@ internal sealed record GreetingPart
 
     /// <summary>Words the failure for a greeting that cannot be built without this part.</summary>
     /// <returns>A sentence naming this part as required, e.g. <c>A greeting needs a salutation.</c></returns>
-    public string Requirement() => $"A greeting needs a {Name}.";
+    public string Requirement() => RequirementOf([this]);
+
+    /// <summary>Words the failure for a greeting that cannot be built without several parts.</summary>
+    /// <param name="parts">The parts that are missing; at least one.</param>
+    /// <returns>A sentence naming every part, e.g. <c>A greeting needs a salutation and a recipient.</c></returns>
+    /// <exception cref="ArgumentException"><paramref name="parts"/> is empty.</exception>
+    public static string RequirementOf(IReadOnlyList<GreetingPart> parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentOutOfRangeException.ThrowIfZero(parts.Count);
+        return $"A greeting needs a {string.Join(" and a ", parts.Select(part => part.Name))}.";
+    }
 
     /// <inheritdoc />
     public override string ToString() => Name;

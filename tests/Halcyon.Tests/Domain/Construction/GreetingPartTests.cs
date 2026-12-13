@@ -23,4 +23,15 @@ public class GreetingPartTests
 
     [Fact]
     public void ToString_IsTheName() => Assert.Equal("recipient", GreetingPart.Recipient.ToString());
+
+    [Fact]
+    public void RequirementOf_JoinsEveryPartIntoOneSentence() =>
+        Assert.Equal("A greeting needs a salutation and a recipient.", GreetingPart.RequirementOf([GreetingPart.Salutation, GreetingPart.Recipient]));
+
+    [Fact]
+    public void RequirementOf_RejectsNoPartsAndNull()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => GreetingPart.RequirementOf([]));
+        Assert.Throws<ArgumentNullException>(() => GreetingPart.RequirementOf(null!));
+    }
 }

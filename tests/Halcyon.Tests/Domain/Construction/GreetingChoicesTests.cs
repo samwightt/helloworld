@@ -80,7 +80,7 @@ public class GreetingChoicesTests
     }
 
     [Fact]
-    public void RequireComplete_NamesTheFirstMissingPart()
+    public void RequireComplete_NamesEveryMissingPart()
     {
         var noSalutation = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.To(Recipient.World).RequireComplete());
         var noRecipient = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.Saying(Salutation.Hello).RequireComplete());
@@ -88,7 +88,7 @@ public class GreetingChoicesTests
 
         Assert.Equal("A greeting needs a salutation.", noSalutation.Message);
         Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
-        Assert.Equal("A greeting needs a salutation.", neither.Message);
+        Assert.Equal("A greeting needs a salutation and a recipient.", neither.Message);
     }
 
     [Fact]
@@ -142,4 +142,26 @@ public class GreetingChoicesTests
     [Fact]
     public void Standard_MakesTheDefaultGreeting() =>
         Assert.Equal(Greeting.HelloWorld, GreetingChoices.Standard().ToGreeting());
+
+    [Fact]
+    public void MissingParts_ListsEveryPartNotYetChosenInOrder()
+    {
+        Assert.Equal([GreetingPart.Salutation, GreetingPart.Recipient], GreetingChoices.None.MissingParts());
+        Assert.Equal([GreetingPart.Recipient], GreetingChoices.None.Saying(Salutation.Hello).MissingParts());
+        Assert.Empty(GreetingChoices.Standard().MissingParts());
+    }
+
+    [Fact]
+    public void ToGreeting_WithNothingChosen_NamesBothMissingParts()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ToGreeting());
+
+        Assert.Equal("A greeting needs a salutation and a recipient.", failure.Message);
+    }
+
+    [Fact]
+    public void RequireComplete_WithNothingChosen_NamesBothMissingParts() =>
+        Assert.Equal(
+            "A greeting needs a salutation and a recipient.",
+            Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.RequireComplete()).Message);
 }

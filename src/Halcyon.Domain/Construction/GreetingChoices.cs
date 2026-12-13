@@ -60,8 +60,23 @@ internal sealed class GreetingChoices
 
     /// <summary>Names the first part still to be chosen.</summary>
     /// <returns>The first <see cref="GreetingPart"/> not yet chosen, salutation before recipient, or <see langword="null"/> if both are chosen.</returns>
-    public GreetingPart? MissingPart() =>
-        _salutation.Lacking(GreetingPart.Salutation) ?? _recipient.Lacking(GreetingPart.Recipient);
+    public GreetingPart? MissingPart() => MissingParts().FirstOrDefault();
+
+    /// <summary>Names every part still to be chosen, so a failure can report all of them at once.</summary>
+    /// <returns>The parts not yet chosen, salutation before recipient; empty if both are chosen.</returns>
+    public IReadOnlyList<GreetingPart> MissingParts()
+    {
+        var missing = new List<GreetingPart>(2);
+        foreach (var part in new[] { _salutation.Lacking(GreetingPart.Salutation), _recipient.Lacking(GreetingPart.Recipient) })
+        {
+            if (part is not null)
+            {
+                missing.Add(part);
+            }
+        }
+
+        return missing;
+    }
 
     /// <summary>
     /// Answers whether both parts have been chosen, so callers ask the question directly instead of
@@ -69,7 +84,7 @@ internal sealed class GreetingChoices
     /// read as "if complete, carry on; otherwise name what is missing".
     /// </summary>
     /// <returns><see langword="true"/> if the salutation and the recipient have both been chosen.</returns>
-    public bool IsComplete() => MissingPart() is null;
+    public bool IsComplete() => MissingParts().Count == 0;
 
     /// <summary>
     /// Insists that both parts have been chosen, as a step of its own, so "are these choices fit
@@ -77,11 +92,14 @@ internal sealed class GreetingChoices
     /// buried inside <see cref="ToGreeting"/>.
     /// </summary>
     /// <returns>These same choices, now known to be complete.</returns>
-    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen; the message names the first one missing.</exception>
-    public GreetingChoices RequireComplete() =>
-        IsComplete()
+    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen; the message names every part missing.</exception>
+    public GreetingChoices RequireComplete()
+    {
+        var missing = MissingParts();
+        return missing.Count == 0
             ? this
-            : throw new InvalidOperationException(MissingPart()!.Requirement());
+            : throw new InvalidOperationException(GreetingPart.RequirementOf(missing));
+    }
 
     /// <summary>Reads the chosen salutation, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
     /// <returns>The salutation that was chosen.</returns>
