@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns;
+
 namespace Halcyon.Output.Sinks;
 
 /// <summary>
@@ -10,13 +12,20 @@ namespace Halcyon.Output.Sinks;
 /// </summary>
 internal static class LineSinkStack
 {
+    /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
+    private static readonly Chain<ILineSinkLayer> Layers = Chain<ILineSinkLayer>.Of(
+    [
+        LineSinkLayers.Flushing,
+        LineSinkLayers.Synchronized,
+    ]);
+
     /// <summary>Builds the standard sink stack over a text writer.</summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>
     /// <returns>A synchronised sink over a flushing sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public static SynchronizedLineSink For(TextWriter writer)
+    public static ILineSink For(TextWriter writer)
     {
-        var written = TextWriterLineSink.Over(writer);
-        return written.Flushing().Synchronized();
+        ILineSink written = TextWriterLineSink.Over(Argument.NotNull(writer));
+        return Layers.Fold(written, (sink, layer) => layer.Wrap(sink, writer));
     }
 }

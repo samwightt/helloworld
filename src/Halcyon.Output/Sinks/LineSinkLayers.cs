@@ -1,0 +1,33 @@
+namespace Halcyon.Output.Sinks;
+
+/// <summary>
+/// The standard layers of the line sink stack, one named instance per concern, so the stack is
+/// assembled from vocabulary ("flush, then serialise") rather than from calls to each decorator's
+/// constructor.
+/// </summary>
+internal static class LineSinkLayers
+{
+    /// <summary>The layer that flushes the stack's writer after every line, so output is visible at once.</summary>
+    public static ILineSinkLayer Flushing { get; } = new FlushingLayer();
+
+    /// <summary>The layer that serialises writes so concurrent callers take turns.</summary>
+    public static ILineSinkLayer Synchronized { get; } = new SynchronizedLayer();
+
+    /// <summary>The layer that flushes after every line.</summary>
+    private sealed class FlushingLayer : ILineSinkLayer
+    {
+        /// <inheritdoc />
+        public ILineSink Wrap(ILineSink inner, TextWriter writer) => FlushingLineSink.Over(inner, writer);
+    }
+
+    /// <summary>The layer that serialises writes.</summary>
+    private sealed class SynchronizedLayer : ILineSinkLayer
+    {
+        /// <inheritdoc />
+        public ILineSink Wrap(ILineSink inner, TextWriter writer)
+        {
+            ArgumentNullException.ThrowIfNull(writer);
+            return SynchronizedLineSink.Over(inner);
+        }
+    }
+}

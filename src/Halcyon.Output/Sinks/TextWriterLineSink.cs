@@ -23,14 +23,6 @@ internal sealed class TextWriterLineSink : ILineSink
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public static TextWriterLineSink Over(TextWriter writer) => new(writer);
 
-    /// <summary>
-    /// Wraps this sink so the underlying writer is flushed after every line. The sink owns the
-    /// writer, so it, not the stack that assembles sinks, knows which writer has to be flushed and
-    /// cannot be paired with a different one by mistake.
-    /// </summary>
-    /// <returns>A sink that writes through this one and then flushes this sink's writer.</returns>
-    public FlushingLineSink Flushing() => FlushingLineSink.Over(this, _writer);
-
     /// <inheritdoc />
     public void WriteLine(string line)
     {

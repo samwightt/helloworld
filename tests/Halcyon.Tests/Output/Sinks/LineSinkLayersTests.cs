@@ -1,0 +1,73 @@
+using Halcyon.Output.Sinks;
+
+namespace Halcyon.Tests.Output.Sinks;
+
+public class LineSinkLayersTests
+{
+    private sealed class FlushCounter : StringWriter
+    {
+        public int Flushes { get; private set; }
+
+        public override void Flush()
+        {
+            Flushes++;
+            base.Flush();
+        }
+    }
+
+    private sealed class RecordingSink : ILineSink
+    {
+        public List<string> Lines { get; } = [];
+
+        public void WriteLine(string line) => Lines.Add(line);
+    }
+
+    [Fact]
+    public void Flushing_FlushesTheWriterAfterEachLine()
+    {
+        var writer = new FlushCounter { NewLine = "\n" };
+        var sink = LineSinkLayers.Flushing.Wrap(TextWriterLineSink.Over(writer), writer);
+
+        sink.WriteLine("one");
+        sink.WriteLine("two");
+
+        Assert.Equal("one\ntwo\n", writer.ToString());
+        Assert.Equal(2, writer.Flushes);
+    }
+
+    [Fact]
+    public void Synchronized_DeliversEveryLineFromConcurrentWriters()
+    {
+        var inner = new RecordingSink();
+        var sink = LineSinkLayers.Synchronized.Wrap(inner, new StringWriter());
+
+        Parallel.For(0, 200, i => sink.WriteLine(i.ToString()));
+
+        Assert.Equal(200, inner.Lines.Count);
+        Assert.Equal(200, inner.Lines.Distinct().Count());
+    }
+
+    [Fact]
+    public void Layers_RejectNullArguments()
+    {
+        var writer = new StringWriter();
+        var inner = new RecordingSink();
+
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.Flushing.Wrap(null!, writer));
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.Flushing.Wrap(inner, null!));
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.Synchronized.Wrap(null!, writer));
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.Synchronized.Wrap(inner, null!));
+    }
+
+    [Fact]
+    public void Stack_FlushesInsideTheLock()
+    {
+        var writer = new FlushCounter { NewLine = "\n" };
+
+        var sink = LineSinkStack.For(writer);
+        Parallel.For(0, 100, i => sink.WriteLine("x"));
+
+        Assert.Equal(100, writer.Flushes);
+        Assert.Equal(100, writer.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
+    }
+}

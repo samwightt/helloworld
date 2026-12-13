@@ -52,11 +52,11 @@ public class TextWriterLineSinkTests
     }
 
     [Fact]
-    public void Flushing_WritesTheLineThenFlushesTheSameWriter()
+    public void FlushingOver_WritesTheLineThenFlushesTheSameWriter()
     {
         var output = new FlushCounter { NewLine = "\n" };
 
-        TextWriterLineSink.Over(output).Flushing().WriteLine("one");
+        FlushingLineSink.Over(TextWriterLineSink.Over(output), output).WriteLine("one");
 
         Assert.Equal("one\n", output.ToString());
         Assert.Equal(1, output.Flushes);

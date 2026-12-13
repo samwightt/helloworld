@@ -69,18 +69,18 @@ public class FlushingLineSinkTests
     }
 
     [Fact]
-    public void Synchronized_WritesAndFlushesThroughTheFlushingSink()
+    public void SynchronizedOver_WritesAndFlushesThroughTheFlushingSink()
     {
         var output = new FlushCountingWriter { NewLine = "\n" };
 
-        FlushingLineSink.Over(TextWriterLineSink.Over(output), output).Synchronized().WriteLine("one");
+        SynchronizedLineSink.Over(FlushingLineSink.Over(TextWriterLineSink.Over(output), output)).WriteLine("one");
 
         Assert.Equal("one\n", output.ToString());
         Assert.Equal(1, output.Flushes);
     }
 
     [Fact]
-    public void Synchronized_PropagatesFailuresOfTheInnerSink() =>
+    public void SynchronizedOver_PropagatesFailuresOfTheInnerSink() =>
         Assert.Throws<IOException>(() =>
-            FlushingLineSink.Over(new FailingSink(), new StringWriter()).Synchronized().WriteLine("x"));
+            SynchronizedLineSink.Over(FlushingLineSink.Over(new FailingSink(), new StringWriter())).WriteLine("x"));
 }

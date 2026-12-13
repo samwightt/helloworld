@@ -28,14 +28,6 @@ internal sealed class FlushingLineSink : LineSinkDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static FlushingLineSink Over(ILineSink sink, TextWriter writer) => new(sink, writer);
 
-    /// <summary>
-    /// Serialises writes to this sink so that concurrent callers cannot interleave a line with its
-    /// flush. Asking the layer being wrapped to do the wrapping lets a stack read as a chain of
-    /// steps (<c>written.Flushing().Synchronized()</c>) instead of a list of intermediate variables.
-    /// </summary>
-    /// <returns>A sink that takes turns and writes through this one.</returns>
-    public SynchronizedLineSink Synchronized() => SynchronizedLineSink.Over(this);
-
     /// <inheritdoc />
     /// <exception cref="Exception">Whatever the wrapped sink or the flush throws propagates; nothing is flushed if the write failed.</exception>
     protected override void Write(string line)
