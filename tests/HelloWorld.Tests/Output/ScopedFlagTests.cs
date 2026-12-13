@@ -57,4 +57,55 @@ public class ScopedFlagTests
 
         Assert.False(flag.IsRaised);
     }
+
+    [Fact]
+    public void TryHold_RunsTheWorkAndReportsItDidWhenFree()
+    {
+        var ran = false;
+
+        var result = new ScopedFlag().TryHold("x", _ => ran = true);
+
+        Assert.True(result);
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void TryHold_RaisesTheFlagDuringTheWorkAndLowersItAfter()
+    {
+        var flag = new ScopedFlag();
+        var raisedDuring = false;
+
+        flag.TryHold(flag, f => raisedDuring = f.IsRaised);
+
+        Assert.True(raisedDuring);
+        Assert.False(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryHold_WhileRaised_RunsNothingAndReportsFalse()
+    {
+        var flag = new ScopedFlag();
+        var innerRan = false;
+        var innerResult = true;
+
+        flag.Hold("x", _ => innerResult = flag.TryHold("y", _ => innerRan = true));
+
+        Assert.False(innerResult);
+        Assert.False(innerRan);
+        Assert.False(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryHold_LowersTheFlagWhenTheWorkThrows()
+    {
+        var flag = new ScopedFlag();
+
+        Assert.Throws<InvalidOperationException>(() => flag.TryHold("x", _ => throw new InvalidOperationException()));
+
+        Assert.False(flag.IsRaised);
+    }
+
+    [Fact]
+    public void TryHold_RejectsNullWork() =>
+        Assert.Throws<ArgumentNullException>(() => new ScopedFlag().TryHold("x", null!));
 }

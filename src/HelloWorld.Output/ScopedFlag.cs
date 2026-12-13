@@ -33,4 +33,27 @@ internal sealed class ScopedFlag
             _raised = false;
         }
     }
+
+    /// <summary>
+    /// Runs work with the flag raised, but only if it is not raised already. The check and the
+    /// raising are one operation, so a caller cannot test the flag and then forget to hold it, and
+    /// a refused call leaves the flag exactly as it was.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
+    /// <param name="state">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work to run, if the flag is free.</param>
+    /// <returns><see langword="true"/> if the work ran; <see langword="false"/> if the flag was already raised and nothing ran.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="work"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, after the flag is lowered.</exception>
+    public bool TryHold<TState>(TState state, Action<TState> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (_raised)
+        {
+            return false;
+        }
+
+        Hold(state, work);
+        return true;
+    }
 }
