@@ -1,4 +1,6 @@
-namespace Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// Assembles the layers every stream source gets before it is used, in one place, as

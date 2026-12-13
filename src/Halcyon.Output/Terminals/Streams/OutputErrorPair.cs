@@ -1,4 +1,5 @@
-namespace Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// The "one for normal output, one for errors" pairing as a type of its own (a value object),

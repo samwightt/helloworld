@@ -1,3 +1,4 @@
+using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Factories;
 

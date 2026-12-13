@@ -1,7 +1,9 @@
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Factories;
 
-namespace Halcyon.Output.Terminals;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// A pair of text streams, one for normal output and one for errors, as the operating system

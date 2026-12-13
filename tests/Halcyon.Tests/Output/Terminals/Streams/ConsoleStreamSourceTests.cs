@@ -1,6 +1,8 @@
+using Halcyon.Output.Terminals.Streams;
+using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Terminals;
 
-namespace Halcyon.Tests.Output.Terminals;
+namespace Halcyon.Tests.Output.Terminals.Streams;
 
 [Collection("Console")]
 public class ConsoleStreamSourceTests

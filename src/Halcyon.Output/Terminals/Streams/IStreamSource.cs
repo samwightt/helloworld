@@ -1,4 +1,6 @@
-namespace Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// Supplies the pair of text streams a terminal is opened over (the Provider role). Which streams

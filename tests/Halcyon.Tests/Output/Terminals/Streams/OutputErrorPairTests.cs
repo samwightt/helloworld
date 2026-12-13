@@ -1,8 +1,10 @@
+using Halcyon.Output.Terminals.Streams;
+using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Factories;
 
-namespace Halcyon.Tests.Output.Terminals;
+namespace Halcyon.Tests.Output.Terminals.Streams;
 
 public class OutputErrorPairTests
 {

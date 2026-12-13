@@ -1,0 +1,18 @@
+namespace Halcyon.Output.Terminals.Sources;
+
+/// <summary>
+/// The standard layers of the terminal source stack, one named instance per concern, so the stack is
+/// assembled from vocabulary ("checked") rather than from a call to each decorator's factory.
+/// </summary>
+internal static class TerminalSourceLayers
+{
+    /// <summary>The layer that fails a source which opens no terminal, at the source rather than at first write.</summary>
+    public static ITerminalSourceLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that checks the terminals a source opens.</summary>
+    private sealed class CheckedLayer : ITerminalSourceLayer
+    {
+        /// <inheritdoc />
+        public ITerminalSource Wrap(ITerminalSource inner) => CheckedTerminalSource.Over(inner);
+    }
+}

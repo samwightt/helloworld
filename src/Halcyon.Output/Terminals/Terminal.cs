@@ -1,3 +1,5 @@
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Writers;

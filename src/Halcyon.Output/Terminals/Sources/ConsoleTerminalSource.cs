@@ -1,4 +1,6 @@
-namespace Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Sources;
 
 /// <summary>The terminal source for a real process: the console's current standard output and standard error.</summary>
 internal sealed class ConsoleTerminalSource : ITerminalSource

@@ -1,6 +1,7 @@
+using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Terminals;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// Decorates an <see cref="IStreamSource"/> so a source that breaks its contract by supplying no

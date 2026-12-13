@@ -1,4 +1,5 @@
-namespace Halcyon.Output.Terminals;
+using Halcyon.Output.Terminals;
+namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>
 /// The <see cref="IStreamSource"/> for a real process: whatever the console's output and error

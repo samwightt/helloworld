@@ -1,6 +1,7 @@
+using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Terminals;
+namespace Halcyon.Output.Terminals.Sources;
 
 /// <summary>
 /// Base for terminal sources that wrap another <see cref="ITerminalSource"/> and act on the

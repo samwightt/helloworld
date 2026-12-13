@@ -1,8 +1,10 @@
+using Halcyon.Output.Terminals.Sources;
+using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Decorators;
 
-namespace Halcyon.Tests.Output.Terminals;
+namespace Halcyon.Tests.Output.Terminals.Sources;
 
 public class StreamTerminalSourceTests
 {
@@ -70,4 +72,42 @@ public class StreamTerminalSourceTests
     [Fact]
     public void AsSource_IsAStreamTerminalSource() =>
         Assert.IsType<StreamTerminalSource>(new StreamPair(new StringWriter(), new StringWriter()).AsSource());
+
+    private sealed class MarkingFactory : Halcyon.Output.Sinks.Factories.ILineSinkFactory
+    {
+        public int Created { get; private set; }
+
+        public ILineSink Create(TextWriter writer)
+        {
+            Created++;
+            return TextWriterLineSink.Over(writer);
+        }
+    }
+
+    private sealed class NullFactory : Halcyon.Output.Sinks.Factories.ILineSinkFactory
+    {
+        public ILineSink Create(TextWriter writer) => null!;
+    }
+
+    [Fact]
+    public void Open_CreatesBothSinksThroughTheSourcesFactory()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var factory = new MarkingFactory();
+
+        var terminal = StreamTerminalSource.Over(new StreamPair(output, new StringWriter()), factory).Open();
+        terminal.Output.WriteLine("hi");
+
+        Assert.Equal(2, factory.Created);
+        Assert.Equal("hi\n", output.ToString());
+    }
+
+    [Fact]
+    public void Over_RejectsANullFactory() =>
+        Assert.Throws<ArgumentNullException>(() => StreamTerminalSource.Over(new StreamPair(new StringWriter(), new StringWriter()), null!));
+
+    [Fact]
+    public void Open_FailsWhenTheFactoryCreatesNoSink() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            StreamTerminalSource.Over(new StreamPair(new StringWriter(), new StringWriter()), new NullFactory()).Open());
 }
