@@ -19,6 +19,16 @@ internal abstract class GreetingSourceDecorator : IGreetingSource
     /// <summary>The source being decorated.</summary>
     protected IGreetingSource Inner { get; }
 
-    /// <inheritdoc />
-    public abstract Greeting Next();
+    /// <summary>Takes the next greeting from the wrapped source and passes it through <see cref="Review"/>.</summary>
+    /// <returns>The reviewed greeting.</returns>
+    /// <exception cref="Exception">Whatever the wrapped source or <see cref="Review"/> throws propagates.</exception>
+    public Greeting Next() => Review(Inner.Next());
+
+    /// <summary>
+    /// The one step a concrete decorator supplies (a Template Method hook): what to do with the
+    /// greeting the wrapped source returned. The base keeps the "ask the inner source" step fixed.
+    /// </summary>
+    /// <param name="greeting">What the wrapped source returned; <see langword="null"/> if it broke its contract.</param>
+    /// <returns>The greeting this decorator supplies.</returns>
+    protected abstract Greeting Review(Greeting? greeting);
 }

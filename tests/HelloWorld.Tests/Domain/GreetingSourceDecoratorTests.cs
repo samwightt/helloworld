@@ -19,7 +19,13 @@ public class GreetingSourceDecoratorTests
     {
         public IGreetingSource Wrapped => Inner;
 
-        public override Greeting Next() => Inner.Next();
+        public Greeting? Reviewed { get; private set; }
+
+        protected override Greeting Review(Greeting? greeting)
+        {
+            Reviewed = greeting;
+            return greeting!;
+        }
     }
 
     [Fact]
@@ -46,4 +52,19 @@ public class GreetingSourceDecoratorTests
     [Fact]
     public void CheckedGreetingSource_IsADecoratorOfItsInner() =>
         Assert.IsAssignableFrom<GreetingSourceDecorator>(CheckedGreetingSource.Over(new Counting()));
+
+    [Fact]
+    public void Next_PassesTheInnerGreetingToReviewAndReturnsItsResult()
+    {
+        var decorator = new Passing(new Counting());
+
+        var result = decorator.Next();
+
+        Assert.Same(Greeting.HelloWorld, decorator.Reviewed);
+        Assert.Same(Greeting.HelloWorld, result);
+    }
+
+    [Fact]
+    public void Next_IsNotOverridable() =>
+        Assert.False(typeof(GreetingSourceDecorator).GetMethod(nameof(IGreetingSource.Next))!.IsVirtual && !typeof(GreetingSourceDecorator).GetMethod(nameof(IGreetingSource.Next))!.IsFinal);
 }

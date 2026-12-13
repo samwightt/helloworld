@@ -22,6 +22,6 @@ internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source returned no greeting.</exception>
-    public override Greeting Next() =>
-        Inner.Next() ?? throw new InvalidOperationException("The greeting source returned no greeting.");
+    protected override Greeting Review(Greeting? greeting) =>
+        greeting ?? throw new InvalidOperationException("The greeting source returned no greeting.");
 }
