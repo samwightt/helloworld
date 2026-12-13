@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
 
+using HelloWorld.Domain;
+
 namespace HelloWorld.Composition;
 
 /// <summary>
@@ -40,12 +42,6 @@ internal static class Require
     public static T[] NoNulls<T>(IEnumerable<T?> items, [CallerArgumentExpression(nameof(items))] string? parameterName = null)
         where T : class
     {
-        var copy = NotNull(items, parameterName).ToArray();
-        if (Array.Exists(copy, item => item is null))
-        {
-            throw new ArgumentNullException(parameterName, "A sequence must not contain null elements.");
-        }
-
-        return copy!;
+        return NonNullElements.CopyOf(items, parameterName);
     }
 }

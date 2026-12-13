@@ -26,6 +26,23 @@ internal static class NonNullElements
     }
 
     /// <summary>
+    /// Checks any sequence, not just an array, and copies it: the same rule as the array overload,
+    /// for callers (such as the composition root) that hold lists or queries, so there is one
+    /// definition of "no missing elements" instead of a second one beside it.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="items">The sequence to check and copy.</param>
+    /// <param name="parameterName">The name reported if the check fails; defaults to the argument's expression.</param>
+    /// <returns>A new array holding the elements of <paramref name="items"/>, none of them <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> or one of its elements is <see langword="null"/>.</exception>
+    public static T[] CopyOf<T>(IEnumerable<T?> items, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(items))] string? parameterName = null)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(items, parameterName);
+        return Copy(items.ToArray(), parameterName)!;
+    }
+
+    /// <summary>
     /// Adds one element to the end of a sequence that has already passed <see cref="Copy{T}"/>,
     /// checking only what is new, so growing a checked sequence one element at a time does not
     /// re-scan and re-copy everything already known to be fine.

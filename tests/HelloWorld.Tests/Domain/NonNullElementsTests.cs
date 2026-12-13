@@ -72,4 +72,34 @@ public class NonNullElementsTests
         Assert.Throws<ArgumentNullException>(() => NonNullElements.Append(["a"], (string)null!));
         Assert.Throws<ArgumentNullException>(() => NonNullElements.Append((string[])null!, "a"));
     }
+
+    [Fact]
+    public void CopyOf_CopiesAnySequenceInOrder()
+    {
+        IEnumerable<string> query = new[] { "a", "b", "c" }.Where(item => item != "b");
+
+        Assert.Equal(["a", "c"], NonNullElements.CopyOf(query));
+    }
+
+    [Fact]
+    public void CopyOf_RejectsANullSequence() =>
+        Assert.Throws<ArgumentNullException>(() => NonNullElements.CopyOf((IEnumerable<string>)null!));
+
+    [Fact]
+    public void CopyOf_RejectsANullElement()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.CopyOf(new List<string?> { "a", null }));
+
+        Assert.Contains("null elements", failure.Message);
+    }
+
+    [Fact]
+    public void CopyOf_NamesTheArgumentInTheFailure()
+    {
+        IEnumerable<string>? stages = null;
+
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.CopyOf(stages!));
+
+        Assert.Equal("stages", failure.ParamName);
+    }
 }
