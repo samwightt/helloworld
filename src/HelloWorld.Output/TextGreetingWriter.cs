@@ -20,6 +20,13 @@ internal sealed class TextGreetingWriter : FormattedLineWriter<Greeting>, IGreet
     {
     }
 
+    /// <summary>Creates a writer that sends greetings, laid out by the given formatter, to a sink.</summary>
+    /// <param name="output">The destination for greeting lines.</param>
+    /// <param name="formatter">Renders each greeting to text.</param>
+    /// <returns>A greeting writer over <paramref name="output"/> using <paramref name="formatter"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static TextGreetingWriter To(ILineSink output, IGreetingFormatter formatter) => new(output, formatter);
+
     /// <summary>Writes the formatted greeting followed by a line terminator.</summary>
     /// <param name="greeting">The greeting to write.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>

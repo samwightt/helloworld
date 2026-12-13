@@ -70,4 +70,21 @@ public class TextGreetingWriterTests
 
         Assert.Equal(["Hello, World!"], sink.Lines);
     }
+
+    [Fact]
+    public void To_WritesGreetingsLaidOutByTheGivenFormatter()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        TextGreetingWriter.To(TextWriterLineSink.Over(output), new GreetingLayout(" ~ ", ".")).Write(Greeting.HelloWorld);
+
+        Assert.Equal("Hello ~ World.\n", output.ToString());
+    }
+
+    [Fact]
+    public void To_RejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => TextGreetingWriter.To(null!, GreetingLayout.Classic));
+        Assert.Throws<ArgumentNullException>(() => TextGreetingWriter.To(TextWriterLineSink.Over(new StringWriter()), null!));
+    }
 }

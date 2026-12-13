@@ -58,7 +58,7 @@ internal sealed class Terminal
     /// <param name="formatter">Renders each greeting to its line of text.</param>
     /// <returns>A writer rendering greetings with <paramref name="formatter"/> onto <see cref="Output"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
-    public IGreetingWriter GreetingWriter(IGreetingFormatter formatter) => new TextGreetingWriter(Output, formatter);
+    public IGreetingWriter GreetingWriter(IGreetingFormatter formatter) => TextGreetingWriter.To(Output, formatter);
 
     /// <summary>Where normal output goes.</summary>
     public ILineSink Output { get; }
