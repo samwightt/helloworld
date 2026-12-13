@@ -33,10 +33,10 @@ internal sealed class CompositeApplicationObserver : Composite<CompositeApplicat
 
     /// <summary>Tells every observer, in order, that the application is about to run.</summary>
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
-    public void Starting() => Members.Each(observer => observer.Starting());
+    public void Starting() => Broadcast(observer => observer.Starting());
 
     /// <summary>Tells every observer, in order, how the application finished.</summary>
     /// <param name="outcome">The exit code the application returned.</param>
     /// <exception cref="Exception">A failing observer's exception propagates and later observers are not told.</exception>
-    public void Finished(ExitCode outcome) => Members.Each(outcome, static (observer, code) => observer.Finished(code));
+    public void Finished(ExitCode outcome) => Broadcast(outcome, static (observer, code) => observer.Finished(code));
 }

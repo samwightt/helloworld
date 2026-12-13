@@ -29,6 +29,6 @@ internal sealed class CompositeGreetingWriter : Composite<CompositeGreetingWrite
     public void Write(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        Members.Each(greeting, static (writer, written) => writer.Write(written));
+        Broadcast(greeting, static (writer, written) => writer.Write(written));
     }
 }

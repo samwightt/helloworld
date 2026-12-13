@@ -22,7 +22,7 @@ internal abstract class Composite<TSelf, TMember>
     }
 
     /// <summary>The members, in the order they are visited.</summary>
-    protected Fanout<TMember> Members { get; }
+    private Fanout<TMember> Members { get; }
 
     /// <summary>Builds a composite of the concrete type around a different group.</summary>
     /// <param name="members">The group the new composite visits.</param>
@@ -34,4 +34,22 @@ internal abstract class Composite<TSelf, TMember>
     /// <returns>A new composite with <paramref name="member"/> appended; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is <see langword="null"/>.</exception>
     public TSelf Then(TMember member) => Create(Members.Then(member));
+
+    /// <summary>
+    /// Makes a call on every member, in order, passing each call the value it needs. The way a
+    /// composite does its role-specific work, written so subclasses never touch the group itself
+    /// and cannot visit it differently from one another.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to each call.</typeparam>
+    /// <param name="state">The value handed to <paramref name="call"/> with each member.</param>
+    /// <param name="call">What to do to each member, given the member and <paramref name="state"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="call"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">A failing call's exception propagates and later members are not visited.</exception>
+    protected void Broadcast<TState>(TState state, Action<TMember, TState> call) => Members.Each(state, call);
+
+    /// <summary>Makes a call on every member, in order, for roles whose calls carry no value.</summary>
+    /// <param name="call">What to do to each member.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="call"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">A failing call's exception propagates and later members are not visited.</exception>
+    protected void Broadcast(Action<TMember> call) => Members.Each(call);
 }
