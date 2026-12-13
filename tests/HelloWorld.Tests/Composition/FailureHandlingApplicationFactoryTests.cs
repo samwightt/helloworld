@@ -56,4 +56,24 @@ public class FailureHandlingApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullPolicy() =>
         Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplicationFactory(new ThrowingFactory(), (IFailurePolicy)null!));
+
+    [Fact]
+    public void ReportingTo_ReportsFailuresOnTheTerminalErrorOnly()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        var code = FailureHandlingApplicationFactory.ReportingTo(new ThrowingFactory(), Terminal.Over(output, error)).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: nope\n", error.ToString());
+        Assert.Equal("", output.ToString());
+    }
+
+    [Fact]
+    public void ReportingTo_RejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => FailureHandlingApplicationFactory.ReportingTo(new ThrowingFactory(), null!));
+        Assert.Throws<ArgumentNullException>(() => FailureHandlingApplicationFactory.ReportingTo(null!, Terminal.Over(new StringWriter(), new StringWriter())));
+    }
 }

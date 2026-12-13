@@ -1,4 +1,5 @@
 using HelloWorld.Application;
+using HelloWorld.Output;
 
 namespace HelloWorld.Composition;
 
@@ -25,6 +26,20 @@ internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
         ArgumentNullException.ThrowIfNull(policy);
         _inner = inner;
         _policy = policy;
+    }
+
+    /// <summary>
+    /// Wraps a factory so failures of its applications are reported on the terminal's error
+    /// sink (as <c>error: message</c>) and end with <see cref="ExitCode.Failure"/>.
+    /// </summary>
+    /// <param name="inner">The factory whose applications get wrapped.</param>
+    /// <param name="terminal">The terminal whose error sink receives failure reports.</param>
+    /// <returns>A decorating factory reporting to <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static FailureHandlingApplicationFactory ReportingTo(IApplicationFactory inner, Terminal terminal)
+    {
+        ArgumentNullException.ThrowIfNull(terminal);
+        return new FailureHandlingApplicationFactory(inner, ReportingFailurePolicy.To(terminal.Error));
     }
 
     /// <inheritdoc />
