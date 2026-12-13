@@ -81,7 +81,22 @@ internal sealed class Terminal
     /// <returns>A writer rendering greetings with <paramref name="formatter"/> onto <see cref="Output"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
     public IGreetingWriter GreetingWriter(IGreetingFormatter formatter) =>
-        StandardGreetingWriterFactory.Instance.Create(Output, formatter);
+        WriterFrom(StandardGreetingWriterFactory.Instance, formatter);
+
+    /// <summary>
+    /// Creates a writer for this terminal's normal output through a chosen factory, so which kind
+    /// of writer a terminal hands out is the factory's decision and the terminal only supplies
+    /// where the writer writes. The standard writer is this with the standard factory.
+    /// </summary>
+    /// <param name="writers">Makes the writer from this terminal's output and a layout.</param>
+    /// <param name="formatter">Renders each greeting to its line of text.</param>
+    /// <returns>The writer <paramref name="writers"/> creates over <see cref="Output"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public IGreetingWriter WriterFrom(IGreetingWriterFactory writers, IGreetingFormatter formatter)
+    {
+        ArgumentNullException.ThrowIfNull(writers);
+        return writers.Create(Output, formatter);
+    }
 
     /// <summary>Where normal output goes.</summary>
     public ILineSink Output => _sinks.Output;
