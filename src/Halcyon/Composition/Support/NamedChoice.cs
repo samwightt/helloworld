@@ -1,5 +1,5 @@
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Support;
 
 /// <summary>
 /// Base for the small, fixed "choice" objects of the composition root (a failure-handling

@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Support;
 
 /// <summary>
 /// Layer supertype for the composition root's ordered, immutable chains (a stack of decorators,

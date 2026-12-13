@@ -1,7 +1,8 @@
+using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Composition.Profiles;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Factories;
 
 /// <summary>
 /// An <see cref="IApplicationFactory"/> backed by an <see cref="ApplicationBuilder"/> (an

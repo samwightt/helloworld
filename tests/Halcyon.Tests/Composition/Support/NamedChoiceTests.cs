@@ -1,8 +1,9 @@
+using Halcyon.Composition.Support;
 using Halcyon.Composition;
 using Halcyon.Composition.Decoration;
 using Halcyon.Composition.Profiles;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Support;
 
 public class NamedChoiceTests
 {

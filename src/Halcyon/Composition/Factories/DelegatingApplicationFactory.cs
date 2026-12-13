@@ -1,6 +1,7 @@
+using Halcyon.Composition.Support;
 using Halcyon.Application;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Factories;
 
 /// <summary>
 /// Base for factories that are, in effect, a named front for another factory (a Proxy): it holds

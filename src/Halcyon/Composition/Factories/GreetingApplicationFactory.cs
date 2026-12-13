@@ -1,3 +1,4 @@
+using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain.Sources;
@@ -7,7 +8,7 @@ using Halcyon.Output.Writers;
 using Halcyon.Composition.Profiles;
 using Halcyon.Application.Delivery.Pipeline;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Factories;
 
 /// <summary>
 /// Wires a greeting application from a greeting source and an <see cref="IGreetingWriter"/>.

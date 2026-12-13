@@ -33,7 +33,7 @@ internal class CommandApplication<TResult> : IApplication
     public CommandApplication(ICommand<TResult> command, IExitCodePolicy<TResult> policy)
     {
         _command = CommandStack.Safe(command);
-        _policy = Argument.NotNull(policy);
+        _policy = ExitCodePolicyStack.Safe(policy);
     }
 
     /// <inheritdoc />

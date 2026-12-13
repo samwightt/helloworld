@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Support;
 
 /// <summary>
 /// Argument guards for the composition root. Each guard validates and returns its argument, so a

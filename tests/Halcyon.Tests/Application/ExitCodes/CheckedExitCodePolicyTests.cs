@@ -1,0 +1,42 @@
+using Halcyon.Application.ExitCodes;
+
+namespace Halcyon.Tests.Application.ExitCodes;
+
+public class CheckedExitCodePolicyTests
+{
+    private sealed class Policy(ExitCode? code) : IExitCodePolicy<string>
+    {
+        public ExitCode CodeFor(string result) => code!;
+    }
+
+    [Fact]
+    public void CodeFor_ReturnsTheCodeThePolicyAnswers() =>
+        Assert.Equal(new ExitCode(4), CheckedExitCodePolicy<string>.Over(new Policy(new ExitCode(4))).CodeFor("x"));
+
+    [Fact]
+    public void CodeFor_FailsWhenThePolicyAnswersNoCode()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedExitCodePolicy<string>.Over(new Policy(null)).CodeFor("x"));
+
+        Assert.Contains("answered no exit code", failure.Message);
+    }
+
+    [Fact]
+    public void Over_RejectsANullPolicy() =>
+        Assert.Throws<ArgumentNullException>(() => CheckedExitCodePolicy<string>.Over(null!));
+
+    [Fact]
+    public void Stack_Safe_ChecksTheAnsweredCode()
+    {
+        Assert.Equal(ExitCode.Success, ExitCodePolicyStack.Safe<string>(new Policy(ExitCode.Success)).CodeFor("x"));
+        Assert.Throws<InvalidOperationException>(() => ExitCodePolicyStack.Safe<string>(new Policy(null)).CodeFor("x"));
+    }
+
+    [Fact]
+    public void Stack_Safe_RejectsANullPolicy() =>
+        Assert.Throws<ArgumentNullException>(() => ExitCodePolicyStack.Safe<string>(null!));
+
+    [Fact]
+    public void Stack_Safe_WrapsInACheck() =>
+        Assert.IsType<CheckedExitCodePolicy<string>>(ExitCodePolicyStack.Safe<string>(new Policy(ExitCode.Success)));
+}

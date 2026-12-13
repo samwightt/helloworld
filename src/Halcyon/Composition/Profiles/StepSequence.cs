@@ -1,3 +1,4 @@
+using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Composition.Profiles;

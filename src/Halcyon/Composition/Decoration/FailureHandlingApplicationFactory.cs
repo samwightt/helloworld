@@ -1,3 +1,4 @@
+using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Application.Failures;
 using Halcyon.Output.Terminals;

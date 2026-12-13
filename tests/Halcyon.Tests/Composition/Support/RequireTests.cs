@@ -1,6 +1,7 @@
+using Halcyon.Composition.Support;
 using Halcyon.Composition;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Support;
 
 public class RequireTests
 {

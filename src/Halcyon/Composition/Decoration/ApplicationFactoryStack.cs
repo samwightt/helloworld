@@ -1,3 +1,4 @@
+using Halcyon.Composition.Support;
 namespace Halcyon.Composition.Decoration;
 
 /// <summary>

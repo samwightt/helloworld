@@ -1,7 +1,8 @@
+using Halcyon.Composition.Support;
 using Halcyon.Output.Terminals;
 using Halcyon.Composition.Profiles;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Factories;
 
 /// <summary>
 /// The real application as run from a terminal: the greeting goes to the standard

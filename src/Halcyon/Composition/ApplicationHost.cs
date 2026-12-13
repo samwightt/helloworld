@@ -1,3 +1,5 @@
+using Halcyon.Composition.Support;
+using Halcyon.Composition.Factories;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Decoration;

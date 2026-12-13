@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Composition;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
@@ -6,7 +7,7 @@ using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Pipeline;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Factories;
 
 public class GreetingApplicationFactoryTests
 {

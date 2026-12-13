@@ -1,3 +1,4 @@
+using Halcyon.Composition.Support;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Terminals;

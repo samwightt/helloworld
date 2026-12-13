@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Domain;
 using Halcyon.Composition;
 using Halcyon.Application;

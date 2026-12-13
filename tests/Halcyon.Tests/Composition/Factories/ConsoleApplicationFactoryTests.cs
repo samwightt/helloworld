@@ -1,8 +1,9 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Output.Terminals;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Factories;
 
 [Collection("Console")]
 public class ConsoleApplicationFactoryTests

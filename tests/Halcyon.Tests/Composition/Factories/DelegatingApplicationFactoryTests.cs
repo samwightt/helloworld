@@ -1,8 +1,9 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Factories;
 
 public class DelegatingApplicationFactoryTests
 {
