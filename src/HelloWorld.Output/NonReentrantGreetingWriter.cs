@@ -11,6 +11,9 @@ namespace HelloWorld.Output;
 /// </summary>
 internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
 {
+    /// <summary>The breach of delivering again on a writer that is already delivering.</summary>
+    private static readonly Breach Reentered = Breach.Of("A greeting writer was re-entered while it was already delivering a greeting.");
+
     /// <summary>Whether a delivery is currently in progress.</summary>
     private bool _delivering;
 
@@ -34,11 +37,7 @@ internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
     /// <exception cref="InvalidOperationException">A delivery is already in progress on this writer.</exception>
     private void Enter()
     {
-        if (_delivering)
-        {
-            throw new InvalidOperationException("A greeting writer was re-entered while it was already delivering a greeting.");
-        }
-
+        Reentered.UnlessHolds(!_delivering);
         _delivering = true;
     }
 

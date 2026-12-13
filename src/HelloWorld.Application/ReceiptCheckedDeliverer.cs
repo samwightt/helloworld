@@ -35,6 +35,7 @@ internal sealed class ReceiptCheckedDeliverer : GreetingDelivererDecorator
     protected override DeliveryReceipt Review(Greeting greeting, DeliveryReceipt? receipt)
     {
         var issued = NoReceipt.Unless(receipt);
-        return issued.IsFor(greeting) ? issued : throw new InvalidOperationException(WrongReceipt.Message);
+        WrongReceipt.UnlessHolds(issued.IsFor(greeting));
+        return issued;
     }
 }

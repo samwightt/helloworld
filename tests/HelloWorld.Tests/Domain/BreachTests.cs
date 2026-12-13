@@ -56,4 +56,16 @@ public class BreachTests
         Assert.Equal("no result", Assert.Throws<InvalidOperationException>(() => breach.Unmet<string>(null!)).Message);
         Assert.Equal("no result", Assert.Throws<InvalidOperationException>(() => breach.Unmet<int?>(null)).Message);
     }
+
+    [Fact]
+    public void UnlessHolds_ReturnsQuietlyWhenThePromiseHolds() =>
+        Breach.Of("Broken.").UnlessHolds(true);
+
+    [Fact]
+    public void UnlessHolds_FailsWithTheBreachsMessageWhenItDoesNot()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Breach.Of("The promise was broken.").UnlessHolds(false));
+
+        Assert.Equal("The promise was broken.", failure.Message);
+    }
 }

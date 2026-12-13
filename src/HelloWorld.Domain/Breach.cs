@@ -27,6 +27,22 @@ internal sealed record Breach
     /// <summary>What went wrong, naming what was promised.</summary>
     public string Message { get; }
 
+    /// <summary>
+    /// Checks a promise that is a condition rather than a value (a receipt is for the greeting
+    /// delivered, a writer is not already delivering): returns quietly when it holds, and fails
+    /// with this breach when it does not. The condition counterpart of <see cref="Unless{T}"/>, so
+    /// guards state their promise as a breach and a condition instead of an inline throw.
+    /// </summary>
+    /// <param name="holds">Whether the promise was kept.</param>
+    /// <exception cref="InvalidOperationException"><paramref name="holds"/> is <see langword="false"/>; the message is this breach's.</exception>
+    public void UnlessHolds(bool holds)
+    {
+        if (!holds)
+        {
+            throw new InvalidOperationException(Message);
+        }
+    }
+
     /// <summary>Returns a value a collaborator promised to supply, or fails with this breach if it supplied none.</summary>
     /// <typeparam name="T">The type of value promised.</typeparam>
     /// <param name="value">What the collaborator returned.</param>
