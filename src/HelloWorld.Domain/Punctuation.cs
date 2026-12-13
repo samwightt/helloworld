@@ -24,4 +24,16 @@ public sealed record Punctuation
 
     /// <summary>Text placed after the recipient.</summary>
     public string Terminator { get; }
+
+    /// <summary>Joins two pieces of text with this punctuation: the first, the separator, the second, then the terminator.</summary>
+    /// <param name="first">The text before the separator.</param>
+    /// <param name="second">The text between the separator and the terminator.</param>
+    /// <returns>The punctuated text, e.g. <c>Hello, World!</c> for <c>", "</c>, <c>"!"</c> and the pieces Hello and World.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public string Apply(string first, string second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return $"{first}{Separator}{second}{Terminator}";
+    }
 }

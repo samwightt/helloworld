@@ -27,4 +27,20 @@ public class PunctuationTests
     [Fact]
     public void Punctuation_ComparesByValue() =>
         Assert.Equal(new Punctuation("a", "b"), new Punctuation("a", "b"));
+
+    [Theory]
+    [InlineData(", ", "!", "Hello", "World", "Hello, World!")]
+    [InlineData("", "", "a", "b", "ab")]
+    [InlineData(" - ", ".", "x", "y", "x - y.")]
+    public void Apply_PlacesTheSeparatorBetweenAndTheTerminatorAfter(string separator, string terminator, string first, string second, string expected) =>
+        Assert.Equal(expected, new Punctuation(separator, terminator).Apply(first, second));
+
+    [Fact]
+    public void Apply_RejectsNullPieces()
+    {
+        var punctuation = new Punctuation(", ", "!");
+
+        Assert.Throws<ArgumentNullException>(() => punctuation.Apply(null!, "b"));
+        Assert.Throws<ArgumentNullException>(() => punctuation.Apply("a", null!));
+    }
 }

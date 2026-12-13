@@ -70,6 +70,6 @@ public sealed record Greeting : IGreetingSource
     public string Join(Punctuation punctuation)
     {
         ArgumentNullException.ThrowIfNull(punctuation);
-        return $"{Salutation}{punctuation.Separator}{Recipient}{punctuation.Terminator}";
+        return punctuation.Apply(Salutation.ToString(), Recipient.ToString());
     }
 }
