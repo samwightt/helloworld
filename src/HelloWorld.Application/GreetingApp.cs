@@ -11,7 +11,7 @@ internal sealed class GreetingApp : CommandApplication<DeliveryReceipt>
     /// <param name="writer">Delivers the greeting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public GreetingApp(IGreetingSource source, IGreetingWriter writer)
-        : this(DeliveryPlan.Of(source, writer).Observing(CompositeDeliveryObserver.Silent()))
+        : this(DeliveryPlan.Silently(source, writer))
     {
     }
 

@@ -44,6 +44,19 @@ internal sealed record DeliveryPlan
     public static DeliveryPlan Of(IGreetingSource source, IGreetingWriter writer) =>
         new(source, writer, CompositeDeliveryObserver.Of());
 
+    /// <summary>
+    /// Plans a delivery whose observer is the program's explicit "nobody is listening" choice, the
+    /// silent composite, so the default for an unobserved delivery is named and decided on the plan
+    /// instead of by each application that needs it, and can later be extended with
+    /// <c>Then</c> like any other composite.
+    /// </summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <param name="writer">Writes the greeting.</param>
+    /// <returns>A plan observed only by <see cref="NullDeliveryObserver.Instance"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static DeliveryPlan Silently(IGreetingSource source, IGreetingWriter writer) =>
+        Of(source, writer).Observing(CompositeDeliveryObserver.Silent());
+
     /// <summary>Copies the plan with a different observer, keeping its source and writer.</summary>
     /// <param name="observer">Told about the delivery once it is written.</param>
     /// <returns>A new plan; this instance is unchanged.</returns>

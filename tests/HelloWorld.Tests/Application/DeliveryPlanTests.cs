@@ -161,4 +161,42 @@ public class DeliveryPlanTests
 
         Assert.Equal(2, writer.Written.Count);
     }
+
+    [Fact]
+    public void Silently_KeepsItsSourceAndWriter()
+    {
+        var writer = new RecordingWriter();
+
+        var plan = DeliveryPlan.Silently(Source, writer);
+
+        Assert.Same(Source, plan.Source);
+        Assert.Same(writer, plan.Writer);
+    }
+
+    [Fact]
+    public void Silently_ObservesWithTheSilentComposite()
+    {
+        var plan = DeliveryPlan.Silently(Source, new RecordingWriter());
+
+        Assert.IsType<CompositeDeliveryObserver>(plan.Observer);
+        plan.Observer.Delivered(DeliveryReceipt.For(Greeting.HelloWorld));
+    }
+
+    [Fact]
+    public void Silently_StillDeliversThroughTheWriter()
+    {
+        var writer = new RecordingWriter();
+
+        var receipt = DeliveryPlan.Silently(Source, writer).Deliver();
+
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Equal(Greeting.HelloWorld, receipt.Greeting);
+    }
+
+    [Fact]
+    public void Silently_RejectsNullParts()
+    {
+        Assert.Throws<ArgumentNullException>(() => DeliveryPlan.Silently(null!, new RecordingWriter()));
+        Assert.Throws<ArgumentNullException>(() => DeliveryPlan.Silently(Source, null!));
+    }
 }
