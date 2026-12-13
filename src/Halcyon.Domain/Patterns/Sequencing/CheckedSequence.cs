@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
 /// An immutable, ordered sequence of elements that is known to hold no nulls, and that owns the

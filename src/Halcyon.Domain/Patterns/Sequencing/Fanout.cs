@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
 /// An ordered, immutable group of collaborators that an action is applied to one after another.

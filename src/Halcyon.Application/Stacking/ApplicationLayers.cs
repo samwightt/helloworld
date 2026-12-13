@@ -1,0 +1,15 @@
+namespace Halcyon.Application.Stacking;
+
+/// <summary>The standard layers of the application stack, one named instance per concern.</summary>
+internal static class ApplicationLayers
+{
+    /// <summary>The layer that fails an application which finishes without an exit code.</summary>
+    public static IApplicationLayer Checked { get; } = new CheckedLayer();
+
+    /// <summary>The layer that checks the exit code an application returns.</summary>
+    private sealed class CheckedLayer : IApplicationLayer
+    {
+        /// <inheritdoc />
+        public IApplication Wrap(IApplication inner) => CheckedApplication.Over(inner);
+    }
+}

@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
 /// An immutable, ordered chain of links that can be folded into a single result: each link

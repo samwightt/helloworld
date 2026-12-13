@@ -1,3 +1,4 @@
+using Halcyon.Application.Stacking;
 using Halcyon.Composition.Support;
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
@@ -53,7 +54,7 @@ internal sealed class ApplicationHost
     /// "execute" phase so each can be reasoned about (and tested) on its own.
     /// </summary>
     /// <returns>A fresh, ready-to-run application from the host's factory.</returns>
-    public IApplication Prepare() => _factory.Create();
+    public IApplication Prepare() => ApplicationStack.Safe(_factory.Create());
 
     /// <summary>
     /// Prepares a new application and runs it, telling the observer before it runs and, if it

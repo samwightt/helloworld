@@ -1,6 +1,8 @@
+using Halcyon.Domain.Patterns.Lazy;
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Tests.Domain.Patterns;
+namespace Halcyon.Tests.Domain.Patterns.Sequencing;
 
 public class CheckedSequenceTests
 {

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
 

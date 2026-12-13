@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 

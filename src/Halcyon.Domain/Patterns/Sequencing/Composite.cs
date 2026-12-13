@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
 /// Base for the program's composites (the Composite pattern): an immutable, ordered group of

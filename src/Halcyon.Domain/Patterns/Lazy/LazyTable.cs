@@ -1,4 +1,5 @@
-namespace Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Lazy;
 
 /// <summary>
 /// A fixed-size table whose entries are created the first time they are asked for, and only once

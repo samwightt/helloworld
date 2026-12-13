@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Commands;
 using Halcyon.Domain.Patterns;

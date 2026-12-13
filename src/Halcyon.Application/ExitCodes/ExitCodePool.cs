@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Application.ExitCodes;

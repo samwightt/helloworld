@@ -1,0 +1,62 @@
+using Halcyon.Application;
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Stacking;
+
+namespace Halcyon.Tests.Application.Stacking;
+
+public class ApplicationStackTests
+{
+    private sealed class FixedApplication(ExitCode? code) : IApplication
+    {
+        public int Runs { get; private set; }
+
+        public ExitCode Run()
+        {
+            Runs++;
+            return code!;
+        }
+    }
+
+    [Fact]
+    public void Run_ReturnsTheExitCodeTheApplicationReturns()
+    {
+        var inner = new FixedApplication(new ExitCode(7));
+
+        Assert.Equal(new ExitCode(7), CheckedApplication.Over(inner).Run());
+        Assert.Equal(1, inner.Runs);
+    }
+
+    [Fact]
+    public void Run_NamesTheBreachWhenTheApplicationReturnsNoCode()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedApplication.Over(new FixedApplication(null)).Run());
+
+        Assert.Contains("without an exit code", failure.Message);
+    }
+
+    [Fact]
+    public void Over_RejectsANullApplication() =>
+        Assert.Throws<ArgumentNullException>(() => CheckedApplication.Over(null!));
+
+    [Fact]
+    public void Layer_WrapsInACheck()
+    {
+        Assert.IsType<CheckedApplication>(ApplicationLayers.Checked.Wrap(new FixedApplication(ExitCode.Success)));
+        Assert.Throws<ArgumentNullException>(() => ApplicationLayers.Checked.Wrap(null!));
+    }
+
+    [Fact]
+    public void Safe_ChecksTheCodeAndDoesNotRunTheApplicationItself()
+    {
+        var inner = new FixedApplication(ExitCode.Success);
+        var safe = ApplicationStack.Safe(inner);
+
+        Assert.Equal(0, inner.Runs);
+        Assert.Equal(ExitCode.Success, safe.Run());
+        Assert.Throws<InvalidOperationException>(() => ApplicationStack.Safe(new FixedApplication(null)).Run());
+    }
+
+    [Fact]
+    public void Safe_RejectsANullApplication() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationStack.Safe(null!));
+}

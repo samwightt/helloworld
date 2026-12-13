@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
 /// The rule for sequences handed to composites: the sequence must be present, no element may be

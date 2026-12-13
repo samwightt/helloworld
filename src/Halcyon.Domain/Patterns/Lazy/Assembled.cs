@@ -1,4 +1,5 @@
-namespace Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Lazy;
 
 /// <summary>
 /// A value that is put together on first use and then reused (lazy initialisation with a checked,

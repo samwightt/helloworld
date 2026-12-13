@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;

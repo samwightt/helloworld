@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
 

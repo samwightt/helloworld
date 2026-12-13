@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns.Lazy;
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Rendering.Renderers;
 using Halcyon.Composition.Factories;
 using Halcyon.Output.Formatting.Decorators;

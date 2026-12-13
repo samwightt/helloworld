@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 
