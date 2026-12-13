@@ -58,10 +58,6 @@ internal sealed class Fanout<T>
     /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates; later members are not reached.</exception>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
-        foreach (var member in _members.Items)
-        {
-            action(member, state);
-        }
+        _members.Each(state, action);
     }
 }

@@ -39,6 +39,25 @@ internal sealed class CheckedSequence<T>
     /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
     public CheckedSequence<T> Then(T item) => new(NonNullElements.Append(_items, item));
 
+    /// <summary>
+    /// Runs an action on every element in order, handing each call a value to work with. The
+    /// in-order walk for actions that return nothing, beside <see cref="Fold{TResult}"/> for those
+    /// that thread a value, so no class that holds a sequence has to write its own loop.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to each call.</typeparam>
+    /// <param name="state">The value handed to <paramref name="action"/> with each element.</param>
+    /// <param name="action">The work to run on each element, given the element and <paramref name="state"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates; later elements are not reached.</exception>
+    public void Each<TState>(TState state, Action<T, TState> action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        foreach (var item in _items)
+        {
+            action(item, state);
+        }
+    }
+
     /// <summary>Threads a value through every element in order.</summary>
     /// <typeparam name="TResult">The type of value being threaded.</typeparam>
     /// <param name="seed">The value the first element receives.</param>

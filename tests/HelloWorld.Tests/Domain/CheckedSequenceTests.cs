@@ -79,4 +79,45 @@ public class CheckedSequenceTests
 
         Assert.Equal(["a", "b"], visited);
     }
+
+    [Fact]
+    public void Each_VisitsEveryElementInOrderWithTheState()
+    {
+        var seen = new List<string>();
+
+        CheckedSequence<string>.Of("a", "b", "c").Each(seen, (item, list) => list.Add(item));
+
+        Assert.Equal(["a", "b", "c"], seen);
+    }
+
+    [Fact]
+    public void Each_OnAnEmptySequence_DoesNothing()
+    {
+        var calls = 0;
+
+        CheckedSequence<string>.Of().Each(0, (_, _) => calls++);
+
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void Each_RejectsANullAction() =>
+        Assert.Throws<ArgumentNullException>(() => CheckedSequence<string>.Of("a").Each(0, null!));
+
+    [Fact]
+    public void Each_StopsAtTheFirstFailure()
+    {
+        var seen = new List<string>();
+
+        Assert.Throws<InvalidOperationException>(() => CheckedSequence<string>.Of("a", "b", "c").Each(seen, (item, list) =>
+        {
+            list.Add(item);
+            if (item == "b")
+            {
+                throw new InvalidOperationException();
+            }
+        }));
+
+        Assert.Equal(["a", "b"], seen);
+    }
 }
