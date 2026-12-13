@@ -86,12 +86,12 @@ internal sealed class GreetingChoices
     /// <summary>Reads the chosen salutation, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
     /// <returns>The salutation that was chosen.</returns>
     /// <exception cref="InvalidOperationException">No salutation has been chosen.</exception>
-    public Salutation ChosenSalutation() => _salutation.Value;
+    public Salutation ChosenSalutation() => _salutation.Require(GreetingPart.Salutation);
 
     /// <summary>Reads the chosen recipient, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
     /// <returns>The recipient that was chosen.</returns>
     /// <exception cref="InvalidOperationException">No recipient has been chosen.</exception>
-    public Recipient ChosenRecipient() => _recipient.Value;
+    public Recipient ChosenRecipient() => _recipient.Require(GreetingPart.Recipient);
 
     /// <summary>Makes the greeting the choices describe.</summary>
     /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>

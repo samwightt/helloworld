@@ -123,8 +123,8 @@ public class GreetingChoicesTests
     [Fact]
     public void ChosenParts_RejectChoicesNotMade()
     {
-        Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenSalutation());
-        Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenRecipient());
+        Assert.Equal("A greeting needs a salutation.", Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenSalutation()).Message);
+        Assert.Equal("A greeting needs a recipient.", Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ChosenRecipient()).Message);
     }
 
     [Fact]
