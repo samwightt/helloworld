@@ -19,7 +19,7 @@ public sealed record ExitCode
     /// </summary>
     /// <param name="value">The integer the process exits with.</param>
     /// <returns>An exit code whose <see cref="Value"/> is <paramref name="value"/>.</returns>
-    public static ExitCode Of(int value) => new(value);
+    public static ExitCode Of(int value) => ExitCodePool.Shared.Get(value);
 
     /// <summary>Creates an exit code with the given process value.</summary>
     /// <param name="value">The integer the process exits with.</param>

@@ -29,6 +29,22 @@ internal sealed record ExitCodeRange
     /// <summary>The highest value in the range.</summary>
     public int Max { get; }
 
+    /// <summary>Every value in the range, lowest first.</summary>
+    /// <returns>The integers from <see cref="Min"/> to <see cref="Max"/> inclusive.</returns>
+    public IEnumerable<int> Values()
+    {
+        for (var value = Min; value <= Max; value++)
+        {
+            yield return value;
+        }
+    }
+
+    /// <summary>The position of a value within the range, counting from zero.</summary>
+    /// <param name="value">The value to locate.</param>
+    /// <returns>How far <paramref name="value"/> is above <see cref="Min"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the range.</exception>
+    public int OffsetOf(int value) => Require(value) - Min;
+
     /// <summary>Whether a value lies in the range.</summary>
     /// <param name="value">The value to test.</param>
     /// <returns><see langword="true"/> if <paramref name="value"/> is between <see cref="Min"/> and <see cref="Max"/>, inclusive.</returns>

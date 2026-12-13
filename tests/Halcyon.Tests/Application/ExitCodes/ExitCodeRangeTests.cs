@@ -41,4 +41,26 @@ public class ExitCodeRangeTests
         Assert.Contains("between 0 and 255", failure.Message);
         Assert.Equal(300, failure.ActualValue);
     }
+
+    [Fact]
+    public void Values_ListsEveryValueLowestFirst()
+    {
+        var values = ExitCodeRange.Process.Values().ToArray();
+
+        Assert.Equal(256, values.Length);
+        Assert.Equal(0, values[0]);
+        Assert.Equal(255, values[^1]);
+        Assert.Equal(values.Order(), values);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(255, 255)]
+    public void OffsetOf_CountsFromTheLowestValue(int value, int expected) =>
+        Assert.Equal(expected, ExitCodeRange.Process.OffsetOf(value));
+
+    [Fact]
+    public void OffsetOf_RefusesAValueOutsideTheRange() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => ExitCodeRange.Process.OffsetOf(256));
 }

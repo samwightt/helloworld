@@ -48,6 +48,7 @@ public class EncapsulationTests
     [InlineData(typeof(GreetingBuilder))]
     [InlineData(typeof(GreetingSourceDecorator))]
     [InlineData(typeof(GreetingRenderer))]
+    [InlineData(typeof(ExitCodePool))]
     [InlineData(typeof(AtomicFlag))]
     [InlineData(typeof(ExitCodeRange))]
     [InlineData(typeof(Assembled<object>))]

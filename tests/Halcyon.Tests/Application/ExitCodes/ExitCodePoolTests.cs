@@ -1,0 +1,61 @@
+using Halcyon.Application.ExitCodes;
+
+namespace Halcyon.Tests.Application.ExitCodes;
+
+public class ExitCodePoolTests
+{
+    [Fact]
+    public void Get_ReturnsTheSameInstanceForTheSameValue() =>
+        Assert.Same(ExitCodePool.Shared.Get(42), ExitCodePool.Shared.Get(42));
+
+    [Fact]
+    public void Get_ReturnsACodeWithTheRequestedValueForEveryValueInTheRange()
+    {
+        for (var value = ExitCodeRange.Process.Min; value <= ExitCodeRange.Process.Max; value++)
+        {
+            Assert.Equal(value, ExitCodePool.Shared.Get(value).Value);
+        }
+    }
+
+    [Fact]
+    public void Get_GivesEveryValueItsOwnInstance()
+    {
+        var distinct = Enumerable.Range(0, 256).Select(ExitCodePool.Shared.Get).Distinct(ReferenceEqualityComparer.Instance).Count();
+
+        Assert.Equal(256, distinct);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(256)]
+    public void Get_RefusesValuesOutsideTheRange(int value) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => ExitCodePool.Shared.Get(value));
+
+    [Fact]
+    public void WellKnownCodes_AreTheSharedInstances()
+    {
+        Assert.Same(ExitCodePool.Shared.Get(0), ExitCode.Success);
+        Assert.Same(ExitCodePool.Shared.Get(1), ExitCode.Failure);
+    }
+
+    [Fact]
+    public void Of_ReturnsTheSharedInstance() =>
+        Assert.Same(ExitCodePool.Shared.Get(7), ExitCode.Of(7));
+
+    [Fact]
+    public void Constructor_StillMakesAnEqualButSeparateCode()
+    {
+        var made = new ExitCode(7);
+
+        Assert.Equal(ExitCode.Of(7), made);
+        Assert.NotSame(ExitCode.Of(7), made);
+    }
+
+    [Fact]
+    public void Get_UnderRacingReaders_AlwaysSeesTheSameInstance()
+    {
+        var seen = Enumerable.Range(0, 200).AsParallel().Select(_ => ExitCodePool.Shared.Get(3)).Distinct().Count();
+
+        Assert.Equal(1, seen);
+    }
+}
