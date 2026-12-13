@@ -1,0 +1,49 @@
+namespace HelloWorld.Domain;
+
+/// <summary>
+/// A choice that may not have been made yet (the Option pattern): either nothing, or a value.
+/// Lets the builder say "nothing chosen so far" with a type instead of a null field it then has to
+/// suppress warnings about, and makes reading a value that was never chosen a clear failure
+/// instead of a null reference.
+/// </summary>
+/// <typeparam name="T">The type of the thing chosen.</typeparam>
+internal sealed class Chosen<T>
+    where T : class
+{
+    /// <summary>The value chosen, or <see langword="null"/> if none.</summary>
+    private readonly T? _value;
+
+    /// <summary>Creates a choice.</summary>
+    /// <param name="value">The value chosen, or <see langword="null"/> for no choice.</param>
+    private Chosen(T? value) => _value = value;
+
+    /// <summary>The choice that has not been made.</summary>
+    public static Chosen<T> Nothing { get; } = new(null);
+
+    /// <summary>Records a value as chosen.</summary>
+    /// <param name="value">The value chosen.</param>
+    /// <returns>A choice holding <paramref name="value"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public static Chosen<T> Of(T value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return new Chosen<T>(value);
+    }
+
+    /// <summary>Whether a value has been chosen.</summary>
+    public bool IsMade => _value is not null;
+
+    /// <summary>The value chosen.</summary>
+    /// <exception cref="InvalidOperationException">Nothing has been chosen.</exception>
+    public T Value => _value ?? throw new InvalidOperationException("Nothing has been chosen.");
+
+    /// <summary>Asks which part, if any, this choice leaves missing.</summary>
+    /// <param name="part">The part this choice is for.</param>
+    /// <returns><paramref name="part"/> if nothing has been chosen; otherwise <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/> is <see langword="null"/>.</exception>
+    public GreetingPart? Lacking(GreetingPart part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return IsMade ? null : part;
+    }
+}

@@ -15,14 +15,6 @@ public class GreetingPartTests
     public void ThePartsAreDistinct() => Assert.NotEqual(GreetingPart.Salutation, GreetingPart.Recipient);
 
     [Fact]
-    public void LackedBy_ReturnsThePartWhenNothingWasChosen() =>
-        Assert.Same(GreetingPart.Salutation, GreetingPart.Salutation.LackedBy(null));
-
-    [Fact]
-    public void LackedBy_ReturnsNullOnceSomethingWasChosen() =>
-        Assert.Null(GreetingPart.Recipient.LackedBy(Recipient.World));
-
-    [Fact]
     public void Requirement_SaysTheGreetingNeedsThePart()
     {
         Assert.Equal("A greeting needs a salutation.", GreetingPart.Salutation.Requirement());
