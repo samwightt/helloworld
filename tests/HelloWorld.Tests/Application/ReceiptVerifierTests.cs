@@ -36,4 +36,22 @@ public class ReceiptVerifierTests
     [Fact]
     public void Expecting_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => ReceiptVerifier.Expecting(null!));
+
+    [Fact]
+    public void VerifyIssued_AcceptsAReceiptForTheExpectedGreeting()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        Assert.Same(receipt, ReceiptVerifier.Expecting(Greeting.HelloWorld).VerifyIssued(receipt));
+    }
+
+    [Fact]
+    public void VerifyIssued_RefusesAReceiptForAnotherGreeting() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            ReceiptVerifier.Expecting(Greeting.HelloWorld).VerifyIssued(DeliveryReceipt.For(Other)));
+
+    [Fact]
+    public void VerifyIssued_RejectsANullReceipt() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            ReceiptVerifier.Expecting(Greeting.HelloWorld).VerifyIssued(null!));
 }

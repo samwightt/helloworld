@@ -35,8 +35,21 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">There is no receipt, or it is for a different greeting.</exception>
     public DeliveryReceipt Verify(DeliveryReceipt? receipt)
     {
-        var issued = NoReceipt.Unless(receipt);
-        WrongReceipt.UnlessHolds(issued.IsFor(_expected));
+        return VerifyIssued(NoReceipt.Unless(receipt));
+    }
+
+    /// <summary>
+    /// Accepts a receipt already known to exist, or refuses it if it is for another greeting. This
+    /// is the matching half of <see cref="Verify"/>, separate so the two rules (a receipt must exist;
+    /// it must be for the expected greeting) can each be applied and tested alone.
+    /// </summary>
+    /// <param name="issued">The receipt that was issued.</param>
+    /// <returns><paramref name="issued"/>, now known to be for the expected greeting.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="issued"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
+    public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
+    {
+        WrongReceipt.UnlessHolds(Argument.NotNull(issued).IsFor(_expected));
         return issued;
     }
 }
