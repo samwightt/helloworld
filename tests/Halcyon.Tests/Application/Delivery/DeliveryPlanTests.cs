@@ -136,7 +136,7 @@ public class DeliveryPlanTests
         var writer = new RecordingWriter();
         var observer = new RecordingObserver();
 
-        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).Deliver();
+        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).ToPipeline().Run();
 
         Assert.Equal(DeliveryReceipt.For(Greeting.HelloWorld), receipt);
         Assert.Equal([Greeting.HelloWorld], writer.Written);
@@ -149,7 +149,7 @@ public class DeliveryPlanTests
         var writer = new RecordingWriter();
         var observer = new RecordingObserver();
 
-        Assert.Throws<InvalidOperationException>(() => DeliveryPlan.Of(new EmptySource(), writer).Observing(observer).Deliver());
+        Assert.Throws<InvalidOperationException>(() => DeliveryPlan.Of(new EmptySource(), writer).Observing(observer).ToPipeline().Run());
         Assert.Empty(writer.Written);
         Assert.Empty(observer.Receipts);
     }
@@ -160,8 +160,8 @@ public class DeliveryPlanTests
         var writer = new RecordingWriter();
         var plan = DeliveryPlan.Of(Source, writer);
 
-        plan.Deliver();
-        plan.Deliver();
+        plan.ToPipeline().Run();
+        plan.ToPipeline().Run();
 
         Assert.Equal(2, writer.Written.Count);
     }
@@ -191,7 +191,7 @@ public class DeliveryPlanTests
     {
         var writer = new RecordingWriter();
 
-        var receipt = DeliveryPlan.Silently(Source, writer).Deliver();
+        var receipt = DeliveryPlan.Silently(Source, writer).ToPipeline().Run();
 
         Assert.Equal([Greeting.HelloWorld], writer.Written);
         Assert.Equal(Greeting.HelloWorld, receipt.Greeting);

@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Formatting;
@@ -63,7 +64,15 @@ internal sealed record GreetingDelivery
     /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
     public GreetingDelivery WithLayout(IGreetingFormatter layout) => new(Source, Terminal, layout);
 
+    /// <summary>
+    /// Describes this delivery as the application layer's plan: the source, the writer the terminal
+    /// builds for the layout, and nobody observing. The delivery knows its three choices, so it, not
+    /// the factory, decides how they become a plan.
+    /// </summary>
+    /// <returns>A plan that delivers <see cref="Source"/>'s greeting to <see cref="Terminal"/> in <see cref="Layout"/>.</returns>
+    public DeliveryPlan ToPlan() => DeliveryPlan.Silently(Source, Terminal.GreetingWriter(Layout));
+
     /// <summary>Creates the factory for applications that make this delivery, before any decoration.</summary>
     /// <returns>A greeting application factory for <see cref="Source"/> on <see cref="Terminal"/> in <see cref="Layout"/>.</returns>
-    public GreetingApplicationFactory ToFactory() => GreetingApplicationFactory.For(Source, Terminal, Layout);
+    public GreetingApplicationFactory ToFactory() => GreetingApplicationFactory.Planned(ToPlan());
 }

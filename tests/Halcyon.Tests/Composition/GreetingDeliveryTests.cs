@@ -104,4 +104,15 @@ public class GreetingDeliveryTests
     public void WithLayout_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() =>
             new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter())).WithLayout(null!));
+
+    [Fact]
+    public void ToPlan_DeliversTheSourcesGreetingToTheTerminalInTheLayout()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var delivery = new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(output, new StringWriter()), new GreetingLayout(" ~ ", "."));
+
+        delivery.ToPlan().ToPipeline().Run();
+
+        Assert.Equal("Hello ~ World.\n", output.ToString());
+    }
 }

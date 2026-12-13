@@ -134,4 +134,33 @@ public class GreetingApplicationFactoryTests
     public void For_RejectsNullLayout() =>
         Assert.Throws<ArgumentNullException>(() =>
             GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter()), null!));
+
+    [Fact]
+    public void Planned_CreatesApplicationsThatCarryOutThePlan()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var plan = Halcyon.Application.Delivery.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output)));
+
+        var code = GreetingApplicationFactory.Planned(plan).Create().Run();
+
+        Assert.Equal(Halcyon.Application.ExitCodes.ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Planned_EachCreatedApplicationDeliversAgain()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var factory = GreetingApplicationFactory.Planned(
+            Halcyon.Application.Delivery.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output))));
+
+        factory.Create().Run();
+        factory.Create().Run();
+
+        Assert.Equal("Hello, World!\nHello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Planned_RejectsNullPlan() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.Planned(null!));
 }

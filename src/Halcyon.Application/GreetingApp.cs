@@ -58,4 +58,10 @@ internal sealed class GreetingApp : CommandApplication<DeliveryReceipt>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static GreetingApp Delivering(IGreetingSource source, IGreetingWriter writer, IDeliveryObserver observer) =>
         new(source, writer, observer);
+
+    /// <summary>Creates the application that carries out a delivery plan.</summary>
+    /// <param name="plan">Where the greeting comes from, where it is written, and who is told.</param>
+    /// <returns>A new application over <paramref name="plan"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public static GreetingApp Delivering(DeliveryPlan plan) => new(plan);
 }

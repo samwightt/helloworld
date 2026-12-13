@@ -1,5 +1,6 @@
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Commands;
+using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 
@@ -12,8 +13,8 @@ namespace Halcyon.Application.Delivery;
 /// </summary>
 internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
 {
-    /// <summary>What to deliver, where to, and who is told; carried out on each execution.</summary>
-    private readonly DeliveryPlan _plan;
+    /// <summary>The plan's runnable form, assembled on the first execution and reused by every later one.</summary>
+    private readonly Assembled<DeliveryPipeline> _pipeline;
 
     /// <summary>Creates the command from its collaborators.</summary>
     /// <param name="source">Supplies the greeting.</param>
@@ -40,9 +41,9 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     public DeliverGreetingCommand(DeliveryPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        _plan = plan;
+        _pipeline = Assembled<DeliveryPipeline>.By(plan.ToPipeline);
     }
 
     /// <inheritdoc />
-    public DeliveryReceipt Execute() => _plan.Deliver();
+    public DeliveryReceipt Execute() => _pipeline.Value.Run();
 }

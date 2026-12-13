@@ -83,4 +83,41 @@ public class DeliverGreetingCommandTests
     [Fact]
     public void Constructor_RejectsANullObserver() =>
         Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(Greeting.HelloWorld.ToSource(), new RecordingWriter(), null!));
+
+    private sealed class CountingSource : IGreetingSource
+    {
+        public int Pulls { get; private set; }
+
+        public Greeting Next()
+        {
+            Pulls++;
+            return Greeting.HelloWorld;
+        }
+    }
+
+    [Fact]
+    public void Execute_RepeatedlyPullsAndWritesEachTime()
+    {
+        var source = new CountingSource();
+        var writer = new RecordingWriter();
+        var command = new DeliverGreetingCommand(source, writer);
+
+        command.Execute();
+        command.Execute();
+
+        Assert.Equal(2, source.Pulls);
+        Assert.Equal(2, writer.Written.Count);
+    }
+
+    [Fact]
+    public void Constructor_DoesNotTouchTheSourceOrWriterUntilExecuted()
+    {
+        var source = new CountingSource();
+        var writer = new RecordingWriter();
+
+        _ = new DeliverGreetingCommand(source, writer);
+
+        Assert.Equal(0, source.Pulls);
+        Assert.Empty(writer.Written);
+    }
 }
