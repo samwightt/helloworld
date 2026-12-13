@@ -50,4 +50,15 @@ public class GreetingBuilderTests
         Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().Saying(null!));
         Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().To(null!));
     }
+
+    [Fact]
+    public void Default_BuildsHelloWorldUnchanged() =>
+        Assert.Equal(Salutation.Hello.Greet(Recipient.World), GreetingBuilder.Default().Build());
+
+    [Fact]
+    public void Default_CanHaveEitherPartOverridden()
+    {
+        Assert.Equal(Greeting.Of(Salutation.Hello, new Recipient("Sam")), GreetingBuilder.Default().To(new Recipient("Sam")).Build());
+        Assert.Equal(Greeting.Of(new Salutation("Hi"), Recipient.World), GreetingBuilder.Default().Saying(new Salutation("Hi")).Build());
+    }
 }

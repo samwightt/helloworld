@@ -26,6 +26,13 @@ internal sealed class GreetingBuilder
     /// <returns>An empty builder.</returns>
     public static GreetingBuilder Create() => new(null, null);
 
+    /// <summary>
+    /// Starts a builder preset to the default greeting, "Hello" to "World", which callers may then
+    /// override. Keeps the default's parts next to the builder that assembles them.
+    /// </summary>
+    /// <returns>A builder that builds <see cref="Greeting.HelloWorld"/>'s parts unless changed.</returns>
+    public static GreetingBuilder Default() => Create().Saying(Salutation.Hello).To(Recipient.World);
+
     /// <summary>Chooses the salutation.</summary>
     /// <param name="salutation">The opening word.</param>
     /// <returns>A new builder with the salutation set; this instance is unchanged.</returns>
