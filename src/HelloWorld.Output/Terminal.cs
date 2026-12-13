@@ -1,5 +1,3 @@
-using HelloWorld.Domain;
-
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -10,9 +8,6 @@ namespace HelloWorld.Output;
 /// </summary>
 internal sealed class Terminal
 {
-    /// <summary>The breach of a terminal source that opens nothing.</summary>
-    private static readonly Breach NoTerminal = Breach.Of("The terminal source opened no terminal.");
-
     /// <summary>Creates a terminal from its two destinations.</summary>
     /// <param name="output">Receives normal output.</param>
     /// <param name="error">Receives error output.</param>
@@ -64,8 +59,7 @@ internal sealed class Terminal
     /// <exception cref="InvalidOperationException">The source opened no terminal.</exception>
     public static Terminal From(ITerminalSource source)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        return NoTerminal.Unless(source.Open());
+        return CheckedTerminalSource.Over(source).Open();
     }
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
