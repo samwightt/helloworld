@@ -65,4 +65,26 @@ public class ApplicationHostTests
     [Fact]
     public void Console_BuildsAHostOverTheStandardApplication() =>
         Assert.NotNull(ApplicationHost.Console());
+
+    private sealed class RecordingObserver : IApplicationObserver
+    {
+        public List<string> Events { get; } = [];
+
+        public void Starting() => Events.Add("starting");
+
+        public void Finished(ExitCode outcome) => Events.Add($"finished {outcome.Value}");
+    }
+
+    [Fact]
+    public void PrepareObserved_NotifiesTheObserverOnlyWhenTheApplicationRuns()
+    {
+        var observer = new RecordingObserver();
+        var host = new ApplicationHost(new CountingFactory(new ExitCode(3)), observer);
+
+        var app = host.PrepareObserved();
+        Assert.Empty(observer.Events);
+
+        Assert.Equal(new ExitCode(3), app.Run());
+        Assert.Equal(["starting", "finished 3"], observer.Events);
+    }
 }
