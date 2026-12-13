@@ -26,8 +26,5 @@ internal interface IGreetingDeliverer
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the source or the delivery throws propagates; nothing is delivered if the source fails.</exception>
     DeliveryReceipt DeliverNext(IGreetingSource source)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        return Deliver(source.Next());
-    }
+        => PulledDelivery.From(source).Through(this);
 }
