@@ -27,6 +27,17 @@ internal sealed class GreetingChoices
     /// <summary>Choices with nothing chosen yet.</summary>
     public static GreetingChoices None { get; } = new(Chosen<Salutation>.Nothing, Chosen<Recipient>.Nothing);
 
+    /// <summary>
+    /// Makes choices with both parts already chosen, the complete state that the defaults and any
+    /// caller holding both parts want, without replaying the two steps one by one.
+    /// </summary>
+    /// <param name="salutation">The opening word.</param>
+    /// <param name="recipient">Who is greeted.</param>
+    /// <returns>Choices with both parts chosen, which <see cref="MissingPart"/> reports as complete.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static GreetingChoices Of(Salutation salutation, Recipient recipient) =>
+        new(Chosen<Salutation>.Of(salutation), Chosen<Recipient>.Of(recipient));
+
     /// <summary>Records the salutation.</summary>
     /// <param name="salutation">The opening word.</param>
     /// <returns>New choices with the salutation set; this instance is unchanged.</returns>

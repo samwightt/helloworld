@@ -52,4 +52,21 @@ public class GreetingChoicesTests
         Assert.Throws<ArgumentNullException>(() => GreetingChoices.None.Saying(null!));
         Assert.Throws<ArgumentNullException>(() => GreetingChoices.None.To(null!));
     }
+
+    [Fact]
+    public void Of_ChoosesBothParts() =>
+        Assert.Null(GreetingChoices.Of(Salutation.Hello, Recipient.World).MissingPart());
+
+    [Fact]
+    public void Of_MakesTheSameGreetingAsTheStepsDo() =>
+        Assert.Equal(
+            GreetingChoices.None.Saying(new Salutation("Howdy")).To(new Recipient("Sam")).ToGreeting(),
+            GreetingChoices.Of(new Salutation("Howdy"), new Recipient("Sam")).ToGreeting());
+
+    [Fact]
+    public void Of_RejectsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingChoices.Of(null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => GreetingChoices.Of(Salutation.Hello, null!));
+    }
 }
