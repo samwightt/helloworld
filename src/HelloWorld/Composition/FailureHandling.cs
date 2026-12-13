@@ -56,4 +56,18 @@ internal sealed class FailureHandling : NamedChoice
     /// <returns>A new stack holding only the stages this choice adds.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public DecoratorStack StackFor(Terminal terminal) => Extend(DecoratorStack.Empty, terminal);
+
+    /// <summary>
+    /// Wraps a factory in the stages this choice calls for, the one-step form of
+    /// <see cref="StackFor"/> followed by <see cref="DecoratorStack.Apply"/>.
+    /// </summary>
+    /// <param name="factory">The factory whose applications should follow this choice.</param>
+    /// <param name="terminal">The terminal failure reports go to.</param>
+    /// <returns>The decorated factory, or <paramref name="factory"/> itself when this choice adds no stage.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public IApplicationFactory Decorate(IApplicationFactory factory, Terminal terminal)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return StackFor(terminal).Apply(factory);
+    }
 }

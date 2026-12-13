@@ -66,9 +66,6 @@ internal sealed record ApplicationSettings
     /// alone know which stages their choices imply.
     /// </summary>
     /// <returns>The decorated factory, or the plain greeting factory when no stage is requested.</returns>
-    public IApplicationFactory Assemble()
-    {
-        var stack = FailureHandling.StackFor(Terminal);
-        return stack.Apply(ToGreetingFactory());
-    }
+    public IApplicationFactory Assemble() =>
+        FailureHandling.Decorate(ToGreetingFactory(), Terminal);
 }

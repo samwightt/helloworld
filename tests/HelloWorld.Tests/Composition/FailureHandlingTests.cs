@@ -77,4 +77,33 @@ public class FailureHandlingTests
     [Fact]
     public void StackFor_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.StackFor(null!));
+
+    [Fact]
+    public void Decorate_Propagate_ReturnsTheFactoryItself()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+        var factory = new ThrowingFactory();
+
+        Assert.Same(factory, FailureHandling.Propagate.Decorate(factory, terminal));
+    }
+
+    [Fact]
+    public void Decorate_Report_ReportsFailuresOnTheErrorSink()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var terminal = Terminal.Over(new StringWriter(), error);
+
+        var code = FailureHandling.Report.Decorate(new ThrowingFactory(), terminal).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void Decorate_RejectsNullArguments()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+        Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Decorate(null!, terminal));
+        Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Decorate(new ThrowingFactory(), null!));
+    }
 }
