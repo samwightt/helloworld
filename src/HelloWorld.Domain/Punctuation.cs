@@ -45,7 +45,7 @@ public sealed record Punctuation
     {
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
-        return _terminator.After(_separator.Between(first, second));
+        return PunctuatedLine.Of(first, _separator, second, _terminator).Text;
     }
 
     /// <summary>

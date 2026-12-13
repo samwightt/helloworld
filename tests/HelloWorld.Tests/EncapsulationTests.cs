@@ -27,6 +27,7 @@ public class EncapsulationTests
     [InlineData(typeof(NonBlankText))]
     [InlineData(typeof(TextFormatterDecorator<object>))]
     [InlineData(typeof(Breach))]
+    [InlineData(typeof(PunctuatedLine))]
     [InlineData(typeof(NonNullElements))]
     [InlineData(typeof(Fanout<object>))]
     [InlineData(typeof(GreetingBuilder))]
