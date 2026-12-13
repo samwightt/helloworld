@@ -17,12 +17,47 @@ internal static class NonNullElements
         where T : class?
     {
         ArgumentNullException.ThrowIfNull(items, parameterName);
-        if (Array.Exists(items, item => item is null))
+        Reject(NullPositions(items), parameterName);
+        return (T[])items.Clone();
+    }
+
+    /// <summary>Fails with the positions of every missing element, or returns quietly when none is missing.</summary>
+    /// <param name="missing">The one-based positions of the elements that are <see langword="null"/>.</param>
+    /// <param name="parameterName">The name reported with the failure.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="missing"/> is not empty.</exception>
+    private static void Reject(Offenders missing, string? parameterName)
+    {
+        if (missing.Count > 0)
         {
-            throw new ArgumentNullException(parameterName, "A sequence must not contain null elements.");
+            throw new ArgumentNullException(parameterName, $"A sequence must not contain null elements. {Describe(missing)}");
+        }
+    }
+
+    /// <summary>Words the positions of the missing elements, in the singular for one and the plural for several.</summary>
+    /// <param name="missing">The one-based positions of the missing elements; not empty.</param>
+    /// <returns>A sentence such as "Null at position: 3." or "Null at positions: 2, 4. (2 missing)".</returns>
+    private static string Describe(Offenders missing)
+    {
+        var positions = string.Join(", ", missing.Names);
+        return missing.Count == 1
+            ? $"Null at position: {positions}."
+            : $"Null at positions: {positions}. ({missing.Count} missing)";
+    }
+
+    /// <summary>Finds every element that is missing, so the failure can say where, not only that one is.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="items">The sequence to inspect.</param>
+    /// <returns>The one-based positions of the <see langword="null"/> elements, as offenders; none when every element is present.</returns>
+    private static Offenders NullPositions<T>(T[] items)
+        where T : class?
+    {
+        var missing = new Offenders();
+        for (var index = 0; index < items.Length; index++)
+        {
+            missing.Add(items[index] is null, (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        return (T[])items.Clone();
+        return missing;
     }
 
     /// <summary>
@@ -56,7 +91,9 @@ internal static class NonNullElements
         where T : class?
     {
         ArgumentNullException.ThrowIfNull(checkedItems);
-        ArgumentNullException.ThrowIfNull(item);
+        var missing = new Offenders();
+        missing.Add(item is null, (checkedItems.Length + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Reject(missing, nameof(item));
         var grown = new T[checkedItems.Length + 1];
         checkedItems.CopyTo(grown, 0);
         grown[^1] = item;

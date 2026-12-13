@@ -15,6 +15,9 @@ internal sealed class Offenders
     /// <summary>How many distinct offenders have been recorded.</summary>
     public int Count => _names.Count;
 
+    /// <summary>The names recorded so far, each once, in first-seen order.</summary>
+    public IReadOnlyList<string> Names => _names;
+
     /// <summary>Records an offender when a condition says it offended.</summary>
     /// <param name="offended">Whether the thing named broke the promise.</param>
     /// <param name="name">What to call the offender in the report.</param>
@@ -60,6 +63,6 @@ internal sealed class Offenders
     public void Report(Breach breach, string label, string note = "")
     {
         ArgumentNullException.ThrowIfNull(breach);
-        breach.UnlessNone(_names, label, note);
+        breach.UnlessNone(Names, label, note);
     }
 }

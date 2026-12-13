@@ -104,4 +104,29 @@ public class NonNullElementsTests
 
         Assert.Equal("stages", failure.ParamName);
     }
+
+    [Fact]
+    public void Copy_NamesEveryPositionWhereAnElementIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.Copy(new string?[] { "a", null, "c", null }));
+
+        Assert.Contains("Null at positions: 2, 4. (2 missing)", failure.Message);
+    }
+
+    [Fact]
+    public void CopyOf_NamesThePositionOfASingleMissingElement()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.CopyOf(new List<string?> { null, "b" }));
+
+        Assert.Contains("Null at position: 1.", failure.Message);
+    }
+
+    [Fact]
+    public void Append_NamesThePositionTheMissingItemWouldHave()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.Append(new[] { "a", "b" }, (string)null!));
+
+        Assert.Equal("item", failure.ParamName);
+        Assert.Contains("Null at position: 3.", failure.Message);
+    }
 }

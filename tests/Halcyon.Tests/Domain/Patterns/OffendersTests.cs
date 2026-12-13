@@ -61,4 +61,15 @@ public class OffendersTests
         Assert.Throws<ArgumentNullException>(() => offenders.AddEach<int>(null!, n => "x"));
         Assert.Throws<ArgumentNullException>(() => offenders.AddEach([1], null!));
     }
+
+    [Fact]
+    public void Names_ListsTheRecordedOffendersInFirstSeenOrder()
+    {
+        var offenders = new Offenders();
+        offenders.Add(true, "b");
+        offenders.Add(false, "skipped");
+        offenders.Add(true, "a");
+
+        Assert.Equal(["b", "a"], offenders.Names);
+    }
 }
