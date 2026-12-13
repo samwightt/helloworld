@@ -121,4 +121,43 @@ public class DeliveryReceiptTests
     [Fact]
     public void IsFor_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(Greeting.HelloWorld).IsFor(null!));
+
+    private sealed class CountingObserver : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Seen { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Seen.Add(receipt);
+    }
+
+    [Fact]
+    public void Announce_TellsTheObserverOnceAndReturnsTheReceipt()
+    {
+        var observer = new CountingObserver();
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        var returned = ((IDeliveryObserver)observer).Announce(receipt);
+
+        Assert.Same(receipt, returned);
+        Assert.Equal([receipt], observer.Seen);
+    }
+
+    [Fact]
+    public void Announce_RejectsANullReceiptWithoutTellingTheObserver()
+    {
+        var observer = new CountingObserver();
+
+        Assert.Throws<ArgumentNullException>(() => ((IDeliveryObserver)observer).Announce(null!));
+
+        Assert.Empty(observer.Seen);
+    }
+
+    [Fact]
+    public void AnnouncedTo_GoesThroughTheObserversAnnounce()
+    {
+        var observer = new CountingObserver();
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        Assert.Same(receipt, receipt.AnnouncedTo(observer));
+        Assert.Equal([receipt], observer.Seen);
+    }
 }

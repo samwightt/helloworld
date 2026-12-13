@@ -54,9 +54,7 @@ internal sealed record DeliveryReceipt
     /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
     public DeliveryReceipt AnnouncedTo(IDeliveryObserver observer)
     {
-        ArgumentNullException.ThrowIfNull(observer);
-        observer.Delivered(this);
-        return this;
+        return Argument.NotNull(observer).Announce(this);
     }
 
     /// <summary>
