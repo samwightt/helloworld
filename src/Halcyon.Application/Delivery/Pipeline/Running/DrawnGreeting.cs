@@ -2,7 +2,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery.Deliverers;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Running;
 
 /// <summary>
 /// A greeting that has been drawn from a source and is waiting to be delivered (a value object

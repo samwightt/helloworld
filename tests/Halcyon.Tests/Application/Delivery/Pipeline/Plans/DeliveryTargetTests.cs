@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers.Factories;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -7,7 +8,7 @@ using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Pipeline;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Tests.Application.Delivery.Pipeline;
+namespace Halcyon.Tests.Application.Delivery.Pipeline.Plans;
 
 public class DeliveryTargetTests
 {

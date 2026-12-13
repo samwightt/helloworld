@@ -4,7 +4,7 @@ using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Plans;
 
 /// <summary>
 /// Where a delivery goes and who is told of it: the writer that writes each greeting and the

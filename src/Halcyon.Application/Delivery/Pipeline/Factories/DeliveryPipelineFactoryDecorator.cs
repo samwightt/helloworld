@@ -1,6 +1,8 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>
 /// Base for decorators of an <see cref="IDeliveryPipelineFactory"/> that vet the pipeline it

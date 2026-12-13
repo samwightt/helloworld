@@ -1,8 +1,11 @@
+using Halcyon.Application.Delivery.Pipeline.Factories;
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Pipeline;
 using Halcyon.Domain;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Tests.Application.Delivery.Pipeline;
+namespace Halcyon.Tests.Application.Delivery.Pipeline.Factories;
 
 public class CheckedDeliveryPipelineFactoryTests
 {

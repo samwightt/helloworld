@@ -1,6 +1,8 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>
 /// Decorates an <see cref="IDeliveryPipelineFactory"/> so a factory that breaks its contract by

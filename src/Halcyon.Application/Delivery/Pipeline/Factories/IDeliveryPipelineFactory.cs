@@ -1,5 +1,7 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers.Factories;
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>
 /// Makes the <see cref="DeliveryPipeline"/> that carries out a <see cref="DeliveryPlan"/> (the

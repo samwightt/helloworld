@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Commands;
@@ -6,7 +7,7 @@ using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Running;
 
 /// <summary>
 /// The single unit of work the application performs: take the next greeting from a source and

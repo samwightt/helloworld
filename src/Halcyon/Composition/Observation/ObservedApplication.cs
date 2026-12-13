@@ -21,7 +21,7 @@ internal sealed class ObservedApplication : ApplicationDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ObservedApplication(IApplication inner, IApplicationObserver observer) : base(inner)
     {
-        _observer = Require.NotNull(observer);
+        _observer = ApplicationObserverStack.Safe(observer);
     }
 
     /// <summary>

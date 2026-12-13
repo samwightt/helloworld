@@ -1,3 +1,5 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Factories;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Output;
@@ -5,7 +7,7 @@ using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Plans;
 
 /// <summary>
 /// Everything a greeting delivery needs, as one value (the Parameter Object pattern): where the

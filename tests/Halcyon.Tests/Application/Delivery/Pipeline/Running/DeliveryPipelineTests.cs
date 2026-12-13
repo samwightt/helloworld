@@ -1,3 +1,5 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain.Sources;
@@ -5,7 +7,7 @@ using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Pipeline;
 
-namespace Halcyon.Tests.Application.Delivery.Pipeline;
+namespace Halcyon.Tests.Application.Delivery.Pipeline.Running;
 
 public class DeliveryPipelineTests
 {

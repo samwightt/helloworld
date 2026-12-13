@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery;
@@ -6,7 +7,7 @@ using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Pipeline;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Tests.Application.Delivery.Pipeline;
+namespace Halcyon.Tests.Application.Delivery.Pipeline.Running;
 
 public class DeliverGreetingCommandTests
 {

@@ -1,9 +1,10 @@
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 using Halcyon.Application.Delivery.Deliverers;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Running;
 
 /// <summary>
 /// A delivery made ready to run: the source greetings come from, already contract-checked, joined

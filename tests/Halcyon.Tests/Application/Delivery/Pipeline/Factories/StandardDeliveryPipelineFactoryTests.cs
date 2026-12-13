@@ -1,3 +1,6 @@
+using Halcyon.Application.Delivery.Pipeline.Factories;
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers.Factories;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery;
@@ -5,7 +8,7 @@ using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Pipeline;
 
-namespace Halcyon.Tests.Application.Delivery.Pipeline;
+namespace Halcyon.Tests.Application.Delivery.Pipeline.Factories;
 
 public class StandardDeliveryPipelineFactoryTests
 {

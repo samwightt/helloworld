@@ -1,7 +1,9 @@
+using Halcyon.Application.Delivery.Pipeline.Running;
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers.Factories;
 using Halcyon.Application.Delivery.Deliverers;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>
 /// The production <see cref="IDeliveryPipelineFactory"/>: assembles a plan through

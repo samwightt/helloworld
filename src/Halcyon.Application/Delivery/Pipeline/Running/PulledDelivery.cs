@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
 using Halcyon.Application.Delivery.Deliverers;
 
-namespace Halcyon.Application.Delivery.Pipeline;
+namespace Halcyon.Application.Delivery.Pipeline.Running;
 
 /// <summary>
 /// The act of taking the next greeting from a source and handing it to a deliverer, as an object
