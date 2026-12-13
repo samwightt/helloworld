@@ -7,8 +7,8 @@ namespace HelloWorld.Composition;
 /// <summary>
 /// Wires a greeting application from a greeting source and an <see cref="IGreetingWriter"/>.
 /// It depends only on those abstractions: how the greeting is rendered and where it goes
-/// is decided by the writer it is handed. Convenience constructors assemble the usual
-/// writer over an <see cref="ILineSink"/>, and by default greet <see cref="Recipient.World"/>
+/// is decided by the writer it is handed. The convenience constructor assembles the usual
+/// writer over an <see cref="ILineSink"/> and greets <see cref="Recipient.World"/>
 /// with <see cref="Salutation.Hello"/>.
 /// </summary>
 internal sealed class GreetingApplicationFactory : IApplicationFactory
@@ -23,17 +23,7 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
     /// <param name="output">The destination for the greeting (e.g. one over the console).</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     public GreetingApplicationFactory(ILineSink output)
-        : this(output, Greeting.HelloWorld, GreetingLayout.Classic)
-    {
-    }
-
-    /// <summary>Creates a factory that writes the given source's greeting, rendered by the formatter, to the sink.</summary>
-    /// <param name="output">The destination for the greeting.</param>
-    /// <param name="source">Supplies the greeting to deliver.</param>
-    /// <param name="formatter">Renders the greeting as text.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public GreetingApplicationFactory(ILineSink output, IGreetingSource source, IGreetingFormatter formatter)
-        : this(source, new TextGreetingWriter(output, formatter))
+        : this(Greeting.HelloWorld, new TextGreetingWriter(output))
     {
     }
 
