@@ -1,0 +1,35 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Domain.Patterns;
+
+namespace Halcyon.Application.Delivery.Observation;
+
+/// <summary>
+/// Decorates an <see cref="IDeliveryObserver"/> so a missing receipt is refused before any
+/// observer is told about it, with the same <see cref="ArgumentNullException"/> whichever observer
+/// (or composite of observers) is behind it. Without it, a composite would hand the missing receipt
+/// to its first member and fail wherever that member happened to dereference it, after earlier
+/// members had already been told.
+/// </summary>
+internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, IDeliveryObserver
+{
+    /// <summary>Creates the decorator.</summary>
+    /// <param name="inner">The observer to guard.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    private GuardedDeliveryObserver(IDeliveryObserver inner) : base(inner)
+    {
+    }
+
+    /// <summary>Wraps an observer so receipts are checked before it sees them.</summary>
+    /// <param name="observer">The observer to guard.</param>
+    /// <returns>An observer that refuses a missing receipt and otherwise tells <paramref name="observer"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    public static GuardedDeliveryObserver Over(IDeliveryObserver observer) => new(observer);
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
+    public void Delivered(DeliveryReceipt receipt)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        Inner.Delivered(receipt);
+    }
+}

@@ -1,7 +1,9 @@
+using Halcyon.Application.Delivery.Deliverers;
+using Halcyon.Application.Delivery.Deliverers.Stacking;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Factories;
 
 /// <summary>
 /// The production <see cref="IGreetingDelivererFactory"/>: builds the standard deliverer stack

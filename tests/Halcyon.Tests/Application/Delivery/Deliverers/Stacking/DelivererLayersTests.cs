@@ -1,9 +1,10 @@
+using Halcyon.Application.Delivery.Deliverers.Stacking;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Observation;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 
-namespace Halcyon.Tests.Application.Delivery.Deliverers;
+namespace Halcyon.Tests.Application.Delivery.Deliverers.Stacking;
 
 public class DelivererLayersTests
 {

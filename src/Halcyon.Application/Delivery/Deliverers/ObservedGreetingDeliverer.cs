@@ -20,7 +20,7 @@ internal sealed class ObservedGreetingDeliverer : GreetingDelivererDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private ObservedGreetingDeliverer(IGreetingDeliverer inner, IDeliveryObserver observer) : base(inner)
     {
-        _observer = Argument.NotNull(observer);
+        _observer = DeliveryObserverStack.Safe(observer);
     }
 
     /// <summary>Wraps a deliverer so its deliveries are announced.</summary>

@@ -1,7 +1,8 @@
+using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Factories;
 
 /// <summary>
 /// Creates the deliverers a delivery uses (the Abstract Factory pattern), so how a writer and an

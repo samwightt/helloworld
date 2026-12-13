@@ -1,3 +1,5 @@
+using Halcyon.Application.Delivery.Deliverers.Factories;
+using Halcyon.Application.Delivery.Deliverers.Stacking;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery;
@@ -6,7 +8,7 @@ using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Pipeline;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Tests.Application.Delivery.Deliverers;
+namespace Halcyon.Tests.Application.Delivery.Deliverers.Factories;
 
 public class StandardGreetingDelivererFactoryTests
 {

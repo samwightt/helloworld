@@ -1,8 +1,9 @@
+using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Factories;
 
 /// <summary>
 /// Base for decorators of an <see cref="IGreetingDelivererFactory"/> that vet the deliverer it

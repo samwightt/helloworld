@@ -1,6 +1,7 @@
+using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Stacking;
 
 /// <summary>
 /// One layer of the standard deliverer stack (a Strategy for how to wrap a deliverer): adds a single

@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Deliverers.Factories;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain.Sources;
@@ -65,7 +66,7 @@ public class StandardDeliveryPipelineFactoryTests
         Assert.Throws<ArgumentNullException>(() => plan.ToPipeline(null!));
     }
 
-    private sealed class MarkingDelivererFactory : Halcyon.Application.Delivery.Deliverers.IGreetingDelivererFactory
+    private sealed class MarkingDelivererFactory : Halcyon.Application.Delivery.Deliverers.Factories.IGreetingDelivererFactory
     {
         public int Created { get; private set; }
 

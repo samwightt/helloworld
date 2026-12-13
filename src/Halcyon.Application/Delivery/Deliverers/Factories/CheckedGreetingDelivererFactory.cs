@@ -1,6 +1,7 @@
+using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Factories;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingDelivererFactory"/> so a factory that breaks its contract by

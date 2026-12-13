@@ -1,9 +1,10 @@
+using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Stacking;
 
 /// <summary>
 /// Assembles the production deliverer in one place: the base deliverer that writes and issues a
