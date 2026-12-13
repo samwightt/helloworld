@@ -47,9 +47,11 @@ internal sealed record ApplicationSettings
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public ApplicationSettings WithSource(IGreetingSource source) => new(Terminal, source, FailureHandling);
 
-    /// <summary>Copies the settings with failure reporting switched on.</summary>
-    /// <returns>New settings that report failures; this instance is unchanged.</returns>
-    public ApplicationSettings WithFailureReporting() => new(Terminal, Source, FailureHandling.Report);
+    /// <summary>Copies the settings with a different way of handling failures.</summary>
+    /// <param name="failureHandling">What happens when the application fails.</param>
+    /// <returns>New settings; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="failureHandling"/> is <see langword="null"/>.</exception>
+    public ApplicationSettings WithFailureHandling(FailureHandling failureHandling) => new(Terminal, Source, failureHandling);
 
     /// <summary>
     /// Creates the factory for the core greeting application these settings describe: the chosen

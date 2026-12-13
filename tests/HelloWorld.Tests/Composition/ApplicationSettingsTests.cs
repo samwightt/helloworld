@@ -34,18 +34,6 @@ public class ApplicationSettingsTests
     }
 
     [Fact]
-    public void WithFailureReporting_TurnsReportingOnWithoutMutating()
-    {
-        var original = ApplicationSettings.For(AnyTerminal());
-
-        var changed = original.WithFailureReporting();
-
-        Assert.Same(FailureHandling.Report, changed.FailureHandling);
-        Assert.Same(FailureHandling.Propagate, original.FailureHandling);
-        Assert.Same(original.Source, changed.Source);
-    }
-
-    [Fact]
     public void Constructor_RejectsNullTerminalAndSource()
     {
         Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(null!, Greeting.HelloWorld, FailureHandling.Propagate));
@@ -70,7 +58,7 @@ public class ApplicationSettingsTests
     [Fact]
     public void ToGreetingFactory_DoesNotDecorateFailures()
     {
-        var settings = ApplicationSettings.For(AnyTerminal()).WithSource(new ThrowingSource()).WithFailureReporting();
+        var settings = ApplicationSettings.For(AnyTerminal()).WithSource(new ThrowingSource()).WithFailureHandling(FailureHandling.Report);
 
         Assert.Throws<InvalidOperationException>(() => settings.ToGreetingFactory().Create().Run());
     }
@@ -94,7 +82,7 @@ public class ApplicationSettingsTests
         var error = new StringWriter { NewLine = "\n" };
         var settings = ApplicationSettings.For(Terminal.Over(new StringWriter(), error))
             .WithSource(new ThrowingSource())
-            .WithFailureReporting();
+            .WithFailureHandling(FailureHandling.Report);
 
         var code = settings.Assemble().Create().Run();
 
@@ -106,7 +94,7 @@ public class ApplicationSettingsTests
     public void Assemble_WithReporting_StillDeliversTheGreetingOnSuccess()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var settings = ApplicationSettings.For(Terminal.Over(output, new StringWriter())).WithFailureReporting();
+        var settings = ApplicationSettings.For(Terminal.Over(output, new StringWriter())).WithFailureHandling(FailureHandling.Report);
 
         var code = settings.Assemble().Create().Run();
 
@@ -117,6 +105,23 @@ public class ApplicationSettingsTests
     [Fact]
     public void Constructor_RejectsNullFailureHandling() =>
         Assert.Throws<ArgumentNullException>(() => new ApplicationSettings(AnyTerminal(), Greeting.HelloWorld, null!));
+
+    [Fact]
+    public void WithFailureHandling_ReplacesOnlyTheHandlingAndCanRevertIt()
+    {
+        var original = ApplicationSettings.For(AnyTerminal()).WithFailureHandling(FailureHandling.Report);
+
+        var reverted = original.WithFailureHandling(FailureHandling.Propagate);
+
+        Assert.Same(FailureHandling.Propagate, reverted.FailureHandling);
+        Assert.Same(FailureHandling.Report, original.FailureHandling);
+        Assert.Same(original.Source, reverted.Source);
+        Assert.Same(original.Terminal, reverted.Terminal);
+    }
+
+    [Fact]
+    public void WithFailureHandling_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).WithFailureHandling(null!));
 
     [Fact]
     public void For_RejectsNullTerminal() =>

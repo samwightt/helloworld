@@ -33,7 +33,13 @@ internal sealed class ApplicationBuilder
 
     /// <summary>Makes the application report failures on the terminal's error sink and exit with failure.</summary>
     /// <returns>A new builder with failure reporting on.</returns>
-    public ApplicationBuilder ReportingFailures() => new(_settings.WithFailureReporting());
+    public ApplicationBuilder ReportingFailures() => HandlingFailures(FailureHandling.Report);
+
+    /// <summary>Chooses what happens when the application fails.</summary>
+    /// <param name="failureHandling">The failure handling strategy to use.</param>
+    /// <returns>A new builder with the given failure handling.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="failureHandling"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder HandlingFailures(FailureHandling failureHandling) => new(_settings.WithFailureHandling(failureHandling));
 
     /// <summary>Assembles the factory from the chosen settings.</summary>
     /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>

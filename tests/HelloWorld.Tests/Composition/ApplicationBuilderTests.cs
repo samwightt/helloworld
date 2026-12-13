@@ -93,6 +93,23 @@ public class ApplicationBuilderTests
     }
 
     [Fact]
+    public void HandlingFailures_AppliesTheChosenStrategy()
+    {
+        var (terminal, _, e) = NewTerminal();
+        var builder = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource());
+
+        var code = builder.HandlingFailures(FailureHandling.Report).Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", e.ToString());
+        Assert.Throws<InvalidOperationException>(() => builder.HandlingFailures(FailureHandling.Propagate).Create().Run());
+    }
+
+    [Fact]
+    public void HandlingFailures_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(NewTerminal().Terminal).HandlingFailures(null!));
+
+    [Fact]
     public void On_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(null!));
 
