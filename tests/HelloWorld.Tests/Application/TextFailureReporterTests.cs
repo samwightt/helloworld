@@ -22,4 +22,18 @@ public class TextFailureReporterTests
     [Fact]
     public void Constructor_RejectsNullOutput() =>
         Assert.Throws<ArgumentNullException>(() => new TextFailureReporter(null!));
+
+    [Fact]
+    public void Report_UsesTheGivenFormatter()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        new TextFailureReporter(new TextWriterLineSink(output), new FailureLayout("!! ")).Report(new InvalidOperationException("boom"));
+
+        Assert.Equal("!! boom\n", output.ToString());
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullFormatter() =>
+        Assert.Throws<ArgumentNullException>(() => new TextFailureReporter(new TextWriterLineSink(new StringWriter()), null!));
 }

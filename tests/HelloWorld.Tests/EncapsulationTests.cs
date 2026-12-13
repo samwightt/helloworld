@@ -33,6 +33,6 @@ public class EncapsulationTests
             .ToArray();
 
         // Records that are value objects remain public; services must not be.
-        Assert.Equal(["ExitCode", "Greeting", "GreetingLayout"], concretePublicClasses);
+        Assert.Equal(["ExitCode", "FailureLayout", "Greeting", "GreetingLayout"], concretePublicClasses);
     }
 }
