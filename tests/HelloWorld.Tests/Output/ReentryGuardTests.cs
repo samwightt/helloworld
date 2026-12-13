@@ -81,4 +81,41 @@ public class ReentryGuardTests
     [Fact]
     public void Reporting_RejectsANullBreach() =>
         Assert.Throws<ArgumentNullException>(() => ReentryGuard.Reporting(null!));
+
+    [Fact]
+    public void Admit_RunsTheWorkOnTheValue()
+    {
+        var seen = new List<string>();
+
+        ReentryGuard.Reporting(Reentered).Admit("a", seen.Add);
+
+        Assert.Equal(["a"], seen);
+    }
+
+    [Fact]
+    public void Admit_RejectsANullValueWithoutRunningOrMarkingTheGuard()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        var ran = false;
+
+        Assert.Throws<ArgumentNullException>(() => guard.Admit<string>(null!, _ => ran = true));
+        Assert.False(ran);
+
+        guard.Admit("a", _ => ran = true);
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void Admit_RefusesReentryWithTheBreachsMessage()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => guard.Admit("a", _ => guard.Admit("b", _ => { })));
+
+        Assert.Equal("Re-entered.", failure.Message);
+    }
+
+    [Fact]
+    public void Admit_RejectsNullWork() =>
+        Assert.Throws<ArgumentNullException>(() => ReentryGuard.Reporting(Reentered).Admit("a", null!));
 }

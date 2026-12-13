@@ -35,7 +35,6 @@ internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
     /// <exception cref="Exception">Whatever the wrapped writer throws propagates, and the writer can be used again.</exception>
     public override void Write(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
-        _guard.Run(greeting, Inner.Write);
+        _guard.Admit(greeting, Inner.Write);
     }
 }

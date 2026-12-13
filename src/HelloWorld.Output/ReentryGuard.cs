@@ -54,4 +54,23 @@ internal sealed class ReentryGuard
             _running = false;
         }
     }
+
+    /// <summary>
+    /// Runs work on a value that must exist, refusing if guarded work is already running. The
+    /// counterpart of <see cref="ExclusiveGate.Admit{TValue}"/> for the re-entry rule, so a decorator
+    /// that guards what it is given says "admit this value" and a missing value is rejected before
+    /// the guard is consulted or marked as running.
+    /// </summary>
+    /// <typeparam name="TValue">The type of value admitted.</typeparam>
+    /// <param name="value">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work that must not be re-entered.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> or <paramref name="work"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">Guarded work is already running; the message is the guard's breach.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, and the guard can be used again.</exception>
+    public void Admit<TValue>(TValue value, Action<TValue> work)
+        where TValue : class
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        Run(value, work);
+    }
 }
