@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns;
+
 namespace Halcyon.Output.Writers;
 
 /// <summary>
@@ -10,14 +12,18 @@ namespace Halcyon.Output.Writers;
 /// </summary>
 internal static class GreetingWriterStack
 {
+    /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
+    private static readonly Chain<IGreetingWriterLayer> Layers = Chain<IGreetingWriterLayer>.Of(
+    [
+        GreetingWriterLayers.Destinations,
+        GreetingWriterLayers.NonReentrant,
+        GreetingWriterLayers.Synchronized,
+    ]);
+
     /// <summary>Builds the standard stack of writers around a text writer.</summary>
     /// <param name="text">The writer that renders and writes each greeting.</param>
     /// <returns>A synchronised, re-entrancy-guarded composite whose only destination is <paramref name="text"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public static IGreetingWriter Around(IGreetingWriter text)
-    {
-        var destinations = CompositeGreetingWriter.Over(text);
-        var guarded = NonReentrantGreetingWriter.Over(destinations);
-        return SynchronizedGreetingWriter.Over(guarded);
-    }
+    public static IGreetingWriter Around(IGreetingWriter text) =>
+        Layers.Fold(Argument.NotNull(text), static (writer, layer) => layer.Wrap(writer));
 }
