@@ -12,12 +12,12 @@ internal static class RendererStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingRendererLayer> Layers =
-        Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.Guarded]);
+        Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.NonReentrant, GreetingRendererLayers.Guarded]);
 
     /// <summary>Wraps a renderer in the standard layers.</summary>
     /// <param name="renderer">The renderer to make safe.</param>
     /// <returns>A renderer that renders with <paramref name="renderer"/>, guarding its input and verifying its text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
     public static IGreetingRenderer Safe(IGreetingRenderer renderer) =>
-        Layers.Wrapped(Argument.NotNull(renderer), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IGreetingRenderer, GuardedGreetingRenderer>(Argument.NotNull(renderer), static (inner, layer) => layer.Wrap(inner));
 }

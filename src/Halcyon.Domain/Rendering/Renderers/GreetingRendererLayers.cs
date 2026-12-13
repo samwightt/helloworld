@@ -13,6 +13,16 @@ internal static class GreetingRendererLayers
         public IGreetingRenderer Wrap(IGreetingRenderer inner) => MemoizedGreetingRenderer.Over(inner);
     }
 
+    /// <summary>The layer that refuses to render a greeting from inside the rendering of one.</summary>
+    public static IGreetingRendererLayer NonReentrant { get; } = new NonReentrantLayer();
+
+    /// <summary>The layer that guards against re-entrant rendering.</summary>
+    private sealed class NonReentrantLayer : IGreetingRendererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingRenderer Wrap(IGreetingRenderer inner) => NonReentrantGreetingRenderer.Over(inner);
+    }
+
     /// <summary>The layer that fails a renderer which returns no text.</summary>
     public static IGreetingRendererLayer Checked { get; } = new CheckedLayer();
 

@@ -38,6 +38,6 @@ public class CheckedExitCodePolicyTests
         Assert.Throws<ArgumentNullException>(() => ExitCodePolicyStack.Safe<string>(null!));
 
     [Fact]
-    public void Stack_Safe_WrapsInACheck() =>
-        Assert.IsType<CheckedExitCodePolicy<string>>(ExitCodePolicyStack.Safe<string>(new Policy(ExitCode.Success)));
+    public void Stack_Safe_PutsTheReentryGuardOutsideTheCheck() =>
+        Assert.IsType<NonReentrantExitCodePolicy<string>>(ExitCodePolicyStack.Safe<string>(new Policy(ExitCode.Success)));
 }
