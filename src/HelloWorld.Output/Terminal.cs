@@ -26,7 +26,19 @@ internal sealed class Terminal
     /// <returns>A terminal over line sinks wrapping the two writers.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static Terminal Over(TextWriter standardOutput, TextWriter standardError) =>
-        new(SynchronizedLineSink.Over(standardOutput), SynchronizedLineSink.Over(standardError));
+        Over(standardOutput, standardError, SynchronizedLineSinkFactory.Instance);
+
+    /// <summary>Creates a terminal whose sinks come from the given factory.</summary>
+    /// <param name="standardOutput">Receives normal output.</param>
+    /// <param name="standardError">Receives error output.</param>
+    /// <param name="sinks">Creates the line sink over each writer.</param>
+    /// <returns>A terminal over the sinks <paramref name="sinks"/> creates.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static Terminal Over(TextWriter standardOutput, TextWriter standardError, ILineSinkFactory sinks)
+    {
+        ArgumentNullException.ThrowIfNull(sinks);
+        return new Terminal(sinks.Create(standardOutput), sinks.Create(standardError));
+    }
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
     /// <returns>A terminal writing to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
