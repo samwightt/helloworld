@@ -82,6 +82,17 @@ public sealed record Punctuation
     internal PunctuatedLine LineFor(Greeting greeting) => _framing.LineFor(greeting);
 
     /// <summary>
+    /// Renders a whole greeting as text with this punctuation. The punctuation already frames the
+    /// greeting's line, so promoting that line to <see cref="GreetingText"/> is its operation too,
+    /// and the renderer no longer chains the two steps itself.
+    /// </summary>
+    /// <param name="greeting">The greeting to render.</param>
+    /// <returns>The rendered text, e.g. the salutation, separator, recipient and terminator in order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The joined line is blank.</exception>
+    public GreetingText Render(Greeting greeting) => LineFor(greeting).ToGreetingText();
+
+    /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of
     /// <see cref="Apply(string, string)"/>: a greeting hands over its salutation and recipient as
     /// they are, instead of converting each to text itself before punctuating.

@@ -32,7 +32,5 @@ internal sealed class GreetingRenderer
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
     public GreetingText Render(Greeting greeting)
-    {
-        return _punctuation.LineFor(greeting).ToGreetingText();
-    }
+        => _punctuation.Render(greeting);
 }

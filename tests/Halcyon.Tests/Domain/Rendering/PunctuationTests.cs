@@ -92,4 +92,12 @@ public class PunctuationTests
     [Fact]
     public void LineFor_FramesAGreetingWithThePunctuation() =>
         Assert.Equal("Hello; World.", new Punctuation("; ", ".").LineFor(Greeting.HelloWorld).Text);
+
+    [Fact]
+    public void Render_OfAGreeting_IsItsPunctuatedText() =>
+        Assert.Equal("Hello; World.", new Punctuation("; ", ".").Render(Greeting.HelloWorld).ToString());
+
+    [Fact]
+    public void Render_OfANullGreeting_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => Punctuation.Standard().Render((Greeting)null!));
 }
