@@ -6,7 +6,7 @@ namespace HelloWorld.Composition;
 /// The stack stage that reports failures: applications of the wrapped factory report an uncaught
 /// exception on the terminal's error sink and end with <see cref="HelloWorld.Application.ExitCode.Failure"/>.
 /// </summary>
-internal sealed class FailureReportingDecorator : IApplicationFactoryDecorator
+internal sealed class FailureReportingDecorator : FactoryDecoratorBase
 {
     /// <summary>Whose error sink receives failure reports.</summary>
     private readonly Terminal _terminal;
@@ -21,6 +21,6 @@ internal sealed class FailureReportingDecorator : IApplicationFactoryDecorator
     }
 
     /// <inheritdoc />
-    public IApplicationFactory Decorate(IApplicationFactory inner) =>
+    protected override IApplicationFactory DecorateCore(IApplicationFactory inner) =>
         FailureHandlingApplicationFactory.ReportingTo(inner, _terminal);
 }
