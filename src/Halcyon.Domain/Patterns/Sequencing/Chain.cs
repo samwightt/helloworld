@@ -50,6 +50,27 @@ internal sealed class Chain<TLink>
     }
 
     /// <summary>
+    /// Wraps a subject in every link, unless it already is what the last link makes. The last link is
+    /// the outermost layer, so a subject of that type has been through this chain already; wrapping it
+    /// again would stack a second copy of every layer, which a stack applied at more than one seam
+    /// (a host handing its collaborator to the next host) must not do.
+    /// </summary>
+    /// <typeparam name="TSubject">The type being wrapped.</typeparam>
+    /// <typeparam name="TOutermost">The type the last link produces.</typeparam>
+    /// <param name="seed">The subject to wrap first.</param>
+    /// <param name="wrap">Wraps the subject so far in one link.</param>
+    /// <returns><paramref name="seed"/> itself when it is already a <typeparamref name="TOutermost"/>; otherwise the subject after every link.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seed"/> or <paramref name="wrap"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    public TSubject WrappedOnce<TSubject, TOutermost>(TSubject seed, Func<TSubject, TLink, TSubject?> wrap)
+        where TSubject : class
+        where TOutermost : TSubject
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        return seed is TOutermost ? seed : Wrapped(seed, wrap);
+    }
+
+    /// <summary>
     /// Wraps a subject in every link, first to last, where each link is a layer that returns the
     /// wrapped subject: the fold every layered stack performs, with the one rule they all need, that
     /// a layer which returns nothing is a failure naming the layer, not a null handed to the next one.

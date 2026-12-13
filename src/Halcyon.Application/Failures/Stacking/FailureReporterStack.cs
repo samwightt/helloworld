@@ -12,12 +12,12 @@ internal static class FailureReporterStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IFailureReporterLayer> Layers =
-        Chain<IFailureReporterLayer>.Of([FailureReporterLayers.Guarded]);
+        Chain<IFailureReporterLayer>.Of([FailureReporterLayers.NonReentrant, FailureReporterLayers.Guarded]);
 
     /// <summary>Wraps a reporter in the standard layers.</summary>
     /// <param name="reporter">The reporter to make safe.</param>
     /// <returns>A reporter that tells <paramref name="reporter"/> only of failures that exist.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="reporter"/> is <see langword="null"/>.</exception>
     public static IFailureReporter Safe(IFailureReporter reporter) =>
-        Layers.Wrapped(Argument.NotNull(reporter), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IFailureReporter, GuardedFailureReporter>(Argument.NotNull(reporter), static (inner, layer) => layer.Wrap(inner));
 }

@@ -50,7 +50,7 @@ public class ChainTests
         Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(new List<string?> { "a", null }!));
     }
 
-    private sealed class Tag(string name)
+    private class Tag(string name)
     {
         public string Name { get; } = name;
     }
@@ -132,4 +132,30 @@ public class ChainTests
         Assert.Equal("Layer Tag is in the stack at positions 1 and 2.", error.Message);
         Assert.Equal(0, calls);
     }
+
+    [Fact]
+    public void WrappedOnce_WrapsASubjectThatIsNotYetOutermost()
+    {
+        var result = Chain<string>.Of(["a", "b"]).WrappedOnce<Tag, LoudTag>(new Tag("seed"), static (subject, link) => new Tag($"{subject.Name}-{link}"));
+
+        Assert.Equal("seed-a-b", result.Name);
+    }
+
+    [Fact]
+    public void WrappedOnce_ReturnsASubjectThatIsAlreadyOutermostUntouched()
+    {
+        var done = new LoudTag("done");
+        var calls = 0;
+
+        var result = Chain<string>.Of(["a"]).WrappedOnce<Tag, LoudTag>(done, (subject, link) => { calls++; return subject; });
+
+        Assert.Same(done, result);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void WrappedOnce_RejectsANullSeed() =>
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).WrappedOnce<Tag, LoudTag>(null!, static (subject, link) => subject));
+
+    private sealed class LoudTag(string name) : Tag(name);
 }

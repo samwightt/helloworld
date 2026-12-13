@@ -22,5 +22,5 @@ internal static class DeliveryObserverStack
     /// <returns>An observer that tells <paramref name="observer"/> only of receipts that exist.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
     public static IDeliveryObserver Safe(IDeliveryObserver observer) =>
-        Layers.Wrapped(Argument.NotNull(observer), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IDeliveryObserver, GuardedDeliveryObserver>(Argument.NotNull(observer), static (inner, layer) => layer.Wrap(inner));
 }

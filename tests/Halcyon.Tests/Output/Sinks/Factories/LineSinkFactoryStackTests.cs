@@ -36,4 +36,12 @@ public class LineSinkFactoryStackTests
     [Fact]
     public void Safe_WrapsTheFactoryInASinkCheck() =>
         Assert.IsType<CheckedLineSinkFactory>(LineSinkFactoryStack.Safe(new Factory(new Sink())));
+
+    [Fact]
+    public void Safe_WhenAlreadySafe_DoesNotLayerAgain()
+    {
+        var once = LineSinkFactoryStack.Safe(new Factory(new Sink()));
+
+        Assert.Same(once, LineSinkFactoryStack.Safe(once));
+    }
 }

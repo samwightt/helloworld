@@ -92,4 +92,12 @@ public class OrderedApplicationObserverTests
 
         Assert.Throws<ArgumentNullException>(() => safe.Finished(null!));
     }
+
+    [Fact]
+    public void Stack_Safe_WhenAlreadySafe_DoesNotLayerAgain()
+    {
+        var once = ApplicationObserverStack.Safe(new Recorder());
+
+        Assert.Same(once, ApplicationObserverStack.Safe(once));
+    }
 }

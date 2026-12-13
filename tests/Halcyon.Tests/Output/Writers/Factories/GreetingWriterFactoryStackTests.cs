@@ -50,4 +50,12 @@ public class GreetingWriterFactoryStackTests
 
         Assert.Throws<InvalidOperationException>(() => terminal.WriterFrom(new NullFactory(), GreetingLayout.Classic));
     }
+
+    [Fact]
+    public void Safe_WhenAlreadySafe_DoesNotLayerAgain()
+    {
+        var once = GreetingWriterFactoryStack.Safe(StandardGreetingWriterFactory.Instance);
+
+        Assert.Same(once, GreetingWriterFactoryStack.Safe(once));
+    }
 }

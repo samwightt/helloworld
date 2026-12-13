@@ -68,4 +68,12 @@ public class OnceOnlyDeliveryObserverTests
     [Fact]
     public void Over_RejectsNullObserver() =>
         Assert.Throws<ArgumentNullException>(() => OnceOnlyDeliveryObserver.Over(null!));
+
+    [Fact]
+    public void Stack_Safe_WhenAlreadySafe_DoesNotLayerAgain()
+    {
+        var once = DeliveryObserverStack.Safe(new RecordingObserver());
+
+        Assert.Same(once, DeliveryObserverStack.Safe(once));
+    }
 }
