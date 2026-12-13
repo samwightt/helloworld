@@ -81,4 +81,25 @@ public class DeliverGreetingCommandTests
         Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(FixedGreetingSource.Of(Greeting.HelloWorld), writer).Deliver(null!));
         Assert.Empty(writer.Written);
     }
+
+    private sealed class ReceiptSpy : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Receipts { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Receipts.Add(receipt);
+    }
+
+    [Fact]
+    public void Execute_TellsTheGivenObserverAboutTheDelivery()
+    {
+        var spy = new ReceiptSpy();
+
+        var receipt = new DeliverGreetingCommand(Greeting.HelloWorld.ToSource(), new RecordingWriter(), spy).Execute();
+
+        Assert.Equal([receipt], spy.Receipts);
+    }
+
+    [Fact]
+    public void Constructor_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(Greeting.HelloWorld.ToSource(), new RecordingWriter(), null!));
 }

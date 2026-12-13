@@ -35,6 +35,12 @@ internal sealed class GreetingDeliverer
         _observer = observer;
     }
 
+    /// <summary>Copies the deliverer with a different observer, keeping its writer.</summary>
+    /// <param name="observer">Told about each delivery after it is written.</param>
+    /// <returns>A new deliverer over the same writer; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    public GreetingDeliverer Observing(IDeliveryObserver observer) => new(_writer, observer);
+
     /// <summary>Writes the greeting and issues a receipt for it.</summary>
     /// <param name="greeting">The greeting to deliver.</param>
     /// <returns>A receipt for the greeting that was written.</returns>

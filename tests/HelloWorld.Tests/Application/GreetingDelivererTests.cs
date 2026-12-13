@@ -83,4 +83,23 @@ public class GreetingDelivererTests
 
         Assert.Same(NullDeliveryObserver.Instance, NullDeliveryObserver.Instance);
     }
+
+    [Fact]
+    public void Observing_SwapsTheObserverAndKeepsTheWriter()
+    {
+        var writer = new RecordingWriter();
+        var first = new RecordingObserver();
+        var second = new RecordingObserver();
+        var original = new GreetingDeliverer(writer, first);
+
+        original.Observing(second).Deliver(Greeting.HelloWorld);
+
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Empty(first.Receipts);
+        Assert.Single(second.Receipts);
+    }
+
+    [Fact]
+    public void Observing_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(new RecordingWriter()).Observing(null!));
 }

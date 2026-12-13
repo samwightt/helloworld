@@ -21,9 +21,19 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <param name="writer">Delivers the greeting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer)
+        : this(source, writer, NullDeliveryObserver.Instance)
+    {
+    }
+
+    /// <summary>Creates the command from its collaborators and an observer of its deliveries.</summary>
+    /// <param name="source">Supplies the greeting.</param>
+    /// <param name="writer">Delivers the greeting.</param>
+    /// <param name="observer">Told about each delivery after it is written.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer, IDeliveryObserver observer)
     {
         _source = CheckedGreetingSource.Over(source);
-        _deliverer = new GreetingDeliverer(writer);
+        _deliverer = new GreetingDeliverer(writer).Observing(observer);
     }
 
     /// <inheritdoc />
