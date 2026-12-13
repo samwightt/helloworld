@@ -8,7 +8,7 @@ namespace HelloWorld.Application;
 /// hand it to a writer (the Command pattern). Keeping it apart from <see cref="GreetingApp"/>
 /// separates "what is done" from "how the process reports the outcome of doing it".
 /// </summary>
-internal sealed class DeliverGreetingCommand
+internal sealed class DeliverGreetingCommand : ICommand<Greeting>
 {
     /// <summary>Supplies the greeting to deliver.</summary>
     private readonly IGreetingSource _source;
@@ -28,9 +28,7 @@ internal sealed class DeliverGreetingCommand
         _writer = writer;
     }
 
-    /// <summary>Takes the next greeting from the source and writes it.</summary>
-    /// <returns>The greeting that was delivered.</returns>
-    /// <exception cref="Exception">Whatever the source or the writer throws propagates unchanged.</exception>
+    /// <inheritdoc />
     public Greeting Execute()
     {
         var greeting = _source.Next();
