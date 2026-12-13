@@ -8,21 +8,15 @@ namespace HelloWorld.Composition;
 /// The <see cref="Production"/> profile is what the executable runs with; tests and future entry
 /// points can supply their own profiles without touching the factories.
 /// </summary>
-internal sealed class ApplicationProfile : NamedChoice
+internal abstract class ApplicationProfile : NamedChoice
 {
     /// <summary>The configuration the real executable runs with: failures are reported on the error sink.</summary>
-    public static ApplicationProfile Production { get; } = new(
-        builder => builder.HandlingFailures(FailureHandling.Report), nameof(Production));
+    public static ApplicationProfile Production { get; } = new ProductionProfile();
 
-    /// <summary>Applies the preset's choices to a builder.</summary>
-    private readonly Func<ApplicationBuilder, ApplicationBuilder> _configure;
-
-    /// <summary>Creates a profile from the way it configures a builder.</summary>
-    /// <param name="configure">Applies the preset's choices to a builder.</param>
+    /// <summary>Creates a profile with the given name; private so the only profiles are the nested ones.</summary>
     /// <param name="name">The profile's name.</param>
-    private ApplicationProfile(Func<ApplicationBuilder, ApplicationBuilder> configure, string name) : base(name)
+    private ApplicationProfile(string name) : base(name)
     {
-        _configure = configure;
     }
 
     /// <summary>Configures a builder with this profile's choices.</summary>
@@ -32,8 +26,13 @@ internal sealed class ApplicationProfile : NamedChoice
     public ApplicationBuilder Configure(ApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return _configure(builder);
+        return ConfigureCore(builder);
     }
+
+    /// <summary>Applies the preset's choices to a validated builder.</summary>
+    /// <param name="builder">The builder to configure; never <see langword="null"/>.</param>
+    /// <returns>The configured builder.</returns>
+    protected abstract ApplicationBuilder ConfigureCore(ApplicationBuilder builder);
 
     /// <summary>
     /// Starts a builder for a terminal already configured with this profile, so callers that just
@@ -52,4 +51,17 @@ internal sealed class ApplicationProfile : NamedChoice
     /// <returns>A factory creating applications configured by this profile.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
     public IApplicationFactory FactoryOn(Terminal terminal) => BuilderOn(terminal).AsFactory();
+
+    /// <summary>The production preset: failures are reported on the terminal's error sink.</summary>
+    private sealed class ProductionProfile : ApplicationProfile
+    {
+        /// <summary>Creates the profile.</summary>
+        public ProductionProfile() : base(nameof(Production))
+        {
+        }
+
+        /// <inheritdoc />
+        protected override ApplicationBuilder ConfigureCore(ApplicationBuilder builder) =>
+            builder.HandlingFailures(FailureHandling.Report);
+    }
 }

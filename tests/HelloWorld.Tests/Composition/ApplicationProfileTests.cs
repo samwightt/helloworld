@@ -96,4 +96,15 @@ public class ApplicationProfileTests
     [Fact]
     public void FactoryOn_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationProfile.Production.FactoryOn(null!));
+
+    [Fact]
+    public void Production_IsASingleton() =>
+        Assert.Same(ApplicationProfile.Production, ApplicationProfile.Production);
+
+    [Fact]
+    public void Production_IsAnApplicationProfileOfItsOwnConcreteType()
+    {
+        Assert.IsAssignableFrom<ApplicationProfile>(ApplicationProfile.Production);
+        Assert.NotEqual(typeof(ApplicationProfile), ApplicationProfile.Production.GetType());
+    }
 }
