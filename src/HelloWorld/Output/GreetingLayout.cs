@@ -1,0 +1,37 @@
+namespace HelloWorld.Output;
+
+/// <summary>
+/// The punctuation that joins and closes a rendered greeting: what goes between
+/// the salutation and the recipient, and what ends the line. A value object, so
+/// the layout is data that can be named, shared and compared instead of string
+/// literals buried in a formatter.
+/// </summary>
+public sealed record GreetingLayout
+{
+    /// <summary>The classic layout: <c>Hello, World!</c>.</summary>
+    public static GreetingLayout Classic { get; } = new(", ", "!");
+
+    /// <summary>Creates a layout from its two pieces of punctuation.</summary>
+    /// <param name="separator">Text placed between the salutation and the recipient.</param>
+    /// <param name="terminator">Text placed after the recipient.</param>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public GreetingLayout(string separator, string terminator)
+    {
+        ArgumentNullException.ThrowIfNull(separator);
+        ArgumentNullException.ThrowIfNull(terminator);
+        Separator = separator;
+        Terminator = terminator;
+    }
+
+    /// <summary>Text placed between the salutation and the recipient.</summary>
+    public string Separator { get; }
+
+    /// <summary>Text placed after the recipient.</summary>
+    public string Terminator { get; }
+
+    /// <summary>Joins a salutation and a recipient according to this layout.</summary>
+    /// <param name="salutation">The opening word.</param>
+    /// <param name="recipient">Who is being greeted.</param>
+    /// <returns>The laid-out text, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
+    public string Apply(string salutation, string recipient) => salutation + Separator + recipient + Terminator;
+}
