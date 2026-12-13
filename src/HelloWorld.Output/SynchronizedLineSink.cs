@@ -8,7 +8,7 @@ namespace HelloWorld.Output;
 internal sealed class SynchronizedLineSink : LineSinkDecorator
 {
     /// <summary>Held while a line is written, so writes are serialised.</summary>
-    private readonly object _gate = new();
+    private readonly ExclusiveGate _gate = new();
 
     /// <summary>Creates a decorator over the given sink.</summary>
     /// <param name="inner">The sink whose writes are serialised.</param>
@@ -29,9 +29,6 @@ internal sealed class SynchronizedLineSink : LineSinkDecorator
     /// <inheritdoc />
     protected override void Write(string line)
     {
-        lock (_gate)
-        {
-            Inner.WriteLine(line);
-        }
+        _gate.Run(line, Inner.WriteLine);
     }
 }
