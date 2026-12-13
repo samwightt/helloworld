@@ -7,8 +7,8 @@ namespace HelloWorld.Application;
 /// </summary>
 internal sealed class DeliveryExitCodePolicy : IExitCodePolicy<DeliveryReceipt>
 {
-    /// <summary>The exit code reported for a delivered greeting.</summary>
-    private readonly ExitCode _delivered;
+    /// <summary>Reports the delivered code for any receipt, and rejects a missing one.</summary>
+    private readonly IExitCodePolicy<DeliveryReceipt> _policy;
 
     /// <summary>Creates the policy reporting <see cref="ExitCode.Success"/> for a delivery.</summary>
     public DeliveryExitCodePolicy() : this(ExitCode.Success)
@@ -20,15 +20,10 @@ internal sealed class DeliveryExitCodePolicy : IExitCodePolicy<DeliveryReceipt>
     /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
     public DeliveryExitCodePolicy(ExitCode delivered)
     {
-        ArgumentNullException.ThrowIfNull(delivered);
-        _delivered = delivered;
+        _policy = NonNullResultExitCodePolicy<DeliveryReceipt>.Over(new FixedExitCodePolicy<DeliveryReceipt>(delivered));
     }
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
-    public ExitCode CodeFor(DeliveryReceipt result)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        return _delivered;
-    }
+    public ExitCode CodeFor(DeliveryReceipt result) => _policy.CodeFor(result);
 }
