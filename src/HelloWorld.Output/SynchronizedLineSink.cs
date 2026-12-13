@@ -17,16 +17,6 @@ internal sealed class SynchronizedLineSink : LineSinkDecorator
     {
     }
 
-    /// <summary>
-    /// Creates a serialised sink straight over a text writer, the combination every terminal
-    /// destination needs, so callers do not stack the two sink types by hand.
-    /// </summary>
-    /// <param name="writer">The writer lines are written to, one line at a time.</param>
-    /// <returns>A synchronised, flushing sink over a <see cref="TextWriterLineSink"/> for <paramref name="writer"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public static SynchronizedLineSink Over(TextWriter writer) =>
-        new(FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer));
-
     /// <inheritdoc />
     protected override void Write(string line)
     {

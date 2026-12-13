@@ -67,14 +67,4 @@ public class FlushingLineSinkTests
         Assert.Throws<ArgumentNullException>(() => FlushingLineSink.Over(null!, new StringWriter()));
         Assert.Throws<ArgumentNullException>(() => FlushingLineSink.Over(new FailingSink(), null!));
     }
-
-    [Fact]
-    public void SynchronizedLineSink_Over_FlushesTheWriterItWritesTo()
-    {
-        var writer = new FlushCountingWriter();
-
-        SynchronizedLineSink.Over(writer).WriteLine("hi");
-
-        Assert.Equal(1, writer.Flushes);
-    }
 }

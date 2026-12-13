@@ -12,5 +12,5 @@ internal sealed class SynchronizedLineSinkFactory : ILineSinkFactory
     }
 
     /// <inheritdoc />
-    public ILineSink Create(TextWriter writer) => SynchronizedLineSink.Over(writer);
+    public ILineSink Create(TextWriter writer) => LineSinkStack.For(writer);
 }
