@@ -42,5 +42,5 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
         new(source, Require.NotNull(terminal).GreetingWriter(layout));
 
     /// <inheritdoc />
-    public IApplication Create() => new GreetingApp(_source, _writer);
+    public IApplication Create() => GreetingApp.Delivering(_source, _writer);
 }

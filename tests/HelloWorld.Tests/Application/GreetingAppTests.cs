@@ -72,4 +72,22 @@ public class GreetingAppTests
     [Fact]
     public void Constructor_RejectsNullWriter() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingApp(new FixedSource(HiSam), null!));
+
+    [Fact]
+    public void Delivering_BuildsAnAppThatWritesTheSourcesGreetingAndSucceeds()
+    {
+        var writer = new RecordingWriter();
+
+        var code = GreetingApp.Delivering(new FixedSource(HiSam), writer).Run();
+
+        Assert.Equal([HiSam], writer.Greetings);
+        Assert.Equal(ExitCode.Success, code);
+    }
+
+    [Fact]
+    public void Delivering_RejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(null!, new RecordingWriter()));
+        Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(new FixedSource(HiSam), null!));
+    }
 }
