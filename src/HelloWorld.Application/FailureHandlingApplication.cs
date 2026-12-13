@@ -5,11 +5,8 @@ namespace HelloWorld.Application;
 /// hand-off to an <see cref="IFailurePolicy"/> (by default one that reports to an
 /// <see cref="IFailureReporter"/> and ends with <see cref="ExitCode.Failure"/>) rather than a crash.
 /// </summary>
-internal sealed class FailureHandlingApplication : IApplication
+internal sealed class FailureHandlingApplication : ApplicationDecorator
 {
-    /// <summary>The application being protected.</summary>
-    private readonly IApplication _inner;
-
     /// <summary>Decides what to do, and how to end, when the inner application fails.</summary>
     private readonly IFailurePolicy _policy;
 
@@ -17,11 +14,9 @@ internal sealed class FailureHandlingApplication : IApplication
     /// <param name="inner">The application to run.</param>
     /// <param name="policy">Decides how a failure is handled and what outcome it ends with.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureHandlingApplication(IApplication inner, IFailurePolicy policy)
+    public FailureHandlingApplication(IApplication inner, IFailurePolicy policy) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(policy);
-        _inner = inner;
         _policy = policy;
     }
 
@@ -38,11 +33,11 @@ internal sealed class FailureHandlingApplication : IApplication
 
     /// <summary>Runs the inner application; if it throws, lets the failure policy handle it.</summary>
     /// <returns>The inner application's code, or the failure policy's outcome if it threw.</returns>
-    public ExitCode Run()
+    public override ExitCode Run()
     {
         try
         {
-            return _inner.Run();
+            return Inner.Run();
         }
         catch (Exception exception)
         {
