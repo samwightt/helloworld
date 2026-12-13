@@ -1,4 +1,5 @@
 using Halcyon.Composition.Decoration.Decorators;
+using Halcyon.Composition.Decoration.Stacking;
 using Halcyon.Composition.Support;
 using Halcyon.Output.Terminals;
 
@@ -62,7 +63,7 @@ internal abstract class FailureHandling : NamedChoice
     public IApplicationFactory Decorate(IApplicationFactory factory, Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return StackFor(terminal).Decorate(factory);
+        return FactoryDecoratorStack.Safe(StackFor(terminal)).Decorate(factory);
     }
 
     /// <summary>The choice that adds no stages: failures are left to escape.</summary>
