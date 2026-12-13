@@ -14,7 +14,7 @@ public class FailureReportingApplicationTests
     {
         var error = new StringWriter();
 
-        var code = new FailureReportingApplication(new StubApp(() => new ExitCode(7)), error).Run();
+        var code = new FailureReportingApplication(new StubApp(() => new ExitCode(7)), new TextFailureReporter(error)).Run();
 
         Assert.Equal(new ExitCode(7), code);
         Assert.Equal("", error.ToString());
@@ -24,7 +24,7 @@ public class FailureReportingApplicationTests
     public void Run_WhenInnerThrows_ReportsTheMessageAndFails()
     {
         var error = new StringWriter { NewLine = "\n" };
-        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), error);
+        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new TextFailureReporter(error));
 
         var code = app.Run();
 
@@ -32,11 +32,29 @@ public class FailureReportingApplicationTests
         Assert.Equal("error: boom\n", error.ToString());
     }
 
-    [Fact]
-    public void Constructor_RejectsNullInner() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(null!, new StringWriter()));
+    private sealed class RecordingReporter : IFailureReporter
+    {
+        public List<Exception> Failures { get; } = [];
+
+        public void Report(Exception failure) => Failures.Add(failure);
+    }
 
     [Fact]
-    public void Constructor_RejectsNullError() =>
+    public void Run_WhenInnerThrows_GivesTheExceptionToTheReporter()
+    {
+        var reporter = new RecordingReporter();
+        var boom = new InvalidOperationException("boom");
+
+        new FailureReportingApplication(new StubApp(() => throw boom), reporter).Run();
+
+        Assert.Equal([boom], reporter.Failures);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullInner() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(null!, new TextFailureReporter(new StringWriter())));
+
+    [Fact]
+    public void Constructor_RejectsNullReporter() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), null!));
 }

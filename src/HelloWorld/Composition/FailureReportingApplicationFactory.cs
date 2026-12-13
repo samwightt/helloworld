@@ -11,21 +11,21 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <summary>The factory whose applications get wrapped.</summary>
     private readonly IApplicationFactory _inner;
 
-    /// <summary>Where failure messages are written.</summary>
-    private readonly TextWriter _error;
+    /// <summary>Told about failures of the created applications.</summary>
+    private readonly IFailureReporter _reporter;
 
     /// <summary>Creates a decorator around the given factory.</summary>
     /// <param name="inner">The factory to wrap.</param>
-    /// <param name="error">Where created applications report failures.</param>
+    /// <param name="reporter">Told about failures of created applications.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplicationFactory(IApplicationFactory inner, TextWriter error)
+    public FailureReportingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter)
     {
         ArgumentNullException.ThrowIfNull(inner);
-        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(reporter);
         _inner = inner;
-        _error = error;
+        _reporter = reporter;
     }
 
     /// <inheritdoc />
-    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _error);
+    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _reporter);
 }
