@@ -19,12 +19,7 @@ internal sealed class DecoratorStack
     /// <exception cref="ArgumentNullException"><paramref name="stages"/> or any stage is <see langword="null"/>.</exception>
     public DecoratorStack(IEnumerable<IApplicationFactoryDecorator> stages)
     {
-        ArgumentNullException.ThrowIfNull(stages);
-        _stages = stages.ToArray();
-        if (Array.Exists(_stages, stage => stage is null))
-        {
-            throw new ArgumentNullException(nameof(stages), "A stage must not be null.");
-        }
+        _stages = Require.NoNulls(stages);
     }
 
     /// <summary>Adds a stage outside every existing one.</summary>
