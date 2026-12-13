@@ -35,15 +35,5 @@ internal sealed class FailureHandlingApplication : ApplicationDecorator
 
     /// <summary>Runs the inner application; if it throws, lets the failure policy handle it.</summary>
     /// <returns>The inner application's code, or the failure policy's outcome if it threw.</returns>
-    public override ExitCode Run()
-    {
-        try
-        {
-            return Inner.Run();
-        }
-        catch (Exception exception)
-        {
-            return _policy.Handle(exception);
-        }
-    }
+    public override ExitCode Run() => RunAttempt.Of(Inner).Resolve(_policy);
 }
