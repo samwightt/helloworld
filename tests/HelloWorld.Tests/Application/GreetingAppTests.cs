@@ -90,4 +90,29 @@ public class GreetingAppTests
         Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(null!, new RecordingWriter()));
         Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(new FixedSource(HiSam), null!));
     }
+
+    private sealed class SpyObserver : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Receipts { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Receipts.Add(receipt);
+    }
+
+    [Fact]
+    public void Delivering_WithAnObserverTellsItAboutTheDelivery()
+    {
+        var spy = new SpyObserver();
+
+        var code = GreetingApp.Delivering(new FixedSource(HiSam), new RecordingWriter(), spy).Run();
+
+        Assert.Equal([DeliveryReceipt.For(HiSam)], spy.Receipts);
+        Assert.Equal(ExitCode.Success, code);
+    }
+
+    [Fact]
+    public void Delivering_WithAnObserverRejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(new FixedSource(HiSam), new RecordingWriter(), null!));
+        Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(null!, new RecordingWriter(), new SpyObserver()));
+    }
 }
