@@ -36,6 +36,7 @@ public class EncapsulationTests
     [InlineData(typeof(Fanout<object>))]
     [InlineData(typeof(GreetingBuilder))]
     [InlineData(typeof(GreetingSourceDecorator))]
+    [InlineData(typeof(GreetingRenderer))]
     public void ConcreteImplementations_AreNotPublic(Type type) =>
         Assert.False(type.IsPublic, $"{type.Name} should be internal");
 
