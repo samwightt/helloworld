@@ -23,11 +23,19 @@ internal abstract class OrderedChain<TLink>
         _links = Chain<TLink>.Of(links);
     }
 
-    /// <summary>The links of this chain plus one more at the end, for building the next chain.</summary>
+    /// <summary>Takes over a chain that has already been checked, so growing a chain does not copy and re-check every link again.</summary>
+    /// <param name="links">The already checked links, owned by this chain from now on.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="links"/> is <see langword="null"/>.</exception>
+    protected OrderedChain(Chain<TLink> links)
+    {
+        _links = Require.NotNull(links);
+    }
+
+    /// <summary>The chain of this one's links plus one more at the end, for building the next chain.</summary>
     /// <param name="next">The link to add last.</param>
-    /// <returns>The existing links followed by <paramref name="next"/>; this chain is unchanged.</returns>
+    /// <returns>The existing links followed by <paramref name="next"/>, already checked; this chain is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="next"/> is <see langword="null"/>.</exception>
-    protected IEnumerable<TLink> Extended(TLink next) => _links.Then(Require.NotNull(next)).Links;
+    protected Chain<TLink> Extended(TLink next) => _links.Then(next);
 
     /// <summary>Folds the links, first to last, over a starting value.</summary>
     /// <typeparam name="TResult">The type being accumulated.</typeparam>

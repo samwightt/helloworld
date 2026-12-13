@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Composition;
 
 /// <summary>
@@ -24,6 +26,12 @@ internal sealed class DecoratorStack : OrderedChain<IApplicationFactoryDecorator
     /// <returns>A new stack ending with <paramref name="stage"/>; this stack is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stage"/> is <see langword="null"/>.</exception>
     public DecoratorStack Then(IApplicationFactoryDecorator stage) => new(Extended(stage));
+
+    /// <summary>Creates a stack over a chain that has already been checked.</summary>
+    /// <param name="stages">The checked stages, owned by the stack from now on.</param>
+    private DecoratorStack(Chain<IApplicationFactoryDecorator> stages) : base(stages)
+    {
+    }
 
     /// <summary>Wraps a factory in every stage, the first stage innermost.</summary>
     /// <param name="factory">The factory to decorate.</param>

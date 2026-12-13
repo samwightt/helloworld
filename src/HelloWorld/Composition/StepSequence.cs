@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Composition;
 
 /// <summary>
@@ -22,6 +24,12 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
     /// <returns>A new sequence ending with <paramref name="step"/>; this sequence is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
     public StepSequence Then(IProfileStep step) => new(Extended(step));
+
+    /// <summary>Creates a sequence over a chain that has already been checked.</summary>
+    /// <param name="steps">The checked steps, owned by the sequence from now on.</param>
+    private StepSequence(Chain<IProfileStep> steps) : base(steps)
+    {
+    }
 
     /// <summary>Applies every step to the builder, first to last.</summary>
     /// <param name="builder">The builder to configure.</param>

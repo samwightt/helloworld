@@ -1,11 +1,20 @@
 using HelloWorld.Composition;
+using HelloWorld.Domain;
 
 namespace HelloWorld.Tests.Composition;
 
 public class OrderedChainTests
 {
-    private sealed class Chain(IEnumerable<string> links) : OrderedChain<string>(links)
+    private sealed class Chain : OrderedChain<string>
     {
+        public Chain(IEnumerable<string> links) : base(links)
+        {
+        }
+
+        public Chain(Chain<string> checkedLinks) : base(checkedLinks)
+        {
+        }
+
         public string Joined() => Fold("", (soFar, link) => soFar + link);
 
         public Chain Add(string link) => new(Extended(link));
@@ -46,7 +55,7 @@ public class OrderedChainTests
     [Fact]
     public void Constructor_RejectsNullLinksAndNullLink()
     {
-        Assert.Throws<ArgumentNullException>(() => new Chain(null!));
+        Assert.Throws<ArgumentNullException>(() => new Chain((IEnumerable<string>)null!));
         Assert.Throws<ArgumentNullException>(() => new Chain([null!]));
     }
 
@@ -60,4 +69,12 @@ public class OrderedChainTests
         Assert.IsAssignableFrom<OrderedChain<IApplicationFactoryDecorator>>(DecoratorStack.Empty);
         Assert.IsAssignableFrom<OrderedChain<IProfileStep>>(StepSequence.Empty);
     }
+
+    [Fact]
+    public void ConstructorOverChain_TakesOverACheckedChain() =>
+        Assert.Equal("xy", new Chain(Chain<string>.Of(["x", "y"])).Joined());
+
+    [Fact]
+    public void ConstructorOverChain_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => new Chain((Chain<string>)null!));
 }
