@@ -30,9 +30,16 @@ internal sealed class StreamPair
     /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>
     public static StreamPair Standard() => new(Console.Out, Console.Error);
 
+    /// <summary>
+    /// Wraps both streams in the production sinks, the lock-serialised ones, so the choice of
+    /// "what a real process writes through" is named here once rather than at each call site.
+    /// </summary>
+    /// <returns>A pair of serialised sinks over <see cref="Output"/> and <see cref="Error"/>.</returns>
+    public LineSinkPair ToSinks() => ToSinks(SynchronizedLineSinkFactory.Instance);
+
     /// <summary>Wraps both streams as line sinks of a terminal.</summary>
     /// <returns>A terminal writing to <see cref="Output"/> and <see cref="Error"/>.</returns>
-    public Terminal ToTerminal() => ToTerminal(SynchronizedLineSinkFactory.Instance);
+    public Terminal ToTerminal() => ToSinks().ToTerminal();
 
     /// <summary>Wraps both streams as the line sinks a given factory creates.</summary>
     /// <param name="sinks">Creates the line sink over each stream.</param>
