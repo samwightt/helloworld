@@ -1,0 +1,133 @@
+using Halcyon.Domain;
+
+namespace Halcyon.Tests.Domain;
+
+public class FanoutTests
+{
+    [Fact]
+    public void Each_VisitsEveryMemberInOrder()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of("a", "b", "c").Each(seen.Add);
+
+        Assert.Equal(["a", "b", "c"], seen);
+    }
+
+    [Fact]
+    public void Each_OnAnEmptyFanoutVisitsNothing()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of().Each(seen.Add);
+
+        Assert.Empty(seen);
+    }
+
+    [Fact]
+    public void Each_StopsAtTheFirstFailure()
+    {
+        var seen = new List<string>();
+
+        Assert.Throws<InvalidOperationException>(() => Fanout<string>.Of("a", "b", "c").Each(member =>
+        {
+            seen.Add(member);
+            if (member == "b")
+            {
+                throw new InvalidOperationException();
+            }
+        }));
+
+        Assert.Equal(["a", "b"], seen);
+    }
+
+    [Fact]
+    public void Each_RejectsANullAction() =>
+        Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of("a").Each(null!));
+
+    [Fact]
+    public void Of_CopiesTheMembersAndRejectsNulls()
+    {
+        var members = new[] { "a" };
+        var fanout = Fanout<string>.Of(members);
+        members[0] = "z";
+        var seen = new List<string>();
+        fanout.Each(seen.Add);
+
+        Assert.Equal(["a"], seen);
+        Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of(null!));
+        Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of(new string?[] { null }!));
+    }
+
+    [Fact]
+    public void Then_AddsAMemberAndLeavesTheOriginalUnchanged()
+    {
+        var original = Fanout<string>.Of("a");
+        var extended = original.Then("b");
+        var seenOriginal = new List<string>();
+        var seenExtended = new List<string>();
+
+        original.Each(seenOriginal.Add);
+        extended.Each(seenExtended.Add);
+
+        Assert.Equal(["a"], seenOriginal);
+        Assert.Equal(["a", "b"], seenExtended);
+        Assert.Throws<ArgumentNullException>(() => original.Then(null!));
+    }
+
+    [Fact]
+    public void Each_WithState_HandsTheStateToEveryMemberInOrder()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of("a", "b").Each(seen, static (member, into) => into.Add(member + "!"));
+
+        Assert.Equal(["a!", "b!"], seen);
+    }
+
+    [Fact]
+    public void Each_WithState_OnAnEmptyFanoutVisitsNothing()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of().Each(seen, static (member, into) => into.Add(member));
+
+        Assert.Empty(seen);
+    }
+
+    [Fact]
+    public void Each_WithState_StopsAtTheFirstFailure()
+    {
+        var seen = new List<string>();
+
+        Assert.Throws<InvalidOperationException>(() => Fanout<string>.Of("a", "b", "c").Each(seen, static (member, into) =>
+        {
+            into.Add(member);
+            if (member == "b")
+            {
+                throw new InvalidOperationException();
+            }
+        }));
+
+        Assert.Equal(["a", "b"], seen);
+    }
+
+    [Fact]
+    public void Each_WithState_RejectsANullAction() =>
+        Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of("a").Each(1, null!));
+
+    [Fact]
+    public void Then_KeepsEarlierMembersFirstAndLeavesTheOriginalAlone()
+    {
+        var original = Fanout<string>.Of("a");
+        var grown = original.Then("b").Then("c");
+        var seenGrown = new List<string>();
+        var seenOriginal = new List<string>();
+
+        grown.Each(seenGrown.Add);
+        original.Each(seenOriginal.Add);
+
+        Assert.Equal(["a", "b", "c"], seenGrown);
+        Assert.Equal(["a"], seenOriginal);
+    }
+}

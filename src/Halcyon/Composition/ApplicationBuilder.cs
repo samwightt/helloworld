@@ -1,0 +1,69 @@
+using Halcyon.Application;
+using Halcyon.Domain;
+using Halcyon.Output;
+
+namespace Halcyon.Composition;
+
+/// <summary>
+/// A fluent, immutable builder for the application's <see cref="IApplicationFactory"/>: pick the
+/// terminal, the greeting to deliver and whether failures are reported, then <see cref="Build"/>.
+/// Each step returns a new builder, so a partly configured builder can be shared safely and the
+/// order in which the decorator stack is assembled lives in one place rather than in each caller.
+/// </summary>
+internal sealed class ApplicationBuilder
+{
+    /// <summary>The choices made so far.</summary>
+    private readonly ApplicationSettings _settings;
+
+    /// <summary>Creates a builder over the given settings.</summary>
+    /// <param name="settings">The choices the built application reflects.</param>
+    private ApplicationBuilder(ApplicationSettings settings) => _settings = settings;
+
+    /// <summary>Starts a builder for a terminal: the default greeting, failures not yet reported.</summary>
+    /// <param name="terminal">Where output and failure reports go.</param>
+    /// <returns>A builder with default settings.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public static ApplicationBuilder On(Terminal terminal) => new(ApplicationSettings.For(terminal));
+
+    /// <summary>Chooses the greeting the application delivers.</summary>
+    /// <param name="source">Supplies the greeting.</param>
+    /// <returns>A new builder with the given source.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source));
+
+    /// <summary>Chooses how the delivered greeting is laid out.</summary>
+    /// <param name="layout">Renders each greeting to its line of text.</param>
+    /// <returns>A new builder with the given layout.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder LayingOut(IGreetingFormatter layout) => new(_settings.WithLayout(layout));
+
+    /// <summary>Chooses what happens when the application fails.</summary>
+    /// <param name="failureHandling">The failure handling strategy to use.</param>
+    /// <returns>A new builder with the given failure handling.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="failureHandling"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder HandlingFailures(FailureHandling failureHandling) => new(_settings.WithFailureHandling(failureHandling));
+
+    /// <summary>Assembles the factory from the chosen settings.</summary>
+    /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>
+    public IApplicationFactory Build() => _settings.Assemble();
+
+    /// <summary>
+    /// Assembles the factory and immediately asks it for an application, for callers that only
+    /// ever want the finished application and never the factory itself.
+    /// </summary>
+    /// <returns>A new application built from the chosen settings.</returns>
+    public IApplication Create() => _settings.Create();
+
+    /// <summary>Applies a profile step to this builder, so steps chain like any other fluent choice.</summary>
+    /// <param name="step">The step whose choice is made.</param>
+    /// <returns>A new builder with the step's choice made; this builder is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder Then(IProfileStep step) => Require.NotNull(step).Apply(this);
+
+    /// <summary>
+    /// Presents this configured builder as an <see cref="IApplicationFactory"/>, so it can be handed
+    /// to code that only knows the factory seam. Each application is still created on demand.
+    /// </summary>
+    /// <returns>A factory that creates applications from this builder's current choices.</returns>
+    public IApplicationFactory AsFactory() => new BuilderApplicationFactory(this);
+}

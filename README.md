@@ -1,16 +1,6 @@
-# HelloWorld
+# Halcyon
 
-A tiny C# console application that prints a greeting.
-
-## What it does
-
-Run it and it writes one line to the terminal:
-
-```
-Hello, World!
-```
-
-It takes no input and has no options.
+A small C# command-line application.
 
 ## Running
 
@@ -19,7 +9,7 @@ version is pinned in `mise.toml`; if you use [mise](https://mise.jdx.dev/),
 `mise install` sets it up for you).
 
 ```sh
-dotnet run --project src/HelloWorld
+dotnet run --project src/Halcyon
 ```
 
 ## Testing
@@ -33,16 +23,15 @@ GitHub Actions (`.github/workflows/test.yml`).
 
 ## Project layout
 
-- `src/HelloWorld.Domain`: a separate project holding the domain (greetings
-  and who they are for). It references nothing else, so the compiler enforces
+- `src/Halcyon.Domain`: a separate project holding the domain model. It references nothing else, so the compiler enforces
   that the domain stays independent.
-- `src/HelloWorld.Output`: a separate project for rendering and writing
+- `src/Halcyon.Output`: a separate project for rendering and writing
   text (it depends only on the domain).
-- `src/HelloWorld.Application`: a separate project for running greetings and
+- `src/Halcyon.Application`: a separate project for running the application and
   reporting the outcome (it depends on the domain and output projects).
-- `src/HelloWorld`: the executable, holding `Composition` (wiring it all
+- `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together) and the entry point.
-- `tests/HelloWorld.Tests`: unit tests, mirroring the same folders.
+- `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
 ## Contributing
 

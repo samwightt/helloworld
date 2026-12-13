@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-HelloWorld has no versioned releases. Only the latest commit on the `main`
+Halcyon has no versioned releases. Only the latest commit on the `main`
 branch receives security fixes.
 
 | Version                  | Supported |

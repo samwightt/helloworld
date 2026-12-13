@@ -1,4 +1,4 @@
-# Contributing to HelloWorld
+# Contributing to Halcyon
 
 Thanks for taking the time to contribute! This guide explains how to get a
 change into the project.
@@ -15,8 +15,8 @@ You need the .NET SDK 10.0 (the exact version is pinned in `mise.toml`; with
 ```sh
 git clone https://github.com/samwightt/helloworld.git
 cd helloworld
-dotnet run --project src/HelloWorld   # prints "Hello, World!"
-dotnet test                           # runs the whole test suite
+dotnet run --project src/Halcyon   # runs the application
+dotnet test                        # runs the whole test suite
 ```
 
 ## Making a change
@@ -35,8 +35,8 @@ dotnet test                           # runs the whole test suite
   type and member (with `param`, `returns`, and `exception` tags where they
   apply).
 - **Keep it organized.** Domain, output and application code live in their own
-  `HelloWorld.Domain`, `HelloWorld.Output` and `HelloWorld.Application`
-  projects; wiring lives in the `Composition` folder of `HelloWorld`. Dependencies point inward
+  `Halcyon.Domain`, `Halcyon.Output` and `Halcyon.Application`
+  projects; wiring lives in the `Composition` folder of `Halcyon`. Dependencies point inward
   (`Composition` -> `Application` -> `Output` -> `Domain`).
 - **Prefer small, focused objects** that depend on interfaces and receive their
   collaborators through their constructors.

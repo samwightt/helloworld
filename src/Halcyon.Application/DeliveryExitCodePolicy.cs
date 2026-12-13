@@ -1,0 +1,22 @@
+namespace Halcyon.Application;
+
+/// <summary>
+/// The exit code policy for a delivery: a receipt exists only because the greeting was written,
+/// so any receipt means success. Deriving the code from the receipt, rather than hard-coding it
+/// in the application, ties "the process succeeded" to the fact that a delivery happened.
+/// </summary>
+internal sealed class DeliveryExitCodePolicy : ExitCodePolicyDecorator<DeliveryReceipt>
+{
+    /// <summary>Creates the policy reporting <see cref="ExitCode.Success"/> for a delivery.</summary>
+    public DeliveryExitCodePolicy() : this(ExitCode.Success)
+    {
+    }
+
+    /// <summary>Creates a policy reporting the given code for a delivery.</summary>
+    /// <param name="delivered">The exit code reported when a greeting was delivered.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
+    public DeliveryExitCodePolicy(ExitCode delivered)
+        : base(NonNullResultExitCodePolicy<DeliveryReceipt>.Reporting(delivered))
+    {
+    }
+}

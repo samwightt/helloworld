@@ -1,0 +1,34 @@
+using Halcyon.Output;
+
+namespace Halcyon.Composition;
+
+/// <summary>
+/// The stack stage that reports failures: applications of the wrapped factory report an uncaught
+/// exception on the terminal's error sink and end with <see cref="Halcyon.Application.ExitCode.Failure"/>.
+/// </summary>
+internal sealed class FailureReportingDecorator : FactoryDecoratorBase
+{
+    /// <summary>Whose error sink receives failure reports.</summary>
+    private readonly Terminal _terminal;
+
+    /// <summary>Creates a stage that reports failures to the given terminal.</summary>
+    /// <param name="terminal">Whose error sink receives failure reports.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public FailureReportingDecorator(Terminal terminal)
+    {
+        _terminal = Require.NotNull(terminal);
+    }
+
+    /// <summary>
+    /// Creates the stage for a terminal: the named, intention-revealing way for strategies and
+    /// stacks to say "report failures there" without constructing the stage themselves.
+    /// </summary>
+    /// <param name="terminal">Whose error sink receives failure reports.</param>
+    /// <returns>A stage that reports failures to <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
+    public static FailureReportingDecorator On(Terminal terminal) => new(terminal);
+
+    /// <inheritdoc />
+    protected override IApplicationFactory DecorateCore(IApplicationFactory inner) =>
+        FailureHandlingApplicationFactory.ReportingTo(inner, _terminal);
+}
