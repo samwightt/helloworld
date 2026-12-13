@@ -99,4 +99,39 @@ public class CompositeApplicationObserverTests
 
         Assert.Equal(["r:start"], log);
     }
+
+    [Fact]
+    public void Over_NotifiesTheOneObserver()
+    {
+        var log = new List<string>();
+        var composite = CompositeApplicationObserver.Over(new Recording("a", log));
+
+        composite.Starting();
+        composite.Finished(ExitCode.Success);
+
+        Assert.Equal(["a:start", "a:finish0"], log);
+    }
+
+    [Fact]
+    public void Over_CanBeExtendedWithMoreObserversInOrder()
+    {
+        var log = new List<string>();
+
+        CompositeApplicationObserver.Over(new Recording("a", log)).Then(new Recording("b", log)).Starting();
+
+        Assert.Equal(["a:start", "b:start"], log);
+    }
+
+    [Fact]
+    public void Over_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => CompositeApplicationObserver.Over(null!));
+
+    [Fact]
+    public void Silent_ToleratesBothNotifications()
+    {
+        var silent = CompositeApplicationObserver.Silent();
+
+        silent.Starting();
+        silent.Finished(ExitCode.Failure);
+    }
 }

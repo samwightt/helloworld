@@ -19,12 +19,22 @@ internal sealed class CompositeApplicationObserver : Composite<CompositeApplicat
     }
 
     /// <summary>
+    /// Makes a composite whose only observer is the one given, the shape the default starts from:
+    /// later observers are added with <c>Then</c>. Spelled the same way as the delivery observer and
+    /// greeting writer composites' <c>Over</c>, so "a composite of this one" reads alike everywhere.
+    /// </summary>
+    /// <param name="observer">The first, and so far only, observer.</param>
+    /// <returns>A composite that notifies <paramref name="observer"/> about each milestone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    public static CompositeApplicationObserver Over(IApplicationObserver observer) => Of().Then(observer);
+
+    /// <summary>
     /// The default observer when nobody has asked to hear about the application: a composite that
     /// already holds the do-nothing observer, so it can later be extended with <c>Then</c> like any
     /// other composite. Names the default once instead of each caller spelling it out.
     /// </summary>
     /// <returns>A composite of just <see cref="NullApplicationObserver.Instance"/>.</returns>
-    public static CompositeApplicationObserver Silent() => Of().Then(NullApplicationObserver.Instance);
+    public static CompositeApplicationObserver Silent() => Over(NullApplicationObserver.Instance);
 
     /// <inheritdoc />
     protected override CompositeApplicationObserver Create(Fanout<IApplicationObserver> members) => new(members);
