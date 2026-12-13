@@ -6,32 +6,31 @@ namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// The judgement passed on a receipt: accepted, missing, or for the wrong greeting (a type-safe
-/// enumeration, the State pattern's outcome). <see cref="ReceiptVerifier"/> used to decide and
+/// enumeration whose members are subclasses, so each verdict carries its own behaviour: the State
+/// pattern's outcome). <see cref="ReceiptVerifier"/> used to decide and
 /// enforce in one step, with the two breaches held as its own fields. Making the judgement a value
 /// separates deciding from enforcing, lets each verdict carry its own wording, and lets callers
 /// ask what was decided without catching an exception.
 /// </summary>
-internal sealed class ReceiptVerdict
+internal abstract class ReceiptVerdict
 {
     /// <summary>The receipt exists and is for the expected greeting.</summary>
-    public static ReceiptVerdict Accepted { get; } = new(null);
+    public static ReceiptVerdict Accepted { get; } = new AcceptingVerdict();
 
     /// <summary>No receipt was issued.</summary>
-    public static ReceiptVerdict Missing { get; } = new(Breach.Of("The deliverer issued no receipt."));
+    public static ReceiptVerdict Missing { get; } = new RefusingVerdict(Breach.Of("The deliverer issued no receipt."));
 
     /// <summary>A receipt was issued, but for a different greeting.</summary>
     public static ReceiptVerdict Mismatched { get; } =
-        new(Breach.Of("The deliverer issued a receipt for a different greeting than it delivered."));
+        new RefusingVerdict(Breach.Of("The deliverer issued a receipt for a different greeting than it delivered."));
 
-    /// <summary>What refusing this verdict throws; <see langword="null"/> for the accepting verdict.</summary>
-    private readonly Breach? _breach;
-
-    /// <summary>Creates a verdict.</summary>
-    /// <param name="breach">The breach this verdict stands for, or <see langword="null"/> if it accepts.</param>
-    private ReceiptVerdict(Breach? breach) => _breach = breach;
+    /// <summary>Creates a verdict; private so the only verdicts are the nested ones.</summary>
+    private ReceiptVerdict()
+    {
+    }
 
     /// <summary>Whether this verdict lets the receipt through.</summary>
-    public bool IsAccepted => _breach is null;
+    public abstract bool IsAccepted { get; }
 
     /// <summary>Judges a receipt against what was expected of it.</summary>
     /// <param name="receipt">The receipt that was issued, if any.</param>
@@ -40,26 +39,58 @@ internal sealed class ReceiptVerdict
     /// <exception cref="ArgumentNullException"><paramref name="expectation"/> is <see langword="null"/>.</exception>
     public static ReceiptVerdict On(DeliveryReceipt? receipt, ReceiptExpectation expectation)
     {
-        Argument.NotNull(expectation);
-        if (receipt is null)
-        {
-            return Missing;
-        }
-
-        return expectation.IsMetBy(receipt) ? Accepted : Mismatched;
+        return Argument.NotNull(expectation).Judge(receipt);
     }
 
     /// <summary>Lets the receipt through if this verdict accepts it, and refuses it with the verdict's breach otherwise.</summary>
     /// <param name="receipt">The receipt that was judged.</param>
     /// <returns><paramref name="receipt"/>, when this verdict is <see cref="Accepted"/>.</returns>
     /// <exception cref="InvalidOperationException">The verdict is a refusal.</exception>
-    public DeliveryReceipt Enforce(DeliveryReceipt? receipt)
-    {
-        _breach?.UnlessHolds(false);
-        return receipt!;
-    }
+    public abstract DeliveryReceipt Enforce(DeliveryReceipt? receipt);
 
     /// <summary>The wording of the refusal, or an empty string for the accepting verdict.</summary>
     /// <returns>The breach message, if any.</returns>
-    public override string ToString() => _breach?.Message ?? string.Empty;
+    public abstract override string ToString();
+
+    /// <summary>The verdict that lets a receipt through.</summary>
+    private sealed class AcceptingVerdict : ReceiptVerdict
+    {
+        /// <inheritdoc />
+        public override bool IsAccepted => true;
+
+        /// <inheritdoc />
+        /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>: an accepted receipt always exists.</exception>
+        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt) => Argument.NotNull(receipt);
+
+        /// <inheritdoc />
+        public override string ToString() => string.Empty;
+    }
+
+    /// <summary>A verdict that refuses a receipt with the breach it stands for.</summary>
+    private sealed class RefusingVerdict : ReceiptVerdict
+    {
+        /// <summary>What refusing throws.</summary>
+        private readonly Breach _breach;
+
+        /// <summary>Creates a refusing verdict.</summary>
+        /// <param name="breach">The breach this verdict stands for.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="breach"/> is <see langword="null"/>.</exception>
+        public RefusingVerdict(Breach breach)
+        {
+            _breach = Argument.NotNull(breach);
+        }
+
+        /// <inheritdoc />
+        public override bool IsAccepted => false;
+
+        /// <inheritdoc />
+        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt)
+        {
+            var refusal = _breach.ToException();
+            throw refusal;
+        }
+
+        /// <inheritdoc />
+        public override string ToString() => _breach.Message;
+    }
 }

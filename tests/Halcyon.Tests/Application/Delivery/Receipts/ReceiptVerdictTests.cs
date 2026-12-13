@@ -58,4 +58,16 @@ public class ReceiptVerdictTests
         Assert.Equal("The deliverer issued no receipt.", ReceiptVerdict.Missing.ToString());
         Assert.Equal(string.Empty, ReceiptVerdict.Accepted.ToString());
     }
+
+    [Fact]
+    public void Enforce_WhenAccepted_RejectsAMissingReceipt() =>
+        Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.Accepted.Enforce(null));
+
+    [Fact]
+    public void Enforce_WhenRefusing_RefusesEvenIfAReceiptExists()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(receipt));
+    }
 }

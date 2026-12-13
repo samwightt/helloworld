@@ -31,4 +31,21 @@ internal sealed class ReceiptExpectation
     /// <returns><see langword="true"/> if the receipt is for the expected greeting.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
     public bool IsMetBy(DeliveryReceipt receipt) => Argument.NotNull(receipt).IsFor(_greeting);
+
+    /// <summary>
+    /// Judges a receipt, or the lack of one, against this expectation. The expectation knows what it
+    /// requires, so deciding between the three verdicts is its business, and the verdict only has to
+    /// carry the decision.
+    /// </summary>
+    /// <param name="receipt">The receipt that was issued, if any.</param>
+    /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
+    public ReceiptVerdict Judge(DeliveryReceipt? receipt)
+    {
+        if (receipt is null)
+        {
+            return ReceiptVerdict.Missing;
+        }
+
+        return IsMetBy(receipt) ? ReceiptVerdict.Accepted : ReceiptVerdict.Mismatched;
+    }
 }

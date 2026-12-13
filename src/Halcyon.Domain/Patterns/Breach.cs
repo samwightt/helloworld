@@ -28,6 +28,14 @@ internal sealed record Breach
     public string Message { get; }
 
     /// <summary>
+    /// The failure that reports this breach, for code that decides it must refuse and wants to
+    /// <c>throw</c> it itself (so the compiler sees the path end) rather than call a check that
+    /// throws on its behalf. The same exception <see cref="UnlessHolds"/> and <see cref="Unless{T}"/> throw.
+    /// </summary>
+    /// <returns>An <see cref="InvalidOperationException"/> whose message is this breach's.</returns>
+    public InvalidOperationException ToException() => new(Message);
+
+    /// <summary>
     /// Checks a promise that is a condition rather than a value (a receipt is for the greeting
     /// delivered, a writer is not already delivering): returns quietly when it holds, and fails
     /// with this breach when it does not. The condition counterpart of <see cref="Unless{T}"/>, so

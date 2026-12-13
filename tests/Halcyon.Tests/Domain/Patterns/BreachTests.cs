@@ -68,4 +68,23 @@ public class BreachTests
 
         Assert.Equal("The promise was broken.", failure.Message);
     }
+
+    [Fact]
+    public void ToException_CarriesTheBreachMessage()
+    {
+        var failure = Breach.Of("Broken.").ToException();
+
+        Assert.IsType<InvalidOperationException>(failure);
+        Assert.Equal("Broken.", failure.Message);
+    }
+
+    [Fact]
+    public void ToException_MatchesWhatTheChecksThrow()
+    {
+        var breach = Breach.Of("Broken.");
+
+        var thrown = Assert.Throws<InvalidOperationException>(() => breach.UnlessHolds(false));
+
+        Assert.Equal(breach.ToException().Message, thrown.Message);
+    }
 }
