@@ -45,10 +45,15 @@ public sealed record Greeting : IGreetingSource
     /// <param name="terminator">Text placed after the recipient.</param>
     /// <returns>The joined text, e.g. <c>Hello, World!</c> for <c>", "</c> and <c>"!"</c>.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public string Join(string separator, string terminator)
+    public string Join(string separator, string terminator) => Join(new Punctuation(separator, terminator));
+
+    /// <summary>Joins the greeting's parts into one line of text using the given punctuation.</summary>
+    /// <param name="punctuation">The separator and terminator to use.</param>
+    /// <returns>The salutation, the separator, the recipient, then the terminator.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="punctuation"/> is <see langword="null"/>.</exception>
+    public string Join(Punctuation punctuation)
     {
-        ArgumentNullException.ThrowIfNull(separator);
-        ArgumentNullException.ThrowIfNull(terminator);
-        return $"{Salutation}{separator}{Recipient}{terminator}";
+        ArgumentNullException.ThrowIfNull(punctuation);
+        return $"{Salutation}{punctuation.Separator}{Recipient}{punctuation.Terminator}";
     }
 }

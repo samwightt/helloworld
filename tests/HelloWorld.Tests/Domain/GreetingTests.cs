@@ -66,4 +66,12 @@ public class GreetingTests
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(null!, "!"));
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(", ", null!));
     }
+
+    [Fact]
+    public void Join_WithPunctuationUsesItsSeparatorAndTerminator() =>
+        Assert.Equal("Hello ~ World.", Greeting.HelloWorld.Join(new Punctuation(" ~ ", ".")));
+
+    [Fact]
+    public void Join_RejectsNullPunctuationObject() =>
+        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join((Punctuation)null!));
 }
