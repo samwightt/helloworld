@@ -37,26 +37,7 @@ internal sealed class ApplicationBuilder
 
     /// <summary>Assembles the factory from the chosen settings.</summary>
     /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>
-    public IApplicationFactory Build()
-    {
-        IApplicationFactory factory = _settings.ToGreetingFactory();
-        foreach (var stage in Stages())
-        {
-            factory = stage.Decorate(factory);
-        }
-
-        return factory;
-    }
-
-    /// <summary>The decorator stages the settings call for, innermost first.</summary>
-    /// <returns>The stages to apply in order; empty when nothing is requested.</returns>
-    private IEnumerable<IApplicationFactoryDecorator> Stages()
-    {
-        if (_settings.ReportsFailures)
-        {
-            yield return new FailureReportingDecorator(_settings.Terminal);
-        }
-    }
+    public IApplicationFactory Build() => _settings.Assemble();
 
     /// <summary>
     /// Assembles the factory and immediately asks it for an application, for callers that only

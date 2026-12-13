@@ -56,4 +56,31 @@ internal sealed record ApplicationSettings
     /// </summary>
     /// <returns>An undecorated greeting application factory.</returns>
     public GreetingApplicationFactory ToGreetingFactory() => new(Source, Terminal.GreetingWriter());
+
+    /// <summary>
+    /// Assembles the complete factory these settings describe: the core greeting factory with every
+    /// requested decorator stage folded over it, innermost first. The settings own this because they
+    /// alone know which stages their choices imply.
+    /// </summary>
+    /// <returns>The decorated factory, or the plain greeting factory when no stage is requested.</returns>
+    public IApplicationFactory Assemble()
+    {
+        IApplicationFactory factory = ToGreetingFactory();
+        foreach (var stage in Stages())
+        {
+            factory = stage.Decorate(factory);
+        }
+
+        return factory;
+    }
+
+    /// <summary>The decorator stages the choices call for, innermost first.</summary>
+    /// <returns>The stages to apply in order; empty when nothing is requested.</returns>
+    private IEnumerable<IApplicationFactoryDecorator> Stages()
+    {
+        if (ReportsFailures)
+        {
+            yield return new FailureReportingDecorator(Terminal);
+        }
+    }
 }

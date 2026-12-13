@@ -81,6 +81,40 @@ public class ApplicationSettingsTests
     }
 
     [Fact]
+    public void Assemble_WithoutReporting_LetsFailuresEscape()
+    {
+        var settings = ApplicationSettings.For(AnyTerminal()).WithSource(new ThrowingSource());
+
+        Assert.Throws<InvalidOperationException>(() => settings.Assemble().Create().Run());
+    }
+
+    [Fact]
+    public void Assemble_WithReporting_ReportsFailuresOnErrorAndFails()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var settings = ApplicationSettings.For(Terminal.Over(new StringWriter(), error))
+            .WithSource(new ThrowingSource())
+            .WithFailureReporting();
+
+        var code = settings.Assemble().Create().Run();
+
+        Assert.Equal(HelloWorld.Application.ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void Assemble_WithReporting_StillDeliversTheGreetingOnSuccess()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var settings = ApplicationSettings.For(Terminal.Over(output, new StringWriter())).WithFailureReporting();
+
+        var code = settings.Assemble().Create().Run();
+
+        Assert.Equal(HelloWorld.Application.ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
     public void For_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(null!));
 
