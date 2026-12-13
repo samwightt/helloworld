@@ -9,18 +9,15 @@ namespace HelloWorld.Output;
 /// thread-aware by design: it sits behind a <see cref="SynchronizedGreetingWriter"/>, whose gate
 /// admits one delivery at a time, so any overlap seen here is genuine re-entry.
 /// </summary>
-internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
+internal sealed class NonReentrantGreetingWriter : GatedGreetingWriter
 {
     /// <summary>The breach of delivering again on a writer that is already delivering.</summary>
     private static readonly Breach Reentered = Breach.Of("A greeting writer was re-entered while it was already delivering a greeting.");
 
-    /// <summary>Refuses a delivery that starts while one is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
-
     /// <summary>Creates a re-entrancy guard.</summary>
     /// <param name="inner">The writer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private NonReentrantGreetingWriter(IGreetingWriter inner) : base(inner)
+    private NonReentrantGreetingWriter(IGreetingWriter inner) : base(inner, ReentryGuard.Reporting(Reentered))
     {
     }
 
@@ -29,12 +26,4 @@ internal sealed class NonReentrantGreetingWriter : GreetingWriterDecorator
     /// <returns>A writer that delivers to <paramref name="writer"/> but refuses nested deliveries.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public static NonReentrantGreetingWriter Over(IGreetingWriter writer) => new(writer);
-
-    /// <inheritdoc />
-    /// <exception cref="InvalidOperationException">A delivery is already in progress on this writer.</exception>
-    /// <exception cref="Exception">Whatever the wrapped writer throws propagates, and the writer can be used again.</exception>
-    public override void Write(Greeting greeting)
-    {
-        _guard.Admit(greeting, Inner.Write);
-    }
 }
