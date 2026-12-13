@@ -11,7 +11,7 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed class ConsoleApplicationFactory : IApplicationFactory
 {
-    /// <summary>The factory that does the work, already wrapped in failure reporting.</summary>
+    /// <summary>The factory that does the work, already wrapped in failure handling.</summary>
     private readonly IApplicationFactory _wired;
 
     /// <summary>Creates a factory over the given standard output and standard error.</summary>
@@ -29,7 +29,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(terminal);
-        _wired = new FailureReportingApplicationFactory(
+        _wired = new FailureHandlingApplicationFactory(
             new GreetingApplicationFactory(terminal.Output),
             new TextFailureReporter(terminal.Error));
     }

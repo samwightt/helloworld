@@ -3,7 +3,7 @@ using HelloWorld.Application;
 
 namespace HelloWorld.Tests.Application;
 
-public class FailureReportingApplicationTests
+public class FailureHandlingApplicationTests
 {
     private sealed class StubApp(Func<ExitCode> run) : IApplication
     {
@@ -15,7 +15,7 @@ public class FailureReportingApplicationTests
     {
         var error = new StringWriter();
 
-        var code = new FailureReportingApplication(new StubApp(() => new ExitCode(7)), new TextFailureReporter(new TextWriterLineSink(error))).Run();
+        var code = new FailureHandlingApplication(new StubApp(() => new ExitCode(7)), new TextFailureReporter(new TextWriterLineSink(error))).Run();
 
         Assert.Equal(new ExitCode(7), code);
         Assert.Equal("", error.ToString());
@@ -25,7 +25,7 @@ public class FailureReportingApplicationTests
     public void Run_WhenInnerThrows_ReportsTheMessageAndFails()
     {
         var error = new StringWriter { NewLine = "\n" };
-        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new TextFailureReporter(new TextWriterLineSink(error)));
+        var app = new FailureHandlingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new TextFailureReporter(new TextWriterLineSink(error)));
 
         var code = app.Run();
 
@@ -46,30 +46,30 @@ public class FailureReportingApplicationTests
         var reporter = new RecordingReporter();
         var boom = new InvalidOperationException("boom");
 
-        new FailureReportingApplication(new StubApp(() => throw boom), reporter).Run();
+        new FailureHandlingApplication(new StubApp(() => throw boom), reporter).Run();
 
         Assert.Equal([boom], reporter.Failures);
     }
 
     [Fact]
     public void Constructor_RejectsNullInner() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(null!, new TextFailureReporter(new TextWriterLineSink(new StringWriter()))));
+        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplication(null!, new TextFailureReporter(new TextWriterLineSink(new StringWriter()))));
 
     [Fact]
     public void Constructor_RejectsNullReporter() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), (IFailureReporter)null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplication(new StubApp(() => ExitCode.Success), (IFailureReporter)null!));
 
     [Fact]
     public void Run_WhenInnerThrows_ReturnsTheConfiguredFailureCode()
     {
-        var app = new FailureReportingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new RecordingReporter(), new ExitCode(70));
+        var app = new FailureHandlingApplication(new StubApp(() => throw new InvalidOperationException("boom")), new RecordingReporter(), new ExitCode(70));
 
         Assert.Equal(new ExitCode(70), app.Run());
     }
 
     [Fact]
     public void Constructor_RejectsNullFailureCode() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), new RecordingReporter(), null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplication(new StubApp(() => ExitCode.Success), new RecordingReporter(), null!));
 
     private sealed class FixedPolicy(ExitCode code) : IFailurePolicy
     {
@@ -78,9 +78,9 @@ public class FailureReportingApplicationTests
 
     [Fact]
     public void Run_WhenInnerThrows_ReturnsWhateverThePolicyDecides() =>
-        Assert.Equal(new ExitCode(3), new FailureReportingApplication(new StubApp(() => throw new Exception()), new FixedPolicy(new ExitCode(3))).Run());
+        Assert.Equal(new ExitCode(3), new FailureHandlingApplication(new StubApp(() => throw new Exception()), new FixedPolicy(new ExitCode(3))).Run());
 
     [Fact]
     public void Constructor_RejectsNullPolicy() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), (IFailurePolicy)null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureHandlingApplication(new StubApp(() => ExitCode.Success), (IFailurePolicy)null!));
 }

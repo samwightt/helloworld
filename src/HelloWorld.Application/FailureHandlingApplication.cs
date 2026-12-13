@@ -5,7 +5,7 @@ namespace HelloWorld.Application;
 /// hand-off to an <see cref="IFailurePolicy"/> (by default one that reports to an
 /// <see cref="IFailureReporter"/> and ends with <see cref="ExitCode.Failure"/>) rather than a crash.
 /// </summary>
-internal sealed class FailureReportingApplication : IApplication
+internal sealed class FailureHandlingApplication : IApplication
 {
     /// <summary>The application being protected.</summary>
     private readonly IApplication _inner;
@@ -17,7 +17,7 @@ internal sealed class FailureReportingApplication : IApplication
     /// <param name="inner">The application to run.</param>
     /// <param name="reporter">Told about any failure.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplication(IApplication inner, IFailureReporter reporter)
+    public FailureHandlingApplication(IApplication inner, IFailureReporter reporter)
         : this(inner, new ReportingFailurePolicy(reporter))
     {
     }
@@ -27,7 +27,7 @@ internal sealed class FailureReportingApplication : IApplication
     /// <param name="reporter">Told about any failure.</param>
     /// <param name="failureCode">The outcome to return when the inner application throws.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplication(IApplication inner, IFailureReporter reporter, ExitCode failureCode)
+    public FailureHandlingApplication(IApplication inner, IFailureReporter reporter, ExitCode failureCode)
         : this(inner, new ReportingFailurePolicy(reporter, failureCode))
     {
     }
@@ -36,7 +36,7 @@ internal sealed class FailureReportingApplication : IApplication
     /// <param name="inner">The application to run.</param>
     /// <param name="policy">Decides how a failure is handled and what outcome it ends with.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplication(IApplication inner, IFailurePolicy policy)
+    public FailureHandlingApplication(IApplication inner, IFailurePolicy policy)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(policy);

@@ -4,10 +4,10 @@ namespace HelloWorld.Composition;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationFactory"/> so every application it creates
-/// is wrapped in a <see cref="FailureReportingApplication"/> that fails with a chosen
+/// is wrapped in a <see cref="FailureHandlingApplication"/> that fails with a chosen
 /// <see cref="ExitCode"/> (by default <see cref="ExitCode.Failure"/>).
 /// </summary>
-internal sealed class FailureReportingApplicationFactory : IApplicationFactory
+internal sealed class FailureHandlingApplicationFactory : IApplicationFactory
 {
     /// <summary>The factory whose applications get wrapped.</summary>
     private readonly IApplicationFactory _inner;
@@ -19,7 +19,7 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <param name="inner">The factory to wrap.</param>
     /// <param name="reporter">Told about failures of created applications.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter)
+    public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter)
         : this(inner, new ReportingFailurePolicy(reporter))
     {
     }
@@ -29,7 +29,7 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <param name="reporter">Told about failures of created applications.</param>
     /// <param name="failureCode">The outcome created applications return when they fail.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter, ExitCode failureCode)
+    public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter, ExitCode failureCode)
         : this(inner, new ReportingFailurePolicy(reporter, failureCode))
     {
     }
@@ -38,7 +38,7 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <param name="inner">The factory to wrap.</param>
     /// <param name="policy">Decides how failures are handled.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public FailureReportingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy)
+    public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(policy);
@@ -47,5 +47,5 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     }
 
     /// <inheritdoc />
-    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _policy);
+    public IApplication Create() => new FailureHandlingApplication(_inner.Create(), _policy);
 }
