@@ -59,7 +59,7 @@ internal sealed class Terminal
     /// <exception cref="InvalidOperationException">The source opened no terminal.</exception>
     public static Terminal From(ITerminalSource source)
     {
-        return CheckedTerminalSource.Over(source).Open();
+        return TerminalSourceStack.Safe(source).Open();
     }
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
