@@ -46,4 +46,19 @@ public class FailureReportingApplicationFactoryTests
     [Fact]
     public void Constructor_RejectsNullReporter() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(new ThrowingFactory(), null!));
+
+    [Fact]
+    public void Create_UsesTheConfiguredFailureCode()
+    {
+        var reporter = new TextFailureReporter(new TextWriterLineSink(new StringWriter()));
+
+        var code = new FailureReportingApplicationFactory(new ThrowingFactory(), reporter, new ExitCode(70)).Create().Run();
+
+        Assert.Equal(new ExitCode(70), code);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullFailureCode() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(
+            new ThrowingFactory(), new TextFailureReporter(new TextWriterLineSink(new StringWriter())), null!));
 }
