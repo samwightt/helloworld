@@ -45,5 +45,5 @@ internal class CommandApplication<TResult> : IApplication
     /// </summary>
     /// <param name="result">What the command produced.</param>
     /// <returns>The exit code to report; by default the one the policy chooses.</returns>
-    protected virtual ExitCode Complete(TResult result) => _policy.CodeFor(result);
+    protected virtual ExitCode Complete(TResult result) => CommandOutcome<TResult>.Of(result).CodeUnder(_policy);
 }
