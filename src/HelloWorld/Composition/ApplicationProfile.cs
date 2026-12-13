@@ -57,11 +57,11 @@ internal abstract class ApplicationProfile : NamedChoice
     private sealed class ProductionProfile : ApplicationProfile
     {
         /// <summary>The choices the preset makes, in order.</summary>
-        private static readonly IProfileStep[] Steps =
+        private static readonly StepSequence Steps = new(
         [
             new DeliveringStep(Greeting.HelloWorld),
             new FailureHandlingStep(FailureHandling.Report),
-        ];
+        ]);
 
         /// <summary>Creates the profile.</summary>
         public ProductionProfile() : base(nameof(Production))
@@ -70,6 +70,6 @@ internal abstract class ApplicationProfile : NamedChoice
 
         /// <inheritdoc />
         protected override ApplicationBuilder ConfigureCore(ApplicationBuilder builder) =>
-            Steps.Aggregate(builder, (configured, step) => configured.Then(step));
+            builder.Then(Steps);
     }
 }
