@@ -1,0 +1,60 @@
+namespace HelloWorld.Domain;
+
+/// <summary>
+/// An immutable, ordered sequence of elements that is known to hold no nulls, and that owns the
+/// one loop over them. <see cref="Fanout{T}"/> (apply an action to every member) and
+/// <see cref="Chain{TLink}"/> (thread a value through every link) each used to keep their own
+/// checked array and iterate it themselves; both now hold one of these, so the copy, the check, the
+/// append and the in-order walk are written, and tested, once.
+/// </summary>
+/// <typeparam name="T">The type of element.</typeparam>
+internal sealed class CheckedSequence<T>
+    where T : class
+{
+    /// <summary>The elements, in order; never null, never shared with a caller.</summary>
+    private readonly T[] _items;
+
+    /// <summary>Creates a sequence over elements that have already been checked and are owned by no one else.</summary>
+    /// <param name="checkedItems">The checked elements, owned by the sequence from now on.</param>
+    private CheckedSequence(T[] checkedItems) => _items = checkedItems;
+
+    /// <summary>Makes a sequence from an array, copying it.</summary>
+    /// <param name="items">The elements, in order; may be empty.</param>
+    /// <returns>A sequence over a copy of <paramref name="items"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> or one of its elements is <see langword="null"/>.</exception>
+    public static CheckedSequence<T> Of(params T[] items) => new(NonNullElements.Copy(items));
+
+    /// <summary>Makes a sequence from any enumerable, copying it.</summary>
+    /// <param name="items">The elements, in order; may be empty.</param>
+    /// <returns>A sequence over a copy of <paramref name="items"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> or one of its elements is <see langword="null"/>.</exception>
+    public static CheckedSequence<T> Of(IEnumerable<T> items) => new(NonNullElements.CopyOf(items));
+
+    /// <summary>The elements, in order.</summary>
+    public IReadOnlyList<T> Items => _items;
+
+    /// <summary>Copies the sequence with one more element at the end.</summary>
+    /// <param name="item">The element to add.</param>
+    /// <returns>A new sequence; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+    public CheckedSequence<T> Then(T item) => new(NonNullElements.Append(_items, item));
+
+    /// <summary>Threads a value through every element in order.</summary>
+    /// <typeparam name="TResult">The type of value being threaded.</typeparam>
+    /// <param name="seed">The value the first element receives.</param>
+    /// <param name="step">Applies one element to the value so far and returns the new value.</param>
+    /// <returns>The value after the last element, or <paramref name="seed"/> for an empty sequence.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="step"/> throws propagates; later elements are not reached.</exception>
+    public TResult Fold<TResult>(TResult seed, Func<TResult, T, TResult> step)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        var value = seed;
+        foreach (var item in _items)
+        {
+            value = step(value, item);
+        }
+
+        return value;
+    }
+}

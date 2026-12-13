@@ -11,11 +11,11 @@ internal sealed class Fanout<T>
     where T : class
 {
     /// <summary>The members, in the order they are visited.</summary>
-    private readonly T[] _members;
+    private readonly CheckedSequence<T> _members;
 
-    /// <summary>Creates a fanout over members that have already been checked and are owned by no one else.</summary>
-    /// <param name="checkedMembers">The checked members, owned by the fanout from now on.</param>
-    private Fanout(T[] checkedMembers)
+    /// <summary>Creates a fanout over members that have already been checked.</summary>
+    /// <param name="checkedMembers">The checked members.</param>
+    private Fanout(CheckedSequence<T> checkedMembers)
     {
         _members = checkedMembers;
     }
@@ -24,7 +24,7 @@ internal sealed class Fanout<T>
     /// <param name="members">The members; may be empty.</param>
     /// <returns>A fanout over a copy of <paramref name="members"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="members"/> or one of its elements is <see langword="null"/>.</exception>
-    public static Fanout<T> Of(params T[] members) => new(NonNullElements.Copy(members));
+    public static Fanout<T> Of(params T[] members) => new(CheckedSequence<T>.Of(members));
 
     /// <summary>Copies the fanout with one more member at the end.</summary>
     /// <param name="member">The member to add.</param>
@@ -32,7 +32,7 @@ internal sealed class Fanout<T>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is <see langword="null"/>.</exception>
     public Fanout<T> Then(T member)
     {
-        return new Fanout<T>(NonNullElements.Append(_members, member));
+        return new Fanout<T>(_members.Then(member));
     }
 
     /// <summary>Applies an action to every member, in order.</summary>
@@ -59,7 +59,7 @@ internal sealed class Fanout<T>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        foreach (var member in _members)
+        foreach (var member in _members.Items)
         {
             action(member, state);
         }

@@ -27,6 +27,7 @@ public class EncapsulationTests
     [InlineData(typeof(NonBlankText))]
     [InlineData(typeof(TextFormatterDecorator<object>))]
     [InlineData(typeof(Breach))]
+    [InlineData(typeof(CheckedSequence<string>))]
     [InlineData(typeof(WriterChoices))]
     [InlineData(typeof(Framing))]
     [InlineData(typeof(GreetingChoices))]
