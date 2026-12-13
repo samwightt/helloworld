@@ -12,45 +12,38 @@ internal sealed record PunctuatedLine
     /// <summary>The text before the separator.</summary>
     private readonly string _first;
 
-    /// <summary>The fixed text between the two pieces.</summary>
-    private readonly Affix _separator;
-
     /// <summary>The text between the separator and the terminator.</summary>
     private readonly string _second;
 
-    /// <summary>The fixed text that ends the line.</summary>
-    private readonly Affix _terminator;
+    /// <summary>The fixed text that joins and ends the pieces.</summary>
+    private readonly Framing _framing;
 
     /// <summary>Creates a line from its pieces and punctuation.</summary>
     /// <param name="first">The text before the separator.</param>
-    /// <param name="separator">The fixed text between the two pieces.</param>
     /// <param name="second">The text between the separator and the terminator.</param>
-    /// <param name="terminator">The fixed text that ends the line.</param>
+    /// <param name="framing">The separator and terminator that frame the pieces.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    private PunctuatedLine(string first, Affix separator, string second, Affix terminator)
+    private PunctuatedLine(string first, string second, Framing framing)
     {
         ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(separator);
         ArgumentNullException.ThrowIfNull(second);
-        ArgumentNullException.ThrowIfNull(terminator);
+        ArgumentNullException.ThrowIfNull(framing);
         _first = first;
-        _separator = separator;
         _second = second;
-        _terminator = terminator;
+        _framing = framing;
     }
 
     /// <summary>Puts a line together from two pieces and the punctuation that joins and ends them.</summary>
     /// <param name="first">The text before the separator.</param>
-    /// <param name="separator">The fixed text between the two pieces.</param>
     /// <param name="second">The text between the separator and the terminator.</param>
-    /// <param name="terminator">The fixed text that ends the line.</param>
-    /// <returns>The line made of the four parts.</returns>
+    /// <param name="framing">The separator and terminator that frame the pieces.</param>
+    /// <returns>The line made of the pieces and framing.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static PunctuatedLine Of(string first, Affix separator, string second, Affix terminator) =>
-        new(first, separator, second, terminator);
+    public static PunctuatedLine Of(string first, string second, Framing framing) =>
+        new(first, second, framing);
 
-    /// <summary>The finished text: the first piece, the separator, the second piece, then the terminator.</summary>
-    public string Text => _terminator.After(_separator.Between(_first, _second));
+    /// <summary>The finished text, as the framing puts the two pieces together.</summary>
+    public string Text => _framing.Frame(_first, _second);
 
     /// <inheritdoc />
     public override string ToString() => Text;

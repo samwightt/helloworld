@@ -13,15 +13,11 @@ public sealed record Punctuation
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public Punctuation(string separator, string terminator)
     {
-        _separator = new Affix(separator);
-        _terminator = new Affix(terminator);
+        _framing = Framing.Of(separator, terminator);
     }
 
-    /// <summary>The text between the salutation and the recipient.</summary>
-    private readonly Affix _separator;
-
-    /// <summary>The text that ends the line.</summary>
-    private readonly Affix _terminator;
+    /// <summary>The separator and terminator that frame each line.</summary>
+    private readonly Framing _framing;
 
     /// <summary>
     /// The domain's default punctuation, a comma and space between the parts and an exclamation mark
@@ -31,10 +27,10 @@ public sealed record Punctuation
     public static Punctuation Standard() => new(", ", "!");
 
     /// <summary>Text placed between the salutation and the recipient.</summary>
-    public string Separator => _separator.Text;
+    public string Separator => _framing.Separator.Text;
 
     /// <summary>Text placed after the recipient.</summary>
-    public string Terminator => _terminator.Text;
+    public string Terminator => _framing.Terminator.Text;
 
     /// <summary>Joins two pieces of text with this punctuation: the first, the separator, the second, then the terminator.</summary>
     /// <param name="first">The text before the separator.</param>
@@ -53,7 +49,7 @@ public sealed record Punctuation
     /// <returns>The line of <paramref name="first"/> and <paramref name="second"/> framed by this punctuation.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     internal PunctuatedLine LineOf(string first, string second) =>
-        PunctuatedLine.Of(first, _separator, second, _terminator);
+        PunctuatedLine.Of(first, second, _framing);
 
     /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of

@@ -4,40 +4,38 @@ namespace HelloWorld.Tests.Domain;
 
 public class PunctuatedLineTests
 {
-    private static readonly Affix Comma = new(", ");
-    private static readonly Affix Bang = new("!");
+    private static readonly Framing Standard = Framing.Of(", ", "!");
 
     [Fact]
     public void Text_JoinsFirstSeparatorSecondAndTerminator()
     {
-        Assert.Equal("Hello, World!", PunctuatedLine.Of("Hello", Comma, "World", Bang).Text);
+        Assert.Equal("Hello, World!", PunctuatedLine.Of("Hello", "World", Standard).Text);
     }
 
     [Fact]
     public void Text_WithEmptyAffixes_JustConcatenatesThePieces()
     {
-        Assert.Equal("HelloWorld", PunctuatedLine.Of("Hello", new Affix(""), "World", new Affix("")).Text);
+        Assert.Equal("HelloWorld", PunctuatedLine.Of("Hello", "World", Framing.Of("", "")).Text);
     }
 
     [Fact]
     public void ToString_IsTheText()
     {
-        Assert.Equal("Hi; Bob?", PunctuatedLine.Of("Hi", new Affix("; "), "Bob", new Affix("?")).ToString());
+        Assert.Equal("Hi; Bob?", PunctuatedLine.Of("Hi", "Bob", Framing.Of("; ", "?")).ToString());
     }
 
     [Fact]
     public void Lines_WithTheSamePartsAreEqual()
     {
-        Assert.Equal(PunctuatedLine.Of("a", Comma, "b", Bang), PunctuatedLine.Of("a", new Affix(", "), "b", new Affix("!")));
+        Assert.Equal(PunctuatedLine.Of("a", "b", Standard), PunctuatedLine.Of("a", "b", Framing.Of(", ", "!")));
     }
 
     [Fact]
     public void Of_RejectsNullParts()
     {
-        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of(null!, Comma, "b", Bang));
-        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", null!, "b", Bang));
-        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", Comma, null!, Bang));
-        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", Comma, "b", null!));
+        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of(null!, "b", Standard));
+        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", null!, Standard));
+        Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", "b", null!));
     }
 }
 
@@ -52,7 +50,7 @@ public class PunctuationLineOfTests
     [Fact]
     public void LineOf_EqualsALineBuiltFromTheSameAffixes()
     {
-        Assert.Equal(PunctuatedLine.Of("a", new Affix("-"), "b", new Affix(".")), new Punctuation("-", ".").LineOf("a", "b"));
+        Assert.Equal(PunctuatedLine.Of("a", "b", Framing.Of("-", ".")), new Punctuation("-", ".").LineOf("a", "b"));
     }
 
     [Fact]
