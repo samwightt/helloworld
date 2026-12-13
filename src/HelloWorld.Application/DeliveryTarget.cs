@@ -34,6 +34,12 @@ internal sealed record DeliveryTarget
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static DeliveryTarget Of(IGreetingWriter writer, IDeliveryObserver observer) => new(writer, observer);
 
+    /// <summary>Copies the target with a different observer, keeping its writer.</summary>
+    /// <param name="observer">Told of each delivery.</param>
+    /// <returns>A new target; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    public DeliveryTarget Observing(IDeliveryObserver observer) => Of(Writer, observer);
+
     /// <summary>Has a factory make the deliverer for this target.</summary>
     /// <param name="deliverers">Makes a deliverer from a writer and an observer.</param>
     /// <returns>The deliverer <paramref name="deliverers"/> creates for this target's writer and observer.</returns>

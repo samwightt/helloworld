@@ -24,6 +24,15 @@ internal sealed record DeliveryPlan
         Observer = Argument.NotNull(observer);
     }
 
+    /// <summary>Creates a plan from its source and its target.</summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <param name="target">Where the greeting is written and who is told.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public DeliveryPlan(IGreetingSource source, DeliveryTarget target)
+        : this(source, Argument.NotNull(target).Writer, target.Observer)
+    {
+    }
+
     /// <summary>Supplies the greeting to deliver.</summary>
     public IGreetingSource Source { get; }
 
@@ -61,7 +70,7 @@ internal sealed record DeliveryPlan
     /// <param name="observer">Told about the delivery once it is written.</param>
     /// <returns>A new plan; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
-    public DeliveryPlan Observing(IDeliveryObserver observer) => new(Source, Writer, observer);
+    public DeliveryPlan Observing(IDeliveryObserver observer) => new(Source, Target.Observing(observer));
 
     /// <summary>
     /// Carries the plan out: pulls the next greeting from the checked source and delivers it through

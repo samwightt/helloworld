@@ -89,4 +89,61 @@ public class DeliveryTargetTests
 
         Assert.Equal(DeliveryTarget.Of(writer, observer), plan.Target);
     }
+
+    [Fact]
+    public void Observing_KeepsTheWriterAndReplacesTheObserver()
+    {
+        var writer = new Writer([]);
+        var first = new Observer([]);
+        var second = new Observer([]);
+
+        var changed = DeliveryTarget.Of(writer, first).Observing(second);
+
+        Assert.Same(writer, changed.Writer);
+        Assert.Same(second, changed.Observer);
+    }
+
+    [Fact]
+    public void Observing_LeavesTheOriginalUnchanged()
+    {
+        var first = new Observer([]);
+        var target = DeliveryTarget.Of(new Writer([]), first);
+
+        target.Observing(new Observer([]));
+
+        Assert.Same(first, target.Observer);
+    }
+
+    [Fact]
+    public void Observing_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => DeliveryTarget.Of(new Writer([]), new Observer([])).Observing(null!));
+
+    [Fact]
+    public void APlanBuiltFromATarget_HoldsItsWriterAndObserver()
+    {
+        var writer = new Writer([]);
+        var observer = new Observer([]);
+
+        var plan = new DeliveryPlan(Greeting.HelloWorld, DeliveryTarget.Of(writer, observer));
+
+        Assert.Same(writer, plan.Writer);
+        Assert.Same(observer, plan.Observer);
+        Assert.Same(Greeting.HelloWorld, plan.Source);
+    }
+
+    [Fact]
+    public void APlanBuiltFromATarget_RejectsANullTarget() =>
+        Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Greeting.HelloWorld, null!));
+
+    [Fact]
+    public void PlanObserving_ChangesOnlyTheObserver()
+    {
+        var writer = new Writer([]);
+        var observer = new Observer([]);
+        var plan = DeliveryPlan.Of(Greeting.HelloWorld, writer).Observing(observer);
+
+        Assert.Same(writer, plan.Writer);
+        Assert.Same(observer, plan.Observer);
+        Assert.Same(Greeting.HelloWorld, plan.Source);
+    }
 }
