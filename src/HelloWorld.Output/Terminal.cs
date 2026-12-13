@@ -26,7 +26,9 @@ internal sealed class Terminal
     /// <returns>A terminal over line sinks wrapping the two writers.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static Terminal Over(TextWriter standardOutput, TextWriter standardError) =>
-        new(new TextWriterLineSink(standardOutput), new TextWriterLineSink(standardError));
+        new(
+            new SynchronizedLineSink(new TextWriterLineSink(standardOutput)),
+            new SynchronizedLineSink(new TextWriterLineSink(standardError)));
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
     /// <returns>A terminal writing to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
