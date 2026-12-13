@@ -34,8 +34,8 @@ internal sealed class ApplicationHost
     }
 
     /// <summary>Creates the host for the real process: the console application on standard output and error.</summary>
-    /// <returns>A host over <see cref="ConsoleApplicationFactory.Standard"/>.</returns>
-    public static ApplicationHost Console() => new(ConsoleApplicationFactory.Standard());
+    /// <returns>A host over <see cref="ConsoleApplicationFactory.Standard"/> whose observers are combined in a <see cref="CompositeApplicationObserver"/> (none yet).</returns>
+    public static ApplicationHost Console() => new(ConsoleApplicationFactory.Standard(), CompositeApplicationObserver.Of());
 
     /// <summary>
     /// Builds a new application without running it, separating the "compose" phase from the
