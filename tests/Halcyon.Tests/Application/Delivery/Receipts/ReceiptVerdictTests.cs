@@ -1,7 +1,8 @@
+using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 
-namespace Halcyon.Tests.Application.Delivery;
+namespace Halcyon.Tests.Application.Delivery.Receipts;
 
 public class ReceiptVerdictTests
 {

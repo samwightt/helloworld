@@ -1,7 +1,9 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Application.Delivery;
+namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// A greeting that has been written (a value object whose only way in is the write itself). The

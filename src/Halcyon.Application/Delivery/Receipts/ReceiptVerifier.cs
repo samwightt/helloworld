@@ -1,6 +1,8 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 
-namespace Halcyon.Application.Delivery;
+namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// The rule for when a receipt can be accepted as proof of a delivery: it must exist and it must
@@ -23,13 +25,25 @@ internal sealed class ReceiptVerifier
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public static ReceiptVerifier Expecting(Greeting greeting) => new(greeting);
 
+    /// <summary>
+    /// Passes judgement on a receipt without enforcing it: the deciding half of
+    /// <see cref="Verify"/>, public so that a verdict can be inspected, logged or enforced later
+    /// by whoever holds it.
+    /// </summary>
+    /// <param name="receipt">The receipt that was issued, if any.</param>
+    /// <returns>The verdict on <paramref name="receipt"/> against the expected greeting.</returns>
+    public ReceiptVerdict Judge(DeliveryReceipt? receipt)
+    {
+        return ReceiptVerdict.On(receipt, _expected);
+    }
+
     /// <summary>Accepts a receipt, or refuses it with a named breach.</summary>
     /// <param name="receipt">The receipt that was issued, if any.</param>
     /// <returns><paramref name="receipt"/>, now known to exist and to be for the expected greeting.</returns>
     /// <exception cref="InvalidOperationException">There is no receipt, or it is for a different greeting.</exception>
     public DeliveryReceipt Verify(DeliveryReceipt? receipt)
     {
-        return ReceiptVerdict.On(receipt, _expected).Enforce(receipt);
+        return Judge(receipt).Enforce(receipt);
     }
 
     /// <summary>
@@ -43,6 +57,6 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        return ReceiptVerdict.On(Argument.NotNull(issued), _expected).Enforce(issued);
+        return Judge(Argument.NotNull(issued)).Enforce(issued);
     }
 }

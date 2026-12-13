@@ -1,9 +1,10 @@
-using Halcyon.Domain;
+using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
+using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Tests.Application.Delivery;
+namespace Halcyon.Tests.Application.Delivery.Receipts;
 
 public class DeliveryReceiptTests
 {

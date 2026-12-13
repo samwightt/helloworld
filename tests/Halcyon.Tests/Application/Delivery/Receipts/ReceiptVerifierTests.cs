@@ -1,7 +1,8 @@
-using Halcyon.Domain;
+using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
+using Halcyon.Domain;
 
-namespace Halcyon.Tests.Application.Delivery;
+namespace Halcyon.Tests.Application.Delivery.Receipts;
 
 public class ReceiptVerifierTests
 {
@@ -54,4 +55,14 @@ public class ReceiptVerifierTests
     public void VerifyIssued_RejectsANullReceipt() =>
         Assert.Throws<ArgumentNullException>(() =>
             ReceiptVerifier.Expecting(Greeting.HelloWorld).VerifyIssued(null!));
+
+    [Fact]
+    public void Judge_ReturnsTheVerdictWithoutThrowing()
+    {
+        var verifier = ReceiptVerifier.Expecting(Greeting.HelloWorld);
+
+        Assert.Same(ReceiptVerdict.Accepted, verifier.Judge(DeliveryReceipt.For(Greeting.HelloWorld)));
+        Assert.Same(ReceiptVerdict.Missing, verifier.Judge(null));
+        Assert.Same(ReceiptVerdict.Mismatched, verifier.Judge(DeliveryReceipt.For(Other)));
+    }
 }

@@ -1,6 +1,8 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 
-namespace Halcyon.Application.Delivery;
+namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// What a delivery is expected to be proved by (the Specification pattern): a receipt that exists

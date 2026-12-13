@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Receipts;
 namespace Halcyon.Application.Delivery;
 
 /// <summary>Told about each delivery after it has happened (the Observer pattern), so logging, metrics or auditing can listen without the deliverer knowing about them.</summary>

@@ -1,6 +1,8 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Application.Delivery;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery;
+namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// The judgement passed on a receipt: accepted, missing, or for the wrong greeting (a type-safe

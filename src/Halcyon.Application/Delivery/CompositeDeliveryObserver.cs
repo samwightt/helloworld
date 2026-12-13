@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Application.Delivery;

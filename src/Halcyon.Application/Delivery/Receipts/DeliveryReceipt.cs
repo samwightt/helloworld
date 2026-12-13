@@ -1,8 +1,10 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 using Halcyon.Output;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Application.Delivery;
+namespace Halcyon.Application.Delivery.Receipts;
 
 /// <summary>
 /// The record that a greeting was delivered (a value object): what a delivery command hands back
