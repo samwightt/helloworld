@@ -52,6 +52,12 @@ internal sealed record ApplicationSettings
     /// <exception cref="ArgumentNullException"><paramref name="delivery"/> is <see langword="null"/>.</exception>
     public ApplicationSettings WithDelivery(GreetingDelivery delivery) => new(delivery, FailureHandling);
 
+    /// <summary>Copies the settings with a different layout for the delivered greeting.</summary>
+    /// <param name="layout">Renders each greeting to its line of text.</param>
+    /// <returns>New settings; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public ApplicationSettings WithLayout(IGreetingFormatter layout) => WithDelivery(Delivery.WithLayout(layout));
+
     /// <summary>Copies the settings with a different way of handling failures.</summary>
     /// <param name="failureHandling">What happens when the application fails.</param>
     /// <returns>New settings; this instance is unchanged.</returns>

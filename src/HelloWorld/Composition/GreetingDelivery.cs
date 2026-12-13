@@ -11,14 +11,24 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed record GreetingDelivery
 {
-    /// <summary>Creates a delivery of a greeting source to a terminal.</summary>
+    /// <summary>Creates a delivery of a greeting source to a terminal in the classic layout.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <param name="terminal">The terminal whose output receives the greeting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public GreetingDelivery(IGreetingSource source, Terminal terminal)
+    public GreetingDelivery(IGreetingSource source, Terminal terminal) : this(source, terminal, GreetingLayout.Classic)
+    {
+    }
+
+    /// <summary>Creates a delivery of a greeting source to a terminal in a given layout.</summary>
+    /// <param name="source">Supplies the greeting to deliver.</param>
+    /// <param name="terminal">The terminal whose output receives the greeting.</param>
+    /// <param name="layout">Renders each greeting to its line of text.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public GreetingDelivery(IGreetingSource source, Terminal terminal, IGreetingFormatter layout)
     {
         Source = Require.NotNull(source);
         Terminal = Require.NotNull(terminal);
+        Layout = Require.NotNull(layout);
     }
 
     /// <summary>Supplies the greeting to deliver.</summary>
@@ -26,6 +36,9 @@ internal sealed record GreetingDelivery
 
     /// <summary>The terminal whose output receives the greeting.</summary>
     public Terminal Terminal { get; }
+
+    /// <summary>Renders each greeting to its line of text.</summary>
+    public IGreetingFormatter Layout { get; }
 
     /// <summary>
     /// The default delivery to a terminal: the domain's own default greeting, so callers never name
@@ -40,9 +53,15 @@ internal sealed record GreetingDelivery
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <returns>A new delivery to the same terminal; this instance is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public GreetingDelivery WithSource(IGreetingSource source) => new(source, Terminal);
+    public GreetingDelivery WithSource(IGreetingSource source) => new(source, Terminal, Layout);
+
+    /// <summary>Copies the delivery with a different layout.</summary>
+    /// <param name="layout">Renders each greeting to its line of text.</param>
+    /// <returns>A new delivery of the same greeting to the same terminal; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public GreetingDelivery WithLayout(IGreetingFormatter layout) => new(Source, Terminal, layout);
 
     /// <summary>Creates the factory for applications that make this delivery, before any decoration.</summary>
-    /// <returns>A greeting application factory for <see cref="Source"/> on <see cref="Terminal"/>.</returns>
-    public GreetingApplicationFactory ToFactory() => GreetingApplicationFactory.For(Source, Terminal);
+    /// <returns>A greeting application factory for <see cref="Source"/> on <see cref="Terminal"/> in <see cref="Layout"/>.</returns>
+    public GreetingApplicationFactory ToFactory() => GreetingApplicationFactory.For(Source, Terminal, Layout);
 }

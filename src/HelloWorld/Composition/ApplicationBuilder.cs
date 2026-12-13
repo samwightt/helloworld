@@ -31,6 +31,12 @@ internal sealed class ApplicationBuilder
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source));
 
+    /// <summary>Chooses how the delivered greeting is laid out.</summary>
+    /// <param name="layout">Renders each greeting to its line of text.</param>
+    /// <returns>A new builder with the given layout.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder LayingOut(IGreetingFormatter layout) => new(_settings.WithLayout(layout));
+
     /// <summary>Chooses what happens when the application fails.</summary>
     /// <param name="failureHandling">The failure handling strategy to use.</param>
     /// <returns>A new builder with the given failure handling.</returns>

@@ -102,7 +102,7 @@ public class GreetingApplicationFactoryTests
         var output = new StringWriter { NewLine = "\n" };
         var error = new StringWriter { NewLine = "\n" };
 
-        var code = GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(output, error)).Create().Run();
+        var code = GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(output, error), GreetingLayout.Classic).Create().Run();
 
         Assert.Equal(HelloWorld.Application.ExitCode.Success, code);
         Assert.Equal("Hello, World!\n", output.ToString());
@@ -113,7 +113,23 @@ public class GreetingApplicationFactoryTests
     public void For_RejectsNullArguments()
     {
         var terminal = Terminal.Over(new StringWriter(), new StringWriter());
-        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.For(null!, terminal));
-        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.For(Greeting.HelloWorld, null!));
+        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.For(null!, terminal, GreetingLayout.Classic));
+        Assert.Throws<ArgumentNullException>(() => GreetingApplicationFactory.For(Greeting.HelloWorld, null!, GreetingLayout.Classic));
     }
+
+    [Fact]
+    public void For_UsesTheGivenLayout()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(output, new StringWriter()), new GreetingLayout(" ~ ", "."))
+            .Create().Run();
+
+        Assert.Equal("Hello ~ World.\n", output.ToString());
+    }
+
+    [Fact]
+    public void For_RejectsNullLayout() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            GreetingApplicationFactory.For(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter()), null!));
 }

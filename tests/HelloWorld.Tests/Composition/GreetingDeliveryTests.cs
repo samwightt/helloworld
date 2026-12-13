@@ -76,4 +76,31 @@ public class GreetingDeliveryTests
     [Fact]
     public void Default_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => GreetingDelivery.Default(null!));
+
+    [Fact]
+    public void WithLayout_ChangesTheLayoutAndKeepsSourceAndTerminal()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var original = new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(output, new StringWriter()));
+
+        var changed = original.WithLayout(new GreetingLayout(" ~ ", "."));
+        changed.ToFactory().Create().Run();
+
+        Assert.Same(GreetingLayout.Classic, original.Layout);
+        Assert.Equal("Hello ~ World.\n", output.ToString());
+    }
+
+    [Fact]
+    public void WithSource_KeepsTheLayout()
+    {
+        var layout = new GreetingLayout("-", "?");
+        var delivery = new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter())).WithLayout(layout);
+
+        Assert.Same(layout, delivery.WithSource(Greeting.HelloWorld).Layout);
+    }
+
+    [Fact]
+    public void WithLayout_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            new GreetingDelivery(Greeting.HelloWorld, Terminal.Over(new StringWriter(), new StringWriter())).WithLayout(null!));
 }
