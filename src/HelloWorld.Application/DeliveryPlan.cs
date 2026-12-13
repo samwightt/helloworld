@@ -73,7 +73,14 @@ internal sealed record DeliveryPlan
     /// <returns>A receipt for the greeting that was supplied, written and announced.</returns>
     /// <exception cref="InvalidOperationException">The plan's source supplied no greeting; nothing is written.</exception>
     /// <exception cref="Exception">Whatever the source or the writer throws propagates; the observer is not told of a failed delivery.</exception>
-    public DeliveryReceipt Deliver() => ToDeliverer().DeliverNext(CheckedSource());
+    public DeliveryReceipt Deliver() => ToPipeline().Run();
+
+    /// <summary>
+    /// Assembles the plan into a runnable pipeline: its checked source joined to its deliverer. The
+    /// plan stays a description; the pipeline is what runs.
+    /// </summary>
+    /// <returns>A pipeline that pulls from the plan's checked source and delivers through the plan's deliverer.</returns>
+    public DeliveryPipeline ToPipeline() => DeliveryPipeline.Of(CheckedSource(), ToDeliverer());
 
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>
