@@ -47,4 +47,17 @@ public class GreetingLayoutTests
     [Fact]
     public void ToPunctuation_OfClassicIsCommaAndBang() =>
         Assert.Equal(new Punctuation(", ", "!"), GreetingLayout.Classic.ToPunctuation());
+
+    [Fact]
+    public void From_RoundTripsWithToPunctuation()
+    {
+        var punctuation = new Punctuation(" ~ ", ".");
+
+        Assert.Equal(punctuation, GreetingLayout.From(punctuation).ToPunctuation());
+        Assert.Equal(new GreetingLayout(" ~ ", "."), GreetingLayout.From(punctuation));
+    }
+
+    [Fact]
+    public void From_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingLayout.From(null!));
 }
