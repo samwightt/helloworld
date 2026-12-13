@@ -1,6 +1,7 @@
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain;
+using Halcyon.Domain.Patterns;
 
 namespace Halcyon.Application.Delivery.Receipts;
 
@@ -13,12 +14,21 @@ namespace Halcyon.Application.Delivery.Receipts;
 /// </summary>
 internal sealed class ReceiptExpectation
 {
-    /// <summary>The greeting an acceptable receipt must be for.</summary>
-    private readonly Greeting _greeting;
+    /// <summary>Whether a receipt exists at all; the first thing any acceptable receipt must satisfy.</summary>
+    private static readonly Specification<DeliveryReceipt?> Issued =
+        Specification<DeliveryReceipt?>.Where(static receipt => receipt is not null);
+
+    /// <summary>Whether a receipt exists and is for the expected greeting, with the second question asked only of a receipt that exists.</summary>
+    private readonly Specification<DeliveryReceipt?> _acceptable;
 
     /// <summary>Creates an expectation for one greeting.</summary>
     /// <param name="greeting">The greeting an acceptable receipt must be for.</param>
-    private ReceiptExpectation(Greeting greeting) => _greeting = Argument.NotNull(greeting);
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    private ReceiptExpectation(Greeting greeting)
+    {
+        Argument.NotNull(greeting);
+        _acceptable = Issued.And(Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting)));
+    }
 
     /// <summary>Expects a receipt for the given greeting.</summary>
     /// <param name="greeting">The greeting that was to be delivered.</param>
@@ -30,7 +40,7 @@ internal sealed class ReceiptExpectation
     /// <param name="receipt">The receipt to judge.</param>
     /// <returns><see langword="true"/> if the receipt is for the expected greeting.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
-    public bool IsMetBy(DeliveryReceipt receipt) => Argument.NotNull(receipt).IsFor(_greeting);
+    public bool IsMetBy(DeliveryReceipt receipt) => _acceptable.IsSatisfiedBy(Argument.NotNull(receipt));
 
     /// <summary>
     /// Judges a receipt, or the lack of one, against this expectation. The expectation knows what it
@@ -41,11 +51,11 @@ internal sealed class ReceiptExpectation
     /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
     public ReceiptVerdict Judge(DeliveryReceipt? receipt)
     {
-        if (receipt is null)
+        if (!Issued.IsSatisfiedBy(receipt))
         {
             return ReceiptVerdict.Missing;
         }
 
-        return IsMetBy(receipt) ? ReceiptVerdict.Accepted : ReceiptVerdict.Mismatched;
+        return _acceptable.IsSatisfiedBy(receipt) ? ReceiptVerdict.Accepted : ReceiptVerdict.Mismatched;
     }
 }
