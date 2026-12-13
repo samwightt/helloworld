@@ -23,6 +23,9 @@ internal abstract class ChoiceStep<TChoice> : IProfileStep
         _choice = Require.NotNull(choice);
     }
 
+    /// <summary>The one aspect this step chooses, named by the type of the choice.</summary>
+    public IReadOnlyCollection<string> Aspects { get; } = [typeof(TChoice).Name];
+
     /// <summary>Validates the builder, then makes the step's choice on it.</summary>
     /// <param name="builder">The builder to configure.</param>
     /// <returns>A new builder with the choice made; <paramref name="builder"/> is unchanged.</returns>

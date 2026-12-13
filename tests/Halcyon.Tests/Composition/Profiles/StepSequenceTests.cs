@@ -27,18 +27,60 @@ public class StepSequenceTests
     }
 
     [Fact]
-    public void Apply_AppliesEveryStepInOrder_LaterStepsWin()
+    public void Apply_AppliesEveryStepInOrder()
     {
         var output = new StringWriter { NewLine = "\n" };
         var sequence = new StepSequence(
         [
-            new DeliveringStep(Salutation.Hello.Greet(new Recipient("First"))),
+            new FailureHandlingStep(FailureHandling.Report),
             new DeliveringStep(Salutation.Hello.Greet(new Recipient("Second"))),
         ]);
 
         sequence.Apply(BuilderOn(output, new StringWriter())).Create().Run();
 
         Assert.Equal("Hello, Second!\n", output.ToString());
+    }
+
+    private static DeliveringStep Delivering(string name) => new(Salutation.Hello.Greet(new Recipient(name)));
+
+    [Fact]
+    public void Constructor_WithTwoStepsChoosingTheSameAspect_Throws()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => new StepSequence([Delivering("First"), Delivering("Second")]));
+
+        Assert.Equal("A profile may choose each aspect once.", error.Message);
+    }
+
+    [Fact]
+    public void Then_WithAStepChoosingAnAspectAlreadyChosen_Throws()
+    {
+        var sequence = StepSequence.Empty.Then(Delivering("First"));
+
+        Assert.Throws<InvalidOperationException>(() => sequence.Then(Delivering("Second")));
+    }
+
+    [Fact]
+    public void Then_WithAStepChoosingAnAspectInsideANestedSequence_Throws()
+    {
+        var nested = StepSequence.Empty.Then(Delivering("First"));
+
+        Assert.Throws<InvalidOperationException>(() => StepSequence.Empty.Then(nested).Then(Delivering("Second")));
+    }
+
+    [Fact]
+    public void Aspects_ListsEveryAspectChosenInApplicationOrder()
+    {
+        var sequence = StepSequence.Empty
+            .Then(new FailureHandlingStep(FailureHandling.Report))
+            .Then(Delivering("First"));
+
+        Assert.Equal(["FailureHandling", "IGreetingSource"], sequence.Aspects);
+    }
+
+    [Fact]
+    public void Aspects_OfAnEmptySequence_AreEmpty()
+    {
+        Assert.Empty(StepSequence.Empty.Aspects);
     }
 
     [Fact]
@@ -98,16 +140,13 @@ public class StepSequenceTests
     }
 
     [Fact]
-    public void Then_AppendsTheStepLastSoItWins()
+    public void Then_AppendsTheStepAfterTheExistingOnes()
     {
-        var output = new StringWriter { NewLine = "\n" };
         var sequence = StepSequence.Empty
-            .Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("First"))))
-            .Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Last"))));
+            .Then(Delivering("First"))
+            .Then(new FailureHandlingStep(FailureHandling.Report));
 
-        sequence.Apply(BuilderOn(output, new StringWriter())).Create().Run();
-
-        Assert.Equal("Hello, Last!\n", output.ToString());
+        Assert.Equal(["IGreetingSource", "FailureHandling"], sequence.Aspects);
     }
 
     [Fact]
@@ -116,7 +155,7 @@ public class StepSequenceTests
         var output = new StringWriter { NewLine = "\n" };
         var original = StepSequence.Empty.Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Sam"))));
 
-        original.Then(new DeliveringStep(new ThrowingSource()));
+        original.Then(new FailureHandlingStep(FailureHandling.Report));
         original.Apply(BuilderOn(output, new StringWriter())).Create().Run();
 
         Assert.Equal("Hello, Sam!\n", output.ToString());

@@ -17,20 +17,51 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
     /// <summary>Creates a sequence from the given steps.</summary>
     /// <param name="steps">The steps in application order; copied, so later changes to the source do not affect the sequence.</param>
     /// <exception cref="ArgumentNullException"><paramref name="steps"/> or any step is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">Two steps choose the same aspect.</exception>
     public StepSequence(IEnumerable<IProfileStep> steps) : base(steps)
     {
+        Aspects = Collected();
+    }
+
+    /// <summary>The breach of a profile that decides one aspect of the application twice.</summary>
+    private static readonly Breach AspectChosenTwice = Breach.Of("A profile may choose each aspect once.");
+
+    /// <summary>Every aspect the member steps choose, in application order.</summary>
+    public IReadOnlyCollection<string> Aspects { get; }
+
+    /// <summary>Gathers the aspects of every step and refuses a repeat, since the later choice would silently overwrite the earlier.</summary>
+    /// <returns>The distinct aspects, in application order.</returns>
+    /// <exception cref="InvalidOperationException">Two steps choose the same aspect.</exception>
+    private List<string> Collected()
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var ordered = new List<string>();
+        Fold(ordered, (all, step) =>
+        {
+            foreach (var aspect in step.Aspects)
+            {
+                AspectChosenTwice.UnlessHolds(seen.Add(aspect));
+                all.Add(aspect);
+            }
+
+            return all;
+        });
+        return ordered;
     }
 
     /// <summary>Adds a step after every existing one, so a sequence reads as it will run.</summary>
     /// <param name="step">The step to apply last.</param>
     /// <returns>A new sequence ending with <paramref name="step"/>; this sequence is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="step"/> chooses an aspect an earlier step already chose.</exception>
     public StepSequence Then(IProfileStep step) => new(Extended(step));
 
     /// <summary>Creates a sequence over a chain that has already been checked.</summary>
     /// <param name="steps">The checked steps, owned by the sequence from now on.</param>
+    /// <exception cref="InvalidOperationException">Two steps choose the same aspect.</exception>
     private StepSequence(Chain<IProfileStep> steps) : base(steps)
     {
+        Aspects = Collected();
     }
 
     /// <summary>Applies every step to the builder, first to last.</summary>
