@@ -92,7 +92,7 @@ internal sealed record DeliveryPlan
     /// <exception cref="ArgumentNullException"><paramref name="pipelines"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The factory assembled no pipeline.</exception>
     public DeliveryPipeline ToPipeline(IDeliveryPipelineFactory pipelines) =>
-        CheckedDeliveryPipelineFactory.Over(pipelines).Create(this);
+        DeliveryPipelineFactoryStack.Safe(pipelines).Create(this);
 
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>
