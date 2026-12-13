@@ -7,24 +7,16 @@ namespace HelloWorld.Domain;
 /// </summary>
 internal sealed class GreetingBuilder
 {
-    /// <summary>The salutation chosen so far, if any.</summary>
-    private readonly Chosen<Salutation> _salutation;
-
-    /// <summary>The recipient chosen so far, if any.</summary>
-    private readonly Chosen<Recipient> _recipient;
+    /// <summary>The choices made so far.</summary>
+    private readonly GreetingChoices _choices;
 
     /// <summary>Creates a builder holding the choices made so far.</summary>
-    /// <param name="salutation">The salutation chosen so far, if any.</param>
-    /// <param name="recipient">The recipient chosen so far, if any.</param>
-    private GreetingBuilder(Chosen<Salutation> salutation, Chosen<Recipient> recipient)
-    {
-        _salutation = salutation;
-        _recipient = recipient;
-    }
+    /// <param name="choices">The choices made so far.</param>
+    private GreetingBuilder(GreetingChoices choices) => _choices = choices;
 
     /// <summary>Starts a builder with nothing chosen yet.</summary>
     /// <returns>An empty builder.</returns>
-    public static GreetingBuilder Create() => new(Chosen<Salutation>.Nothing, Chosen<Recipient>.Nothing);
+    public static GreetingBuilder Create() => new(GreetingChoices.None);
 
     /// <summary>
     /// Starts a builder preset to the default greeting, "Hello" to "World", which callers may then
@@ -40,7 +32,7 @@ internal sealed class GreetingBuilder
     public GreetingBuilder Saying(Salutation salutation)
     {
         ArgumentNullException.ThrowIfNull(salutation);
-        return new GreetingBuilder(Chosen<Salutation>.Of(salutation), _recipient);
+        return new GreetingBuilder(_choices.Saying(salutation));
     }
 
     /// <summary>Chooses who is greeted.</summary>
@@ -50,7 +42,7 @@ internal sealed class GreetingBuilder
     public GreetingBuilder To(Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
-        return new GreetingBuilder(_salutation, Chosen<Recipient>.Of(recipient));
+        return new GreetingBuilder(_choices.To(recipient));
     }
 
     /// <summary>
@@ -58,20 +50,10 @@ internal sealed class GreetingBuilder
     /// answer on its own, for the failure message here and for any caller that wants to ask first.
     /// </summary>
     /// <returns>The first <see cref="GreetingPart"/> not yet chosen, salutation before recipient, or <see langword="null"/> if the greeting is complete.</returns>
-    public GreetingPart? MissingPart() =>
-        _salutation.Lacking(GreetingPart.Salutation) ?? _recipient.Lacking(GreetingPart.Recipient);
+    public GreetingPart? MissingPart() => _choices.MissingPart();
 
     /// <summary>Builds the greeting from the choices made.</summary>
     /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
     /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
-    public Greeting Build()
-    {
-        var missing = MissingPart();
-        if (missing is not null)
-        {
-            throw new InvalidOperationException(missing.Requirement());
-        }
-
-        return _recipient.Value.GreetedBy(_salutation.Value);
-    }
+    public Greeting Build() => _choices.ToGreeting();
 }

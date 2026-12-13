@@ -1,0 +1,55 @@
+using HelloWorld.Domain;
+
+namespace HelloWorld.Tests.Domain;
+
+public class GreetingChoicesTests
+{
+    [Fact]
+    public void None_LacksTheSalutationFirst() =>
+        Assert.Equal(GreetingPart.Salutation, GreetingChoices.None.MissingPart());
+
+    [Fact]
+    public void Saying_LeavesTheRecipientMissing() =>
+        Assert.Equal(GreetingPart.Recipient, GreetingChoices.None.Saying(Salutation.Hello).MissingPart());
+
+    [Fact]
+    public void To_LeavesTheSalutationMissing() =>
+        Assert.Equal(GreetingPart.Salutation, GreetingChoices.None.To(Recipient.World).MissingPart());
+
+    [Fact]
+    public void BothChosen_MissNothing() =>
+        Assert.Null(GreetingChoices.None.Saying(Salutation.Hello).To(Recipient.World).MissingPart());
+
+    [Fact]
+    public void Steps_DoNotChangeTheChoicesTheyStartFrom()
+    {
+        var start = GreetingChoices.None;
+
+        start.Saying(Salutation.Hello).To(Recipient.World);
+
+        Assert.Equal(GreetingPart.Salutation, start.MissingPart());
+    }
+
+    [Fact]
+    public void ToGreeting_MakesTheChosenGreeting() =>
+        Assert.Equal(
+            Greeting.Of(new Salutation("Howdy"), new Recipient("Sam")),
+            GreetingChoices.None.Saying(new Salutation("Howdy")).To(new Recipient("Sam")).ToGreeting());
+
+    [Fact]
+    public void ToGreeting_NamesTheFirstMissingPart()
+    {
+        var noSalutation = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.To(Recipient.World).ToGreeting());
+        var noRecipient = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.Saying(Salutation.Hello).ToGreeting());
+
+        Assert.Equal("A greeting needs a salutation.", noSalutation.Message);
+        Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
+    }
+
+    [Fact]
+    public void Steps_RejectNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingChoices.None.Saying(null!));
+        Assert.Throws<ArgumentNullException>(() => GreetingChoices.None.To(null!));
+    }
+}

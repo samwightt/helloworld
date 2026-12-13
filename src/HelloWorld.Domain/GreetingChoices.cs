@@ -1,0 +1,60 @@
+namespace HelloWorld.Domain;
+
+/// <summary>
+/// The choices made so far toward a greeting (a salutation and a recipient, either possibly still
+/// unchosen), as an immutable value of its own. The builder used to hold the two choices as
+/// separate fields and also decide when they added up to a greeting; separating the state from the
+/// fluent steps that fill it means "what has been chosen, what is missing, and does it make a
+/// greeting" is answered here, and the builder is only the vocabulary for filling it in.
+/// </summary>
+internal sealed class GreetingChoices
+{
+    /// <summary>The salutation chosen so far, if any.</summary>
+    private readonly Chosen<Salutation> _salutation;
+
+    /// <summary>The recipient chosen so far, if any.</summary>
+    private readonly Chosen<Recipient> _recipient;
+
+    /// <summary>Creates choices from the two parts.</summary>
+    /// <param name="salutation">The salutation chosen so far, if any.</param>
+    /// <param name="recipient">The recipient chosen so far, if any.</param>
+    private GreetingChoices(Chosen<Salutation> salutation, Chosen<Recipient> recipient)
+    {
+        _salutation = salutation;
+        _recipient = recipient;
+    }
+
+    /// <summary>Choices with nothing chosen yet.</summary>
+    public static GreetingChoices None { get; } = new(Chosen<Salutation>.Nothing, Chosen<Recipient>.Nothing);
+
+    /// <summary>Records the salutation.</summary>
+    /// <param name="salutation">The opening word.</param>
+    /// <returns>New choices with the salutation set; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="salutation"/> is <see langword="null"/>.</exception>
+    public GreetingChoices Saying(Salutation salutation) => new(Chosen<Salutation>.Of(salutation), _recipient);
+
+    /// <summary>Records who is greeted.</summary>
+    /// <param name="recipient">The recipient.</param>
+    /// <returns>New choices with the recipient set; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
+    public GreetingChoices To(Recipient recipient) => new(_salutation, Chosen<Recipient>.Of(recipient));
+
+    /// <summary>Names the first part still to be chosen.</summary>
+    /// <returns>The first <see cref="GreetingPart"/> not yet chosen, salutation before recipient, or <see langword="null"/> if both are chosen.</returns>
+    public GreetingPart? MissingPart() =>
+        _salutation.Lacking(GreetingPart.Salutation) ?? _recipient.Lacking(GreetingPart.Recipient);
+
+    /// <summary>Makes the greeting the choices describe.</summary>
+    /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
+    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
+    public Greeting ToGreeting()
+    {
+        var missing = MissingPart();
+        if (missing is not null)
+        {
+            throw new InvalidOperationException(missing.Requirement());
+        }
+
+        return _recipient.Value.GreetedBy(_salutation.Value);
+    }
+}
