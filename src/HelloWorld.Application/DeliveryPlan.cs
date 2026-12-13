@@ -56,7 +56,7 @@ internal sealed record DeliveryPlan
     /// anything is written.
     /// </summary>
     /// <returns>A source that supplies the plan's greetings, or fails if the plan's source supplies none.</returns>
-    public IGreetingSource CheckedSource() => CheckedGreetingSource.Over(Source);
+    public IGreetingSource CheckedSource() => GreetingSourceStack.Safe(Source);
 
     /// <summary>
     /// Creates the deliverer for the plan: its writer, with its observer told about each delivery.
