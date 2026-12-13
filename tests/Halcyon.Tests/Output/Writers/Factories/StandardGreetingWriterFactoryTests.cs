@@ -21,8 +21,8 @@ public class StandardGreetingWriterFactoryTests
     }
 
     [Fact]
-    public void Create_ReturnsASynchronizedWriter() =>
-        Assert.IsType<SynchronizedGreetingWriter>(StandardGreetingWriterFactory.Instance.Create(TextWriterLineSink.Over(new StringWriter()), GreetingLayout.Classic));
+    public void Create_ReturnsAGuardedWriter() =>
+        Assert.IsType<GuardedGreetingWriter>(StandardGreetingWriterFactory.Instance.Create(TextWriterLineSink.Over(new StringWriter()), GreetingLayout.Classic));
 
     [Fact]
     public void Create_RejectsNullArguments()
@@ -41,7 +41,7 @@ public class StandardGreetingWriterFactoryTests
 
     [Fact]
     public void Terminal_HandsOutTheSameKindOfWriter() =>
-        Assert.IsType<SynchronizedGreetingWriter>(Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(GreetingLayout.Classic));
+        Assert.IsType<GuardedGreetingWriter>(Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(GreetingLayout.Classic));
 
     private sealed class RecordingFactory : IGreetingWriterFactory
     {

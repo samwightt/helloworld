@@ -32,8 +32,8 @@ public class GreetingWriterBuilderTests
     }
 
     [Fact]
-    public void Build_ReturnsTheSynchronizedStack() =>
-        Assert.IsType<SynchronizedGreetingWriter>(
+    public void Build_ReturnsTheGuardedStack() =>
+        Assert.IsType<GuardedGreetingWriter>(
             GreetingWriterBuilder.Create().WritingTo(Sink(new StringWriter())).LaidOutBy(GreetingLayout.Classic).Build());
 
     [Fact]

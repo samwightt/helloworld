@@ -15,6 +15,20 @@ internal static class GreetingWriterLayers
     /// <summary>The layer that fails clearly when the writer is re-entered while delivering.</summary>
     public static IGreetingWriterLayer NonReentrant { get; } = new NonReentrantLayer();
 
+    /// <summary>The layer that refuses a missing greeting before anything beneath it has started.</summary>
+    public static IGreetingWriterLayer Guarded { get; } = new GuardedLayer();
+
+    /// <summary>The layer that guards against missing greetings.</summary>
+    private sealed class GuardedLayer : IGreetingWriterLayer
+    {
+        /// <inheritdoc />
+        public IGreetingWriter Wrap(IGreetingWriter inner)
+        {
+            ArgumentNullException.ThrowIfNull(inner);
+            return GuardedGreetingWriter.Over(inner);
+        }
+    }
+
     /// <summary>The layer that serialises delivery so concurrent callers take turns.</summary>
     public static IGreetingWriterLayer Synchronized { get; } = new SynchronizedLayer();
 
