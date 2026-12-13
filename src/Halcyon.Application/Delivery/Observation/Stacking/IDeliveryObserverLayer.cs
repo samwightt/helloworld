@@ -1,4 +1,6 @@
-namespace Halcyon.Application.Delivery.Observation;
+namespace Halcyon.Application.Delivery.Observation.Stacking;
+
+using Halcyon.Application.Delivery.Observation;
 
 /// <summary>
 /// One layer of the standard observer stack (a Strategy for how to wrap an observer): adds a single

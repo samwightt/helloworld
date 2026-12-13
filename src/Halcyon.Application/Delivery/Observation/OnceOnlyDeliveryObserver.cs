@@ -1,0 +1,46 @@
+using Halcyon.Application.Delivery.Receipts;
+using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Concurrency;
+
+namespace Halcyon.Application.Delivery.Observation;
+
+/// <summary>
+/// Decorates an <see cref="IDeliveryObserver"/> so each receipt is announced to it at most once.
+/// A receipt is the proof of one delivery, so announcing the same receipt twice would make an
+/// observer count a delivery that happened once (twice in a tally, twice in an audit trail). The
+/// receipts already seen are remembered by identity, not by value: two deliveries of an equal
+/// greeting issue equal receipts, and both must still be announced.
+/// </summary>
+internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, IDeliveryObserver
+{
+    /// <summary>The breach of a receipt announced a second time.</summary>
+    private static readonly Breach AlreadyAnnounced = Breach.Of("A delivery receipt may be announced to an observer once.");
+
+    /// <summary>The receipts announced so far, compared by reference.</summary>
+    private readonly HashSet<DeliveryReceipt> _announced = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Makes announcing a receipt and remembering it one step.</summary>
+    private readonly ExclusiveGate _gate = new();
+
+    /// <summary>Creates the decorator.</summary>
+    /// <param name="inner">The observer to protect.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    private OnceOnlyDeliveryObserver(IDeliveryObserver inner) : base(inner)
+    {
+    }
+
+    /// <summary>Wraps an observer so no receipt reaches it twice.</summary>
+    /// <param name="observer">The observer to protect.</param>
+    /// <returns>An observer that forwards each distinct receipt once.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    public static OnceOnlyDeliveryObserver Over(IDeliveryObserver observer) => new(observer);
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">The receipt has already been announced to this observer.</exception>
+    public void Delivered(DeliveryReceipt receipt)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        AlreadyAnnounced.UnlessHolds(_gate.Compute(receipt, _announced.Add));
+        Inner.Delivered(receipt);
+    }
+}

@@ -1,7 +1,9 @@
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery.Observation;
+namespace Halcyon.Application.Delivery.Observation.Stacking;
+
+using Halcyon.Application.Delivery.Observation;
 
 /// <summary>
 /// Assembles the production layers around a delivery observer, in one place, like the other stacks
@@ -13,7 +15,7 @@ internal static class DeliveryObserverStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IDeliveryObserverLayer> Layers =
-        Chain<IDeliveryObserverLayer>.Of([DeliveryObserverLayers.Guarded]);
+        Chain<IDeliveryObserverLayer>.Of([DeliveryObserverLayers.OnceOnly, DeliveryObserverLayers.Guarded]);
 
     /// <summary>Wraps an observer in the standard layers.</summary>
     /// <param name="observer">The observer to make safe.</param>
