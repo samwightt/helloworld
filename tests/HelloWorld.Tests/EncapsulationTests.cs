@@ -23,6 +23,7 @@ public class EncapsulationTests
     [InlineData(typeof(ConsoleApplicationFactory))]
     [InlineData(typeof(Terminal))]
     [InlineData(typeof(FixedGreetingSource))]
+    [InlineData(typeof(CheckedGreetingSource))]
     public void ConcreteImplementations_AreNotPublic(Type type) =>
         Assert.False(type.IsPublic, $"{type.Name} should be internal");
 

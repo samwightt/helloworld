@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="HelloWorld" />
+    <InternalsVisibleTo Include="HelloWorld.Application" />
     <InternalsVisibleTo Include="HelloWorld.Tests" />
   </ItemGroup>
 

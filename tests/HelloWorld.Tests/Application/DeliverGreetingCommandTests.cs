@@ -46,4 +46,18 @@ public class DeliverGreetingCommandTests
         Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(null!, new RecordingWriter()));
         Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(Greeting.HelloWorld, null!));
     }
+
+    private sealed class EmptySource : IGreetingSource
+    {
+        public Greeting Next() => null!;
+    }
+
+    [Fact]
+    public void Execute_FailsClearlyWithoutWritingWhenTheSourceReturnsNoGreeting()
+    {
+        var writer = new RecordingWriter();
+
+        Assert.Throws<InvalidOperationException>(new DeliverGreetingCommand(new EmptySource(), writer).Execute);
+        Assert.Empty(writer.Written);
+    }
 }

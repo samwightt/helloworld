@@ -22,9 +22,8 @@ internal sealed class DeliverGreetingCommand : ICommand<Greeting>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(writer);
-        _source = source;
+        _source = CheckedGreetingSource.Over(source);
         _writer = writer;
     }
 
