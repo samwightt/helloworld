@@ -39,4 +39,26 @@ public class TextWriterLineSinkTests
     [Fact]
     public void Over_RejectsNullWriter() =>
         Assert.Throws<ArgumentNullException>(() => TextWriterLineSink.Over(null!));
+
+    private sealed class FlushCounter : StringWriter
+    {
+        public int Flushes { get; private set; }
+
+        public override void Flush()
+        {
+            Flushes++;
+            base.Flush();
+        }
+    }
+
+    [Fact]
+    public void Flushing_WritesTheLineThenFlushesTheSameWriter()
+    {
+        var output = new FlushCounter { NewLine = "\n" };
+
+        TextWriterLineSink.Over(output).Flushing().WriteLine("one");
+
+        Assert.Equal("one\n", output.ToString());
+        Assert.Equal(1, output.Flushes);
+    }
 }
