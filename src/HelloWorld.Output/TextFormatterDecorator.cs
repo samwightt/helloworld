@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -7,19 +9,14 @@ namespace HelloWorld.Output;
 /// does for sources, so each concrete decorator supplies only what it does to the text.
 /// </summary>
 /// <typeparam name="T">The type of value rendered.</typeparam>
-internal abstract class TextFormatterDecorator<T> : ITextFormatter<T>
+internal abstract class TextFormatterDecorator<T> : Decorator<ITextFormatter<T>>, ITextFormatter<T>
 {
     /// <summary>Stores the wrapped formatter.</summary>
     /// <param name="inner">The formatter being decorated.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    protected TextFormatterDecorator(ITextFormatter<T> inner)
+    protected TextFormatterDecorator(ITextFormatter<T> inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        Inner = inner;
     }
-
-    /// <summary>The formatter being decorated.</summary>
-    protected ITextFormatter<T> Inner { get; }
 
     /// <summary>Renders the value with the wrapped formatter and passes the text through <see cref="Review"/>.</summary>
     /// <param name="value">The value to render.</param>

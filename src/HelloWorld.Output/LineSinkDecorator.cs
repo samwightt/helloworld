@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Output;
 
 /// <summary>
@@ -5,19 +7,14 @@ namespace HelloWorld.Output;
 /// and validates every line before handing it on, so concrete decorators implement only
 /// <see cref="Write"/> (what they add around <see cref="Inner"/>) and cannot forget the check.
 /// </summary>
-internal abstract class LineSinkDecorator : ILineSink
+internal abstract class LineSinkDecorator : Decorator<ILineSink>, ILineSink
 {
     /// <summary>Wraps a sink.</summary>
     /// <param name="inner">The sink being decorated.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    protected LineSinkDecorator(ILineSink inner)
+    protected LineSinkDecorator(ILineSink inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        Inner = inner;
     }
-
-    /// <summary>The sink being decorated.</summary>
-    protected ILineSink Inner { get; }
 
     /// <summary>Validates the line, then lets the decorator write it.</summary>
     /// <param name="line">The line to write.</param>

@@ -5,19 +5,14 @@ namespace HelloWorld.Domain;
 /// (the Decorator pattern). Holds and validates the wrapped source once, as the application and
 /// line sink decorators do, so each concrete decorator supplies only what it adds.
 /// </summary>
-internal abstract class GreetingSourceDecorator : IGreetingSource
+internal abstract class GreetingSourceDecorator : Decorator<IGreetingSource>, IGreetingSource
 {
     /// <summary>Stores the wrapped source.</summary>
     /// <param name="inner">The source being decorated.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    protected GreetingSourceDecorator(IGreetingSource inner)
+    protected GreetingSourceDecorator(IGreetingSource inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        Inner = inner;
     }
-
-    /// <summary>The source being decorated.</summary>
-    protected IGreetingSource Inner { get; }
 
     /// <summary>Takes the next greeting from the wrapped source and passes it through <see cref="Review"/>.</summary>
     /// <returns>The reviewed greeting.</returns>
