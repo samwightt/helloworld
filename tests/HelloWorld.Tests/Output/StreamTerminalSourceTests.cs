@@ -54,4 +54,18 @@ public class StreamTerminalSourceTests
 
         Assert.Equal("x\n", output.ToString());
     }
+
+    [Fact]
+    public void AsSource_OpensTerminalsOverThePair()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        new StreamPair(output, new StringWriter()).AsSource().Open().Output.WriteLine("hi");
+
+        Assert.Equal("hi\n", output.ToString());
+    }
+
+    [Fact]
+    public void AsSource_IsAStreamTerminalSource() =>
+        Assert.IsType<StreamTerminalSource>(new StreamPair(new StringWriter(), new StringWriter()).AsSource());
 }

@@ -60,4 +60,11 @@ internal sealed class StreamPair
     /// <returns>A pair whose output sink writes to <see cref="Output"/> and error sink to <see cref="Error"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
     public LineSinkPair ToSinks(ILineSinkFactory sinks) => LineSinkPair.Create(this, sinks);
+
+    /// <summary>
+    /// Turns this pair into a terminal source, so "these streams, as somewhere terminals come from"
+    /// is said by the streams themselves and callers need not know which source class stands for it.
+    /// </summary>
+    /// <returns>A source whose terminals write to this pair.</returns>
+    public ITerminalSource AsSource() => StreamTerminalSource.Over(this);
 }
