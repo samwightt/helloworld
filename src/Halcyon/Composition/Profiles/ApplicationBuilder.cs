@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Support;
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
@@ -21,6 +22,9 @@ internal sealed class ApplicationBuilder
 
     /// <summary>The aspects profile steps have decided on this builder so far; a later step may not decide one again.</summary>
     private readonly DecidedAspects _decided;
+
+    /// <summary>The aspects profile steps have decided on this builder so far.</summary>
+    public DecidedAspects Decided => _decided;
 
     /// <summary>Creates a builder over the given settings.</summary>
     /// <param name="settings">The choices the built application reflects.</param>

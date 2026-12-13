@@ -2,7 +2,9 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>
 /// An ordered list of <see cref="IProfileStep"/>s that is itself a step (a Composite): applying

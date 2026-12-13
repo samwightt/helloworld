@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Support;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
@@ -27,10 +28,11 @@ internal abstract class ApplicationProfile : NamedChoice
     /// <param name="builder">The builder to configure.</param>
     /// <returns>A new, configured builder; <paramref name="builder"/> is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The profile leaves a required aspect undecided.</exception>
     public ApplicationBuilder Configure(ApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return ConfigureCore(builder);
+        return ProfileRequirements.Standard.Verify(ConfigureCore(builder), ToString());
     }
 
     /// <summary>Applies the preset's choices to a validated builder.</summary>

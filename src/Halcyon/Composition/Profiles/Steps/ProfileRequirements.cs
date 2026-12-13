@@ -3,7 +3,9 @@ using Halcyon.Domain.Sources;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>
 /// The aspects a profile must decide before it can describe a whole application (a Specification
@@ -59,12 +61,38 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException">A required aspect is not chosen; the message names the missing aspects.</exception>
     public StepSequence Verify(StepSequence steps)
     {
-        var missing = MissingFrom(steps);
+        Demand(MissingFrom(steps), string.Empty);
+        return steps;
+    }
+
+    /// <summary>
+    /// Checks that a configured builder has every required aspect decided by a profile step, whichever
+    /// way the profile reached it, so the guarantee holds for the builder a profile actually produced
+    /// and not only for the sequence it declared.
+    /// </summary>
+    /// <param name="builder">The builder a profile configured.</param>
+    /// <param name="profile">The name of the profile that configured it, so the failure says which profile is incomplete.</param>
+    /// <returns><paramref name="builder"/> itself.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="profile"/> is null, empty or only whitespace.</exception>
+    /// <exception cref="InvalidOperationException">A required aspect is not decided; the message names the missing aspects.</exception>
+    public ApplicationBuilder Verify(ApplicationBuilder builder, string profile)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(profile);
+        Demand(builder.Decided.Lacking(_required), $" Profile: {profile}.");
+        return builder;
+    }
+
+    /// <summary>Fails with the named breach when any required aspect is missing.</summary>
+    /// <param name="missing">The undecided aspects.</param>
+    /// <param name="context">Text appended to the message to say where the gap is; empty for none.</param>
+    /// <exception cref="InvalidOperationException"><paramref name="missing"/> is not empty; the message names the aspects.</exception>
+    private static void Demand(IReadOnlyList<string> missing, string context)
+    {
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException($"{AspectUndecided.Message} Missing: {string.Join(", ", missing)}.");
+            throw new InvalidOperationException($"{AspectUndecided.Message} Missing: {string.Join(", ", missing)}.{context}");
         }
-
-        return steps;
     }
 }

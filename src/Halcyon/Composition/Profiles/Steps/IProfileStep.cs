@@ -1,5 +1,7 @@
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>
 /// One choice a profile makes on an <see cref="ApplicationBuilder"/>, as an object (a Command on

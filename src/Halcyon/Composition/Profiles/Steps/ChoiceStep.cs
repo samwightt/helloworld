@@ -1,6 +1,8 @@
 
 using Halcyon.Composition.Support;
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>
 /// Template Method base for profile steps that make exactly one choice: it holds the chosen value,

@@ -1,6 +1,8 @@
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>
 /// The aspects of an application that profile steps have decided so far on one builder (an
@@ -32,6 +34,16 @@ internal sealed class DecidedAspects
     /// <returns><see langword="true"/> when a step has decided <paramref name="aspect"/>.</returns>
     public bool Contains(string aspect) => _names.Contains(aspect);
 
+    /// <summary>Lists the given aspects that have not been decided.</summary>
+    /// <param name="required">The aspects that should be decided.</param>
+    /// <returns>The undecided ones, in the order given; empty when every one is decided.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="required"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<string> Lacking(IEnumerable<string> required)
+    {
+        ArgumentNullException.ThrowIfNull(required);
+        return [.. required.Where(aspect => !Contains(aspect))];
+    }
+
     /// <summary>Checks that a step would decide only aspects not decided yet.</summary>
     /// <param name="step">The step about to be applied.</param>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
@@ -39,7 +51,11 @@ internal sealed class DecidedAspects
     public void Admit(IProfileStep step)
     {
         ArgumentNullException.ThrowIfNull(step);
-        AlreadyDecided.UnlessHolds(!step.Aspects.Any(Contains));
+        var repeated = step.Aspects.Where(Contains).ToList();
+        if (repeated.Count > 0)
+        {
+            throw new InvalidOperationException($"{AlreadyDecided.Message} Already decided: {string.Join(", ", repeated)}.");
+        }
     }
 
     /// <summary>Adds the aspects a step decides.</summary>

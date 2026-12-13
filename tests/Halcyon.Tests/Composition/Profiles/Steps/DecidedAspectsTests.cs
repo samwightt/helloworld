@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Decoration;
 using Halcyon.Composition.Profiles;
 using Halcyon.Domain.Sources;
@@ -34,7 +35,9 @@ public class DecidedAspectsTests
     {
         var decided = DecidedAspects.None.Including(Delivering());
 
-        Assert.Throws<InvalidOperationException>(() => decided.Admit(Delivering()));
+        var error = Assert.Throws<InvalidOperationException>(() => decided.Admit(Delivering()));
+
+        Assert.EndsWith("Already decided: IGreetingSource.", error.Message);
     }
 
     [Fact]
@@ -43,4 +46,15 @@ public class DecidedAspectsTests
         Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Admit(null!));
         Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Including(null!));
     }
+
+    [Fact]
+    public void Lacking_ListsOnlyUndecidedAspectsInTheOrderGiven()
+    {
+        var decided = DecidedAspects.None.Including(Delivering());
+
+        Assert.Equal(["FailureHandling", "Other"], decided.Lacking(["FailureHandling", "IGreetingSource", "Other"]));
+    }
+
+    [Fact]
+    public void Lacking_RejectsNull() => Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Lacking(null!));
 }

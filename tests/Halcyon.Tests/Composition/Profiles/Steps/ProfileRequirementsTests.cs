@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Decoration;
 using Halcyon.Domain.Sources;
 using Halcyon.Composition.Profiles;
@@ -66,4 +67,58 @@ public class ProfileRequirementsTests
     [Fact]
     public void Production_Profile_IsComplete() =>
         Assert.NotNull(Halcyon.Composition.Profiles.ApplicationProfile.Production);
+
+    private static ApplicationBuilder NewBuilder() =>
+        ApplicationBuilder.On(Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter()));
+
+    [Fact]
+    public void Verify_OfABuilderMissingAspects_NamesThem()
+    {
+        var builder = NewBuilder().Then(Delivering());
+
+        var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(builder, "Draft"));
+
+        Assert.Equal(
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft.",
+            error.Message);
+    }
+
+    [Fact]
+    public void Verify_OfAFullyDecidedBuilder_ReturnsTheSameBuilder()
+    {
+        var builder = NewBuilder()
+            .Then(Delivering())
+            .Then(new LayoutStep(GreetingLayout.Classic))
+            .Then(new FailureHandlingStep(FailureHandling.Report));
+
+        Assert.Same(builder, ProfileRequirements.Standard.Verify(builder, "Draft"));
+    }
+
+    [Fact]
+    public void Verify_OfABuilderWhoseChoicesWereMadeWithoutSteps_StillDemandsTheSteps()
+    {
+        var builder = NewBuilder().HandlingFailures(FailureHandling.Report);
+
+        Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(builder, "Draft"));
+    }
+
+    [Fact]
+    public void Verify_RejectsBlankProfileName() =>
+        Assert.Throws<ArgumentException>(() => ProfileRequirements.Standard.Verify(NewBuilder(), " "));
+
+    [Fact]
+    public void Verify_RejectsNullBuilder() =>
+        Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Standard.Verify(null!, "Draft"));
+
+    [Fact]
+    public void Production_Configure_DecidesEveryRequiredAspect()
+    {
+        var configured = ApplicationProfile.Production.Configure(NewBuilder());
+
+        Assert.Empty(configured.Decided.Lacking(["IGreetingSource", "IGreetingFormatter", "FailureHandling"]));
+    }
+
+    [Fact]
+    public void Production_Configure_RefusesABuilderThatAlreadyDecidedAnAspect() =>
+        Assert.Throws<InvalidOperationException>(() => ApplicationProfile.Production.Configure(NewBuilder().Then(Delivering())));
 }

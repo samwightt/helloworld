@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition;
 using Halcyon.Output.Terminals;
 using Halcyon.Composition.Decoration;

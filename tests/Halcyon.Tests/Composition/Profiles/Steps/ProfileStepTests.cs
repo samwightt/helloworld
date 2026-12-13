@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition;
 using Halcyon.Domain;
 using Halcyon.Application.ExitCodes;

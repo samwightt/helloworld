@@ -1,6 +1,8 @@
 using Halcyon.Composition.Decoration;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>The profile step that chooses how the application handles failures.</summary>
 internal sealed class FailureHandlingStep : ChoiceStep<FailureHandling>

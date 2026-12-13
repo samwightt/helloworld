@@ -1,6 +1,8 @@
 using Halcyon.Domain.Sources;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>The profile step that chooses which greeting the application delivers.</summary>
 internal sealed class DeliveringStep : ChoiceStep<IGreetingSource>

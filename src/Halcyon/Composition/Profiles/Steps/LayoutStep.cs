@@ -1,6 +1,8 @@
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Composition.Profiles;
+using Halcyon.Composition.Profiles;
+
+namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>The profile step that chooses how the delivered greeting is laid out.</summary>
 internal sealed class LayoutStep : ChoiceStep<IGreetingFormatter>

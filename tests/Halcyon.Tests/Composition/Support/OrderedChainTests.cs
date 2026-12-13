@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Decoration.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
