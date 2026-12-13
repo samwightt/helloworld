@@ -31,9 +31,18 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <param name="observer">Told about each delivery after it is written.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(IGreetingSource source, IGreetingWriter writer, IDeliveryObserver observer)
+        : this(new DeliveryPlan(source, writer, observer))
     {
-        _source = CheckedGreetingSource.Over(source);
-        _deliverer = new GreetingDeliverer(writer).Observing(observer);
+    }
+
+    /// <summary>Creates the command that carries out a delivery plan.</summary>
+    /// <param name="plan">Where the greeting comes from, where it goes, and who is told.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public DeliverGreetingCommand(DeliveryPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        _source = CheckedGreetingSource.Over(plan.Source);
+        _deliverer = new GreetingDeliverer(plan.Writer, plan.Observer);
     }
 
     /// <inheritdoc />

@@ -1,0 +1,103 @@
+using HelloWorld.Application;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Application;
+
+public class DeliveryPlanTests
+{
+    private sealed class RecordingWriter : IGreetingWriter
+    {
+        public List<Greeting> Written { get; } = [];
+
+        public void Write(Greeting greeting) => Written.Add(greeting);
+    }
+
+    private sealed class RecordingObserver : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Receipts { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Receipts.Add(receipt);
+    }
+
+    private static readonly IGreetingSource Source = FixedGreetingSource.Of(Greeting.HelloWorld);
+
+    [Fact]
+    public void Constructor_KeepsItsThreeParts()
+    {
+        var writer = new RecordingWriter();
+        var observer = new RecordingObserver();
+
+        var plan = new DeliveryPlan(Source, writer, observer);
+
+        Assert.Same(Source, plan.Source);
+        Assert.Same(writer, plan.Writer);
+        Assert.Same(observer, plan.Observer);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullParts()
+    {
+        Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(null!, new RecordingWriter(), new RecordingObserver()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Source, null!, new RecordingObserver()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Source, new RecordingWriter(), null!));
+    }
+
+    [Fact]
+    public void Of_PlansADeliveryWithAnEmptyObserver()
+    {
+        var plan = DeliveryPlan.Of(Source, new RecordingWriter());
+
+        plan.Observer.Delivered(DeliveryReceipt.For(Greeting.HelloWorld));
+        Assert.NotNull(plan.Observer);
+    }
+
+    [Fact]
+    public void Observing_ReplacesOnlyTheObserver()
+    {
+        var writer = new RecordingWriter();
+        var original = DeliveryPlan.Of(Source, writer);
+        var observer = new RecordingObserver();
+
+        var observed = original.Observing(observer);
+
+        Assert.Same(observer, observed.Observer);
+        Assert.Same(Source, observed.Source);
+        Assert.Same(writer, observed.Writer);
+        Assert.NotSame(observer, original.Observer);
+    }
+
+    [Fact]
+    public void Observing_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => DeliveryPlan.Of(Source, new RecordingWriter()).Observing(null!));
+
+    [Fact]
+    public void ToCommand_DeliversWritesAndNotifies()
+    {
+        var writer = new RecordingWriter();
+        var observer = new RecordingObserver();
+
+        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).ToCommand().Execute();
+
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Equal([receipt], observer.Receipts);
+    }
+
+    [Fact]
+    public void GreetingApp_RunsAPlanAndReportsSuccess()
+    {
+        var writer = new RecordingWriter();
+
+        var code = new GreetingApp(DeliveryPlan.Of(Source, writer)).Run();
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Single(writer.Written);
+    }
+
+    [Fact]
+    public void Plans_RejectANullPlan()
+    {
+        Assert.Throws<ArgumentNullException>(() => new GreetingApp((DeliveryPlan)null!));
+        Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand((DeliveryPlan)null!));
+    }
+}
