@@ -96,9 +96,17 @@ internal sealed class GreetingChoices
     /// <summary>Makes the greeting the choices describe.</summary>
     /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
     /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
-    public Greeting ToGreeting()
+    public Greeting ToGreeting() => ToComplete().ToGreeting();
+
+    /// <summary>
+    /// Checks the choices are complete and returns them as <see cref="CompleteChoices"/>, whose type
+    /// says both parts are present.
+    /// </summary>
+    /// <returns>Complete choices holding the chosen salutation and recipient.</returns>
+    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
+    public CompleteChoices ToComplete()
     {
         var complete = RequireComplete();
-        return complete.ChosenRecipient().GreetedBy(complete.ChosenSalutation());
+        return CompleteChoices.Of(complete.ChosenSalutation(), complete.ChosenRecipient());
     }
 }
