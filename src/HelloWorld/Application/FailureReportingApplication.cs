@@ -4,7 +4,7 @@ namespace HelloWorld.Application;
 /// Decorates an <see cref="IApplication"/> so an unhandled exception becomes a
 /// one-line error message and <see cref="ExitCode.Failure"/> rather than a crash.
 /// </summary>
-public sealed class FailureReportingApplication : IApplication
+internal sealed class FailureReportingApplication : IApplication
 {
     /// <summary>The application being protected.</summary>
     private readonly IApplication _inner;

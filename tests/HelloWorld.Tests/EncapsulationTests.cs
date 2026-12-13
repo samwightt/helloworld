@@ -1,0 +1,36 @@
+using System.Reflection;
+using HelloWorld.Application;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests;
+
+/// <summary>Pins down which types are part of the public surface and which are hidden implementation details.</summary>
+public class EncapsulationTests
+{
+    private static readonly Assembly App = typeof(IApplication).Assembly;
+
+    [Theory]
+    [InlineData(typeof(GreetingApp))]
+    [InlineData(typeof(TextApplicationFactory))]
+    [InlineData(typeof(FailureReportingApplication))]
+    [InlineData(typeof(FailureReportingApplicationFactory))]
+    [InlineData(typeof(TextGreetingWriter))]
+    [InlineData(typeof(PlainGreetingFormatter))]
+    [InlineData(typeof(RecipientGreetingSource))]
+    public void ConcreteImplementations_AreNotPublic(Type type) =>
+        Assert.False(type.IsPublic, $"{type.Name} should be internal");
+
+    [Fact]
+    public void PublicTypes_AreOnlyInterfacesAndValueObjects()
+    {
+        var concretePublicClasses = App.GetExportedTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && !typeof(NonBlankValue).IsAssignableFrom(t))
+            .Select(t => t.Name)
+            .Order()
+            .ToArray();
+
+        // Records that are value objects remain public; services must not be.
+        Assert.Equal(["ExitCode", "Greeting", "GreetingLayout"], concretePublicClasses);
+    }
+}

@@ -1,7 +1,7 @@
 namespace HelloWorld.Domain;
 
 /// <summary>A greeting source that always greets one fixed <see cref="Recipient"/> through an <see cref="IGreeter"/>.</summary>
-public sealed class RecipientGreetingSource : IGreetingSource
+internal sealed class RecipientGreetingSource : IGreetingSource
 {
     /// <summary>Creates each greeting.</summary>
     private readonly IGreeter _greeter;

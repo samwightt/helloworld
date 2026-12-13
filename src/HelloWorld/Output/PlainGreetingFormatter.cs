@@ -3,7 +3,7 @@ using HelloWorld.Domain;
 namespace HelloWorld.Output;
 
 /// <summary>Renders greetings as plain text using a <see cref="GreetingLayout"/> (by default <c>Salutation, Recipient!</c>).</summary>
-public sealed class PlainGreetingFormatter : IGreetingFormatter
+internal sealed class PlainGreetingFormatter : IGreetingFormatter
 {
     /// <summary>The punctuation applied around the greeting's parts.</summary>
     private readonly GreetingLayout _layout;

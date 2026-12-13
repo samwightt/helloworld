@@ -4,7 +4,7 @@ using HelloWorld.Output;
 namespace HelloWorld.Application;
 
 /// <summary>Delivers whatever greeting its source supplies using its writer.</summary>
-public sealed class GreetingApp : IApplication
+internal sealed class GreetingApp : IApplication
 {
     /// <summary>Supplies the greeting to deliver.</summary>
     private readonly IGreetingSource _source;

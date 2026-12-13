@@ -4,7 +4,7 @@ namespace HelloWorld.Application;
 /// Decorates an <see cref="IApplicationFactory"/> so every application it creates
 /// is wrapped in a <see cref="FailureReportingApplication"/>.
 /// </summary>
-public sealed class FailureReportingApplicationFactory : IApplicationFactory
+internal sealed class FailureReportingApplicationFactory : IApplicationFactory
 {
     /// <summary>The factory whose applications get wrapped.</summary>
     private readonly IApplicationFactory _inner;

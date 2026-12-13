@@ -9,7 +9,7 @@ namespace HelloWorld.Application;
 /// but the greeting source and formatter can be supplied, so the choice of concrete
 /// types and values lives in one testable class rather than in the entry point.
 /// </summary>
-public sealed class TextApplicationFactory : IApplicationFactory
+internal sealed class TextApplicationFactory : IApplicationFactory
 {
     /// <summary>The destination the created application writes its greeting to.</summary>
     private readonly TextWriter _output;

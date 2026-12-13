@@ -3,7 +3,7 @@ using HelloWorld.Domain;
 namespace HelloWorld.Output;
 
 /// <summary>Writes greetings as lines to any <see cref="TextWriter"/> (console, file, string, ...).</summary>
-public sealed class TextGreetingWriter : IGreetingWriter
+internal sealed class TextGreetingWriter : IGreetingWriter
 {
     /// <summary>The destination each greeting is written to.</summary>
     private readonly TextWriter _output;
