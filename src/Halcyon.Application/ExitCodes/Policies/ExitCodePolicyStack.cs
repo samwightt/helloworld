@@ -16,6 +16,18 @@ internal static class ExitCodePolicyStack
     /// <returns>A policy that decides with <paramref name="policy"/> and verifies the code it answers.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IExitCodePolicy<TResult> Safe<TResult>(IExitCodePolicy<TResult> policy) =>
-        Chain<IExitCodePolicyLayer<TResult>>.Of([ExitCodePolicyLayers.Checked<TResult>()])
-            .Wrapped(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+        StandardLayers<TResult>.Chain
+            .WrappedOnce<IExitCodePolicy<TResult>, CheckedExitCodePolicy<TResult>>(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+
+    /// <summary>
+    /// The standard layers for one result type, built once per type instead of on every call (a static
+    /// of a generic class exists once for each <typeparamref name="TResult"/>).
+    /// </summary>
+    /// <typeparam name="TResult">What the command produced.</typeparam>
+    private static class StandardLayers<TResult>
+    {
+        /// <summary>The ordered chain of layers, innermost first.</summary>
+        public static readonly Chain<IExitCodePolicyLayer<TResult>> Chain =
+            Chain<IExitCodePolicyLayer<TResult>>.Of([ExitCodePolicyLayers.Checked<TResult>()]);
+    }
 }

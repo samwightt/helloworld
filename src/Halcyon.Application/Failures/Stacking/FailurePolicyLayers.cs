@@ -5,6 +5,16 @@ namespace Halcyon.Application.Failures.Stacking;
 /// <summary>The standard layers of the failure policy stack, one named instance per concern.</summary>
 internal static class FailurePolicyLayers
 {
+    /// <summary>The layer that refuses to handle a failure from inside the handling of one.</summary>
+    public static IFailurePolicyLayer NonReentrant { get; } = new NonReentrantLayer();
+
+    /// <summary>The layer that guards against re-entrant handling.</summary>
+    private sealed class NonReentrantLayer : IFailurePolicyLayer
+    {
+        /// <inheritdoc />
+        public IFailurePolicy Wrap(IFailurePolicy inner) => NonReentrantFailurePolicy.Over(inner);
+    }
+
     /// <summary>The layer that turns a policy answering no exit code into a named failure.</summary>
     public static IFailurePolicyLayer Checked { get; } = new CheckedLayer();
 

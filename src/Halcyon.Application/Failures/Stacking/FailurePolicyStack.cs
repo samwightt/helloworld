@@ -13,12 +13,12 @@ internal static class FailurePolicyStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IFailurePolicyLayer> Layers =
-        Chain<IFailurePolicyLayer>.Of([FailurePolicyLayers.Checked, FailurePolicyLayers.Guarded]);
+        Chain<IFailurePolicyLayer>.Of([FailurePolicyLayers.Checked, FailurePolicyLayers.NonReentrant, FailurePolicyLayers.Guarded]);
 
     /// <summary>Wraps a policy in the standard layers.</summary>
     /// <param name="policy">The policy to make safe.</param>
     /// <returns>A policy that refuses missing failures and verifies the code <paramref name="policy"/> answers.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IFailurePolicy Safe(IFailurePolicy policy) =>
-        Layers.Wrapped(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IFailurePolicy, GuardedFailurePolicy>(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
 }
