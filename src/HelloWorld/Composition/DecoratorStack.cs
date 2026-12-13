@@ -4,9 +4,10 @@ namespace HelloWorld.Composition;
 /// An ordered list of <see cref="IApplicationFactoryDecorator"/> stages applied to a factory,
 /// innermost first. A pipeline object that owns the one rule of stacking (the first stage wraps
 /// the factory, each later stage wraps the result of the one before) so callers hand over the
-/// stages and never write the fold themselves.
+/// stages and never write the fold themselves. A stack is itself a stage (a Composite), so a whole
+/// stack can be used wherever one stage is expected, including inside another stack.
 /// </summary>
-internal sealed class DecoratorStack
+internal sealed class DecoratorStack : IApplicationFactoryDecorator
 {
     /// <summary>The stages, in the order they are applied.</summary>
     private readonly IApplicationFactoryDecorator[] _stages;
@@ -41,4 +42,10 @@ internal sealed class DecoratorStack
         ArgumentNullException.ThrowIfNull(factory);
         return _stages.Aggregate(factory, (inner, stage) => stage.Decorate(inner));
     }
+
+    /// <summary>Decorates a factory with the whole stack; the <see cref="IApplicationFactoryDecorator"/> face of <see cref="Apply"/>.</summary>
+    /// <param name="inner">The factory to wrap.</param>
+    /// <returns>The decorated factory, or <paramref name="inner"/> itself when the stack is empty.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    public IApplicationFactory Decorate(IApplicationFactory inner) => Apply(inner);
 }

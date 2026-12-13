@@ -100,4 +100,29 @@ public class DecoratorStackTests
     [Fact]
     public void Then_RejectsNullStage() =>
         Assert.Throws<ArgumentNullException>(() => DecoratorStack.Empty.Then(null!));
+
+    [Fact]
+    public void Decorate_IsTheSameAsApply()
+    {
+        var stack = new DecoratorStack([new Tagging("a"), new Tagging("b")]);
+
+        Assert.Equal("b(a(core))", ((Factory)stack.Decorate(new Factory("core"))).Name);
+    }
+
+    [Fact]
+    public void Decorate_RejectsNullFactory() =>
+        Assert.Throws<ArgumentNullException>(() => DecoratorStack.Empty.Decorate(null!));
+
+    [Fact]
+    public void AStackCanBeAStageOfAnotherStack()
+    {
+        var inner = new DecoratorStack([new Tagging("a"), new Tagging("b")]);
+        var outer = DecoratorStack.Empty.Then(inner).Then(new Tagging("c"));
+
+        Assert.Equal("c(b(a(core)))", ((Factory)outer.Apply(new Factory("core"))).Name);
+    }
+
+    [Fact]
+    public void AStack_IsAStage() =>
+        Assert.IsAssignableFrom<IApplicationFactoryDecorator>(DecoratorStack.Empty);
 }

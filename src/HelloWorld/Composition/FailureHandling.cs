@@ -60,7 +60,7 @@ internal abstract class FailureHandling : NamedChoice
     public IApplicationFactory Decorate(IApplicationFactory factory, Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return StackFor(terminal).Apply(factory);
+        return StackFor(terminal).Decorate(factory);
     }
 
     /// <summary>The choice that adds no stages: failures are left to escape.</summary>
