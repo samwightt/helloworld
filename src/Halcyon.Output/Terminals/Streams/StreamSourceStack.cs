@@ -10,12 +10,12 @@ internal static class StreamSourceStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IStreamSourceLayer> Layers =
-        Chain<IStreamSourceLayer>.Of([StreamSourceLayers.Checked]);
+        Chain<IStreamSourceLayer>.Of([StreamSourceLayers.Checked, StreamSourceLayers.NonReentrant]);
 
     /// <summary>Wraps a stream source in the standard layers.</summary>
     /// <param name="source">The stream source to make safe.</param>
     /// <returns>A stream source that delegates to <paramref name="source"/> and verifies what it produces.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static IStreamSource Safe(IStreamSource source) =>
-        Layers.Wrapped(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IStreamSource, NonReentrantStreamSource>(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }

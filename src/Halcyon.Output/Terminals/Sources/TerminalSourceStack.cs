@@ -17,12 +17,12 @@ internal static class TerminalSourceStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ITerminalSourceLayer> Layers =
-        Chain<ITerminalSourceLayer>.Of([TerminalSourceLayers.Checked]);
+        Chain<ITerminalSourceLayer>.Of([TerminalSourceLayers.Checked, TerminalSourceLayers.NonReentrant]);
 
     /// <summary>Wraps a terminal source in the standard layers.</summary>
     /// <param name="source">The source to make safe.</param>
     /// <returns>A source that opens terminals with <paramref name="source"/> and verifies each one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static ITerminalSource Safe(ITerminalSource source) =>
-        Layers.Wrapped(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<ITerminalSource, NonReentrantTerminalSource>(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }

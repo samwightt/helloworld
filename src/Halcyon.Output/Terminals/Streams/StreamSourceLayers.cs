@@ -3,6 +3,16 @@ namespace Halcyon.Output.Terminals.Streams;
 /// <summary>The standard layers of the stream source stack, one named instance per concern.</summary>
 internal static class StreamSourceLayers
 {
+    /// <summary>The layer that refuses to supply streams from inside a request for them.</summary>
+    public static IStreamSourceLayer NonReentrant { get; } = new NonReentrantLayer();
+
+    /// <summary>The layer that guards against re-entrant requests.</summary>
+    private sealed class NonReentrantLayer : IStreamSourceLayer
+    {
+        /// <inheritdoc />
+        public IStreamSource Wrap(IStreamSource inner) => NonReentrantStreamSource.Over(inner);
+    }
+
     /// <summary>The layer that turns a source that opens no streams into a named failure.</summary>
     public static IStreamSourceLayer Checked { get; } = new CheckedLayer();
 

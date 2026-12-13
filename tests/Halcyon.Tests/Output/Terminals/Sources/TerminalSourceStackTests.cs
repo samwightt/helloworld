@@ -30,6 +30,6 @@ public class TerminalSourceStackTests
         Assert.Throws<ArgumentNullException>(() => TerminalSourceStack.Safe(null!));
 
     [Fact]
-    public void Safe_WrapsTheSourceInATerminalCheck() =>
-        Assert.IsType<CheckedTerminalSource>(TerminalSourceStack.Safe(new Source(NewTerminal())));
+    public void Safe_PutsTheReentryGuardOutsideTheTerminalCheck() =>
+        Assert.IsType<NonReentrantTerminalSource>(TerminalSourceStack.Safe(new Source(NewTerminal())));
 }
