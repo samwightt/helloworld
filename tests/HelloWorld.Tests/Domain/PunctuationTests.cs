@@ -74,4 +74,17 @@ public class PunctuationTests
         Assert.Throws<ArgumentNullException>(() => punctuation.Apply((NonBlankValue)null!, Recipient.World));
         Assert.Throws<ArgumentNullException>(() => punctuation.Apply(Salutation.Hello, (NonBlankValue)null!));
     }
+
+    [Fact]
+    public void Render_ReturnsTheJoinedLineAsGreetingText() =>
+        Assert.Equal(new GreetingText("Hello ~ World."), new Punctuation(" ~ ", ".").Render(Salutation.Hello, Recipient.World));
+
+    [Fact]
+    public void Render_RejectsNullValues()
+    {
+        var punctuation = Punctuation.Standard();
+
+        Assert.Throws<ArgumentNullException>(() => punctuation.Render(null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => punctuation.Render(Salutation.Hello, null!));
+    }
 }

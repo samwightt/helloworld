@@ -52,31 +52,14 @@ public sealed record Greeting : IGreetingSource
     /// <returns>A source whose every <see cref="IGreetingSource.Next"/> is this greeting.</returns>
     public IGreetingSource ToSource() => FixedGreetingSource.Of(this);
 
-    /// <summary>
-    /// Joins the greeting's parts into one line of text: the salutation, the separator, the
-    /// recipient, then the terminator. The greeting owns knowing which parts it has and in what
-    /// order they read; callers only choose the punctuation.
-    /// </summary>
-    /// <param name="separator">Text placed between the salutation and the recipient.</param>
-    /// <param name="terminator">Text placed after the recipient.</param>
-    /// <returns>The joined text, e.g. <c>Hello, World!</c> for <c>", "</c> and <c>"!"</c>.</returns>
-    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public string Join(string separator, string terminator) => Join(new Punctuation(separator, terminator));
-
     /// <summary>Renders the greeting as finished text using the given punctuation.</summary>
     /// <param name="punctuation">The separator and terminator to use.</param>
     /// <returns>The joined line as <see cref="GreetingText"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="punctuation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
-    public GreetingText Render(Punctuation punctuation) => new(Join(punctuation));
-
-    /// <summary>Joins the greeting's parts into one line of text using the given punctuation.</summary>
-    /// <param name="punctuation">The separator and terminator to use.</param>
-    /// <returns>The salutation, the separator, the recipient, then the terminator.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="punctuation"/> is <see langword="null"/>.</exception>
-    public string Join(Punctuation punctuation)
+    public GreetingText Render(Punctuation punctuation)
     {
         ArgumentNullException.ThrowIfNull(punctuation);
-        return punctuation.Apply(Salutation, Recipient);
+        return punctuation.Render(Salutation, Recipient);
     }
 }

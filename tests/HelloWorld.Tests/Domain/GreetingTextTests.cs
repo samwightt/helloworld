@@ -29,4 +29,17 @@ public class GreetingTextTests
     [Fact]
     public void Render_RejectsNullPunctuation() =>
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Render(null!));
+
+    [Fact]
+    public void Of_BuildsTheSameValueAsTheConstructor() =>
+        Assert.Equal(new GreetingText("Hello, World!"), GreetingText.Of(" Hello, World! "));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Of_RejectsBlankText(string blank) =>
+        Assert.Throws<ArgumentException>(() => GreetingText.Of(blank));
+
+    [Fact]
+    public void Of_RejectsNull() => Assert.Throws<ArgumentNullException>(() => GreetingText.Of(null!));
 }

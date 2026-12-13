@@ -59,4 +59,16 @@ public sealed record Punctuation
         ArgumentNullException.ThrowIfNull(second);
         return Apply(first.ToString(), second.ToString());
     }
+
+    /// <summary>
+    /// Joins two validated domain values into finished <see cref="GreetingText"/>. The punctuation
+    /// knows how a line is put together, so it, not each caller, turns the pieces into text that is
+    /// known to be a real line.
+    /// </summary>
+    /// <param name="first">The value before the separator, e.g. a <see cref="Salutation"/>.</param>
+    /// <param name="second">The value between the separator and the terminator, e.g. a <see cref="Recipient"/>.</param>
+    /// <returns>The punctuated line, e.g. <c>Hello, World!</c> for standard punctuation, Hello and World.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The joined line is blank.</exception>
+    public GreetingText Render(NonBlankValue first, NonBlankValue second) => GreetingText.Of(Apply(first, second));
 }

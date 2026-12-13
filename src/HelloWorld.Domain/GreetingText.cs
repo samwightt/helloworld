@@ -14,4 +14,15 @@ public sealed record GreetingText : NonBlankValue
     public GreetingText(string text) : base(text)
     {
     }
+
+    /// <summary>
+    /// Names finished text as greeting text, so code that has just put a line together says what
+    /// it is making ("this line, as greeting text") and the rule that a rendered line is never
+    /// blank is applied at one named point.
+    /// </summary>
+    /// <param name="line">The finished line.</param>
+    /// <returns>Greeting text holding <paramref name="line"/>, trimmed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="line"/> is empty or only whitespace.</exception>
+    public static GreetingText Of(string line) => new(line);
 }

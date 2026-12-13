@@ -57,23 +57,12 @@ public class GreetingTests
     [InlineData(", ", "!", "Hello, World!")]
     [InlineData(" ~ ", ".", "Hello ~ World.")]
     [InlineData("", "", "HelloWorld")]
-    public void Join_PlacesThePunctuationAroundTheParts(string separator, string terminator, string expected) =>
-        Assert.Equal(expected, Greeting.HelloWorld.Join(separator, terminator));
+    public void Render_PlacesThePunctuationAroundTheParts(string separator, string terminator, string expected) =>
+        Assert.Equal(expected, Greeting.HelloWorld.Render(new Punctuation(separator, terminator)).ToString());
 
     [Fact]
-    public void Join_RejectsNullPunctuation()
-    {
-        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(null!, "!"));
-        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join(", ", null!));
-    }
-
-    [Fact]
-    public void Join_WithPunctuationUsesItsSeparatorAndTerminator() =>
-        Assert.Equal("Hello ~ World.", Greeting.HelloWorld.Join(new Punctuation(" ~ ", ".")));
-
-    [Fact]
-    public void Join_RejectsNullPunctuationObject() =>
-        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Join((Punctuation)null!));
+    public void Render_RejectsNullPunctuation() =>
+        Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Render(null!));
 
     [Fact]
     public void Of_PairsTheSalutationWithTheRecipient()
