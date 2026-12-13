@@ -11,7 +11,7 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed class ConsoleApplicationFactory : IApplicationFactory
 {
-    /// <summary>Describes the application to build: the default greeting with failure handling on.</summary>
+    /// <summary>Describes the application to build: the default greeting under the production profile.</summary>
     private readonly ApplicationBuilder _builder;
 
     /// <summary>Creates a factory over the given terminal.</summary>
@@ -20,7 +20,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal)
     {
         ArgumentNullException.ThrowIfNull(terminal);
-        _builder = ApplicationBuilder.On(terminal).ReportingFailures();
+        _builder = ApplicationProfile.Production.Configure(ApplicationBuilder.On(terminal));
     }
 
     /// <summary>

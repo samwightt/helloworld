@@ -31,10 +31,6 @@ internal sealed class ApplicationBuilder
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source));
 
-    /// <summary>Makes the application report failures on the terminal's error sink and exit with failure.</summary>
-    /// <returns>A new builder with failure reporting on.</returns>
-    public ApplicationBuilder ReportingFailures() => HandlingFailures(FailureHandling.Report);
-
     /// <summary>Chooses what happens when the application fails.</summary>
     /// <param name="failureHandling">The failure handling strategy to use.</param>
     /// <returns>A new builder with the given failure handling.</returns>

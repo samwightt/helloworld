@@ -41,11 +41,11 @@ public class ApplicationBuilderTests
     }
 
     [Fact]
-    public void ReportingFailures_TurnsAThrownFailureIntoAnErrorLine()
+    public void HandlingFailures_Report_TurnsAThrownFailureIntoAnErrorLine()
     {
         var (terminal, _, e) = NewTerminal();
 
-        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).ReportingFailures().Build().Create().Run();
+        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).HandlingFailures(FailureHandling.Report).Build().Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("error: boom\n", e.ToString());
@@ -66,7 +66,7 @@ public class ApplicationBuilderTests
         var (terminal, _, _) = NewTerminal();
         var plain = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource());
 
-        plain.ReportingFailures();
+        plain.HandlingFailures(FailureHandling.Report);
 
         Assert.Throws<InvalidOperationException>(() => plain.Build().Create().Run());
     }
@@ -76,7 +76,7 @@ public class ApplicationBuilderTests
     {
         var (terminal, o, e) = NewTerminal();
 
-        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).ReportingFailures().Create().Run();
+        var code = ApplicationBuilder.On(terminal).Delivering(new ThrowingSource()).HandlingFailures(FailureHandling.Report).Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("error: boom\n", e.ToString());
