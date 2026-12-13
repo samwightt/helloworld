@@ -33,8 +33,8 @@ internal sealed record LineSinkPair
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static LineSinkPair Create(TextWriter standardOutput, TextWriter standardError, ILineSinkFactory sinks)
     {
-        ArgumentNullException.ThrowIfNull(sinks);
-        return new LineSinkPair(sinks.Create(standardOutput), sinks.Create(standardError));
+        var checkedSinks = CheckedLineSinkFactory.Over(sinks);
+        return new LineSinkPair(checkedSinks.Create(standardOutput), checkedSinks.Create(standardError));
     }
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
