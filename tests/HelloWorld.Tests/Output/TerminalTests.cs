@@ -49,4 +49,33 @@ public class TerminalTests
         Assert.Throws<ArgumentNullException>(() => Terminal.Over(null!, new StringWriter()));
         Assert.Throws<ArgumentNullException>(() => Terminal.Over(new StringWriter(), null!));
     }
+
+    [Fact]
+    public void GreetingWriter_WithAFormatter_UsesItOnTheOutputOnly()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+
+        Terminal.Over(output, error).GreetingWriter(new GreetingLayout(" - ", "?")).Write(Greeting.HelloWorld);
+
+        Assert.Equal("Hello - World?\n", output.ToString());
+        Assert.Equal("", error.ToString());
+    }
+
+    [Fact]
+    public void GreetingWriter_WithoutAFormatter_IsTheClassicLayout()
+    {
+        var withDefault = new StringWriter { NewLine = "\n" };
+        var withClassic = new StringWriter { NewLine = "\n" };
+
+        Terminal.Over(withDefault, new StringWriter()).GreetingWriter().Write(Greeting.HelloWorld);
+        Terminal.Over(withClassic, new StringWriter()).GreetingWriter(GreetingLayout.Classic).Write(Greeting.HelloWorld);
+
+        Assert.Equal(withClassic.ToString(), withDefault.ToString());
+    }
+
+    [Fact]
+    public void GreetingWriter_RejectsNullFormatter() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            Terminal.Over(new StringWriter(), new StringWriter()).GreetingWriter(null!));
 }

@@ -37,7 +37,16 @@ internal sealed class Terminal
     /// callers ask the terminal for "a way to greet" instead of assembling one from its sink.
     /// </summary>
     /// <returns>A writer rendering greetings with <see cref="GreetingLayout.Classic"/> onto <see cref="Output"/>.</returns>
-    public IGreetingWriter GreetingWriter() => new TextGreetingWriter(Output);
+    public IGreetingWriter GreetingWriter() => GreetingWriter(GreetingLayout.Classic);
+
+    /// <summary>
+    /// Creates a writer that delivers greetings to this terminal's normal output in a chosen layout,
+    /// so the look of a greeting can vary without changing where it goes.
+    /// </summary>
+    /// <param name="formatter">Renders each greeting to its line of text.</param>
+    /// <returns>A writer rendering greetings with <paramref name="formatter"/> onto <see cref="Output"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
+    public IGreetingWriter GreetingWriter(IGreetingFormatter formatter) => new TextGreetingWriter(Output, formatter);
 
     /// <summary>Where normal output goes.</summary>
     public ILineSink Output { get; }
