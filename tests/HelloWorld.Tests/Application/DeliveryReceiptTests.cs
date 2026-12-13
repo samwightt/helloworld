@@ -70,4 +70,16 @@ public class DeliveryReceiptTests
     [Fact]
     public void AnnouncedTo_RejectsANullObserver() =>
         Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(Greeting.HelloWorld).AnnouncedTo(null!));
+
+    [Fact]
+    public void IsFor_IsTrueForTheDeliveredGreeting() =>
+        Assert.True(DeliveryReceipt.For(Greeting.HelloWorld).IsFor(Greeting.Of(new Salutation("Hello"), new Recipient("World"))));
+
+    [Fact]
+    public void IsFor_IsFalseForADifferentGreeting() =>
+        Assert.False(DeliveryReceipt.For(Greeting.HelloWorld).IsFor(Greeting.Of(new Salutation("Howdy"), new Recipient("Sam"))));
+
+    [Fact]
+    public void IsFor_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(Greeting.HelloWorld).IsFor(null!));
 }

@@ -40,6 +40,20 @@ internal sealed record DeliveryReceipt
         return this;
     }
 
+    /// <summary>
+    /// Answers whether this receipt records the delivery of a given greeting, so callers ask the
+    /// receipt instead of reaching into <see cref="Greeting"/> and comparing it themselves, and
+    /// the meaning of "the same greeting" is decided in one place.
+    /// </summary>
+    /// <param name="greeting">The greeting that was meant to be delivered.</param>
+    /// <returns><see langword="true"/> if the receipt is for a greeting equal to <paramref name="greeting"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public bool IsFor(Greeting greeting)
+    {
+        ArgumentNullException.ThrowIfNull(greeting);
+        return Greeting.Equals(greeting);
+    }
+
     /// <summary>The greeting that was delivered.</summary>
     public Greeting Greeting { get; }
 }

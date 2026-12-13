@@ -42,6 +42,6 @@ internal sealed class ReceiptCheckedDeliverer : IGreetingDeliverer
     {
         ArgumentNullException.ThrowIfNull(greeting);
         var receipt = NoReceipt.Unless(_inner.Deliver(greeting));
-        return receipt.Greeting.Equals(greeting) ? receipt : throw new InvalidOperationException(WrongReceipt.Message);
+        return receipt.IsFor(greeting) ? receipt : throw new InvalidOperationException(WrongReceipt.Message);
     }
 }
