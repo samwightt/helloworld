@@ -1,3 +1,4 @@
+using Halcyon.Domain.Rendering.Templates;
 using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
 
@@ -55,8 +56,10 @@ internal sealed record Framing
     /// <param name="parts">The pieces to frame.</param>
     /// <returns>The first piece, the separator, the second piece, then the terminator.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
-    public string Frame(LineParts parts)
-        => Terminator.End(Separator.Join(parts));
+    public string Frame(LineParts parts) => Template.Fill(parts);
+
+    /// <summary>The shape of a line framed by this framing, rebuilt from the separator and terminator it holds so equal framings give equal lines.</summary>
+    private LineTemplate Template => LineTemplate.Framed(Separator, Terminator);
 
     /// <summary>
     /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The

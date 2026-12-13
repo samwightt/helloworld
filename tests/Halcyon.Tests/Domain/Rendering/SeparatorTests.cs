@@ -36,12 +36,4 @@ public class SeparatorTests
 
     [Fact]
     public void CommaSpace_EqualsOneBuiltFromThatText() => Assert.Equal(new Separator(", "), Separator.CommaSpace());
-
-    [Fact]
-    public void Join_OfParts_PutsTheSeparatorBetweenThePieces() =>
-        Assert.Equal("a, b", Separator.CommaSpace().Join(LineParts.Of("a", "b")));
-
-    [Fact]
-    public void Join_OfNullParts_Throws() =>
-        Assert.Throws<ArgumentNullException>(() => Separator.CommaSpace().Join((LineParts)null!));
 }

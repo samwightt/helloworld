@@ -38,12 +38,6 @@ internal sealed record Separator
         return string.Concat(before, Text, after);
     }
 
-    /// <summary>Joins the two pieces of a line with this separator between them.</summary>
-    /// <param name="parts">The pieces to join.</param>
-    /// <returns>The first piece, this separator, then the second piece.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
-    public string Join(LineParts parts) => Argument.NotNull(parts).JoinedBy(this);
-
     /// <inheritdoc />
     public override string ToString() => Text;
 }

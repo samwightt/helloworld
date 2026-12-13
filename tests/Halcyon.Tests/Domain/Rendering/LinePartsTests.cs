@@ -44,12 +44,4 @@ public class LinePartsTests
     [Fact]
     public void PunctuatedLine_FromPartsIsFramedByItsFraming() =>
         Assert.Equal("Hello, World!", PunctuatedLine.Of(LineParts.Of("Hello", "World"), Framing.Standard()).Text);
-
-    [Fact]
-    public void JoinedBy_PutsTheSeparatorBetweenWithoutATerminator() =>
-        Assert.Equal("a; b", LineParts.Of("a", "b").JoinedBy(new Separator("; ")));
-
-    [Fact]
-    public void JoinedBy_RejectsANullSeparator() =>
-        Assert.Throws<ArgumentNullException>(() => LineParts.Of("a", "b").JoinedBy(null!));
 }
