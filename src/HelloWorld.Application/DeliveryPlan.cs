@@ -88,7 +88,13 @@ internal sealed record DeliveryPlan
     /// runs.
     /// </summary>
     /// <returns>A pipeline that pulls from the plan's checked source and delivers through the plan's deliverer.</returns>
-    public DeliveryPipeline ToPipeline() => DeliveryAssembler.PipelineFor(this);
+    public DeliveryPipeline ToPipeline() => ToPipeline(StandardDeliveryPipelineFactory.Instance);
+
+    /// <summary>Assembles the plan into a pipeline through a chosen factory.</summary>
+    /// <param name="pipelines">Makes the pipeline for this plan.</param>
+    /// <returns>The pipeline <paramref name="pipelines"/> creates for the plan.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="pipelines"/> is <see langword="null"/>.</exception>
+    public DeliveryPipeline ToPipeline(IDeliveryPipelineFactory pipelines) => Argument.NotNull(pipelines).Create(this);
 
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>
