@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Output.Sinks;
 
-namespace Halcyon.Application.Failures;
+namespace Halcyon.Application.Failures.Policies;
 
 /// <summary>A failure policy that tells an <see cref="IFailureReporter"/> and then ends with a fixed <see cref="ExitCode"/>.</summary>
 internal sealed class ReportingFailurePolicy : IFailurePolicy

@@ -1,6 +1,6 @@
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Application.Failures;
+namespace Halcyon.Application.Failures.Policies;
 
 /// <summary>Decides what happens when an application fails: who is told, and what outcome the process ends with.</summary>
 public interface IFailurePolicy

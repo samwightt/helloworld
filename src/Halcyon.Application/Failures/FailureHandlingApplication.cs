@@ -1,4 +1,6 @@
 using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Failures.Policies;
+using Halcyon.Application.Failures.Stacking;
 
 namespace Halcyon.Application.Failures;
 
@@ -18,8 +20,7 @@ internal sealed class FailureHandlingApplication : ApplicationDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public FailureHandlingApplication(IApplication inner, IFailurePolicy policy) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(policy);
-        _policy = policy;
+        _policy = FailurePolicyStack.Safe(policy);
     }
 
     /// <summary>
