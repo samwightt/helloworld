@@ -65,9 +65,9 @@ public class GreetingBuilderTests
     [Fact]
     public void MissingPart_NamesTheFirstPartNotYetChosen()
     {
-        Assert.Equal("salutation", GreetingBuilder.Create().MissingPart());
-        Assert.Equal("salutation", GreetingBuilder.Create().To(Recipient.World).MissingPart());
-        Assert.Equal("recipient", GreetingBuilder.Create().Saying(Salutation.Hello).MissingPart());
+        Assert.Same(GreetingPart.Salutation, GreetingBuilder.Create().MissingPart());
+        Assert.Same(GreetingPart.Salutation, GreetingBuilder.Create().To(Recipient.World).MissingPart());
+        Assert.Same(GreetingPart.Recipient, GreetingBuilder.Create().Saying(Salutation.Hello).MissingPart());
     }
 
     [Fact]

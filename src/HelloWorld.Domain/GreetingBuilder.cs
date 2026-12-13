@@ -57,16 +57,9 @@ internal sealed class GreetingBuilder
     /// Names the first part still to be chosen, so "what is missing" is a question the builder can
     /// answer on its own, for the failure message here and for any caller that wants to ask first.
     /// </summary>
-    /// <returns><c>"salutation"</c> or <c>"recipient"</c> for the first part not yet chosen, or <see langword="null"/> if the greeting is complete.</returns>
-    public string? MissingPart()
-    {
-        if (_salutation is null)
-        {
-            return "salutation";
-        }
-
-        return _recipient is null ? "recipient" : null;
-    }
+    /// <returns>The first <see cref="GreetingPart"/> not yet chosen, salutation before recipient, or <see langword="null"/> if the greeting is complete.</returns>
+    public GreetingPart? MissingPart() =>
+        GreetingPart.Salutation.LackedBy(_salutation) ?? GreetingPart.Recipient.LackedBy(_recipient);
 
     /// <summary>Builds the greeting from the choices made.</summary>
     /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
@@ -76,7 +69,7 @@ internal sealed class GreetingBuilder
         var missing = MissingPart();
         if (missing is not null)
         {
-            throw new InvalidOperationException($"A greeting needs a {missing}.");
+            throw new InvalidOperationException(missing.Requirement());
         }
 
         return _recipient!.GreetedBy(_salutation!);
