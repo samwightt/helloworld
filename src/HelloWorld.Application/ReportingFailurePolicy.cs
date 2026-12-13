@@ -1,3 +1,5 @@
+using HelloWorld.Output;
+
 namespace HelloWorld.Application;
 
 /// <summary>A failure policy that tells an <see cref="IFailureReporter"/> and then ends with a fixed <see cref="ExitCode"/>.</summary>
@@ -27,6 +29,17 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
         _reporter = reporter;
         _code = code;
     }
+
+    /// <summary>
+    /// Creates the standard policy for a destination: failures are written as
+    /// <see cref="FailureLayout.Error"/> lines to the sink and end with <see cref="ExitCode.Failure"/>.
+    /// Keeps callers from assembling the reporter themselves.
+    /// </summary>
+    /// <param name="errorOutput">Receives the failure lines.</param>
+    /// <returns>A policy reporting to <paramref name="errorOutput"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="errorOutput"/> is <see langword="null"/>.</exception>
+    public static ReportingFailurePolicy To(ILineSink errorOutput) =>
+        new(new TextFailureReporter(errorOutput));
 
     /// <inheritdoc />
     public ExitCode Handle(Exception failure)

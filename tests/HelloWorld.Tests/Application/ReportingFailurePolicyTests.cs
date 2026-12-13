@@ -1,4 +1,5 @@
 using HelloWorld.Application;
+using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Application;
 
@@ -10,6 +11,21 @@ public class ReportingFailurePolicyTests
 
         public void Report(Exception failure) => Failures.Add(failure);
     }
+
+    [Fact]
+    public void To_WritesErrorLinesToTheSinkAndReturnsFailure()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+
+        var code = ReportingFailurePolicy.To(new TextWriterLineSink(error)).Handle(new InvalidOperationException("boom"));
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void To_RejectsNullSink() =>
+        Assert.Throws<ArgumentNullException>(() => ReportingFailurePolicy.To(null!));
 
     [Fact]
     public void Handle_ReportsTheFailureAndReturnsFailureByDefault()

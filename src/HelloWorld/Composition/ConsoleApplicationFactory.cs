@@ -32,7 +32,7 @@ internal sealed class ConsoleApplicationFactory : IApplicationFactory
         ArgumentNullException.ThrowIfNull(terminal);
         _wired = new FailureHandlingApplicationFactory(
             new GreetingApplicationFactory(Greeting.HelloWorld, terminal.GreetingWriter()),
-            new TextFailureReporter(terminal.Error));
+            ReportingFailurePolicy.To(terminal.Error));
     }
 
     /// <inheritdoc />
