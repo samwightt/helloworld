@@ -23,6 +23,17 @@ internal sealed class FailureHandlingApplicationFactory : WrappingApplicationFac
     }
 
     /// <summary>
+    /// Wraps a factory so failures of its applications go to a policy: the named, fluent way to say
+    /// "guard what this factory creates", mirroring <see cref="FailureHandlingApplication.Guard"/>.
+    /// </summary>
+    /// <param name="inner">The factory whose applications get wrapped.</param>
+    /// <param name="policy">Decides how failures are handled.</param>
+    /// <returns>A decorating factory handing failures to <paramref name="policy"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static FailureHandlingApplicationFactory Guarding(IApplicationFactory inner, IFailurePolicy policy) =>
+        new(inner, policy);
+
+    /// <summary>
     /// Wraps a factory so failures of its applications are reported on the terminal's error
     /// sink (as <c>error: message</c>) and end with <see cref="ExitCode.Failure"/>.
     /// </summary>
@@ -32,8 +43,7 @@ internal sealed class FailureHandlingApplicationFactory : WrappingApplicationFac
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static FailureHandlingApplicationFactory ReportingTo(IApplicationFactory inner, Terminal terminal)
     {
-        ArgumentNullException.ThrowIfNull(terminal);
-        return new FailureHandlingApplicationFactory(inner, ReportingFailurePolicy.To(terminal.Error));
+        return Guarding(inner, ReportingFailurePolicy.To(Require.NotNull(terminal).Error));
     }
 
     /// <inheritdoc />
