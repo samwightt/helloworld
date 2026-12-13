@@ -11,12 +11,6 @@ namespace HelloWorld.Application;
 /// </summary>
 internal sealed class ReceiptCheckedDeliverer : GreetingDelivererDecorator
 {
-    /// <summary>The breach of a deliverer that issues no receipt.</summary>
-    private static readonly Breach NoReceipt = Breach.Of("The deliverer issued no receipt.");
-
-    /// <summary>The breach of a deliverer whose receipt is for a different greeting.</summary>
-    private static readonly Breach WrongReceipt = Breach.Of("The deliverer issued a receipt for a different greeting than it delivered.");
-
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The deliverer to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -34,8 +28,6 @@ internal sealed class ReceiptCheckedDeliverer : GreetingDelivererDecorator
     /// <exception cref="InvalidOperationException">The wrapped deliverer issued no receipt, or one for a different greeting.</exception>
     protected override DeliveryReceipt Review(Greeting greeting, DeliveryReceipt? receipt)
     {
-        var issued = NoReceipt.Unless(receipt);
-        WrongReceipt.UnlessHolds(issued.IsFor(greeting));
-        return issued;
+        return ReceiptVerifier.Expecting(greeting).Verify(receipt);
     }
 }
