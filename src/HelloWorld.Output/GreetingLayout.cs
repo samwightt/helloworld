@@ -21,33 +21,36 @@ public sealed record GreetingLayout : IGreetingFormatter
     public static GreetingLayout From(Punctuation punctuation)
     {
         ArgumentNullException.ThrowIfNull(punctuation);
-        return new GreetingLayout(punctuation.Separator, punctuation.Terminator);
+        return new GreetingLayout(punctuation);
     }
+
+    /// <summary>The punctuation this layout applies; the layout is that value plus the ability to render with it.</summary>
+    private readonly Punctuation _punctuation;
+
+    /// <summary>Creates a layout around ready-made punctuation, the one place the pieces are stored.</summary>
+    /// <param name="punctuation">The separator and terminator to apply.</param>
+    private GreetingLayout(Punctuation punctuation) => _punctuation = punctuation;
 
     /// <summary>Creates a layout from its two pieces of punctuation.</summary>
     /// <param name="separator">Text placed between the salutation and the recipient.</param>
     /// <param name="terminator">Text placed after the recipient.</param>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public GreetingLayout(string separator, string terminator)
+    public GreetingLayout(string separator, string terminator) : this(new Punctuation(separator, terminator))
     {
-        ArgumentNullException.ThrowIfNull(separator);
-        ArgumentNullException.ThrowIfNull(terminator);
-        Separator = separator;
-        Terminator = terminator;
     }
 
     /// <summary>Text placed between the salutation and the recipient.</summary>
-    public string Separator { get; }
+    public string Separator => _punctuation.Separator;
 
     /// <summary>Text placed after the recipient.</summary>
-    public string Terminator { get; }
+    public string Terminator => _punctuation.Terminator;
 
     /// <summary>
     /// Expresses the layout's separator and terminator as the domain's <see cref="Punctuation"/>,
     /// so the layout hands the greeting one typed value instead of two loose strings.
     /// </summary>
     /// <returns>Punctuation carrying <see cref="Separator"/> and <see cref="Terminator"/>.</returns>
-    public Punctuation ToPunctuation() => new(Separator, Terminator);
+    public Punctuation ToPunctuation() => _punctuation;
 
     /// <summary>Lays out a greeting: its salutation, the separator, its recipient, then the terminator.</summary>
     /// <param name="greeting">The greeting to lay out.</param>

@@ -72,4 +72,25 @@ public class GreetingLayoutTests
     [Fact]
     public void Format_IsTheTextOfRender() =>
         Assert.Equal(GreetingLayout.Classic.Render(Greeting.HelloWorld).ToString(), GreetingLayout.Classic.Format(Greeting.HelloWorld));
+
+    [Fact]
+    public void ToPunctuation_ReturnsTheSameValueTheLayoutWasBuiltFrom()
+    {
+        var punctuation = new Punctuation(" ~ ", ".");
+
+        Assert.Same(punctuation, GreetingLayout.From(punctuation).ToPunctuation());
+    }
+
+    [Fact]
+    public void StringConstructor_AndFrom_ProduceEqualLayouts() =>
+        Assert.Equal(new GreetingLayout(" ~ ", "."), GreetingLayout.From(new Punctuation(" ~ ", ".")));
+
+    [Fact]
+    public void SeparatorAndTerminator_ReadThroughToThePunctuation()
+    {
+        var layout = GreetingLayout.From(new Punctuation(" ~ ", "."));
+
+        Assert.Equal(" ~ ", layout.Separator);
+        Assert.Equal(".", layout.Terminator);
+    }
 }

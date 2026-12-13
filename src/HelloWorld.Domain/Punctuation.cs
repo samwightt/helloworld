@@ -43,4 +43,20 @@ public sealed record Punctuation
         ArgumentNullException.ThrowIfNull(second);
         return $"{first}{Separator}{second}{Terminator}";
     }
+
+    /// <summary>
+    /// Joins two validated domain values with this punctuation. The typed counterpart of
+    /// <see cref="Apply(string, string)"/>: a greeting hands over its salutation and recipient as
+    /// they are, instead of converting each to text itself before punctuating.
+    /// </summary>
+    /// <param name="first">The value before the separator, e.g. a <see cref="Salutation"/>.</param>
+    /// <param name="second">The value between the separator and the terminator, e.g. a <see cref="Recipient"/>.</param>
+    /// <returns>The punctuated text, e.g. <c>Hello, World!</c> for standard punctuation, Hello and World.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public string Apply(NonBlankValue first, NonBlankValue second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return Apply(first.ToString(), second.ToString());
+    }
 }

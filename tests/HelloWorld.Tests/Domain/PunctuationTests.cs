@@ -57,4 +57,21 @@ public class PunctuationTests
     [Fact]
     public void Standard_ComparesEqualToTheSamePunctuationBuiltByHand() =>
         Assert.Equal(new Punctuation(", ", "!"), Punctuation.Standard());
+
+    [Fact]
+    public void Apply_JoinsTypedDomainValuesTheSameWayAsText() =>
+        Assert.Equal("Hello, World!", Punctuation.Standard().Apply(Salutation.Hello, Recipient.World));
+
+    [Fact]
+    public void Apply_TypedUsesTheCustomPunctuation() =>
+        Assert.Equal("Howdy ~ Pat.", new Punctuation(" ~ ", ".").Apply(new Salutation("Howdy"), new Recipient("Pat")));
+
+    [Fact]
+    public void Apply_TypedRejectsNullValues()
+    {
+        var punctuation = Punctuation.Standard();
+
+        Assert.Throws<ArgumentNullException>(() => punctuation.Apply((NonBlankValue)null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => punctuation.Apply(Salutation.Hello, (NonBlankValue)null!));
+    }
 }
