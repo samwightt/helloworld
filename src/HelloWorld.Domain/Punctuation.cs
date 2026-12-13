@@ -52,6 +52,22 @@ public sealed record Punctuation
         PunctuatedLine.Of(first, second, _framing);
 
     /// <summary>
+    /// Puts two validated domain values together as a <see cref="PunctuatedLine"/>. The typed
+    /// counterpart of <see cref="LineOf(string, string)"/>: a salutation and a recipient are handed
+    /// over as they are, and it is here, once, that they become the text the line is made of.
+    /// </summary>
+    /// <param name="first">The value before the separator, e.g. a <see cref="Salutation"/>.</param>
+    /// <param name="second">The value between the separator and the terminator, e.g. a <see cref="Recipient"/>.</param>
+    /// <returns>The line of the two values framed by this punctuation.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    internal PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return LineOf(first.ToString(), second.ToString());
+    }
+
+    /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of
     /// <see cref="Apply(string, string)"/>: a greeting hands over its salutation and recipient as
     /// they are, instead of converting each to text itself before punctuating.
@@ -62,9 +78,7 @@ public sealed record Punctuation
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public string Apply(NonBlankValue first, NonBlankValue second)
     {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(second);
-        return Apply(first.ToString(), second.ToString());
+        return LineOf(first, second).Text;
     }
 
     /// <summary>

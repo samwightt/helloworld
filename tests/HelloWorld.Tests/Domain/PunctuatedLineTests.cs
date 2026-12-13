@@ -60,4 +60,22 @@ public class PunctuationLineOfTests
         Assert.Throws<ArgumentNullException>(() => punctuation.LineOf(null!, "b"));
         Assert.Throws<ArgumentNullException>(() => punctuation.LineOf("a", null!));
     }
+
+    [Fact]
+    public void LineOf_TypedValues_FramesTheirTexts() =>
+        Assert.Equal("Howdy, Sam!", Punctuation.Standard().LineOf(new Salutation("Howdy"), new Recipient("Sam")).Text);
+
+    [Fact]
+    public void LineOf_TypedValues_EqualsTheLineOfTheirTexts() =>
+        Assert.Equal(
+            new Punctuation("-", ".").LineOf("Hello", "World"),
+            new Punctuation("-", ".").LineOf(Salutation.Hello, Recipient.World));
+
+    [Fact]
+    public void LineOf_TypedValues_RejectsNull()
+    {
+        var punctuation = Punctuation.Standard();
+        Assert.Throws<ArgumentNullException>(() => punctuation.LineOf((NonBlankValue)null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => punctuation.LineOf(Salutation.Hello, (NonBlankValue)null!));
+    }
 }
