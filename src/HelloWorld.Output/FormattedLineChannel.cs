@@ -35,14 +35,20 @@ internal sealed class FormattedLineChannel<T>
     /// <param name="value">The value to render.</param>
     /// <returns>The text the formatter produces for <paramref name="value"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    public string Render(T value)
+    public string Render(T value) => Format(value).Text;
+
+    /// <summary>Formats a value into a <see cref="FormattedLine"/> without writing it.</summary>
+    /// <param name="value">The value to format.</param>
+    /// <returns>The line the formatter produces for <paramref name="value"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public FormattedLine Format(T value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return _formatter.Format(value);
+        return FormattedLine.Of(_formatter.Format(value));
     }
 
     /// <summary>Renders a value and writes the text as one line.</summary>
     /// <param name="value">The value to send.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    public void Send(T value) => _output.WriteLine(Render(value));
+    public void Send(T value) => Format(value).WriteTo(_output);
 }
