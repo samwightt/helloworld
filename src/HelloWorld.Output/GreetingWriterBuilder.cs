@@ -6,9 +6,8 @@ namespace HelloWorld.Output;
 /// Builds the standard greeting writer step by step (the Builder pattern): say where lines go,
 /// say how greetings are laid out, then build. Each step returns a new immutable builder, and
 /// building before both are chosen fails with a message naming what is missing. The writer it
-/// builds is the program's full stack, and this class is the one place that knows its layers and
-/// their order: a text writer, inside a composite (so more destinations can be added), inside a
-/// re-entrancy guard, inside a synchronising decorator.
+/// builds is the program's full stack, whose layers and their order belong to
+/// <see cref="GreetingWriterStack"/>.
 /// </summary>
 internal sealed class GreetingWriterBuilder
 {
@@ -40,7 +39,6 @@ internal sealed class GreetingWriterBuilder
     /// <exception cref="InvalidOperationException">The sink or the layout has not been chosen.</exception>
     public IGreetingWriter Build()
     {
-        var text = _choices.ToTextWriter();
-        return SynchronizedGreetingWriter.Over(NonReentrantGreetingWriter.Over(CompositeGreetingWriter.Of().Then(text)));
+        return GreetingWriterStack.Around(_choices.ToTextWriter());
     }
 }
