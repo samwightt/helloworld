@@ -41,12 +41,19 @@ public sealed record Punctuation
     /// <param name="second">The text between the separator and the terminator.</param>
     /// <returns>The punctuated text, e.g. <c>Hello, World!</c> for <c>", "</c>, <c>"!"</c> and the pieces Hello and World.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public string Apply(string first, string second)
-    {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(second);
-        return PunctuatedLine.Of(first, _separator, second, _terminator).Text;
-    }
+    public string Apply(string first, string second) => LineOf(first, second).Text;
+
+    /// <summary>
+    /// Puts two pieces of text together as a <see cref="PunctuatedLine"/> using this punctuation's
+    /// separator and terminator. The punctuation is the one place that knows which of its parts
+    /// frame a line, so callers get the line as an object and need not pick the affixes themselves.
+    /// </summary>
+    /// <param name="first">The text before the separator.</param>
+    /// <param name="second">The text between the separator and the terminator.</param>
+    /// <returns>The line of <paramref name="first"/> and <paramref name="second"/> framed by this punctuation.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    internal PunctuatedLine LineOf(string first, string second) =>
+        PunctuatedLine.Of(first, _separator, second, _terminator);
 
     /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of

@@ -40,3 +40,26 @@ public class PunctuatedLineTests
         Assert.Throws<ArgumentNullException>(() => PunctuatedLine.Of("a", Comma, "b", null!));
     }
 }
+
+public class PunctuationLineOfTests
+{
+    [Fact]
+    public void LineOf_FramesThePiecesWithTheSeparatorAndTerminator()
+    {
+        Assert.Equal("Hello, World!", Punctuation.Standard().LineOf("Hello", "World").Text);
+    }
+
+    [Fact]
+    public void LineOf_EqualsALineBuiltFromTheSameAffixes()
+    {
+        Assert.Equal(PunctuatedLine.Of("a", new Affix("-"), "b", new Affix(".")), new Punctuation("-", ".").LineOf("a", "b"));
+    }
+
+    [Fact]
+    public void LineOf_RejectsNullPieces()
+    {
+        var punctuation = Punctuation.Standard();
+        Assert.Throws<ArgumentNullException>(() => punctuation.LineOf(null!, "b"));
+        Assert.Throws<ArgumentNullException>(() => punctuation.LineOf("a", null!));
+    }
+}
