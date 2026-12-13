@@ -8,18 +8,13 @@ namespace HelloWorld.Output;
 /// a null passed to a sink.
 /// </summary>
 /// <typeparam name="T">The type of value rendered.</typeparam>
-internal sealed class CheckedTextFormatter<T> : ITextFormatter<T>
+internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 {
-    /// <summary>The formatter whose output is checked.</summary>
-    private readonly ITextFormatter<T> _inner;
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The formatter to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private CheckedTextFormatter(ITextFormatter<T> inner)
+    private CheckedTextFormatter(ITextFormatter<T> inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        _inner = inner;
     }
 
     /// <summary>Wraps a formatter so its output is checked.</summary>
@@ -30,6 +25,6 @@ internal sealed class CheckedTextFormatter<T> : ITextFormatter<T>
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
-    public string Format(T value) =>
-        Contract.Honoured(_inner.Format(value), "The formatter returned no text.");
+    protected override string Review(string? text) =>
+        Contract.Honoured(text, "The formatter returned no text.");
 }
