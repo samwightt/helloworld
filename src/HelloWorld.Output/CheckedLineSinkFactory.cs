@@ -7,21 +7,16 @@ namespace HelloWorld.Output;
 /// no sink fails at the factory, with a message naming the problem, instead of leaving a terminal
 /// holding a missing sink that only fails when something is first written.
 /// </summary>
-internal sealed class CheckedLineSinkFactory : ILineSinkFactory
+internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
 {
     /// <summary>The breach of a factory that creates nothing.</summary>
     private static readonly Breach NoSink = Breach.Of("The line sink factory created no sink.");
 
-    /// <summary>The factory whose sinks are checked.</summary>
-    private readonly ILineSinkFactory _inner;
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private CheckedLineSinkFactory(ILineSinkFactory inner)
+    private CheckedLineSinkFactory(ILineSinkFactory inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        _inner = inner;
     }
 
     /// <summary>Wraps a factory so the sinks it creates are checked.</summary>
@@ -32,6 +27,5 @@ internal sealed class CheckedLineSinkFactory : ILineSinkFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
-    public ILineSink Create(TextWriter writer) =>
-        NoSink.Unless(_inner.Create(writer));
+    protected override ILineSink Review(ILineSink? sink) => NoSink.Unless(sink);
 }
