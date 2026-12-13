@@ -16,10 +16,5 @@ internal interface IDeliveryObserver
     /// <returns><paramref name="receipt"/>, unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
-    DeliveryReceipt Announce(DeliveryReceipt receipt)
-    {
-        ArgumentNullException.ThrowIfNull(receipt);
-        Delivered(receipt);
-        return receipt;
-    }
+    DeliveryReceipt Announce(DeliveryReceipt receipt) => DeliveryAnnouncement.Of(receipt).MadeTo(this);
 }
