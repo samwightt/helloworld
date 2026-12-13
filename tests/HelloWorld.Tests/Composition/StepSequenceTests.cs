@@ -85,4 +85,41 @@ public class StepSequenceTests
     [Fact]
     public void Apply_RejectsNullBuilder() =>
         Assert.Throws<ArgumentNullException>(() => new StepSequence([]).Apply(null!));
+
+    [Fact]
+    public void Empty_AppliesNothing()
+    {
+        var builder = BuilderOn(new StringWriter(), new StringWriter());
+
+        Assert.Same(builder, StepSequence.Empty.Apply(builder));
+    }
+
+    [Fact]
+    public void Then_AppendsTheStepLastSoItWins()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var sequence = StepSequence.Empty
+            .Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("First"))))
+            .Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Last"))));
+
+        sequence.Apply(BuilderOn(output, new StringWriter())).Create().Run();
+
+        Assert.Equal("Hello, Last!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Then_DoesNotChangeTheSequenceItWasCalledOn()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var original = StepSequence.Empty.Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Sam"))));
+
+        original.Then(new DeliveringStep(new ThrowingSource()));
+        original.Apply(BuilderOn(output, new StringWriter())).Create().Run();
+
+        Assert.Equal("Hello, Sam!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Then_RejectsNullStep() =>
+        Assert.Throws<ArgumentNullException>(() => StepSequence.Empty.Then(null!));
 }

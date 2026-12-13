@@ -57,11 +57,9 @@ internal abstract class ApplicationProfile : NamedChoice
     private sealed class ProductionProfile : ApplicationProfile
     {
         /// <summary>The choices the preset makes, in order.</summary>
-        private static readonly StepSequence Steps = new(
-        [
-            new DeliveringStep(Greeting.HelloWorld),
-            new FailureHandlingStep(FailureHandling.Report),
-        ]);
+        private static readonly StepSequence Steps = StepSequence.Empty
+            .Then(new DeliveringStep(Greeting.HelloWorld))
+            .Then(new FailureHandlingStep(FailureHandling.Report));
 
         /// <summary>Creates the profile.</summary>
         public ProductionProfile() : base(nameof(Production))
