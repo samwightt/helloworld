@@ -36,6 +36,19 @@ internal sealed record Breach
         where T : class =>
         value ?? throw new InvalidOperationException(Message);
 
+    /// <summary>
+    /// Returns a result of any type a collaborator promised to supply, or fails with this breach if
+    /// it supplied none. The unconstrained counterpart of <see cref="Unless{T}"/>, for generic
+    /// code that cannot say its results are reference types: a value type is always present, and
+    /// only a null reference or an empty nullable is a breach.
+    /// </summary>
+    /// <typeparam name="T">The type of result promised.</typeparam>
+    /// <param name="result">What the collaborator returned.</param>
+    /// <returns><paramref name="result"/>, known to be present.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="result"/> is <see langword="null"/>; the message is this breach's.</exception>
+    public T Unmet<T>(T result) =>
+        result is null ? throw new InvalidOperationException(Message) : result;
+
     /// <inheritdoc />
     public override string ToString() => Message;
 }

@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Application;
 
 /// <summary>
@@ -9,6 +11,9 @@ namespace HelloWorld.Application;
 /// <typeparam name="TResult">What the command produces.</typeparam>
 internal sealed class ResultCheckedCommand<TResult> : ICommand<TResult>
 {
+    /// <summary>The breach of a command that completes without a result.</summary>
+    private static readonly Breach NoResult = Breach.Of("The command completed without producing a result.");
+
     /// <summary>The command whose results are checked.</summary>
     private readonly ICommand<TResult> _inner;
 
@@ -32,7 +37,6 @@ internal sealed class ResultCheckedCommand<TResult> : ICommand<TResult>
     /// <exception cref="Exception">Whatever the wrapped command throws propagates.</exception>
     public TResult Execute()
     {
-        var result = _inner.Execute();
-        return result ?? throw new InvalidOperationException("The command completed without producing a result.");
+        return NoResult.Unmet(_inner.Execute());
     }
 }

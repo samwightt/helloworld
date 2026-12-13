@@ -39,4 +39,21 @@ public class BreachTests
 
     [Fact]
     public void ToString_IsTheMessage() => Assert.Equal("x", Breach.Of("x").ToString());
+
+    [Fact]
+    public void Unmet_ReturnsAPresentResultOfAnyKind()
+    {
+        Assert.Equal(0, Breach.Of("breach").Unmet(0));
+        Assert.Equal("a", Breach.Of("breach").Unmet("a"));
+        Assert.Equal(3, Breach.Of("breach").Unmet<int?>(3));
+    }
+
+    [Fact]
+    public void Unmet_FailsWithTheBreachWordingForNullReferencesAndEmptyNullables()
+    {
+        var breach = Breach.Of("no result");
+
+        Assert.Equal("no result", Assert.Throws<InvalidOperationException>(() => breach.Unmet<string>(null!)).Message);
+        Assert.Equal("no result", Assert.Throws<InvalidOperationException>(() => breach.Unmet<int?>(null)).Message);
+    }
 }
