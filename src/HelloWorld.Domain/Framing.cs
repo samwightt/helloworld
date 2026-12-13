@@ -27,6 +27,14 @@ internal sealed record Framing
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public static Framing Of(string separator, string terminator) => new(new Affix(separator), new Affix(terminator));
 
+    /// <summary>
+    /// The domain's default framing, a comma and space between the pieces and an exclamation mark
+    /// at the end. Declared on the framing it describes, so the default is defined where the
+    /// separator/terminator pairing is, and punctuation just asks for it.
+    /// </summary>
+    /// <returns>The framing with separator <c>", "</c> and terminator <c>"!"</c>.</returns>
+    public static Framing Standard() => Of(", ", "!");
+
     /// <summary>Goes between the two pieces of a line.</summary>
     public Affix Separator { get; }
 

@@ -43,4 +43,21 @@ public class FramingTests
         Assert.Throws<ArgumentNullException>(() => framing.Frame(null!, "b"));
         Assert.Throws<ArgumentNullException>(() => framing.Frame("a", null!));
     }
+
+    [Fact]
+    public void Standard_IsACommaSpaceAndAnExclamationMark()
+    {
+        Assert.Equal(Framing.Of(", ", "!"), Framing.Standard());
+        Assert.Equal("Hello, World!", Framing.Standard().Frame("Hello", "World"));
+    }
+
+    [Fact]
+    public void Standard_IsWhatStandardPunctuationFrames()
+    {
+        var punctuation = Punctuation.Standard();
+
+        Assert.Equal(Framing.Standard().Separator.Text, punctuation.Separator);
+        Assert.Equal(Framing.Standard().Terminator.Text, punctuation.Terminator);
+        Assert.Equal(punctuation, new Punctuation(", ", "!"));
+    }
 }

@@ -11,10 +11,13 @@ public sealed record Punctuation
     /// <param name="separator">Text placed between the salutation and the recipient.</param>
     /// <param name="terminator">Text placed after the recipient.</param>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public Punctuation(string separator, string terminator)
+    public Punctuation(string separator, string terminator) : this(Framing.Of(separator, terminator))
     {
-        _framing = Framing.Of(separator, terminator);
     }
+
+    /// <summary>Creates punctuation around a ready-made framing, the one place it is stored.</summary>
+    /// <param name="framing">The separator and terminator that frame each line.</param>
+    private Punctuation(Framing framing) => _framing = framing;
 
     /// <summary>The separator and terminator that frame each line.</summary>
     private readonly Framing _framing;
@@ -24,7 +27,7 @@ public sealed record Punctuation
     /// at the end, so the default belongs to the concept rather than to whichever layout needs it.
     /// </summary>
     /// <returns>Punctuation with separator <c>", "</c> and terminator <c>"!"</c>.</returns>
-    public static Punctuation Standard() => new(", ", "!");
+    public static Punctuation Standard() => new(Framing.Standard());
 
     /// <summary>Text placed between the salutation and the recipient.</summary>
     public string Separator => _framing.Separator.Text;
