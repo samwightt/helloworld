@@ -37,12 +37,7 @@ internal sealed record DeliveryReceipt
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the writer throws propagates; no receipt is issued.</exception>
     public static DeliveryReceipt AfterWriting(IGreetingWriter writer, Greeting greeting)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(greeting);
-        writer.Write(greeting);
-        return For(greeting);
-    }
+        => WrittenGreeting.By(writer, greeting).ToReceipt();
 
     /// <summary>
     /// Tells an observer that this delivery happened, and hands the receipt back so the call can sit
