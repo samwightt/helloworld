@@ -95,4 +95,19 @@ public class GreetingDelivererTests
 
         Assert.Throws<ArgumentNullException>(() => deliverer.DeliverNext(null!));
     }
+
+    [Fact]
+    public void Writing_MakesADelivererThatWritesAndIssuesAReceipt()
+    {
+        var writer = new RecordingWriter();
+
+        var receipt = GreetingDeliverer.Writing(writer).Deliver(Greeting.HelloWorld);
+
+        Assert.True(receipt.IsFor(Greeting.HelloWorld));
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+    }
+
+    [Fact]
+    public void Writing_RejectsANullWriter() =>
+        Assert.Throws<ArgumentNullException>(() => GreetingDeliverer.Writing(null!));
 }

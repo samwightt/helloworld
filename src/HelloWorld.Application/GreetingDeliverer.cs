@@ -21,6 +21,16 @@ internal sealed class GreetingDeliverer : IGreetingDeliverer
         _writer = Argument.NotNull(writer);
     }
 
+    /// <summary>
+    /// Makes the plain deliverer for a writer. The stack that layers receipt checks and observation
+    /// over it asks for the innermost layer by what it does (it writes), not by calling a
+    /// constructor, so how a plain deliverer is made can change in one place.
+    /// </summary>
+    /// <param name="writer">Writes each greeting delivered.</param>
+    /// <returns>A deliverer that writes through <paramref name="writer"/> and issues a receipt.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public static GreetingDeliverer Writing(IGreetingWriter writer) => new(writer);
+
     /// <inheritdoc />
     /// <exception cref="Exception">Whatever the writer throws propagates; no receipt is issued.</exception>
     public DeliveryReceipt Deliver(Greeting greeting)

@@ -18,7 +18,7 @@ internal static class DelivererStack
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static IGreetingDeliverer For(IGreetingWriter writer, IDeliveryObserver observer)
     {
-        var plain = new GreetingDeliverer(writer);
+        var plain = GreetingDeliverer.Writing(writer);
         var checkedReceipts = ReceiptCheckedDeliverer.Over(plain);
         return ObservedGreetingDeliverer.Over(checkedReceipts, observer);
     }
