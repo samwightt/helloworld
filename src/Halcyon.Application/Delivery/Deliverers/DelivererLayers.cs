@@ -9,6 +9,20 @@ namespace Halcyon.Application.Delivery.Deliverers;
 /// </summary>
 internal static class DelivererLayers
 {
+    /// <summary>The layer that refuses a missing greeting before anything beneath it has started.</summary>
+    public static IDelivererLayer Guarded { get; } = new GuardedLayer();
+
+    /// <summary>The layer that guards against missing greetings.</summary>
+    private sealed class GuardedLayer : IDelivererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
+        {
+            ArgumentNullException.ThrowIfNull(observer);
+            return GuardedGreetingDeliverer.Over(inner);
+        }
+    }
+
     /// <summary>The layer that refuses a receipt that is missing or is for a different greeting.</summary>
     public static IDelivererLayer VerifiedReceipts { get; } = new VerifiedReceiptsLayer();
 

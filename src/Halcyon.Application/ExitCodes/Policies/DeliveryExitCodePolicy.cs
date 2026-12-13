@@ -1,7 +1,9 @@
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 
-namespace Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// The exit code policy for a delivery: a receipt exists only because the greeting was written,

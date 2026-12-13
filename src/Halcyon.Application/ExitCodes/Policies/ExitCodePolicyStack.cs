@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// Assembles the production layers around an exit code policy, in one place, like the application's

@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Rules;
 
 /// <summary>The standard exit code rules, named so a policy reads as the reasons it lists.</summary>
 internal static class ExitCodeRules

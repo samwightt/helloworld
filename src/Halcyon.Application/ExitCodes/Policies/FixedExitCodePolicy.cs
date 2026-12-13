@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>The policy that reports the same exit code whatever the command produced.</summary>
 /// <typeparam name="TResult">What the command produced; it is ignored.</typeparam>

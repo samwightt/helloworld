@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Rules;
 
 /// <summary>
 /// One link in the chain that decides an exit code (Chain of Responsibility): it either claims a

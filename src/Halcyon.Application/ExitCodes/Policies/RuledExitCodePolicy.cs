@@ -1,6 +1,8 @@
+using Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// An exit code policy that asks an ordered chain of <see cref="IExitCodeRule{TResult}"/>s and uses

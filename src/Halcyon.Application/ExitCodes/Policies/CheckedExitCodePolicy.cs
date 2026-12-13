@@ -1,6 +1,7 @@
+using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// Decorates an <see cref="IExitCodePolicy{TResult}"/> so a policy that breaks its contract by

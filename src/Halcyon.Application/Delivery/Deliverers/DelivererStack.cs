@@ -18,6 +18,7 @@ internal static class DelivererStack
     [
         DelivererLayers.VerifiedReceipts,
         DelivererLayers.Announced,
+        DelivererLayers.Guarded,
     ]);
 
     /// <summary>Builds the standard deliverer for a writer and an observer.</summary>

@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>Decides the exit code to report from what a command produced (the Strategy pattern).</summary>
 /// <typeparam name="TResult">What the command produced.</typeparam>

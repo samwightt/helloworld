@@ -1,7 +1,8 @@
+using Halcyon.Application.ExitCodes.Policies;
 using Halcyon.Application.Commands;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Tests.Application.ExitCodes;
+namespace Halcyon.Tests.Application.ExitCodes.Policies;
 
 public class FixedExitCodePolicyTests
 {

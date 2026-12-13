@@ -1,4 +1,5 @@
-namespace Halcyon.Application.ExitCodes;
+using Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// Decorates an <see cref="IExitCodePolicy{TResult}"/> so the policy is only ever asked about a

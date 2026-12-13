@@ -1,6 +1,7 @@
+using Halcyon.Application.ExitCodes.Policies;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Tests.Application.ExitCodes;
+namespace Halcyon.Tests.Application.ExitCodes.Policies;
 
 public class CheckedExitCodePolicyTests
 {

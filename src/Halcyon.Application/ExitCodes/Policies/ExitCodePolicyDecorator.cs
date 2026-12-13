@@ -1,6 +1,7 @@
+using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.ExitCodes;
+namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>
 /// Base for exit code policies that wrap another <see cref="IExitCodePolicy{TResult}"/> (the
