@@ -4,6 +4,7 @@ using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Composition;
 
+[Collection("Console")]
 public class ConsoleApplicationFactoryTests
 {
     [Fact]

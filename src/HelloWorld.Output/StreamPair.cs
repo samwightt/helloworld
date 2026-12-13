@@ -1,0 +1,36 @@
+namespace HelloWorld.Output;
+
+/// <summary>
+/// A pair of text streams, one for normal output and one for errors, as the operating system
+/// hands them to a process. Owns the only reads of <see cref="Console.Out"/> and
+/// <see cref="Console.Error"/>, so the rest of the output package deals in values rather than
+/// a global, and the pair can be turned into a <see cref="Terminal"/> in one place.
+/// </summary>
+internal sealed class StreamPair
+{
+    /// <summary>Creates a pair from its two streams.</summary>
+    /// <param name="output">The stream for normal output.</param>
+    /// <param name="error">The stream for error output.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public StreamPair(TextWriter output, TextWriter error)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
+        Output = output;
+        Error = error;
+    }
+
+    /// <summary>The stream for normal output.</summary>
+    public TextWriter Output { get; }
+
+    /// <summary>The stream for error output.</summary>
+    public TextWriter Error { get; }
+
+    /// <summary>Captures the process's current standard output and standard error.</summary>
+    /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>
+    public static StreamPair Standard() => new(Console.Out, Console.Error);
+
+    /// <summary>Wraps both streams as line sinks of a terminal.</summary>
+    /// <returns>A terminal writing to <see cref="Output"/> and <see cref="Error"/>.</returns>
+    public Terminal ToTerminal() => Terminal.Over(Output, Error);
+}
