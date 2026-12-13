@@ -26,7 +26,7 @@ public class DeliverGreetingCommandTests
 
         var delivered = new DeliverGreetingCommand(FixedGreetingSource.Of(greeting), writer).Execute();
 
-        Assert.Same(greeting, delivered);
+        Assert.Same(greeting, delivered.Greeting);
         Assert.Equal([greeting], writer.Written);
     }
 
