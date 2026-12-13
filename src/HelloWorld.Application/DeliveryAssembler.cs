@@ -30,7 +30,7 @@ internal static class DeliveryAssembler
     public static IGreetingDeliverer DelivererFor(DeliveryPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return DelivererStack.For(plan.Writer, plan.Observer);
+        return StandardGreetingDelivererFactory.Instance.Create(plan.Writer, plan.Observer);
     }
 
     /// <summary>Assembles a plan into a runnable pipeline.</summary>
