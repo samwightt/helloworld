@@ -10,11 +10,8 @@ namespace HelloWorld.Application;
 /// </summary>
 internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
 {
-    /// <summary>Supplies the greeting to deliver.</summary>
-    private readonly IGreetingSource _source;
-
-    /// <summary>Delivers the greeting once it has been supplied.</summary>
-    private readonly IGreetingDeliverer _deliverer;
+    /// <summary>What to deliver, where to, and who is told; carried out on each execution.</summary>
+    private readonly DeliveryPlan _plan;
 
     /// <summary>Creates the command from its collaborators.</summary>
     /// <param name="source">Supplies the greeting.</param>
@@ -41,10 +38,9 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     public DeliverGreetingCommand(DeliveryPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        _source = plan.CheckedSource();
-        _deliverer = plan.ToDeliverer();
+        _plan = plan;
     }
 
     /// <inheritdoc />
-    public DeliveryReceipt Execute() => _deliverer.DeliverNext(_source);
+    public DeliveryReceipt Execute() => _plan.Deliver();
 }

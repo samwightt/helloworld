@@ -65,6 +65,16 @@ internal sealed record DeliveryPlan
     /// <returns>A deliverer that writes to the plan's writer and notifies the plan's observer.</returns>
     public IGreetingDeliverer ToDeliverer() => ObservedGreetingDeliverer.Over(new GreetingDeliverer(Writer), Observer);
 
+    /// <summary>
+    /// Carries the plan out: pulls the next greeting from the checked source and delivers it through
+    /// the plan's deliverer. The plan knows its own parts and how they fit, so the whole delivery
+    /// is one operation of the plan rather than a sequence a caller has to get right.
+    /// </summary>
+    /// <returns>A receipt for the greeting that was supplied, written and announced.</returns>
+    /// <exception cref="InvalidOperationException">The plan's source supplied no greeting; nothing is written.</exception>
+    /// <exception cref="Exception">Whatever the source or the writer throws propagates; the observer is not told of a failed delivery.</exception>
+    public DeliveryReceipt Deliver() => ToDeliverer().DeliverNext(CheckedSource());
+
     /// <summary>Turns the plan into the command that carries it out.</summary>
     /// <returns>A command that delivers the plan's greeting, writes it and notifies its observer.</returns>
     public DeliverGreetingCommand ToCommand() => new(this);

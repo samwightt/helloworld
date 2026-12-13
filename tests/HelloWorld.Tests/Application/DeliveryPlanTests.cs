@@ -125,4 +125,40 @@ public class DeliveryPlanTests
         Assert.Equal([Greeting.HelloWorld], writer.Written);
         Assert.Equal([receipt], observer.Receipts);
     }
+
+    [Fact]
+    public void Deliver_PullsWritesAndAnnouncesInOneStep()
+    {
+        var writer = new RecordingWriter();
+        var observer = new RecordingObserver();
+
+        var receipt = DeliveryPlan.Of(Source, writer).Observing(observer).Deliver();
+
+        Assert.Equal(DeliveryReceipt.For(Greeting.HelloWorld), receipt);
+        Assert.Equal([Greeting.HelloWorld], writer.Written);
+        Assert.Equal([receipt], observer.Receipts);
+    }
+
+    [Fact]
+    public void Deliver_WritesNothingAndAnnouncesNothingWhenTheSourceSuppliesNothing()
+    {
+        var writer = new RecordingWriter();
+        var observer = new RecordingObserver();
+
+        Assert.Throws<InvalidOperationException>(() => DeliveryPlan.Of(new EmptySource(), writer).Observing(observer).Deliver());
+        Assert.Empty(writer.Written);
+        Assert.Empty(observer.Receipts);
+    }
+
+    [Fact]
+    public void Deliver_CanBeRepeatedAndWritesEachTime()
+    {
+        var writer = new RecordingWriter();
+        var plan = DeliveryPlan.Of(Source, writer);
+
+        plan.Deliver();
+        plan.Deliver();
+
+        Assert.Equal(2, writer.Written.Count);
+    }
 }
