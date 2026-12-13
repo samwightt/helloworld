@@ -2,29 +2,39 @@ namespace HelloWorld.Tests;
 
 public class GreetingTests
 {
-    [Fact]
-    public void Constructor_StoresText() =>
-        Assert.Equal("Hello, World!", new Greeting("Hello, World!").Text);
+    private static readonly Salutation Howdy = new("Howdy");
+    private static readonly Recipient Sam = new("Sam");
 
     [Fact]
-    public void Constructor_TrimsSurroundingWhitespace() =>
-        Assert.Equal("Hi", new Greeting("  Hi ").Text);
+    public void Constructor_ExposesItsParts()
+    {
+        var greeting = new Greeting(Howdy, Sam);
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Constructor_RejectsBlankText(string text) =>
-        Assert.Throws<ArgumentException>(() => new Greeting(text));
-
-    [Fact]
-    public void Constructor_RejectsNullText() =>
-        Assert.Throws<ArgumentNullException>(() => new Greeting(null!));
+        Assert.Equal(Howdy, greeting.Salutation);
+        Assert.Equal(Sam, greeting.Recipient);
+    }
 
     [Fact]
-    public void Greetings_WithSameText_AreEqual() =>
-        Assert.Equal(new Greeting("Hi"), new Greeting("Hi"));
+    public void Text_RendersSalutationAndRecipient() =>
+        Assert.Equal("Howdy, Sam!", new Greeting(Howdy, Sam).Text);
+
+    [Fact]
+    public void Constructor_RejectsNullSalutation() =>
+        Assert.Throws<ArgumentNullException>(() => new Greeting(null!, Sam));
+
+    [Fact]
+    public void Constructor_RejectsNullRecipient() =>
+        Assert.Throws<ArgumentNullException>(() => new Greeting(Howdy, null!));
+
+    [Fact]
+    public void Greetings_WithSamePartsAreEqual() =>
+        Assert.Equal(new Greeting(Howdy, Sam), new Greeting(new Salutation("Howdy"), new Recipient("Sam")));
+
+    [Fact]
+    public void Greetings_WithDifferentPartsAreNotEqual() =>
+        Assert.NotEqual(new Greeting(Howdy, Sam), new Greeting(Howdy, Recipient.World));
 
     [Fact]
     public void ToString_ReturnsText() =>
-        Assert.Equal("Hi", new Greeting("Hi").ToString());
+        Assert.Equal("Howdy, Sam!", new Greeting(Howdy, Sam).ToString());
 }

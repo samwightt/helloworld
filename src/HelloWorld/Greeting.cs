@@ -1,13 +1,25 @@
 namespace HelloWorld;
 
-/// <summary>An immutable, non-blank greeting message ready to be delivered.</summary>
+/// <summary>
+/// An immutable greeting: a <see cref="Salutation"/> addressed to a <see cref="Recipient"/>.
+/// It keeps its parts as objects and only renders them to text on demand, so
+/// writers and other consumers can still reach the structure if they need it.
+/// </summary>
 public sealed record Greeting
 {
-    private readonly NonBlankText _text;
+    public Greeting(Salutation salutation, Recipient recipient)
+    {
+        ArgumentNullException.ThrowIfNull(salutation);
+        ArgumentNullException.ThrowIfNull(recipient);
+        Salutation = salutation;
+        Recipient = recipient;
+    }
 
-    public Greeting(string text) => _text = new NonBlankText(text);
+    public Salutation Salutation { get; }
 
-    public string Text => _text.Value;
+    public Recipient Recipient { get; }
+
+    public string Text => $"{Salutation}, {Recipient}!";
 
     public override string ToString() => Text;
 }

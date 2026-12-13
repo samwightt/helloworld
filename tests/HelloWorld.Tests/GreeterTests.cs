@@ -4,17 +4,17 @@ public class GreeterTests
 {
     [Fact]
     public void Greet_UsesHelloByDefault() =>
-        Assert.Equal(new Greeting("Hello, World!"), new Greeter().Greet(Recipient.World));
+        Assert.Equal(new Greeting(Salutation.Hello, Recipient.World), new Greeter().Greet(Recipient.World));
 
     [Fact]
     public void Greet_UsesGivenSalutation() =>
-        Assert.Equal(new Greeting("Howdy, Sam!"), new Greeter(new Salutation("Howdy")).Greet(new Recipient("Sam")));
+        Assert.Equal(new Greeting(new Salutation("Howdy"), new Recipient("Sam")), new Greeter(new Salutation("Howdy")).Greet(new Recipient("Sam")));
 
     [Theory]
-    [InlineData("Sam", "Hello, Sam!")]
-    [InlineData("C#", "Hello, C#!")]
-    public void Greet_GreetsGivenRecipient(string name, string expected) =>
-        Assert.Equal(new Greeting(expected), new Greeter().Greet(new Recipient(name)));
+    [InlineData("Sam")]
+    [InlineData("C#")]
+    public void Greet_GreetsGivenRecipient(string name) =>
+        Assert.Equal(new Greeting(Salutation.Hello, new Recipient(name)), new Greeter().Greet(new Recipient(name)));
 
     [Fact]
     public void Greet_RejectsNullRecipient() =>

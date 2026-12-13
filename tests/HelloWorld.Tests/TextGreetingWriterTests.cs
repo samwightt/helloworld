@@ -7,9 +7,9 @@ public class TextGreetingWriterTests
     {
         var output = new StringWriter { NewLine = "\n" };
 
-        new TextGreetingWriter(output).Write(new Greeting("hi"));
+        new TextGreetingWriter(output).Write(new Greeting(new Salutation("hi"), new Recipient("you")));
 
-        Assert.Equal("hi\n", output.ToString());
+        Assert.Equal("hi, you!\n", output.ToString());
     }
 
     [Fact]
@@ -18,10 +18,10 @@ public class TextGreetingWriterTests
         var output = new StringWriter { NewLine = "\n" };
         var writer = new TextGreetingWriter(output);
 
-        writer.Write(new Greeting("one"));
-        writer.Write(new Greeting("two"));
+        writer.Write(new Greeting(new Salutation("one"), Recipient.World));
+        writer.Write(new Greeting(new Salutation("two"), Recipient.World));
 
-        Assert.Equal("one\ntwo\n", output.ToString());
+        Assert.Equal("one, World!\ntwo, World!\n", output.ToString());
     }
 
     [Fact]

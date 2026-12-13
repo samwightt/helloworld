@@ -9,7 +9,7 @@ public class GreetingAppTests
         public Greeting Greet(Recipient recipient)
         {
             LastRecipient = recipient;
-            return new Greeting("fake greeting");
+            return new Greeting(new Salutation("Fake"), recipient);
         }
     }
 
@@ -30,7 +30,7 @@ public class GreetingAppTests
         new GreetingApp(greeter, writer, sam).Run();
 
         Assert.Equal(sam, greeter.LastRecipient);
-        Assert.Equal([new Greeting("fake greeting")], writer.Greetings);
+        Assert.Equal([new Greeting(new Salutation("Fake"), sam)], writer.Greetings);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class GreetingAppTests
 
         new GreetingApp(new Greeter(), writer, Recipient.World).Run();
 
-        Assert.Equal([new Greeting("Hello, World!")], writer.Greetings);
+        Assert.Equal([new Greeting(Salutation.Hello, Recipient.World)], writer.Greetings);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class GreetingAppTests
 
         new GreetingApp(new Greeter(), writer, new Recipient("Ada")).Run();
 
-        Assert.Equal([new Greeting("Hello, Ada!")], writer.Greetings);
+        Assert.Equal([new Greeting(Salutation.Hello, new Recipient("Ada"))], writer.Greetings);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class GreetingAppTests
 
         app.Run();
 
-        Assert.Equal([new Greeting("Hello, World!")], writer.Greetings);
+        Assert.Equal([new Greeting(Salutation.Hello, Recipient.World)], writer.Greetings);
     }
 
     [Fact]

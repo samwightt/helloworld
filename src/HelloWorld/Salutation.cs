@@ -17,7 +17,7 @@ public sealed record Salutation
     public Greeting AddressTo(Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
-        return new Greeting($"{Text}, {recipient}!");
+        return new Greeting(this, recipient);
     }
 
     public override string ToString() => Text;
