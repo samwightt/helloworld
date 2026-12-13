@@ -50,12 +50,5 @@ internal sealed class ApplicationHost
     /// <see cref="IApplicationObserver.Finished"/> is not called.
     /// </summary>
     /// <returns>The outcome of the application, which the entry point returns as the process exit code.</returns>
-    public ExitCode Run()
-    {
-        var application = Prepare();
-        _observer.Starting();
-        var outcome = application.Run();
-        _observer.Finished(outcome);
-        return outcome;
-    }
+    public ExitCode Run() => new ObservedApplication(Prepare(), _observer).Run();
 }
