@@ -15,8 +15,8 @@ internal sealed class ReentryGuard : WorkGate
     /// <summary>How a refused re-entry is reported.</summary>
     private readonly Breach _reentered;
 
-    /// <summary>Whether guarded work is currently running.</summary>
-    private bool _running;
+    /// <summary>Raised while guarded work is running.</summary>
+    private readonly ScopedFlag _running = new();
 
     /// <summary>Creates a guard that reports re-entry with the given breach.</summary>
     /// <param name="reentered">How a refused re-entry is reported.</param>
@@ -41,15 +41,7 @@ internal sealed class ReentryGuard : WorkGate
     /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, and the guard can be used again.</exception>
     protected override void Execute<TState>(TState state, Action<TState> work)
     {
-        _reentered.UnlessHolds(!_running);
-        _running = true;
-        try
-        {
-            work(state);
-        }
-        finally
-        {
-            _running = false;
-        }
+        _reentered.UnlessHolds(!_running.IsRaised);
+        _running.Hold(state, work);
     }
 }
