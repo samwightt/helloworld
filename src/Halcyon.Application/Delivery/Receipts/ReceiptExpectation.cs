@@ -21,13 +21,20 @@ internal sealed class ReceiptExpectation
     /// <summary>Whether a receipt exists and is for the expected greeting, with the second question asked only of a receipt that exists.</summary>
     private readonly Specification<DeliveryReceipt?> _acceptable;
 
+    /// <summary>The requirements in order, each with the verdict for failing it, so judging is a lookup and not a ladder of conditions.</summary>
+    private readonly Rulebook<DeliveryReceipt?, ReceiptVerdict> _rulebook;
+
     /// <summary>Creates an expectation for one greeting.</summary>
     /// <param name="greeting">The greeting an acceptable receipt must be for.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     private ReceiptExpectation(Greeting greeting)
     {
         Argument.NotNull(greeting);
-        _acceptable = Issued.And(Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting)));
+        var forGreeting = Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting));
+        _acceptable = Issued.And(forGreeting);
+        _rulebook = Rulebook<DeliveryReceipt?, ReceiptVerdict>.Accepting(ReceiptVerdict.Accepted)
+            .Requiring(Issued, ReceiptVerdict.Missing)
+            .Requiring(forGreeting, ReceiptVerdict.Mismatched);
     }
 
     /// <summary>Expects a receipt for the given greeting.</summary>
@@ -49,13 +56,5 @@ internal sealed class ReceiptExpectation
     /// </summary>
     /// <param name="receipt">The receipt that was issued, if any.</param>
     /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
-    public ReceiptVerdict Judge(DeliveryReceipt? receipt)
-    {
-        if (!Issued.IsSatisfiedBy(receipt))
-        {
-            return ReceiptVerdict.Missing;
-        }
-
-        return _acceptable.IsSatisfiedBy(receipt) ? ReceiptVerdict.Accepted : ReceiptVerdict.Mismatched;
-    }
+    public ReceiptVerdict Judge(DeliveryReceipt? receipt) => _rulebook.Judge(receipt);
 }
