@@ -48,6 +48,12 @@ internal sealed class ApplicationBuilder
     /// <returns>A new application built from the chosen settings.</returns>
     public IApplication Create() => Build().Create();
 
+    /// <summary>Applies a profile step to this builder, so steps chain like any other fluent choice.</summary>
+    /// <param name="step">The step whose choice is made.</param>
+    /// <returns>A new builder with the step's choice made; this builder is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
+    public ApplicationBuilder Then(IProfileStep step) => Require.NotNull(step).Apply(this);
+
     /// <summary>
     /// Presents this configured builder as an <see cref="IApplicationFactory"/>, so it can be handed
     /// to code that only knows the factory seam. Each application is still created on demand.

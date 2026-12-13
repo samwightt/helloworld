@@ -70,6 +70,6 @@ internal abstract class ApplicationProfile : NamedChoice
 
         /// <inheritdoc />
         protected override ApplicationBuilder ConfigureCore(ApplicationBuilder builder) =>
-            Steps.Aggregate(builder, (configured, step) => step.Apply(configured));
+            Steps.Aggregate(builder, (configured, step) => configured.Then(step));
     }
 }

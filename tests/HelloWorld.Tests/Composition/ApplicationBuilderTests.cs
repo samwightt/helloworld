@@ -129,6 +129,46 @@ public class ApplicationBuilderTests
     }
 
     [Fact]
+    public void Then_AppliesTheStepsChoice()
+    {
+        var (terminal, o, _) = NewTerminal();
+
+        ApplicationBuilder.On(terminal).Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Sam")))).Create().Run();
+
+        Assert.Equal("Hello, Sam!\n", o.ToString());
+    }
+
+    [Fact]
+    public void Then_ChainsSeveralStepsInOrder()
+    {
+        var (terminal, _, e) = NewTerminal();
+
+        var code = ApplicationBuilder.On(terminal)
+            .Then(new DeliveringStep(new ThrowingSource()))
+            .Then(new FailureHandlingStep(FailureHandling.Report))
+            .Create().Run();
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", e.ToString());
+    }
+
+    [Fact]
+    public void Then_DoesNotChangeTheBuilderItWasCalledOn()
+    {
+        var (terminal, o, _) = NewTerminal();
+        var builder = ApplicationBuilder.On(terminal);
+
+        builder.Then(new DeliveringStep(new ThrowingSource()));
+        builder.Create().Run();
+
+        Assert.Equal("Hello, World!\n", o.ToString());
+    }
+
+    [Fact]
+    public void Then_RejectsNullStep() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(NewTerminal().Terminal).Then(null!));
+
+    [Fact]
     public void On_RejectsNullTerminal() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(null!));
 
