@@ -1,0 +1,43 @@
+# HelloWorld
+
+A tiny C# console application that prints a greeting.
+
+## What it does
+
+Run it and it writes one line to the terminal:
+
+```
+Hello, World!
+```
+
+It takes no input and has no options.
+
+## Running
+
+You need the [.NET SDK](https://dotnet.microsoft.com/download) 10.0 (the exact
+version is pinned in `mise.toml`; if you use [mise](https://mise.jdx.dev/),
+`mise install` sets it up for you).
+
+```sh
+dotnet run --project src/HelloWorld
+```
+
+## Testing
+
+```sh
+dotnet test
+```
+
+The same tests run on every push to `main` and on every pull request via
+GitHub Actions (`.github/workflows/test.yml`).
+
+## Project layout
+
+- `src/HelloWorld`: the application, split into `Domain` (greetings and who
+  they are for), `Output` (rendering and writing greetings) and `Application`
+  (wiring and running them).
+- `tests/HelloWorld.Tests`: unit tests, mirroring the same folders.
+
+## License
+
+[MIT](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md).
