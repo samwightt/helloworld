@@ -1,3 +1,5 @@
+using Halcyon.Composition.Decoration.Stacking;
+using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition;

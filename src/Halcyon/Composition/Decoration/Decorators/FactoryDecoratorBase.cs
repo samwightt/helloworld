@@ -1,5 +1,5 @@
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Decorators;
 
 /// <summary>
 /// Template Method base for <see cref="IApplicationFactoryDecorator"/> stages. It owns the contract

@@ -1,5 +1,5 @@
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Decorators;
 
 /// <summary>
 /// One stage of the application's decorator stack: wraps a factory in another factory that adds a

@@ -1,7 +1,8 @@
+using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Composition.Support;
 using Halcyon.Output.Terminals;
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Decorators;
 
 /// <summary>
 /// The stack stage that reports failures: applications of the wrapped factory report an uncaught

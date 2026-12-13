@@ -3,7 +3,7 @@ using Halcyon.Application;
 using Halcyon.Application.Failures;
 using Halcyon.Output.Terminals;
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Factories;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationFactory"/> so every application it creates

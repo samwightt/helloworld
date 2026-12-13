@@ -1,3 +1,4 @@
+using Halcyon.Composition.Decoration.Factories;
 using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Rendering.Renderers;

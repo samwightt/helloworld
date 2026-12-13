@@ -1,7 +1,7 @@
 using Halcyon.Composition.Support;
 using Halcyon.Application;
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Factories;
 
 /// <summary>
 /// Base for factories that wrap every application another factory creates (the factory-side

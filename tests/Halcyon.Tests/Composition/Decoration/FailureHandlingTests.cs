@@ -1,3 +1,4 @@
+using Halcyon.Composition.Decoration.Decorators;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;

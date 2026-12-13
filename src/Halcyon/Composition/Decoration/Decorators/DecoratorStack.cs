@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Decorators;
 
 /// <summary>
 /// An ordered list of <see cref="IApplicationFactoryDecorator"/> stages applied to a factory,

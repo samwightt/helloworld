@@ -1,7 +1,7 @@
 using Halcyon.Application;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition.Decoration;
+namespace Halcyon.Composition.Decoration.Factories;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationFactory"/> so a factory that breaks its contract by creating
