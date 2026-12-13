@@ -17,8 +17,7 @@ public abstract record NonBlankValue
     /// <exception cref="ArgumentException"><paramref name="value"/> is empty or only whitespace.</exception>
     protected NonBlankValue(string value)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value.Trim();
+        _value = NonBlankText.Normalize(value);
     }
 
     /// <summary>The validated text, trimmed and never blank.</summary>
