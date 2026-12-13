@@ -1,9 +1,10 @@
+using Halcyon.Composition.Hosting;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Observation;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Hosting;
 
 public class ApplicationHostTests
 {

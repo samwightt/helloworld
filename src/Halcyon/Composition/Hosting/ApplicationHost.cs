@@ -8,7 +8,7 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Decoration;
 using Halcyon.Composition.Observation;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Hosting;
 
 /// <summary>
 /// The process-level host of an application: asks an <see cref="IApplicationFactory"/> for a

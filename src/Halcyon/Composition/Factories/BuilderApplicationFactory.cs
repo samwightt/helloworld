@@ -1,3 +1,4 @@
+using Halcyon.Composition.Hosting;
 using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Composition.Profiles;

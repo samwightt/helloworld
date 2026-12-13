@@ -1,8 +1,9 @@
+using Halcyon.Composition.Hosting;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Tests.Composition;
+namespace Halcyon.Tests.Composition.Hosting;
 
 [Collection("Console")]
 public class ConsoleEntryPointTests

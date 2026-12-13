@@ -1,3 +1,4 @@
+using Halcyon.Composition.Hosting;
 using Halcyon.Application;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;

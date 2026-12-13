@@ -1,7 +1,7 @@
 using Halcyon.Composition.Support;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Hosting;
 
 /// <summary>
 /// The process entry logic as a class rather than top-level statements: starts the console host
