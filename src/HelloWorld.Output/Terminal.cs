@@ -91,11 +91,11 @@ internal sealed class Terminal
     /// <param name="writers">Makes the writer from this terminal's output and a layout.</param>
     /// <param name="formatter">Renders each greeting to its line of text.</param>
     /// <returns>The writer <paramref name="writers"/> creates over <see cref="Output"/>.</returns>
+    /// <exception cref="InvalidOperationException">The factory created no writer.</exception>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public IGreetingWriter WriterFrom(IGreetingWriterFactory writers, IGreetingFormatter formatter)
     {
-        ArgumentNullException.ThrowIfNull(writers);
-        return writers.Create(Output, formatter);
+        return CheckedGreetingWriterFactory.Over(writers).Create(Output, formatter);
     }
 
     /// <summary>Where normal output goes.</summary>
