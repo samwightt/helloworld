@@ -25,12 +25,9 @@ internal sealed record PunctuatedLine
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private PunctuatedLine(string first, string second, Framing framing)
     {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(second);
-        ArgumentNullException.ThrowIfNull(framing);
-        _first = first;
-        _second = second;
-        _framing = framing;
+        _first = Argument.NotNull(first);
+        _second = Argument.NotNull(second);
+        _framing = Argument.NotNull(framing);
     }
 
     /// <summary>Puts a line together from two pieces and the punctuation that joins and ends them.</summary>

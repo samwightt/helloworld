@@ -16,8 +16,7 @@ internal sealed class FixedGreetingSource : IGreetingSource
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     private FixedGreetingSource(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
-        _greeting = greeting;
+        _greeting = Argument.NotNull(greeting);
     }
 
     /// <summary>Creates a source that always supplies the given greeting.</summary>

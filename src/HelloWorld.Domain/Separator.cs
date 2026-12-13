@@ -13,8 +13,7 @@ internal sealed record Separator
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public Separator(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        Text = text;
+        Text = Argument.NotNull(text);
     }
 
     /// <summary>

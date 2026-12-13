@@ -12,8 +12,7 @@ internal sealed record Terminator
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public Terminator(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        Text = text;
+        Text = Argument.NotNull(text);
     }
 
     /// <summary>

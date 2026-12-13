@@ -14,10 +14,8 @@ internal sealed record Framing
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     private Framing(Separator separator, Terminator terminator)
     {
-        ArgumentNullException.ThrowIfNull(separator);
-        ArgumentNullException.ThrowIfNull(terminator);
-        Separator = separator;
-        Terminator = terminator;
+        Separator = Argument.NotNull(separator);
+        Terminator = Argument.NotNull(terminator);
     }
 
     /// <summary>Frames lines with the given texts.</summary>

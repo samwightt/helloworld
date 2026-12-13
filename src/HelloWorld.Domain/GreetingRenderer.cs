@@ -17,8 +17,7 @@ internal sealed class GreetingRenderer
     /// <exception cref="ArgumentNullException"><paramref name="punctuation"/> is <see langword="null"/>.</exception>
     private GreetingRenderer(Punctuation punctuation)
     {
-        ArgumentNullException.ThrowIfNull(punctuation);
-        _punctuation = punctuation;
+        _punctuation = Argument.NotNull(punctuation);
     }
 
     /// <summary>Creates a renderer that applies the given punctuation.</summary>

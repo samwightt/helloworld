@@ -17,8 +17,7 @@ internal abstract class Composite<TSelf, TMember>
     /// <exception cref="ArgumentNullException"><paramref name="members"/> is <see langword="null"/>.</exception>
     protected Composite(Fanout<TMember> members)
     {
-        ArgumentNullException.ThrowIfNull(members);
-        Members = members;
+        Members = Argument.NotNull(members);
     }
 
     /// <summary>The members, in the order they are visited.</summary>

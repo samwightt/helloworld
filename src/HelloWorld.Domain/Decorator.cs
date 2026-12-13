@@ -15,8 +15,7 @@ internal abstract class Decorator<TInner>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     protected Decorator(TInner inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        Inner = inner;
+        Inner = Argument.NotNull(inner);
     }
 
     /// <summary>The object being decorated.</summary>
