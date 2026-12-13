@@ -69,4 +69,24 @@ public class GreetingChoicesTests
         Assert.Throws<ArgumentNullException>(() => GreetingChoices.Of(null!, Recipient.World));
         Assert.Throws<ArgumentNullException>(() => GreetingChoices.Of(Salutation.Hello, null!));
     }
+
+    [Fact]
+    public void RequireComplete_ReturnsTheSameChoicesWhenBothAreChosen()
+    {
+        var choices = GreetingChoices.Of(Salutation.Hello, Recipient.World);
+
+        Assert.Same(choices, choices.RequireComplete());
+    }
+
+    [Fact]
+    public void RequireComplete_NamesTheFirstMissingPart()
+    {
+        var noSalutation = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.To(Recipient.World).RequireComplete());
+        var noRecipient = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.Saying(Salutation.Hello).RequireComplete());
+        var neither = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.RequireComplete());
+
+        Assert.Equal("A greeting needs a salutation.", noSalutation.Message);
+        Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
+        Assert.Equal("A greeting needs a salutation.", neither.Message);
+    }
 }

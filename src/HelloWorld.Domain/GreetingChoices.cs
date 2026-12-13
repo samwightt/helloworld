@@ -55,10 +55,14 @@ internal sealed class GreetingChoices
     public GreetingPart? MissingPart() =>
         _salutation.Lacking(GreetingPart.Salutation) ?? _recipient.Lacking(GreetingPart.Recipient);
 
-    /// <summary>Makes the greeting the choices describe.</summary>
-    /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
-    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
-    public Greeting ToGreeting()
+    /// <summary>
+    /// Insists that both parts have been chosen, as a step of its own, so "are these choices fit
+    /// to make a greeting" is a check callers can make before building and not only a failure
+    /// buried inside <see cref="ToGreeting"/>.
+    /// </summary>
+    /// <returns>These same choices, now known to be complete.</returns>
+    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen; the message names the first one missing.</exception>
+    public GreetingChoices RequireComplete()
     {
         var missing = MissingPart();
         if (missing is not null)
@@ -66,6 +70,15 @@ internal sealed class GreetingChoices
             throw new InvalidOperationException(missing.Requirement());
         }
 
-        return _recipient.Value.GreetedBy(_salutation.Value);
+        return this;
+    }
+
+    /// <summary>Makes the greeting the choices describe.</summary>
+    /// <returns>The greeting of the chosen recipient with the chosen salutation.</returns>
+    /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen.</exception>
+    public Greeting ToGreeting()
+    {
+        var complete = RequireComplete();
+        return complete._recipient.Value.GreetedBy(complete._salutation.Value);
     }
 }
