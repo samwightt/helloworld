@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Deliverers.Decorators;
 using Halcyon.Application.Delivery.Deliverers.Stacking;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Observation;
@@ -6,7 +7,7 @@ using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
 
-namespace Halcyon.Tests.Application.Delivery.Deliverers;
+namespace Halcyon.Tests.Application.Delivery.Deliverers.Decorators;
 
 public class GuardedGreetingDelivererTests
 {

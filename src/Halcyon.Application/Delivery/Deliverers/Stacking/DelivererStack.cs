@@ -22,6 +22,7 @@ internal static class DelivererStack
     [
         DelivererLayers.VerifiedReceipts,
         DelivererLayers.Announced,
+        DelivererLayers.NonReentrant,
         DelivererLayers.Guarded,
     ]);
 

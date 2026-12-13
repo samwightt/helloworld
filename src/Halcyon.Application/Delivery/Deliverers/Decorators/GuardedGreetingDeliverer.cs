@@ -2,7 +2,9 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Decorators;
+
+using Halcyon.Application.Delivery.Deliverers;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingDeliverer"/> so a missing greeting is refused at the outermost

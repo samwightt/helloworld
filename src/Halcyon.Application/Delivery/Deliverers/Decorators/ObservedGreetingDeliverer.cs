@@ -2,7 +2,9 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Application.Delivery.Deliverers;
+namespace Halcyon.Application.Delivery.Deliverers.Decorators;
+
+using Halcyon.Application.Delivery.Deliverers;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingDeliverer"/> so an <see cref="IDeliveryObserver"/> is told

@@ -1,4 +1,5 @@
 using Halcyon.Application.Delivery.Deliverers;
+using Halcyon.Application.Delivery.Deliverers.Decorators;
 using Halcyon.Application.Delivery.Observation;
 
 namespace Halcyon.Application.Delivery.Deliverers.Stacking;
@@ -10,6 +11,20 @@ namespace Halcyon.Application.Delivery.Deliverers.Stacking;
 /// </summary>
 internal static class DelivererLayers
 {
+    /// <summary>The layer that refuses a delivery started from inside a delivery.</summary>
+    public static IDelivererLayer NonReentrant { get; } = new NonReentrantLayer();
+
+    /// <summary>The layer that guards against re-entrant deliveries.</summary>
+    private sealed class NonReentrantLayer : IDelivererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
+        {
+            ArgumentNullException.ThrowIfNull(observer);
+            return NonReentrantGreetingDeliverer.Over(inner);
+        }
+    }
+
     /// <summary>The layer that refuses a missing greeting before anything beneath it has started.</summary>
     public static IDelivererLayer Guarded { get; } = new GuardedLayer();
 

@@ -30,6 +30,25 @@ public class DelivererStackTests
         public void Write(Greeting greeting) => throw new IOException("closed");
     }
 
+    private sealed class CallbackObserver : IDeliveryObserver
+    {
+        public Halcyon.Application.Delivery.Deliverers.IGreetingDeliverer? Deliverer { get; set; }
+
+        public void Delivered(DeliveryReceipt receipt) => Deliverer!.Deliver(receipt.Greeting);
+    }
+
+    [Fact]
+    public void For_WhenAnObserverDeliversAgain_ReportsTheLoopInsteadOfRecursing()
+    {
+        var observer = new CallbackObserver();
+        var deliverer = DelivererStack.For(new JournalWriter(new Journal()), observer);
+        observer.Deliverer = deliverer;
+
+        var ex = Assert.Throws<InvalidOperationException>(() => deliverer.Deliver(Greeting.HelloWorld));
+
+        Assert.Contains("already delivering", ex.Message);
+    }
+
     [Fact]
     public void For_WritesThenAnnounces()
     {

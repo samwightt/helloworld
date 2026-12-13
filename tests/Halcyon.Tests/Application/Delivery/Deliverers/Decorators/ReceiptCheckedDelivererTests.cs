@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Deliverers.Decorators;
 using Halcyon.Application.Delivery.Deliverers.Stacking;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -5,7 +6,7 @@ using Halcyon.Application.Delivery;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Observation;
 
-namespace Halcyon.Tests.Application.Delivery.Deliverers;
+namespace Halcyon.Tests.Application.Delivery.Deliverers.Decorators;
 
 public class ReceiptCheckedDelivererTests
 {
