@@ -46,7 +46,7 @@ internal sealed class ApplicationBuilder
     /// ever want the finished application and never the factory itself.
     /// </summary>
     /// <returns>A new application built from the chosen settings.</returns>
-    public IApplication Create() => Build().Create();
+    public IApplication Create() => _settings.Create();
 
     /// <summary>Applies a profile step to this builder, so steps chain like any other fluent choice.</summary>
     /// <param name="step">The step whose choice is made.</param>

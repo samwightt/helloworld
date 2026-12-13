@@ -149,4 +149,38 @@ public class ApplicationSettingsTests
     [Fact]
     public void WithSource_RejectsNullSource() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).WithSource(null!));
+
+    [Fact]
+    public void Create_ReturnsAnApplicationThatDeliversTheGreeting()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        var settings = ApplicationSettings.For(Terminal.Over(output, new StringWriter()));
+
+        var code = settings.Create().Run();
+
+        Assert.Equal(HelloWorld.Application.ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output.ToString());
+    }
+
+    [Fact]
+    public void Create_AppliesTheFailureHandling()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var settings = ApplicationSettings.For(Terminal.Over(new StringWriter(), error))
+            .WithSource(new ThrowingSource())
+            .WithFailureHandling(FailureHandling.Report);
+
+        var code = settings.Create().Run();
+
+        Assert.Equal(HelloWorld.Application.ExitCode.Failure, code);
+        Assert.Equal("error: boom\n", error.ToString());
+    }
+
+    [Fact]
+    public void Create_ReturnsAFreshApplicationEachTime()
+    {
+        var settings = ApplicationSettings.For(AnyTerminal());
+
+        Assert.NotSame(settings.Create(), settings.Create());
+    }
 }

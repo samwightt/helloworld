@@ -1,3 +1,4 @@
+using HelloWorld.Application;
 using HelloWorld.Domain;
 using HelloWorld.Output;
 
@@ -72,4 +73,11 @@ internal sealed record ApplicationSettings
     /// <returns>The decorated factory, or the plain greeting factory when no stage is requested.</returns>
     public IApplicationFactory Assemble() =>
         FailureHandling.Decorate(ToGreetingFactory(), Terminal);
+
+    /// <summary>
+    /// Creates a ready-to-run application straight from the settings: assemble the factory, then ask it
+    /// for an application. For callers that want the finished application and have no use for the factory.
+    /// </summary>
+    /// <returns>A new application reflecting every choice in the settings.</returns>
+    public IApplication Create() => Assemble().Create();
 }
