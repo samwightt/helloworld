@@ -178,4 +178,54 @@ public class ApplicationBuilderTests
     [Fact]
     public void Delivering_RejectsNullSource() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationBuilder.On(NewTerminal().Terminal).Delivering(null!));
+
+    [Fact]
+    public void Then_WithAnAspectAnEarlierStepDecided_Throws()
+    {
+        var builder = ApplicationBuilder.On(NewTerminal().Terminal).Then(new DeliveringStep(new ThrowingSource()));
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => builder.Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Sam")))));
+
+        Assert.Equal("A builder may have each aspect chosen by a profile step once.", error.Message);
+    }
+
+    [Fact]
+    public void Then_WithAnAspectDecidedInsideAnEarlierSequence_Throws()
+    {
+        var builder = ApplicationBuilder.On(NewTerminal().Terminal)
+            .Then(StepSequence.Empty.Then(new DeliveringStep(new ThrowingSource())));
+
+        Assert.Throws<InvalidOperationException>(() => builder.Then(new DeliveringStep(new ThrowingSource())));
+    }
+
+    [Fact]
+    public void Then_WithDifferentAspects_Succeeds()
+    {
+        var builder = ApplicationBuilder.On(NewTerminal().Terminal)
+            .Then(new DeliveringStep(new ThrowingSource()))
+            .Then(new FailureHandlingStep(FailureHandling.Report));
+
+        Assert.NotNull(builder.Build());
+    }
+
+    [Fact]
+    public void Then_LeavesTheBuilderItWasCalledOnUndecided()
+    {
+        var builder = ApplicationBuilder.On(NewTerminal().Terminal);
+
+        builder.Then(new DeliveringStep(new ThrowingSource()));
+
+        Assert.NotNull(builder.Then(new DeliveringStep(new ThrowingSource())));
+    }
+
+    [Fact]
+    public void FluentChoices_KeepTheAspectsDecidedSoFar()
+    {
+        var builder = ApplicationBuilder.On(NewTerminal().Terminal)
+            .Then(new DeliveringStep(new ThrowingSource()))
+            .HandlingFailures(FailureHandling.Report);
+
+        Assert.Throws<InvalidOperationException>(() => builder.Then(new DeliveringStep(new ThrowingSource())));
+    }
 }

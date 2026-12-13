@@ -19,33 +19,41 @@ internal sealed class ApplicationBuilder
     /// <summary>The choices made so far.</summary>
     private readonly ApplicationSettings _settings;
 
+    /// <summary>The aspects profile steps have decided on this builder so far; a later step may not decide one again.</summary>
+    private readonly DecidedAspects _decided;
+
     /// <summary>Creates a builder over the given settings.</summary>
     /// <param name="settings">The choices the built application reflects.</param>
-    private ApplicationBuilder(ApplicationSettings settings) => _settings = settings;
+    /// <param name="decided">The aspects profile steps have already decided.</param>
+    private ApplicationBuilder(ApplicationSettings settings, DecidedAspects decided)
+    {
+        _settings = settings;
+        _decided = decided;
+    }
 
     /// <summary>Starts a builder for a terminal: the default greeting, failures not yet reported.</summary>
     /// <param name="terminal">Where output and failure reports go.</param>
     /// <returns>A builder with default settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
-    public static ApplicationBuilder On(Terminal terminal) => new(ApplicationSettings.For(terminal));
+    public static ApplicationBuilder On(Terminal terminal) => new(ApplicationSettings.For(terminal), DecidedAspects.None);
 
     /// <summary>Chooses the greeting the application delivers.</summary>
     /// <param name="source">Supplies the greeting.</param>
     /// <returns>A new builder with the given source.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source));
+    public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source), _decided);
 
     /// <summary>Chooses how the delivered greeting is laid out.</summary>
     /// <param name="layout">Renders each greeting to its line of text.</param>
     /// <returns>A new builder with the given layout.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
-    public ApplicationBuilder LayingOut(IGreetingFormatter layout) => new(_settings.WithLayout(layout));
+    public ApplicationBuilder LayingOut(IGreetingFormatter layout) => new(_settings.WithLayout(layout), _decided);
 
     /// <summary>Chooses what happens when the application fails.</summary>
     /// <param name="failureHandling">The failure handling strategy to use.</param>
     /// <returns>A new builder with the given failure handling.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="failureHandling"/> is <see langword="null"/>.</exception>
-    public ApplicationBuilder HandlingFailures(FailureHandling failureHandling) => new(_settings.WithFailureHandling(failureHandling));
+    public ApplicationBuilder HandlingFailures(FailureHandling failureHandling) => new(_settings.WithFailureHandling(failureHandling), _decided);
 
     /// <summary>Assembles the factory from the chosen settings.</summary>
     /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>
@@ -62,7 +70,13 @@ internal sealed class ApplicationBuilder
     /// <param name="step">The step whose choice is made.</param>
     /// <returns>A new builder with the step's choice made; this builder is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
-    public ApplicationBuilder Then(IProfileStep step) => Require.NotNull(step).Apply(this);
+    /// <exception cref="InvalidOperationException"><paramref name="step"/> decides an aspect an earlier step already decided on this builder.</exception>
+    public ApplicationBuilder Then(IProfileStep step)
+    {
+        _decided.Admit(step);
+        var configured = step.Apply(this);
+        return new(configured._settings, configured._decided.Including(step));
+    }
 
     /// <summary>
     /// Presents this configured builder as an <see cref="IApplicationFactory"/>, so it can be handed
