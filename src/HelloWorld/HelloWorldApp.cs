@@ -1,7 +1,7 @@
 namespace HelloWorld;
 
 /// <summary>Greets a recipient using whichever greeter and writer it is given.</summary>
-public sealed class HelloWorldApp
+public sealed class HelloWorldApp : IApplication
 {
     private readonly IGreeter _greeter;
     private readonly IGreetingWriter _writer;

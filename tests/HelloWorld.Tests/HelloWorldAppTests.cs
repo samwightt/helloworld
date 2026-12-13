@@ -54,6 +54,17 @@ public class HelloWorldAppTests
     }
 
     [Fact]
+    public void Run_CanBeInvokedThroughIApplication()
+    {
+        var writer = new RecordingWriter();
+        IApplication app = new HelloWorldApp(new Greeter(), writer, Recipient.World);
+
+        app.Run();
+
+        Assert.Equal([new Greeting("Hello, World!")], writer.Greetings);
+    }
+
+    [Fact]
     public void Constructor_RejectsNullGreeter() =>
         Assert.Throws<ArgumentNullException>(() =>
             new HelloWorldApp(null!, new RecordingWriter(), Recipient.World));
