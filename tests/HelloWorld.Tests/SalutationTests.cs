@@ -22,7 +22,7 @@ public class SalutationTests
 
     [Fact]
     public void AddressTo_FormatsSalutationAndRecipient() =>
-        Assert.Equal("Howdy, Sam!", new Salutation("Howdy").AddressTo(new Recipient("Sam")));
+        Assert.Equal(new Greeting("Howdy, Sam!"), new Salutation("Howdy").AddressTo(new Recipient("Sam")));
 
     [Fact]
     public void AddressTo_RejectsNullRecipient() =>

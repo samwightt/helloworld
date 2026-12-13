@@ -15,5 +15,5 @@ public sealed class Greeter : IGreeter
         _salutation = salutation;
     }
 
-    public string Greet(Recipient recipient) => _salutation.AddressTo(recipient);
+    public Greeting Greet(Recipient recipient) => _salutation.AddressTo(recipient);
 }

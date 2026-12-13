@@ -16,10 +16,10 @@ public sealed record Salutation
         Text = text.Trim();
     }
 
-    public string AddressTo(Recipient recipient)
+    public Greeting AddressTo(Recipient recipient)
     {
         ArgumentNullException.ThrowIfNull(recipient);
-        return $"{Text}, {recipient}!";
+        return new Greeting($"{Text}, {recipient}!");
     }
 
     public override string ToString() => Text;

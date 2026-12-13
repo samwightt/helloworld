@@ -4,9 +4,9 @@ namespace HelloWorld;
 public sealed class HelloWorldApp
 {
     private readonly IGreeter _greeter;
-    private readonly IMessageWriter _writer;
+    private readonly IGreetingWriter _writer;
 
-    public HelloWorldApp(IGreeter greeter, IMessageWriter writer)
+    public HelloWorldApp(IGreeter greeter, IGreetingWriter writer)
     {
         ArgumentNullException.ThrowIfNull(greeter);
         ArgumentNullException.ThrowIfNull(writer);

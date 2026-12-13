@@ -6,18 +6,18 @@ public class HelloWorldAppTests
     {
         public Recipient? LastRecipient { get; private set; }
 
-        public string Greet(Recipient recipient)
+        public Greeting Greet(Recipient recipient)
         {
             LastRecipient = recipient;
-            return "fake greeting";
+            return new Greeting("fake greeting");
         }
     }
 
-    private sealed class RecordingWriter : IMessageWriter
+    private sealed class RecordingWriter : IGreetingWriter
     {
-        public List<string> Messages { get; } = [];
+        public List<Greeting> Greetings { get; } = [];
 
-        public void Write(string message) => Messages.Add(message);
+        public void Write(Greeting greeting) => Greetings.Add(greeting);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class HelloWorldAppTests
         new HelloWorldApp(greeter, writer).Run();
 
         Assert.Equal(Recipient.World, greeter.LastRecipient);
-        Assert.Equal(["fake greeting"], writer.Messages);
+        Assert.Equal([new Greeting("fake greeting")], writer.Greetings);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class HelloWorldAppTests
 
         new HelloWorldApp(new Greeter(), writer).Run();
 
-        Assert.Equal(["Hello, World!"], writer.Messages);
+        Assert.Equal([new Greeting("Hello, World!")], writer.Greetings);
     }
 
     [Fact]
