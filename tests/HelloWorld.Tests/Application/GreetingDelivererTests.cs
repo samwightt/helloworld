@@ -45,4 +45,42 @@ public class GreetingDelivererTests
     [Fact]
     public void Constructor_RejectsANullWriter() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(null!));
+
+    private sealed class RecordingObserver : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Receipts { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Receipts.Add(receipt);
+    }
+
+    [Fact]
+    public void Deliver_TellsTheObserverAboutTheReceiptItReturns()
+    {
+        var observer = new RecordingObserver();
+
+        var receipt = new GreetingDeliverer(new RecordingWriter(), observer).Deliver(Greeting.HelloWorld);
+
+        Assert.Equal([receipt], observer.Receipts);
+    }
+
+    [Fact]
+    public void Deliver_DoesNotTellTheObserverWhenTheWriterFails()
+    {
+        var observer = new RecordingObserver();
+
+        Assert.Throws<InvalidOperationException>(() => new GreetingDeliverer(new FailingWriter(), observer).Deliver(Greeting.HelloWorld));
+        Assert.Empty(observer.Receipts);
+    }
+
+    [Fact]
+    public void Constructor_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(new RecordingWriter(), null!));
+
+    [Fact]
+    public void NullObserver_IgnoresDeliveriesAndIsShared()
+    {
+        NullDeliveryObserver.Instance.Delivered(DeliveryReceipt.For(Greeting.HelloWorld));
+
+        Assert.Same(NullDeliveryObserver.Instance, NullDeliveryObserver.Instance);
+    }
 }
