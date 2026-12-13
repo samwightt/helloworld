@@ -27,7 +27,7 @@ public class EncapsulationTests
     [Fact]
     public void PublicTypes_AreOnlyInterfacesAndValueObjects()
     {
-        var concretePublicClasses = App.GetExportedTypes().Concat(typeof(Greeting).Assembly.GetExportedTypes()).Concat(typeof(GreetingLayout).Assembly.GetExportedTypes())
+        var concretePublicClasses = App.GetExportedTypes().Concat(typeof(IApplicationFactory).Assembly.GetExportedTypes()).Concat(typeof(Greeting).Assembly.GetExportedTypes()).Concat(typeof(GreetingLayout).Assembly.GetExportedTypes())
             .Where(t => t.IsClass && !t.IsAbstract && !typeof(NonBlankValue).IsAssignableFrom(t))
             .Select(t => t.Name)
             .Order()

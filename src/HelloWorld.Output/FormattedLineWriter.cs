@@ -7,7 +7,7 @@ namespace HelloWorld.Output;
 /// (writing a greeting, reporting a failure, ...).
 /// </summary>
 /// <typeparam name="T">The type of value written.</typeparam>
-internal abstract class FormattedLineWriter<T>
+public abstract class FormattedLineWriter<T>
 {
     /// <summary>The destination each line is written to.</summary>
     private readonly ILineSink _output;

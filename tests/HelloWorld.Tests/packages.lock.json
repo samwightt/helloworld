@@ -102,6 +102,14 @@
       "helloworld": {
         "type": "Project",
         "dependencies": {
+          "HelloWorld.Application": "[1.0.0, )",
+          "HelloWorld.Domain": "[1.0.0, )",
+          "HelloWorld.Output": "[1.0.0, )"
+        }
+      },
+      "helloworld.application": {
+        "type": "Project",
+        "dependencies": {
           "HelloWorld.Domain": "[1.0.0, )",
           "HelloWorld.Output": "[1.0.0, )"
         }

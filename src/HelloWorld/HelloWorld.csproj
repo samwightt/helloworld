@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\HelloWorld.Domain\HelloWorld.Domain.csproj" />
     <ProjectReference Include="..\HelloWorld.Output\HelloWorld.Output.csproj" />
+    <ProjectReference Include="..\HelloWorld.Application\HelloWorld.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

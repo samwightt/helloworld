@@ -38,8 +38,10 @@ GitHub Actions (`.github/workflows/test.yml`).
   that the domain stays independent.
 - `src/HelloWorld.Output`: a separate project for rendering and writing
   text (it depends only on the domain).
-- `src/HelloWorld`: the application, split into `Application` (running greetings
-  and reporting the outcome) and `Composition` (wiring it all together).
+- `src/HelloWorld.Application`: a separate project for running greetings and
+  reporting the outcome (it depends on the domain and output projects).
+- `src/HelloWorld`: the executable, holding `Composition` (wiring it all
+  together) and the entry point.
 - `tests/HelloWorld.Tests`: unit tests, mirroring the same folders.
 
 ## Contributing

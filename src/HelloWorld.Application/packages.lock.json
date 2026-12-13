@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "helloworld.domain": {
+        "type": "Project"
+      },
+      "helloworld.output": {
+        "type": "Project",
+        "dependencies": {
+          "HelloWorld.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
