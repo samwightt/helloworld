@@ -17,13 +17,7 @@ internal sealed class CompositeGreetingWriter : IGreetingWriter
     /// <exception cref="ArgumentNullException"><paramref name="writers"/> or one of its elements is <see langword="null"/>.</exception>
     private CompositeGreetingWriter(IGreetingWriter[] writers)
     {
-        ArgumentNullException.ThrowIfNull(writers);
-        if (Array.Exists(writers, writer => writer is null))
-        {
-            throw new ArgumentNullException(nameof(writers), "A sequence must not contain null elements.");
-        }
-
-        _writers = (IGreetingWriter[])writers.Clone();
+        _writers = NonNullElements.Copy(writers);
     }
 
     /// <summary>Combines writers into one that delivers to each of them in order.</summary>

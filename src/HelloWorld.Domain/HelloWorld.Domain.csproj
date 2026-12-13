@@ -9,6 +9,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="HelloWorld" />
     <InternalsVisibleTo Include="HelloWorld.Application" />
+    <InternalsVisibleTo Include="HelloWorld.Output" />
     <InternalsVisibleTo Include="HelloWorld.Tests" />
   </ItemGroup>
 

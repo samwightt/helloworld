@@ -1,3 +1,5 @@
+using HelloWorld.Domain;
+
 namespace HelloWorld.Application;
 
 /// <summary>
@@ -15,13 +17,7 @@ internal sealed class CompositeDeliveryObserver : IDeliveryObserver
     /// <exception cref="ArgumentNullException"><paramref name="observers"/> or one of its elements is <see langword="null"/>.</exception>
     private CompositeDeliveryObserver(IDeliveryObserver[] observers)
     {
-        ArgumentNullException.ThrowIfNull(observers);
-        if (Array.Exists(observers, observer => observer is null))
-        {
-            throw new ArgumentNullException(nameof(observers), "A sequence must not contain null elements.");
-        }
-
-        _observers = (IDeliveryObserver[])observers.Clone();
+        _observers = NonNullElements.Copy(observers);
     }
 
     /// <summary>Combines observers into one that tells each of them in order.</summary>
