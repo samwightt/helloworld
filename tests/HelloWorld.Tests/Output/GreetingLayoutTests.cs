@@ -39,4 +39,12 @@ public class GreetingLayoutTests
     [Fact]
     public void Constructor_RejectsNullTerminator() =>
         Assert.Throws<ArgumentNullException>(() => new GreetingLayout(", ", null!));
+
+    [Fact]
+    public void ToPunctuation_CarriesTheSeparatorAndTerminator() =>
+        Assert.Equal(new Punctuation(" ~ ", "."), new GreetingLayout(" ~ ", ".").ToPunctuation());
+
+    [Fact]
+    public void ToPunctuation_OfClassicIsCommaAndBang() =>
+        Assert.Equal(new Punctuation(", ", "!"), GreetingLayout.Classic.ToPunctuation());
 }

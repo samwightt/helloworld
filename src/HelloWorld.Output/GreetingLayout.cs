@@ -32,6 +32,13 @@ public sealed record GreetingLayout : IGreetingFormatter
     /// <summary>Text placed after the recipient.</summary>
     public string Terminator { get; }
 
+    /// <summary>
+    /// Expresses the layout's separator and terminator as the domain's <see cref="Punctuation"/>,
+    /// so the layout hands the greeting one typed value instead of two loose strings.
+    /// </summary>
+    /// <returns>Punctuation carrying <see cref="Separator"/> and <see cref="Terminator"/>.</returns>
+    public Punctuation ToPunctuation() => new(Separator, Terminator);
+
     /// <summary>Lays out a greeting: its salutation, the separator, its recipient, then the terminator.</summary>
     /// <param name="greeting">The greeting to lay out.</param>
     /// <returns>The laid-out text, e.g. <c>Hello, World!</c> for <see cref="Classic"/>.</returns>
@@ -39,6 +46,6 @@ public sealed record GreetingLayout : IGreetingFormatter
     public string Format(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        return greeting.Join(new Punctuation(Separator, Terminator));
+        return greeting.Join(ToPunctuation());
     }
 }
