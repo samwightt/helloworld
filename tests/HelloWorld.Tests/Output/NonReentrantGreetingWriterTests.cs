@@ -95,7 +95,7 @@ public class NonReentrantGreetingWriterTests
     public void GreetingWriters_GuardTheirCompositeAgainstReentry()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var writer = GreetingWriters.For(TextWriterLineSink.Over(output), GreetingLayout.Classic);
+        var writer = StandardGreetingWriterFactory.Instance.Create(TextWriterLineSink.Over(output), GreetingLayout.Classic);
 
         writer.Write(Greeting.HelloWorld);
 
