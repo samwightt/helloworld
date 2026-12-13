@@ -12,56 +12,35 @@ namespace HelloWorld.Composition;
 /// </summary>
 internal sealed class ApplicationBuilder
 {
-    /// <summary>Where the greeting goes and failures are reported.</summary>
-    private readonly Terminal _terminal;
+    /// <summary>The choices made so far.</summary>
+    private readonly ApplicationSettings _settings;
 
-    /// <summary>The greeting the built application delivers.</summary>
-    private readonly IGreetingSource _source;
-
-    /// <summary>Whether built applications are wrapped in failure handling.</summary>
-    private readonly bool _reportsFailures;
-
-    /// <summary>Creates a builder with every setting given.</summary>
-    /// <param name="terminal">Where output and failure reports go.</param>
-    /// <param name="source">The greeting to deliver.</param>
-    /// <param name="reportsFailures">Whether failures are reported and turned into an exit code.</param>
-    private ApplicationBuilder(Terminal terminal, IGreetingSource source, bool reportsFailures)
-    {
-        _terminal = terminal;
-        _source = source;
-        _reportsFailures = reportsFailures;
-    }
+    /// <summary>Creates a builder over the given settings.</summary>
+    /// <param name="settings">The choices the built application reflects.</param>
+    private ApplicationBuilder(ApplicationSettings settings) => _settings = settings;
 
     /// <summary>Starts a builder for a terminal: the default greeting, failures not yet reported.</summary>
     /// <param name="terminal">Where output and failure reports go.</param>
     /// <returns>A builder with default settings.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="terminal"/> is <see langword="null"/>.</exception>
-    public static ApplicationBuilder On(Terminal terminal)
-    {
-        ArgumentNullException.ThrowIfNull(terminal);
-        return new ApplicationBuilder(terminal, Greeting.HelloWorld, reportsFailures: false);
-    }
+    public static ApplicationBuilder On(Terminal terminal) => new(ApplicationSettings.For(terminal));
 
     /// <summary>Chooses the greeting the application delivers.</summary>
     /// <param name="source">Supplies the greeting.</param>
     /// <returns>A new builder with the given source.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public ApplicationBuilder Delivering(IGreetingSource source)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        return new ApplicationBuilder(_terminal, source, _reportsFailures);
-    }
+    public ApplicationBuilder Delivering(IGreetingSource source) => new(_settings.WithSource(source));
 
     /// <summary>Makes the application report failures on the terminal's error sink and exit with failure.</summary>
     /// <returns>A new builder with failure reporting on.</returns>
-    public ApplicationBuilder ReportingFailures() => new(_terminal, _source, reportsFailures: true);
+    public ApplicationBuilder ReportingFailures() => new(_settings.WithFailureReporting());
 
     /// <summary>Assembles the factory from the chosen settings.</summary>
     /// <returns>A factory for the configured application, wrapped in failure handling if requested.</returns>
     public IApplicationFactory Build()
     {
-        IApplicationFactory factory = new GreetingApplicationFactory(_source, _terminal.GreetingWriter());
-        return _reportsFailures ? FailureHandlingApplicationFactory.ReportingTo(factory, _terminal) : factory;
+        IApplicationFactory factory = new GreetingApplicationFactory(_settings.Source, _settings.Terminal.GreetingWriter());
+        return _settings.ReportsFailures ? FailureHandlingApplicationFactory.ReportingTo(factory, _settings.Terminal) : factory;
     }
 
     /// <summary>
