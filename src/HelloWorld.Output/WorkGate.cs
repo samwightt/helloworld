@@ -1,0 +1,51 @@
+namespace HelloWorld.Output;
+
+/// <summary>
+/// Base for objects that decide whether, and how, a piece of work may run: an
+/// <see cref="ExclusiveGate"/> makes callers take turns, a <see cref="ReentryGuard"/> refuses
+/// work started from inside itself. Each supplies its own <see cref="Run{TState}"/>; the
+/// "admit a value that must exist" step that both used to repeat is written here once (a Template
+/// Method), so a missing value is rejected before any gate is waited on or marked as running.
+/// </summary>
+internal abstract class WorkGate
+{
+    /// <summary>
+    /// Runs work on a value under this gate's rule. Rejecting missing work is the same for every
+    /// gate, so it happens here, before the rule is consulted; the rule itself is
+    /// <see cref="Execute{TState}"/>.
+    /// </summary>
+    /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
+    /// <param name="state">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work to run under the gate.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="work"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever <paramref name="work"/> or the gate's rule throws propagates, and the gate stays usable.</exception>
+    public void Run<TState>(TState state, Action<TState> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        Execute(state, work);
+    }
+
+    /// <summary>The gate's rule: runs work that is known to exist, taking turns, refusing re-entry, or whatever the gate enforces.</summary>
+    /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
+    /// <param name="state">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work to run; never <see langword="null"/>.</param>
+    /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, and the gate stays usable.</exception>
+    protected abstract void Execute<TState>(TState state, Action<TState> work);
+
+    /// <summary>
+    /// Runs work on a value that must exist, under this gate's rule. The common shape of what the
+    /// synchronising and re-entry-guarding decorators do (admit one greeting or line), so each
+    /// says "admit this value" and a missing value is rejected before the gate is consulted.
+    /// </summary>
+    /// <typeparam name="TValue">The type of value admitted.</typeparam>
+    /// <param name="value">The value handed to <paramref name="work"/>.</param>
+    /// <param name="work">The work to run on the value.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> or <paramref name="work"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the gate's rule or <paramref name="work"/> throws propagates.</exception>
+    public void Admit<TValue>(TValue value, Action<TValue> work)
+        where TValue : class
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        Run(value, work);
+    }
+}
