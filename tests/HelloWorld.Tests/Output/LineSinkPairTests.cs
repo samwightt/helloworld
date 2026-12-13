@@ -42,4 +42,29 @@ public class LineSinkPairTests
         Assert.Same(output, terminal.Output);
         Assert.Same(error, terminal.Error);
     }
+
+    [Fact]
+    public void From_ExposesThePairingsHalvesByReference()
+    {
+        var output = TextWriterLineSink.Over(new StringWriter());
+        var error = TextWriterLineSink.Over(new StringWriter());
+
+        var pair = LineSinkPair.From(new OutputErrorPair<ILineSink>(output, error));
+
+        Assert.Same(output, pair.Output);
+        Assert.Same(error, pair.Error);
+    }
+
+    [Fact]
+    public void From_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => LineSinkPair.From(null!));
+
+    [Fact]
+    public void Pairs_BuiltEitherWayAreEqual()
+    {
+        var output = TextWriterLineSink.Over(new StringWriter());
+        var error = TextWriterLineSink.Over(new StringWriter());
+
+        Assert.Equal(new LineSinkPair(output, error), LineSinkPair.From(new OutputErrorPair<ILineSink>(output, error)));
+    }
 }

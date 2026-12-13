@@ -11,19 +11,32 @@ internal sealed record LineSinkPair
     /// <param name="output">Receives normal output.</param>
     /// <param name="error">Receives error output.</param>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    public LineSinkPair(ILineSink output, ILineSink error)
+    public LineSinkPair(ILineSink output, ILineSink error) : this(new OutputErrorPair<ILineSink>(output, error))
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(error);
-        Output = output;
-        Error = error;
+    }
+
+    /// <summary>The two sinks, held as the pairing that already validates them.</summary>
+    private readonly OutputErrorPair<ILineSink> _sinks;
+
+    /// <summary>Creates a pair around a ready-made pairing, the one place the sinks are stored.</summary>
+    /// <param name="sinks">The output and error sinks.</param>
+    private LineSinkPair(OutputErrorPair<ILineSink> sinks) => _sinks = sinks;
+
+    /// <summary>Makes a line sink pair out of a generic output/error pairing of sinks.</summary>
+    /// <param name="sinks">The output and error sinks.</param>
+    /// <returns>A pair whose <see cref="Output"/> and <see cref="Error"/> are the pairing's halves.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
+    public static LineSinkPair From(OutputErrorPair<ILineSink> sinks)
+    {
+        ArgumentNullException.ThrowIfNull(sinks);
+        return new LineSinkPair(sinks);
     }
 
     /// <summary>Receives normal output.</summary>
-    public ILineSink Output { get; }
+    public ILineSink Output => _sinks.Output;
 
     /// <summary>Receives error output.</summary>
-    public ILineSink Error { get; }
+    public ILineSink Error => _sinks.Error;
 
     /// <summary>Creates both sinks from a factory, output first.</summary>
     /// <param name="standardOutput">The writer behind the output sink.</param>
@@ -44,8 +57,7 @@ internal sealed record LineSinkPair
     public static LineSinkPair Create(StreamPair streams, ILineSinkFactory sinks)
     {
         ArgumentNullException.ThrowIfNull(streams);
-        var made = streams.Map(CheckedLineSinkFactory.Over(sinks).Create);
-        return new LineSinkPair(made.Output, made.Error);
+        return From(streams.Map<ILineSink>(CheckedLineSinkFactory.Over(sinks).Create));
     }
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
