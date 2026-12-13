@@ -117,4 +117,13 @@ public class GreetingTests
     [Fact]
     public void IsSameAs_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.IsSameAs(null!));
+
+    [Fact]
+    public void ToLineParts_IsTheSalutationThenTheRecipient()
+    {
+        var parts = Greeting.Of(new Salutation("Hi"), new Recipient("Bob")).ToLineParts();
+
+        Assert.Equal("Hi", parts.First);
+        Assert.Equal("Bob", parts.Second);
+    }
 }

@@ -40,6 +40,14 @@ public sealed record Greeting : IGreetingSource
     public Recipient Recipient { get; }
 
     /// <summary>
+    /// The two pieces this greeting is made of, as a line's parts: the salutation, then the
+    /// recipient. The greeting is what knows its own parts and their order, so framing a greeting
+    /// no longer reaches into it for each part.
+    /// </summary>
+    /// <returns>The salutation and recipient as <see cref="LineParts"/>.</returns>
+    internal LineParts ToLineParts() => LineParts.Of(Salutation, Recipient);
+
+    /// <summary>
     /// Answers whether another greeting says the same thing: the same salutation to the same
     /// recipient. What "the same greeting" means is the greeting's own business, so callers that
     /// check a greeting against another (a receipt against what was delivered, say) ask it instead
