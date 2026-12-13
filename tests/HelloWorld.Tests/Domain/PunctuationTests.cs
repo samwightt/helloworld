@@ -43,4 +43,18 @@ public class PunctuationTests
         Assert.Throws<ArgumentNullException>(() => punctuation.Apply(null!, "b"));
         Assert.Throws<ArgumentNullException>(() => punctuation.Apply("a", null!));
     }
+
+    [Fact]
+    public void Standard_IsACommaAndAnExclamationMark()
+    {
+        var standard = Punctuation.Standard();
+
+        Assert.Equal(", ", standard.Separator);
+        Assert.Equal("!", standard.Terminator);
+        Assert.Equal("Hello, World!", standard.Apply("Hello", "World"));
+    }
+
+    [Fact]
+    public void Standard_ComparesEqualToTheSamePunctuationBuiltByHand() =>
+        Assert.Equal(new Punctuation(", ", "!"), Punctuation.Standard());
 }

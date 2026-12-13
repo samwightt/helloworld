@@ -12,7 +12,7 @@ namespace HelloWorld.Output;
 public sealed record GreetingLayout : IGreetingFormatter
 {
     /// <summary>The classic layout: <c>Hello, World!</c>.</summary>
-    public static GreetingLayout Classic { get; } = From(new Punctuation(", ", "!"));
+    public static GreetingLayout Classic { get; } = From(Punctuation.Standard());
 
     /// <summary>Creates a layout that applies the domain's punctuation, the inverse of <see cref="ToPunctuation"/>.</summary>
     /// <param name="punctuation">The separator and terminator to apply.</param>

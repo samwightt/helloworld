@@ -19,6 +19,13 @@ public sealed record Punctuation
         Terminator = terminator;
     }
 
+    /// <summary>
+    /// The domain's default punctuation, a comma and space between the parts and an exclamation mark
+    /// at the end, so the default belongs to the concept rather than to whichever layout needs it.
+    /// </summary>
+    /// <returns>Punctuation with separator <c>", "</c> and terminator <c>"!"</c>.</returns>
+    public static Punctuation Standard() => new(", ", "!");
+
     /// <summary>Text placed between the salutation and the recipient.</summary>
     public string Separator { get; }
 
