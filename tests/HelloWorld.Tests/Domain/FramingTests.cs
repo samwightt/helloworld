@@ -83,4 +83,23 @@ public class FramingTests
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf(null!, "x"));
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf("x", null!));
     }
+
+    [Fact]
+    public void LineOf_TypedValues_FramesTheirText()
+    {
+        var line = Framing.Standard().LineOf(Salutation.Hello, Recipient.World);
+
+        Assert.Equal("Hello, World!", line.Text);
+    }
+
+    [Fact]
+    public void LineOf_TypedValues_MatchesTheTextOverload() =>
+        Assert.Equal(Framing.Standard().LineOf("Hello", "World"), Framing.Standard().LineOf(Salutation.Hello, Recipient.World));
+
+    [Fact]
+    public void LineOf_TypedValues_RejectsNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf((NonBlankValue)null!, Recipient.World));
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineOf(Salutation.Hello, (NonBlankValue)null!));
+    }
 }

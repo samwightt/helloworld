@@ -72,12 +72,8 @@ public sealed record Punctuation
     /// <param name="second">The value between the separator and the terminator, e.g. a <see cref="Recipient"/>.</param>
     /// <returns>The line of the two values framed by this punctuation.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
-    internal PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second)
-    {
-        ArgumentNullException.ThrowIfNull(first);
-        ArgumentNullException.ThrowIfNull(second);
-        return LineOf(first.ToString(), second.ToString());
-    }
+    internal PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second) =>
+        _framing.LineOf(first, second);
 
     /// <summary>
     /// Joins two validated domain values with this punctuation. The typed counterpart of

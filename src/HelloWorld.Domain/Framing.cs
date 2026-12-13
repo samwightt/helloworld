@@ -58,4 +58,20 @@ internal sealed record Framing
     /// <returns>The line of <paramref name="first"/> and <paramref name="second"/> framed by this framing.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public PunctuatedLine LineOf(string first, string second) => PunctuatedLine.Of(first, second, this);
+
+    /// <summary>
+    /// Puts two validated domain values together as a <see cref="PunctuatedLine"/>. The typed
+    /// counterpart of <see cref="LineOf(string, string)"/>: the framing is where values become the
+    /// text a line is made of, so callers hand over a salutation and a recipient as they are.
+    /// </summary>
+    /// <param name="first">The value before the separator, e.g. a <see cref="Salutation"/>.</param>
+    /// <param name="second">The value between the separator and the terminator, e.g. a <see cref="Recipient"/>.</param>
+    /// <returns>The line of the two values framed by this framing.</returns>
+    /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    public PunctuatedLine LineOf(NonBlankValue first, NonBlankValue second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return LineOf(first.ToString(), second.ToString());
+    }
 }
