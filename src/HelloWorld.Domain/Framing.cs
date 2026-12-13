@@ -47,6 +47,20 @@ internal sealed record Framing
     public string Frame(string first, string second) => Terminator.End(Separator.Join(first, second));
 
     /// <summary>
+    /// Frames a ready-made pair of pieces. The overload that takes <see cref="LineParts"/> is the
+    /// one lines use, so the pieces travel together and are validated once instead of being
+    /// unpacked into two strings by every caller.
+    /// </summary>
+    /// <param name="parts">The pieces to frame.</param>
+    /// <returns>The first piece, the separator, the second piece, then the terminator.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
+    public string Frame(LineParts parts)
+    {
+        Argument.NotNull(parts);
+        return Frame(parts.First, parts.Second);
+    }
+
+    /// <summary>
     /// Puts two pieces together as a <see cref="PunctuatedLine"/> framed by this framing. The
     /// framing is what a line is framed with, so it, not the punctuation that merely holds it,
     /// says how a line is made from it.

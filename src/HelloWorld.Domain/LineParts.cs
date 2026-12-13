@@ -44,5 +44,5 @@ internal sealed record LineParts
     /// <param name="framing">Says what goes between and after the pieces.</param>
     /// <returns>The framed text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="framing"/> is <see langword="null"/>.</exception>
-    public string FramedBy(Framing framing) => Argument.NotNull(framing).Frame(First, Second);
+    public string FramedBy(Framing framing) => Argument.NotNull(framing).Frame(this);
 }

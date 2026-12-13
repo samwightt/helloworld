@@ -124,4 +124,12 @@ public class FramingTests
     [Fact]
     public void LineFor_RejectsANullGreeting() =>
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineFor(null!));
+
+    [Fact]
+    public void Frame_OfParts_FramesThePair() =>
+        Assert.Equal("a-b?", Framing.Of("-", "?").Frame(LineParts.Of("a", "b")));
+
+    [Fact]
+    public void Frame_OfParts_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => Framing.Standard().Frame((LineParts)null!));
 }
