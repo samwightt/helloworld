@@ -4,5 +4,6 @@ namespace HelloWorld.Application;
 public interface IApplication
 {
     /// <summary>Executes the application's work to completion.</summary>
-    void Run();
+    /// <returns>The outcome, to be used as the process exit code.</returns>
+    ExitCode Run();
 }

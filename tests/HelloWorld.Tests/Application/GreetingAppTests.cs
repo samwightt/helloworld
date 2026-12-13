@@ -31,6 +31,10 @@ public class GreetingAppTests
     }
 
     [Fact]
+    public void Run_ReturnsSuccess() =>
+        Assert.Equal(ExitCode.Success, new GreetingApp(new FixedSource(HiSam), new RecordingWriter()).Run());
+
+    [Fact]
     public void Run_WithRealCollaborators_PrintsHelloWorld()
     {
         var writer = new RecordingWriter();

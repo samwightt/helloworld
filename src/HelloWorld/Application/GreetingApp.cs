@@ -25,5 +25,9 @@ public sealed class GreetingApp : IApplication
     }
 
     /// <inheritdoc />
-    public void Run() => _writer.Write(_source.Next());
+    public ExitCode Run()
+    {
+        _writer.Write(_source.Next());
+        return ExitCode.Success;
+    }
 }
