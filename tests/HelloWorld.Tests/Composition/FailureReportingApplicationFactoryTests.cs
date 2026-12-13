@@ -45,7 +45,7 @@ public class FailureReportingApplicationFactoryTests
 
     [Fact]
     public void Constructor_RejectsNullReporter() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(new ThrowingFactory(), null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(new ThrowingFactory(), (IFailureReporter)null!));
 
     [Fact]
     public void Create_UsesTheConfiguredFailureCode()
@@ -61,4 +61,17 @@ public class FailureReportingApplicationFactoryTests
     public void Constructor_RejectsNullFailureCode() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(
             new ThrowingFactory(), new TextFailureReporter(new TextWriterLineSink(new StringWriter())), null!));
+
+    private sealed class FixedPolicy(ExitCode code) : IFailurePolicy
+    {
+        public ExitCode Handle(Exception failure) => code;
+    }
+
+    [Fact]
+    public void Create_HandsFailuresToTheGivenPolicy() =>
+        Assert.Equal(new ExitCode(9), new FailureReportingApplicationFactory(new ThrowingFactory(), new FixedPolicy(new ExitCode(9))).Create().Run());
+
+    [Fact]
+    public void Constructor_RejectsNullPolicy() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplicationFactory(new ThrowingFactory(), (IFailurePolicy)null!));
 }

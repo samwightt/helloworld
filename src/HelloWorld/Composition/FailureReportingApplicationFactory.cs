@@ -12,18 +12,15 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <summary>The factory whose applications get wrapped.</summary>
     private readonly IApplicationFactory _inner;
 
-    /// <summary>Told about failures of the created applications.</summary>
-    private readonly IFailureReporter _reporter;
-
-    /// <summary>The outcome created applications return when they fail.</summary>
-    private readonly ExitCode _failureCode;
+    /// <summary>Decides how failures of created applications are handled.</summary>
+    private readonly IFailurePolicy _policy;
 
     /// <summary>Creates a decorator whose applications fail with <see cref="ExitCode.Failure"/>.</summary>
     /// <param name="inner">The factory to wrap.</param>
     /// <param name="reporter">Told about failures of created applications.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public FailureReportingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter)
-        : this(inner, reporter, ExitCode.Failure)
+        : this(inner, new ReportingFailurePolicy(reporter))
     {
     }
 
@@ -33,15 +30,22 @@ internal sealed class FailureReportingApplicationFactory : IApplicationFactory
     /// <param name="failureCode">The outcome created applications return when they fail.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public FailureReportingApplicationFactory(IApplicationFactory inner, IFailureReporter reporter, ExitCode failureCode)
+        : this(inner, new ReportingFailurePolicy(reporter, failureCode))
+    {
+    }
+
+    /// <summary>Creates a decorator whose applications hand failures to the given policy.</summary>
+    /// <param name="inner">The factory to wrap.</param>
+    /// <param name="policy">Decides how failures are handled.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public FailureReportingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy)
     {
         ArgumentNullException.ThrowIfNull(inner);
-        ArgumentNullException.ThrowIfNull(reporter);
-        ArgumentNullException.ThrowIfNull(failureCode);
+        ArgumentNullException.ThrowIfNull(policy);
         _inner = inner;
-        _reporter = reporter;
-        _failureCode = failureCode;
+        _policy = policy;
     }
 
     /// <inheritdoc />
-    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _reporter, _failureCode);
+    public IApplication Create() => new FailureReportingApplication(_inner.Create(), _policy);
 }

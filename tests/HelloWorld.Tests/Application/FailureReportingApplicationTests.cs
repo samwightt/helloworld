@@ -57,7 +57,7 @@ public class FailureReportingApplicationTests
 
     [Fact]
     public void Constructor_RejectsNullReporter() =>
-        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), null!));
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), (IFailureReporter)null!));
 
     [Fact]
     public void Run_WhenInnerThrows_ReturnsTheConfiguredFailureCode()
@@ -70,4 +70,17 @@ public class FailureReportingApplicationTests
     [Fact]
     public void Constructor_RejectsNullFailureCode() =>
         Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), new RecordingReporter(), null!));
+
+    private sealed class FixedPolicy(ExitCode code) : IFailurePolicy
+    {
+        public ExitCode Handle(Exception failure) => code;
+    }
+
+    [Fact]
+    public void Run_WhenInnerThrows_ReturnsWhateverThePolicyDecides() =>
+        Assert.Equal(new ExitCode(3), new FailureReportingApplication(new StubApp(() => throw new Exception()), new FixedPolicy(new ExitCode(3))).Run());
+
+    [Fact]
+    public void Constructor_RejectsNullPolicy() =>
+        Assert.Throws<ArgumentNullException>(() => new FailureReportingApplication(new StubApp(() => ExitCode.Success), (IFailurePolicy)null!));
 }
