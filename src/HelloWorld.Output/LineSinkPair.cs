@@ -57,7 +57,7 @@ internal sealed record LineSinkPair
     public static LineSinkPair Create(StreamPair streams, ILineSinkFactory sinks)
     {
         ArgumentNullException.ThrowIfNull(streams);
-        return From(streams.Map<ILineSink>(CheckedLineSinkFactory.Over(sinks).Create));
+        return From(streams.Map<ILineSink>(LineSinkFactoryStack.Safe(sinks).Create));
     }
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
