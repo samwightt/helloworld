@@ -31,6 +31,26 @@ internal sealed class Offenders
         return offended;
     }
 
+    /// <summary>Records every item of a sequence as an offender, for checks that have already found the guilty ones.</summary>
+    /// <typeparam name="T">The type of item.</typeparam>
+    /// <param name="items">The things that broke the promise.</param>
+    /// <param name="name">What to call each item in the report.</param>
+    /// <returns>How many items were given, including any that were already recorded.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    public int AddEach<T>(IEnumerable<T> items, Func<T, string> name)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(name);
+        var given = 0;
+        foreach (var item in items)
+        {
+            Add(true, name(item));
+            given++;
+        }
+
+        return given;
+    }
+
     /// <summary>Fails with the breach and every recorded offender, or returns quietly when there are none.</summary>
     /// <param name="breach">The promise that was checked.</param>
     /// <param name="label">What the offenders are, such as "Repeated".</param>

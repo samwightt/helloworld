@@ -90,6 +90,8 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException"><paramref name="missing"/> is not empty; the message names the aspects.</exception>
     private static void Demand(IReadOnlyList<string> missing, string context)
     {
-        AspectUndecided.UnlessNone(missing, "Missing", context);
+        var undecided = new Offenders();
+        undecided.AddEach(missing, static aspect => aspect);
+        undecided.Report(AspectUndecided, "Missing", context);
     }
 }

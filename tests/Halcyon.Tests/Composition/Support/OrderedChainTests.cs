@@ -95,6 +95,17 @@ public class OrderedChainTests
     }
 
     [Fact]
+    public void Constructor_WithSeveralRepeatedLinks_NamesEachTypeOnce()
+    {
+        var text = new string("a");
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => new Chain([text, "b", text, "c", text]));
+
+        Assert.Equal("An ordered chain may hold each link once. Repeated: String.", error.Message);
+    }
+
+    [Fact]
     public void Constructor_WithEqualButDistinctLinks_IsAccepted() =>
         Assert.Equal("aa", new Chain([new string("a"), new string("a")]).Joined());
 

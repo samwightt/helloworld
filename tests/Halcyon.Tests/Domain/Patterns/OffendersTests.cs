@@ -41,4 +41,24 @@ public class OffendersTests
     [Fact]
     public void Report_RejectsAMissingBreach() =>
         Assert.Throws<ArgumentNullException>(() => new Offenders().Report(null!, "Repeated"));
+
+    [Fact]
+    public void AddEach_RecordsEveryItemByItsName_AndCountsWhatItWasGiven()
+    {
+        var offenders = new Offenders();
+
+        var given = offenders.AddEach([1, 2, 2], n => $"n{n}");
+
+        Assert.Equal(3, given);
+        Assert.Equal(2, offenders.Count);
+    }
+
+    [Fact]
+    public void AddEach_RejectsMissingArguments()
+    {
+        var offenders = new Offenders();
+
+        Assert.Throws<ArgumentNullException>(() => offenders.AddEach<int>(null!, n => "x"));
+        Assert.Throws<ArgumentNullException>(() => offenders.AddEach([1], null!));
+    }
 }

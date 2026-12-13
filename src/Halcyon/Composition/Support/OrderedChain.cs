@@ -39,11 +39,12 @@ internal abstract class OrderedChain<TLink>
     /// <summary>Checks that no link instance occurs twice.</summary>
     /// <param name="links">The chain to check.</param>
     /// <returns><paramref name="links"/>, known to hold each link once.</returns>
-    /// <exception cref="InvalidOperationException">A link occurs more than once; the message names its type.</exception>
+    /// <exception cref="InvalidOperationException">A link occurs more than once; the message names the types.</exception>
     private static Chain<TLink> Distinct(Chain<TLink> links)
     {
-        var repeated = links.FirstRepeated();
-        RepeatedLink.UnlessNone(repeated is null ? [] : [repeated.GetType().Name], "Repeated");
+        var offenders = new Offenders();
+        offenders.AddEach(links.Repeated(), static repeated => repeated.GetType().Name);
+        offenders.Report(RepeatedLink, "Repeated");
 
         return links;
     }

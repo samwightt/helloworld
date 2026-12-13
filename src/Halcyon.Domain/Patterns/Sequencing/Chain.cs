@@ -41,12 +41,13 @@ internal sealed class Chain<TLink>
     /// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
     public TResult Fold<TResult>(TResult seed, Func<TResult, TLink, TResult> step) => _links.Fold(seed, step);
 
-    /// <summary>Finds a link that occurs more than once, compared by identity, so a chain can refuse to hold the same instance twice.</summary>
-    /// <returns>The first link that appears again later in the chain, or <see langword="null"/> when every link is a different instance.</returns>
-    public TLink? FirstRepeated()
+    /// <summary>Finds every link that occurs more than once, compared by identity, so a chain can refuse to hold the same instance twice and say which ones.</summary>
+    /// <returns>Each link that appears again later in the chain, once, in the order it first repeats; empty when every link is a different instance.</returns>
+    public IReadOnlyList<TLink> Repeated()
     {
         var seen = new HashSet<TLink>(ReferenceEqualityComparer.Instance);
-        return Links.FirstOrDefault(link => !seen.Add(link));
+        var reported = new HashSet<TLink>(ReferenceEqualityComparer.Instance);
+        return [.. Links.Where(link => !seen.Add(link) && reported.Add(link))];
     }
 
     /// <summary>
@@ -105,11 +106,10 @@ internal sealed class Chain<TLink>
     {
         ArgumentNullException.ThrowIfNull(seed);
         ArgumentNullException.ThrowIfNull(wrap);
-        var repeated = FirstRepeated();
-        if (repeated is not null)
+        var repeated = Repeated();
+        if (repeated.Count > 0)
         {
-            var positions = Enumerable.Range(1, Links.Count).Where(position => ReferenceEquals(Links[position - 1], repeated));
-            throw Breach.Of($"Layer {repeated.GetType().Name} is in the stack at positions {string.Join(" and ", positions)}.").ToException();
+            throw Breach.Of(string.Join(" ", repeated.Select(DescribeRepeat))).ToException();
         }
 
         var subject = seed;
@@ -122,5 +122,14 @@ internal sealed class Chain<TLink>
         }
 
         return subject;
+    }
+
+    /// <summary>Says where in the chain a repeated link stands.</summary>
+    /// <param name="repeated">A link that occurs more than once.</param>
+    /// <returns>A sentence naming the link's type and every position it holds.</returns>
+    private string DescribeRepeat(TLink repeated)
+    {
+        var positions = Enumerable.Range(1, Links.Count).Where(position => ReferenceEquals(Links[position - 1], repeated));
+        return $"Layer {repeated.GetType().Name} is in the stack at positions {string.Join(" and ", positions)}.";
     }
 }

@@ -102,19 +102,34 @@ public class ChainTests
     }
 
     [Fact]
-    public void FirstRepeated_FindsALinkThatOccursAgainByIdentity()
+    public void Repeated_FindsEveryLinkThatOccursAgainByIdentity_OnceEach()
     {
-        var link = new Tag("x");
+        var first = new Tag("x");
+        var second = new Tag("y");
 
-        Assert.Same(link, Chain<Tag>.Of([link, new Tag("y"), link]).FirstRepeated());
+        var repeated = Chain<Tag>.Of([first, second, first, second, first]).Repeated();
+
+        Assert.Equal([first, second], repeated);
     }
 
     [Fact]
-    public void FirstRepeated_IgnoresEqualButDistinctInstances() =>
-        Assert.Null(Chain<Tag>.Of([new Tag("x"), new Tag("x")]).FirstRepeated());
+    public void Repeated_IgnoresEqualButDistinctInstances() =>
+        Assert.Empty(Chain<Tag>.Of([new Tag("x"), new Tag("x")]).Repeated());
 
     [Fact]
-    public void FirstRepeated_OfAnEmptyChain_IsNull() => Assert.Null(Chain<Tag>.Of([]).FirstRepeated());
+    public void Repeated_OfAnEmptyChain_IsEmpty() => Assert.Empty(Chain<Tag>.Of([]).Repeated());
+
+    [Fact]
+    public void Wrapped_NamesEveryRepeatedLinkAndItsPositions()
+    {
+        var a = new Tag("a");
+        var b = new Tag("b");
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => Chain<Tag>.Of([a, b, a, b]).Wrapped(new Tag("seed"), static (subject, link) => subject));
+
+        Assert.Equal("Layer Tag is in the stack at positions 1 and 3. Layer Tag is in the stack at positions 2 and 4.", error.Message);
+    }
 
     [Fact]
     public void Wrapped_WhenTheSameLinkIsInTheChainTwice_RefusesBeforeWrappingAnything()
