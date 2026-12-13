@@ -5,18 +5,13 @@ namespace HelloWorld.Domain;
 /// no greeting fails loudly at the source, with a clear message, instead of surfacing later as a
 /// null reference somewhere downstream.
 /// </summary>
-internal sealed class CheckedGreetingSource : IGreetingSource
+internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 {
-    /// <summary>The source whose greetings are checked.</summary>
-    private readonly IGreetingSource _inner;
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private CheckedGreetingSource(IGreetingSource inner)
+    private CheckedGreetingSource(IGreetingSource inner) : base(inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
-        _inner = inner;
     }
 
     /// <summary>Wraps a source so its greetings are checked.</summary>
@@ -27,6 +22,6 @@ internal sealed class CheckedGreetingSource : IGreetingSource
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source returned no greeting.</exception>
-    public Greeting Next() =>
-        _inner.Next() ?? throw new InvalidOperationException("The greeting source returned no greeting.");
+    public override Greeting Next() =>
+        Inner.Next() ?? throw new InvalidOperationException("The greeting source returned no greeting.");
 }
