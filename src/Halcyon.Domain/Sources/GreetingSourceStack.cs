@@ -1,21 +1,21 @@
+using Halcyon.Domain.Patterns.Sequencing;
+
 namespace Halcyon.Domain.Sources;
 
 /// <summary>
-/// Assembles the production view of a greeting source, in one place: the source as supplied,
-/// wrapped by the checks that make its promises hold. Knowing which decorators a source is
-/// consumed through, and in what order, is this class's whole job, as <c>LineSinkStack</c> does
-/// for sinks, so a caller says "this source, made safe to consume" and a new check (a limit, an
-/// audit) is added here and nowhere else.
+/// Assembles the production layers around a greeting source, in one place, like the other stacks:
+/// the standard layers are folded innermost first. Delivery asks for "a source, made safe" instead of choosing decorators itself.
 /// </summary>
 internal static class GreetingSourceStack
 {
-    /// <summary>Makes a source safe to consume.</summary>
-    /// <param name="source">The source as supplied.</param>
-    /// <returns>A source that supplies <paramref name="source"/>'s greetings and fails clearly if it ever supplies none.</returns>
+    /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
+    private static readonly Chain<IGreetingSourceLayer> Layers =
+        Chain<IGreetingSourceLayer>.Of([GreetingSourceLayers.Checked]);
+
+    /// <summary>Wraps a greeting source in the standard layers.</summary>
+    /// <param name="source">The greeting source to make safe.</param>
+    /// <returns>A greeting source that delegates to <paramref name="source"/> and verifies what it produces.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public static IGreetingSource Safe(IGreetingSource source)
-    {
-        var checkedSource = CheckedGreetingSource.Over(source);
-        return checkedSource;
-    }
+    public static IGreetingSource Safe(IGreetingSource source) =>
+        Layers.Fold(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }
