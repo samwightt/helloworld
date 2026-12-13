@@ -1,0 +1,53 @@
+using HelloWorld.Domain;
+
+namespace HelloWorld.Tests.Domain;
+
+public class GreetingBuilderTests
+{
+    [Fact]
+    public void Build_PairsTheChosenSalutationAndRecipient() =>
+        Assert.Equal(
+            Greeting.Of(new Salutation("Hi"), new Recipient("Sam")),
+            GreetingBuilder.Create().Saying(new Salutation("Hi")).To(new Recipient("Sam")).Build());
+
+    [Fact]
+    public void Steps_CanBeTakenInEitherOrder() =>
+        Assert.Equal(
+            Greeting.HelloWorld,
+            GreetingBuilder.Create().To(Recipient.World).Saying(Salutation.Hello).Build());
+
+    [Fact]
+    public void Build_WithoutASalutationNamesTheMissingPart()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingBuilder.Create().To(Recipient.World).Build());
+
+        Assert.Contains("salutation", failure.Message);
+    }
+
+    [Fact]
+    public void Build_WithoutARecipientNamesTheMissingPart()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingBuilder.Create().Saying(Salutation.Hello).Build());
+
+        Assert.Contains("recipient", failure.Message);
+    }
+
+    [Fact]
+    public void Steps_ReturnNewBuildersAndLeaveTheOriginalUnchanged()
+    {
+        var empty = GreetingBuilder.Create();
+        var withSalutation = empty.Saying(Salutation.Hello);
+
+        Assert.NotSame(empty, withSalutation);
+        Assert.Throws<InvalidOperationException>(() => empty.To(Recipient.World).Build());
+        Assert.Equal(Greeting.HelloWorld, withSalutation.To(Recipient.World).Build());
+        Assert.Equal(Greeting.Of(Salutation.Hello, new Recipient("Sam")), withSalutation.To(new Recipient("Sam")).Build());
+    }
+
+    [Fact]
+    public void Steps_RejectNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().Saying(null!));
+        Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().To(null!));
+    }
+}
