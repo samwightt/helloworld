@@ -29,9 +29,14 @@ internal class CommandApplication<TResult> : IApplication
 
     /// <inheritdoc />
     /// <exception cref="Exception">Whatever the command throws propagates; no exit code is reported.</exception>
-    public ExitCode Run()
-    {
-        _command.Execute();
-        return _onCompletion;
-    }
+    public ExitCode Run() => Complete(_command.Execute());
+
+    /// <summary>
+    /// Chooses the exit code once the command has completed (a Template Method hook). The default
+    /// ignores the result and reports the configured code; a subclass can override it to map what
+    /// the command produced to an exit code.
+    /// </summary>
+    /// <param name="result">What the command produced.</param>
+    /// <returns>The exit code to report; by default the one given at construction.</returns>
+    protected virtual ExitCode Complete(TResult result) => _onCompletion;
 }

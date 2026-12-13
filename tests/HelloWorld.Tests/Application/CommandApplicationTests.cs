@@ -38,4 +38,26 @@ public class CommandApplicationTests
         Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(null!, ExitCode.Success));
         Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(new CountingCommand(), null!));
     }
+
+    private sealed class ResultMappingApplication(ICommand<int> command) : CommandApplication<int>(command, ExitCode.Success)
+    {
+        protected override ExitCode Complete(int result) => new(result);
+    }
+
+    [Fact]
+    public void Complete_CanBeOverriddenToMapTheCommandsResultToAnExitCode()
+    {
+        var app = new ResultMappingApplication(new CountingCommand());
+
+        Assert.Equal(new ExitCode(1), app.Run());
+        Assert.Equal(new ExitCode(2), app.Run());
+    }
+
+    [Fact]
+    public void Complete_IsNotReachedWhenTheCommandThrows()
+    {
+        var app = new CommandApplication<string>(new ThrowingCommand(), ExitCode.Success);
+
+        Assert.Throws<InvalidOperationException>(app.Run);
+    }
 }
