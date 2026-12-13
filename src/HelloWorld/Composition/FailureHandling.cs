@@ -6,33 +6,19 @@ namespace HelloWorld.Composition;
 /// What the application does when it fails, as a named choice rather than a boolean flag: either
 /// <see cref="Propagate"/> the exception untouched, or <see cref="Report"/> it on the terminal's
 /// error sink and end with a failure code. Each choice knows which stages it adds to a
-/// <see cref="DecoratorStack"/> (a Strategy), so settings carry the choice and never branch on it.
+/// <see cref="DecoratorStack"/> (a Strategy with one concrete class per choice), so settings carry the choice and never branch on it.
 /// </summary>
-internal sealed class FailureHandling : NamedChoice
+internal abstract class FailureHandling : NamedChoice
 {
     /// <summary>Failures are not handled: the exception escapes the application.</summary>
-    public static FailureHandling Propagate { get; } = new(stack => stack, nameof(Propagate));
+    public static FailureHandling Propagate { get; } = new PropagatingFailures();
 
     /// <summary>Failures are reported on the terminal's error sink and the application ends with failure.</summary>
-    public static FailureHandling Report { get; } = new(
-        (stack, terminal) => stack.Then(new FailureReportingDecorator(terminal)), nameof(Report));
+    public static FailureHandling Report { get; } = new ReportingFailures();
 
-    /// <summary>Adds this choice's stages to a stack.</summary>
-    private readonly Func<DecoratorStack, Terminal, DecoratorStack> _extend;
-
-    /// <summary>Creates a choice from the way it extends a stack.</summary>
-    /// <param name="extend">Adds this choice's stages to a stack for a terminal.</param>
+    /// <summary>Creates a choice with the given name; private so the only choices are the nested ones.</summary>
     /// <param name="name">The choice's name.</param>
-    private FailureHandling(Func<DecoratorStack, Terminal, DecoratorStack> extend, string name) : base(name)
-    {
-        _extend = extend;
-    }
-
-    /// <summary>Creates a choice that ignores the terminal.</summary>
-    /// <param name="extend">Adds this choice's stages to a stack.</param>
-    /// <param name="name">The choice's name.</param>
-    private FailureHandling(Func<DecoratorStack, DecoratorStack> extend, string name)
-        : this((stack, _) => extend(stack), name)
+    private FailureHandling(string name) : base(name)
     {
     }
 
@@ -45,8 +31,14 @@ internal sealed class FailureHandling : NamedChoice
     {
         ArgumentNullException.ThrowIfNull(stack);
         ArgumentNullException.ThrowIfNull(terminal);
-        return _extend(stack, terminal);
+        return ExtendCore(stack, terminal);
     }
+
+    /// <summary>Adds this choice's stages to a validated stack.</summary>
+    /// <param name="stack">The stack to extend; never <see langword="null"/>.</param>
+    /// <param name="terminal">The terminal failure reports go to; never <see langword="null"/>.</param>
+    /// <returns>The extended stack.</returns>
+    protected abstract DecoratorStack ExtendCore(DecoratorStack stack, Terminal terminal);
 
     /// <summary>
     /// Builds the decorator stack this choice calls for on its own, starting from nothing: the
@@ -69,5 +61,30 @@ internal sealed class FailureHandling : NamedChoice
     {
         ArgumentNullException.ThrowIfNull(factory);
         return StackFor(terminal).Apply(factory);
+    }
+
+    /// <summary>The choice that adds no stages: failures are left to escape.</summary>
+    private sealed class PropagatingFailures : FailureHandling
+    {
+        /// <summary>Creates the choice.</summary>
+        public PropagatingFailures() : base(nameof(Propagate))
+        {
+        }
+
+        /// <inheritdoc />
+        protected override DecoratorStack ExtendCore(DecoratorStack stack, Terminal terminal) => stack;
+    }
+
+    /// <summary>The choice that adds a failure-reporting stage on the terminal.</summary>
+    private sealed class ReportingFailures : FailureHandling
+    {
+        /// <summary>Creates the choice.</summary>
+        public ReportingFailures() : base(nameof(Report))
+        {
+        }
+
+        /// <inheritdoc />
+        protected override DecoratorStack ExtendCore(DecoratorStack stack, Terminal terminal) =>
+            stack.Then(new FailureReportingDecorator(terminal));
     }
 }

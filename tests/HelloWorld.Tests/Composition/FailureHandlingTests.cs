@@ -106,4 +106,32 @@ public class FailureHandlingTests
         Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Decorate(null!, terminal));
         Assert.Throws<ArgumentNullException>(() => FailureHandling.Report.Decorate(new ThrowingFactory(), null!));
     }
+
+    [Fact]
+    public void Choices_AreDistinctSingletons()
+    {
+        Assert.NotSame(FailureHandling.Propagate, FailureHandling.Report);
+        Assert.Same(FailureHandling.Report, FailureHandling.Report);
+        Assert.NotEqual(FailureHandling.Propagate.GetType(), FailureHandling.Report.GetType());
+    }
+
+    [Fact]
+    public void Extend_Propagate_ReturnsTheSameStack()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+
+        Assert.Same(DecoratorStack.Empty, FailureHandling.Propagate.Extend(DecoratorStack.Empty, terminal));
+    }
+
+    [Fact]
+    public void Extend_Report_ReturnsANewStackAndLeavesTheOriginalAlone()
+    {
+        var terminal = Terminal.Over(new StringWriter(), new StringWriter());
+
+        var extended = FailureHandling.Report.Extend(DecoratorStack.Empty, terminal);
+
+        Assert.NotSame(DecoratorStack.Empty, extended);
+        var factory = new ThrowingFactory();
+        Assert.Same(factory, DecoratorStack.Empty.Apply(factory));
+    }
 }
