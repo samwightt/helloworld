@@ -1,6 +1,19 @@
 namespace HelloWorld;
 
-public static class Greeter
+/// <summary>Builds "Hello, {recipient}!" style greetings.</summary>
+public sealed class Greeter : IGreeter
 {
-    public static string Greet(string name = "World") => $"Hello, {name}!";
+    private readonly string _salutation;
+
+    public Greeter(string salutation = "Hello")
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(salutation);
+        _salutation = salutation;
+    }
+
+    public string Greet(string recipient)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recipient);
+        return $"{_salutation}, {recipient}!";
+    }
 }
