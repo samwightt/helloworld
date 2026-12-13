@@ -23,6 +23,17 @@ internal sealed class ObservedApplication : ApplicationDecorator
     }
 
     /// <summary>
+    /// Puts an application under observation: the named way to say "run this, and tell that observer",
+    /// so callers read as vocabulary rather than construction (like <c>FailureHandlingApplication.Guard</c>).
+    /// </summary>
+    /// <param name="application">The application to observe.</param>
+    /// <param name="observer">Told when the application starts and finishes.</param>
+    /// <returns>An application that reports its lifecycle to <paramref name="observer"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static ObservedApplication Observe(IApplication application, IApplicationObserver observer) =>
+        new(application, observer);
+
+    /// <summary>
     /// Tells the observer the application is starting, runs it, then tells the observer the outcome.
     /// If the application throws, the exception propagates and the observer is not told it finished.
     /// </summary>

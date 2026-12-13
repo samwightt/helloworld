@@ -65,4 +65,23 @@ public class ObservedApplicationTests
     [Fact]
     public void ObservedApplication_IsAnApplicationDecorator() =>
         Assert.IsAssignableFrom<ApplicationDecorator>(new ObservedApplication(new App([], () => ExitCode.Success), new Observer([])));
+
+    [Fact]
+    public void Observe_ReturnsAnApplicationThatNotifiesTheObserver()
+    {
+        var log = new List<string>();
+
+        var code = ObservedApplication.Observe(new App(log, () => new ExitCode(2)), new Observer(log)).Run();
+
+        Assert.Equal(new ExitCode(2), code);
+        Assert.Equal(["starting", "run", "finished:2"], log);
+    }
+
+    [Fact]
+    public void Observe_RejectsNullArguments()
+    {
+        var app = new App([], () => ExitCode.Success);
+        Assert.Throws<ArgumentNullException>(() => ObservedApplication.Observe(null!, new Observer([])));
+        Assert.Throws<ArgumentNullException>(() => ObservedApplication.Observe(app, null!));
+    }
 }
