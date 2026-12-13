@@ -6,8 +6,10 @@ namespace HelloWorld.Domain;
 /// An immutable greeting: a <see cref="Salutation"/> addressed to a <see cref="Recipient"/>.
 /// It is pure domain data: how it is rendered as text is the job of an
 /// <see cref="IGreetingFormatter"/>, so presentation can vary independently.
+/// As an <see cref="IGreetingSource"/> it is the simplest source there is: one that
+/// always supplies itself, so no separate "fixed greeting" source class is needed.
 /// </summary>
-public sealed record Greeting
+public sealed record Greeting : IGreetingSource
 {
     /// <summary>Creates a greeting from its two parts.</summary>
     /// <param name="salutation">The opening word.</param>
@@ -28,4 +30,8 @@ public sealed record Greeting
 
     /// <summary>The person or thing being greeted.</summary>
     public Recipient Recipient { get; }
+
+    /// <summary>Supplies this greeting; a fixed greeting is its own source.</summary>
+    /// <returns>This greeting, every time.</returns>
+    public Greeting Next() => this;
 }

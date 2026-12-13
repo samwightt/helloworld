@@ -31,4 +31,21 @@ public class GreetingTests
     [Fact]
     public void Greetings_WithDifferentPartsAreNotEqual() =>
         Assert.NotEqual(new Greeting(Howdy, Sam), new Greeting(Howdy, Recipient.World));
+
+    [Fact]
+    public void Next_SuppliesTheGreetingItself()
+    {
+        var greeting = new Greeting(Howdy, Sam);
+
+        Assert.Same(greeting, ((IGreetingSource)greeting).Next());
+        Assert.Same(greeting, greeting.Next());
+    }
+
+    [Fact]
+    public void Next_CanBeCalledRepeatedly()
+    {
+        var greeting = Salutation.Hello.Greet(Recipient.World);
+
+        Assert.Equal(greeting.Next(), greeting.Next());
+    }
 }

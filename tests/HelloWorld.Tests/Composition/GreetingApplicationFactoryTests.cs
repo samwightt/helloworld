@@ -21,7 +21,7 @@ public class GreetingApplicationFactoryTests
     public void Create_UsesTheGivenSource()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var source = new RecipientGreetingSource(new Salutation("Howdy"), new Recipient("Sam"));
+        var source = new Salutation("Howdy").Greet(new Recipient("Sam"));
 
         new GreetingApplicationFactory(new TextWriterLineSink(output), source, GreetingLayout.Classic).Create().Run();
 
@@ -32,7 +32,7 @@ public class GreetingApplicationFactoryTests
     public void Create_UsesTheGivenFormatter()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var source = new RecipientGreetingSource(Salutation.Hello, Recipient.World);
+        var source = Salutation.Hello.Greet(Recipient.World);
 
         new GreetingApplicationFactory(new TextWriterLineSink(output), source, new ShoutingFormatter()).Create().Run();
 
@@ -44,7 +44,7 @@ public class GreetingApplicationFactoryTests
         public string Format(Greeting greeting) => $"{greeting.Salutation} {greeting.Recipient}".ToUpperInvariant();
     }
 
-    private static readonly RecipientGreetingSource AnySource = new(Salutation.Hello, Recipient.World);
+    private static readonly Greeting AnySource = Salutation.Hello.Greet(Recipient.World);
 
     [Fact]
     public void Constructor_RejectsNullSource() =>
