@@ -1,11 +1,11 @@
 namespace HelloWorld;
 
-/// <summary>Writes greetings as lines to a <see cref="TextWriter"/>.</summary>
-public sealed class ConsoleGreetingWriter : IGreetingWriter
+/// <summary>Writes greetings as lines to any <see cref="TextWriter"/> (console, file, string, ...).</summary>
+public sealed class TextGreetingWriter : IGreetingWriter
 {
     private readonly TextWriter _output;
 
-    public ConsoleGreetingWriter(TextWriter output)
+    public TextGreetingWriter(TextWriter output)
     {
         ArgumentNullException.ThrowIfNull(output);
         _output = output;
