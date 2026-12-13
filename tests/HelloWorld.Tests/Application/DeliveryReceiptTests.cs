@@ -40,4 +40,34 @@ public class DeliveryReceiptTests
         {
         }
     }
+
+    private sealed class RecordingObserver : IDeliveryObserver
+    {
+        public List<DeliveryReceipt> Receipts { get; } = [];
+
+        public void Delivered(DeliveryReceipt receipt) => Receipts.Add(receipt);
+    }
+
+    [Fact]
+    public void AnnouncedTo_TellsTheObserverAboutItself()
+    {
+        var observer = new RecordingObserver();
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        receipt.AnnouncedTo(observer);
+
+        Assert.Same(receipt, Assert.Single(observer.Receipts));
+    }
+
+    [Fact]
+    public void AnnouncedTo_ReturnsTheSameReceipt()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        Assert.Same(receipt, receipt.AnnouncedTo(new RecordingObserver()));
+    }
+
+    [Fact]
+    public void AnnouncedTo_RejectsANullObserver() =>
+        Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(Greeting.HelloWorld).AnnouncedTo(null!));
 }

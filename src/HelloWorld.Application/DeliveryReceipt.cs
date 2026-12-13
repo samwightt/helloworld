@@ -24,6 +24,22 @@ internal sealed record DeliveryReceipt
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public static DeliveryReceipt For(Greeting greeting) => new(greeting);
 
+    /// <summary>
+    /// Tells an observer that this delivery happened, and hands the receipt back so the call can sit
+    /// inside a chain. The receipt is the fact being announced, so it, not each deliverer, knows how
+    /// to present itself to an observer.
+    /// </summary>
+    /// <param name="observer">Told that this receipt's greeting was delivered.</param>
+    /// <returns>This receipt, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="observer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
+    public DeliveryReceipt AnnouncedTo(IDeliveryObserver observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        observer.Delivered(this);
+        return this;
+    }
+
     /// <summary>The greeting that was delivered.</summary>
     public Greeting Greeting { get; }
 }

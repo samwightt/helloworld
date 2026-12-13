@@ -39,8 +39,6 @@ internal sealed class ObservedGreetingDeliverer : IGreetingDeliverer
     /// <exception cref="Exception">Whatever the wrapped deliverer throws propagates, and the observer is not told.</exception>
     public DeliveryReceipt Deliver(Greeting greeting)
     {
-        var receipt = _inner.Deliver(greeting);
-        _observer.Delivered(receipt);
-        return receipt;
+        return _inner.Deliver(greeting).AnnouncedTo(_observer);
     }
 }
