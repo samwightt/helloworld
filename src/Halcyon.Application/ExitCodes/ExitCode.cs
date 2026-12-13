@@ -23,7 +23,11 @@ public sealed record ExitCode
 
     /// <summary>Creates an exit code with the given process value.</summary>
     /// <param name="value">The integer the process exits with.</param>
-    public ExitCode(int value) => Value = value;
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside <see cref="ExitCodeRange.Process"/>, which an operating system could not report faithfully.</exception>
+    public ExitCode(int value)
+    {
+        Value = ExitCodeRange.Process.Require(value);
+    }
 
     /// <summary>The integer the process exits with.</summary>
     public int Value { get; }

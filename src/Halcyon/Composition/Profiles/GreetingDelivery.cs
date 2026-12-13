@@ -3,6 +3,7 @@ using Halcyon.Domain;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Terminals;
+using Halcyon.Application.Delivery.Pipeline;
 
 namespace Halcyon.Composition.Profiles;
 

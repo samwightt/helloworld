@@ -5,6 +5,7 @@ using Halcyon.Output.Formatting;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
 using Halcyon.Composition.Profiles;
+using Halcyon.Application.Delivery.Pipeline;
 
 namespace Halcyon.Composition;
 

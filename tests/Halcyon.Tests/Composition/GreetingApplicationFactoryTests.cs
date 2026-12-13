@@ -4,6 +4,7 @@ using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
+using Halcyon.Application.Delivery.Pipeline;
 
 namespace Halcyon.Tests.Composition;
 
@@ -139,7 +140,7 @@ public class GreetingApplicationFactoryTests
     public void Planned_CreatesApplicationsThatCarryOutThePlan()
     {
         var output = new StringWriter { NewLine = "\n" };
-        var plan = Halcyon.Application.Delivery.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output)));
+        var plan = Halcyon.Application.Delivery.Pipeline.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output)));
 
         var code = GreetingApplicationFactory.Planned(plan).Create().Run();
 
@@ -152,7 +153,7 @@ public class GreetingApplicationFactoryTests
     {
         var output = new StringWriter { NewLine = "\n" };
         var factory = GreetingApplicationFactory.Planned(
-            Halcyon.Application.Delivery.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output))));
+            Halcyon.Application.Delivery.Pipeline.DeliveryPlan.Silently(Greeting.HelloWorld, new TextGreetingWriter(new TextWriterLineSink(output))));
 
         factory.Create().Run();
         factory.Create().Run();

@@ -5,6 +5,7 @@ using Halcyon.Application.Delivery;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers;
+using Halcyon.Application.Delivery.Observation;
 
 namespace Halcyon.Tests.Application;
 

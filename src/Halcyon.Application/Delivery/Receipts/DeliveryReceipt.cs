@@ -3,6 +3,7 @@ using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 using Halcyon.Output;
 using Halcyon.Output.Writers;
+using Halcyon.Application.Delivery.Observation;
 
 namespace Halcyon.Application.Delivery.Receipts;
 

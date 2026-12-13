@@ -38,7 +38,7 @@ public class ExitCodeTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(42)]
-    [InlineData(-1)]
+    [InlineData(255)]
     public void Of_CreatesAnExitCodeWithThatValue(int value)
     {
         Assert.Equal(value, ExitCode.Of(value).Value);
@@ -72,4 +72,20 @@ public class ExitCodeTests
     [Fact]
     public void Reporting_RejectsANullCode() =>
         Assert.Throws<ArgumentNullException>(() => NonNullResultExitCodePolicy<string>.Reporting(null!));
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(256)]
+    public void Constructor_RefusesCodesAProcessCannotReport(int value) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ExitCode(value));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(255)]
+    public void Constructor_AcceptsTheBoundsOfTheRange(int value) =>
+        Assert.Equal(value, new ExitCode(value).Value);
+
+    [Fact]
+    public void Of_RefusesCodesOutsideTheRange() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => ExitCode.Of(1000));
 }

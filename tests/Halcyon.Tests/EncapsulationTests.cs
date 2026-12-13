@@ -47,6 +47,7 @@ public class EncapsulationTests
     [InlineData(typeof(GreetingBuilder))]
     [InlineData(typeof(GreetingSourceDecorator))]
     [InlineData(typeof(GreetingRenderer))]
+    [InlineData(typeof(ExitCodeRange))]
     [InlineData(typeof(Assembled<object>))]
     [InlineData(typeof(CheckedGreetingRenderer))]
     public void ConcreteImplementations_AreNotPublic(Type type) =>
