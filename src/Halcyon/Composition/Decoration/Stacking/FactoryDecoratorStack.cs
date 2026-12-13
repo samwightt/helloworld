@@ -13,12 +13,12 @@ internal static class FactoryDecoratorStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IApplicationFactoryDecoratorLayer> Layers =
-        Chain<IApplicationFactoryDecoratorLayer>.Of([FactoryDecoratorLayers.Checked]);
+        Chain<IApplicationFactoryDecoratorLayer>.Of([FactoryDecoratorLayers.Checked, FactoryDecoratorLayers.NonReentrant]);
 
     /// <summary>Wraps a decorator in the standard layers.</summary>
     /// <param name="decorator">The decorator to make safe.</param>
     /// <returns>A decorator that decorates with <paramref name="decorator"/> and verifies the factory it returns.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="decorator"/> is <see langword="null"/>.</exception>
     public static IApplicationFactoryDecorator Safe(IApplicationFactoryDecorator decorator) =>
-        Layers.Wrapped(Require.NotNull(decorator), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IApplicationFactoryDecorator, NonReentrantFactoryDecorator>(Require.NotNull(decorator), static (inner, layer) => layer.Wrap(inner));
 }
