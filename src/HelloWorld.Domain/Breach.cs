@@ -1,0 +1,41 @@
+namespace HelloWorld.Domain;
+
+/// <summary>
+/// A named way a collaborator can break its contract (a value object): "the greeting source
+/// returned no greeting", "the formatter returned no text". Replaces the bare message strings the
+/// guards used to pass around, so each breach is declared once as a constant of the class that
+/// guards against it, carries its own wording, and knows how to turn into the failure that
+/// reports it. An interface promises results the type system cannot always enforce across
+/// implementations; a breach is where a broken promise becomes a clear
+/// <see cref="InvalidOperationException"/> at the point it happens.
+/// </summary>
+internal sealed record Breach
+{
+    /// <summary>Creates a breach with the given wording.</summary>
+    /// <param name="message">What went wrong, naming what was promised.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="message"/> is empty or only whitespace.</exception>
+    private Breach(string message) => Message = NonBlankText.Normalize(message);
+
+    /// <summary>Names a way a contract can be broken.</summary>
+    /// <param name="message">What went wrong, naming what was promised.</param>
+    /// <returns>The breach described by <paramref name="message"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="message"/> is empty or only whitespace.</exception>
+    public static Breach Of(string message) => new(message);
+
+    /// <summary>What went wrong, naming what was promised.</summary>
+    public string Message { get; }
+
+    /// <summary>Returns a value a collaborator promised to supply, or fails with this breach if it supplied none.</summary>
+    /// <typeparam name="T">The type of value promised.</typeparam>
+    /// <param name="value">What the collaborator returned.</param>
+    /// <returns><paramref name="value"/>, known not to be <see langword="null"/>.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="value"/> is <see langword="null"/>; the message is this breach's.</exception>
+    public T Unless<T>(T? value)
+        where T : class =>
+        value ?? throw new InvalidOperationException(Message);
+
+    /// <inheritdoc />
+    public override string ToString() => Message;
+}

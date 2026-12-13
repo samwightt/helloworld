@@ -26,7 +26,7 @@ public class EncapsulationTests
     [InlineData(typeof(CheckedGreetingSource))]
     [InlineData(typeof(NonBlankText))]
     [InlineData(typeof(TextFormatterDecorator<object>))]
-    [InlineData(typeof(Contract))]
+    [InlineData(typeof(Breach))]
     [InlineData(typeof(NonNullElements))]
     [InlineData(typeof(Fanout<object>))]
     [InlineData(typeof(GreetingBuilder))]

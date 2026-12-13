@@ -7,6 +7,9 @@ namespace HelloWorld.Domain;
 /// </summary>
 internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 {
+    /// <summary>The breach of a source that supplies nothing.</summary>
+    private static readonly Breach NoGreeting = Breach.Of("The greeting source returned no greeting.");
+
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -23,5 +26,5 @@ internal sealed class CheckedGreetingSource : GreetingSourceDecorator
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source returned no greeting.</exception>
     protected override Greeting Review(Greeting? greeting) =>
-        Contract.Honoured(greeting, "The greeting source returned no greeting.");
+        NoGreeting.Unless(greeting);
 }

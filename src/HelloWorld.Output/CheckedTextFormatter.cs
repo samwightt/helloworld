@@ -10,6 +10,9 @@ namespace HelloWorld.Output;
 /// <typeparam name="T">The type of value rendered.</typeparam>
 internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 {
+    /// <summary>The breach of a formatter that renders nothing.</summary>
+    private static readonly Breach NoText = Breach.Of("The formatter returned no text.");
+
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The formatter to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -26,5 +29,5 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
     protected override string Review(string? text) =>
-        Contract.Honoured(text, "The formatter returned no text.");
+        NoText.Unless(text);
 }

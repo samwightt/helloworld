@@ -9,6 +9,9 @@ namespace HelloWorld.Output;
 /// </summary>
 internal sealed class CheckedLineSinkFactory : ILineSinkFactory
 {
+    /// <summary>The breach of a factory that creates nothing.</summary>
+    private static readonly Breach NoSink = Breach.Of("The line sink factory created no sink.");
+
     /// <summary>The factory whose sinks are checked.</summary>
     private readonly ILineSinkFactory _inner;
 
@@ -30,5 +33,5 @@ internal sealed class CheckedLineSinkFactory : ILineSinkFactory
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
     public ILineSink Create(TextWriter writer) =>
-        Contract.Honoured(_inner.Create(writer), "The line sink factory created no sink.");
+        NoSink.Unless(_inner.Create(writer));
 }
