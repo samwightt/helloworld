@@ -34,8 +34,8 @@ public class LineSinkFactoryStackTests
         Assert.Throws<ArgumentNullException>(() => LineSinkFactoryStack.Safe(null!));
 
     [Fact]
-    public void Safe_WrapsTheFactoryInASinkCheck() =>
-        Assert.IsType<CheckedLineSinkFactory>(LineSinkFactoryStack.Safe(new Factory(new Sink())));
+    public void Safe_PutsTheReentryGuardOutsideTheSinkCheck() =>
+        Assert.IsType<NonReentrantLineSinkFactory>(LineSinkFactoryStack.Safe(new Factory(new Sink())));
 
     [Fact]
     public void Safe_WhenAlreadySafe_DoesNotLayerAgain()

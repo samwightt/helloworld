@@ -16,12 +16,12 @@ internal static class LineSinkFactoryStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ILineSinkFactoryLayer> Layers =
-        Chain<ILineSinkFactoryLayer>.Of([LineSinkFactoryLayers.Checked]);
+        Chain<ILineSinkFactoryLayer>.Of([LineSinkFactoryLayers.Checked, LineSinkFactoryLayers.NonReentrant]);
 
     /// <summary>Wraps a sink factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>
     /// <returns>A factory that creates sinks with <paramref name="factory"/> and verifies each one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static ILineSinkFactory Safe(ILineSinkFactory factory) =>
-        Layers.WrappedOnce<ILineSinkFactory, CheckedLineSinkFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<ILineSinkFactory, NonReentrantLineSinkFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
 }

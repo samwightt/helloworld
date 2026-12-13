@@ -11,12 +11,12 @@ internal static class GreetingWriterFactoryStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingWriterFactoryLayer> Layers =
-        Chain<IGreetingWriterFactoryLayer>.Of([GreetingWriterFactoryLayers.Checked]);
+        Chain<IGreetingWriterFactoryLayer>.Of([GreetingWriterFactoryLayers.Checked, GreetingWriterFactoryLayers.NonReentrant]);
 
     /// <summary>Wraps a factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>
     /// <returns>A factory that creates <paramref name="factory"/>'s writers and verifies each one exists.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static IGreetingWriterFactory Safe(IGreetingWriterFactory factory) =>
-        Layers.WrappedOnce<IGreetingWriterFactory, CheckedGreetingWriterFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IGreetingWriterFactory, NonReentrantGreetingWriterFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
 }
