@@ -13,11 +13,15 @@ public sealed record Punctuation
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public Punctuation(string separator, string terminator)
     {
-        ArgumentNullException.ThrowIfNull(separator);
-        ArgumentNullException.ThrowIfNull(terminator);
-        Separator = separator;
-        Terminator = terminator;
+        _separator = new Affix(separator);
+        _terminator = new Affix(terminator);
     }
+
+    /// <summary>The text between the salutation and the recipient.</summary>
+    private readonly Affix _separator;
+
+    /// <summary>The text that ends the line.</summary>
+    private readonly Affix _terminator;
 
     /// <summary>
     /// The domain's default punctuation, a comma and space between the parts and an exclamation mark
@@ -27,10 +31,10 @@ public sealed record Punctuation
     public static Punctuation Standard() => new(", ", "!");
 
     /// <summary>Text placed between the salutation and the recipient.</summary>
-    public string Separator { get; }
+    public string Separator => _separator.Text;
 
     /// <summary>Text placed after the recipient.</summary>
-    public string Terminator { get; }
+    public string Terminator => _terminator.Text;
 
     /// <summary>Joins two pieces of text with this punctuation: the first, the separator, the second, then the terminator.</summary>
     /// <param name="first">The text before the separator.</param>
@@ -41,7 +45,7 @@ public sealed record Punctuation
     {
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
-        return $"{first}{Separator}{second}{Terminator}";
+        return _terminator.After(_separator.Between(first, second));
     }
 
     /// <summary>
