@@ -16,4 +16,17 @@ public sealed record Recipient : NonBlankValue
     public Recipient(string name) : base(name)
     {
     }
+
+    /// <summary>
+    /// Has a greeter address this recipient. Lets the recipient be the subject of the sentence
+    /// ("World, greeted by Hello") instead of callers pairing the two parts by hand.
+    /// </summary>
+    /// <param name="greeter">The greeter that composes the greeting.</param>
+    /// <returns>The greeting <paramref name="greeter"/> produces for this recipient.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeter"/> is <see langword="null"/>.</exception>
+    public Greeting GreetedBy(IGreeter greeter)
+    {
+        ArgumentNullException.ThrowIfNull(greeter);
+        return greeter.Greet(this);
+    }
 }

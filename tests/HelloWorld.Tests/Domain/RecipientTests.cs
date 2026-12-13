@@ -33,4 +33,35 @@ public class RecipientTests
     [Fact]
     public void ToString_ReturnsName() =>
         Assert.Equal("Sam", new Recipient("Sam").ToString());
+
+    private sealed class SpyGreeter : IGreeter
+    {
+        public Recipient? Received { get; private set; }
+
+        public Greeting Greet(Recipient recipient)
+        {
+            Received = recipient;
+            return Greeting.HelloWorld;
+        }
+    }
+
+    [Fact]
+    public void GreetedBy_PassesThisRecipientToTheGreeterAndReturnsItsGreeting()
+    {
+        var spy = new SpyGreeter();
+        var sam = new Recipient("Sam");
+
+        var greeting = sam.GreetedBy(spy);
+
+        Assert.Same(sam, spy.Received);
+        Assert.Same(Greeting.HelloWorld, greeting);
+    }
+
+    [Fact]
+    public void GreetedBy_WithASalutationAddressesTheRecipient() =>
+        Assert.Equal(Salutation.Hello.Greet(new Recipient("Sam")), new Recipient("Sam").GreetedBy(Salutation.Hello));
+
+    [Fact]
+    public void GreetedBy_RejectsNullGreeter() =>
+        Assert.Throws<ArgumentNullException>(() => Recipient.World.GreetedBy(null!));
 }
