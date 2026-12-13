@@ -44,7 +44,7 @@ internal static class DeliveryAssembler
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(deliverers);
-        return CheckedGreetingDelivererFactory.Over(deliverers).Create(plan.Writer, plan.Observer);
+        return plan.Target.DelivererFrom(CheckedGreetingDelivererFactory.Over(deliverers));
     }
 
     /// <summary>Assembles a plan into a runnable pipeline.</summary>

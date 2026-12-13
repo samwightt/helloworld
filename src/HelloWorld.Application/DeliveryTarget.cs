@@ -1,0 +1,43 @@
+using HelloWorld.Output;
+
+namespace HelloWorld.Application;
+
+/// <summary>
+/// Where a delivery goes and who is told of it: the writer that writes each greeting and the
+/// observer that hears of each delivery (a parameter object, a value object). The two always
+/// travel together and are always handed to a deliverer factory together, so naming the pair lets
+/// the assembler ask the target for its deliverer instead of pulling the two parts out of a plan
+/// and passing them on.
+/// </summary>
+internal sealed record DeliveryTarget
+{
+    /// <summary>Creates a target from its two parts.</summary>
+    /// <param name="writer">Writes each greeting delivered.</param>
+    /// <param name="observer">Told of each delivery.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    private DeliveryTarget(IGreetingWriter writer, IDeliveryObserver observer)
+    {
+        Writer = Argument.NotNull(writer);
+        Observer = Argument.NotNull(observer);
+    }
+
+    /// <summary>Writes each greeting delivered.</summary>
+    public IGreetingWriter Writer { get; }
+
+    /// <summary>Told of each delivery.</summary>
+    public IDeliveryObserver Observer { get; }
+
+    /// <summary>Names the writer and observer of a delivery as one target.</summary>
+    /// <param name="writer">Writes each greeting delivered.</param>
+    /// <param name="observer">Told of each delivery.</param>
+    /// <returns>The target of <paramref name="writer"/> and <paramref name="observer"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static DeliveryTarget Of(IGreetingWriter writer, IDeliveryObserver observer) => new(writer, observer);
+
+    /// <summary>Has a factory make the deliverer for this target.</summary>
+    /// <param name="deliverers">Makes a deliverer from a writer and an observer.</param>
+    /// <returns>The deliverer <paramref name="deliverers"/> creates for this target's writer and observer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="deliverers"/> is <see langword="null"/>.</exception>
+    public IGreetingDeliverer DelivererFrom(IGreetingDelivererFactory deliverers) =>
+        Argument.NotNull(deliverers).Create(Writer, Observer);
+}

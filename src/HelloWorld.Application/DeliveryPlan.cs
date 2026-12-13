@@ -33,6 +33,9 @@ internal sealed record DeliveryPlan
     /// <summary>Told about the delivery once it is written.</summary>
     public IDeliveryObserver Observer { get; }
 
+    /// <summary>The writer and observer of this plan as one target, so the parts that always travel together are asked for together.</summary>
+    public DeliveryTarget Target => DeliveryTarget.Of(Writer, Observer);
+
     /// <summary>Plans a delivery that nobody observes.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <param name="writer">Writes the greeting.</param>
