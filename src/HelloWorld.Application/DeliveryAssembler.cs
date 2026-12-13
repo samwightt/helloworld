@@ -39,11 +39,12 @@ internal static class DeliveryAssembler
     /// <param name="deliverers">Makes the deliverer from the plan's writer and observer.</param>
     /// <returns>The deliverer <paramref name="deliverers"/> creates for the plan.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The factory created no deliverer.</exception>
     public static IGreetingDeliverer DelivererFor(DeliveryPlan plan, IGreetingDelivererFactory deliverers)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(deliverers);
-        return deliverers.Create(plan.Writer, plan.Observer);
+        return CheckedGreetingDelivererFactory.Over(deliverers).Create(plan.Writer, plan.Observer);
     }
 
     /// <summary>Assembles a plan into a runnable pipeline.</summary>
