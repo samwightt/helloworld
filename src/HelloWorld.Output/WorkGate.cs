@@ -48,4 +48,21 @@ internal abstract class WorkGate
         ArgumentNullException.ThrowIfNull(value);
         Run(value, work);
     }
+
+    /// <summary>
+    /// Turns a piece of work into the same work behind this gate: the returned action admits each
+    /// value through <see cref="Admit{TValue}"/>. A decorator that guards one target can then build
+    /// its guarded entry point once, when it is created, instead of re-stating "admit through this
+    /// gate" on every call.
+    /// </summary>
+    /// <typeparam name="TValue">The type of value admitted.</typeparam>
+    /// <param name="work">The work to put behind the gate.</param>
+    /// <returns>An action that runs <paramref name="work"/> on a value only as the gate allows.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="work"/> is <see langword="null"/>.</exception>
+    public Action<TValue> Admitting<TValue>(Action<TValue> work)
+        where TValue : class
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        return value => Admit(value, work);
+    }
 }

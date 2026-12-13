@@ -10,8 +10,8 @@ namespace HelloWorld.Output;
 /// </summary>
 internal abstract class GatedGreetingWriter : GreetingWriterDecorator
 {
-    /// <summary>The gate each delivery passes through.</summary>
-    private readonly WorkGate _gate;
+    /// <summary>The inner writer's <c>Write</c>, behind the gate.</summary>
+    private readonly Action<Greeting> _admit;
 
     /// <summary>Creates a writer that delivers through a gate.</summary>
     /// <param name="inner">The writer deliveries are passed on to.</param>
@@ -20,10 +20,10 @@ internal abstract class GatedGreetingWriter : GreetingWriterDecorator
     protected GatedGreetingWriter(IGreetingWriter inner, WorkGate gate) : base(inner)
     {
         ArgumentNullException.ThrowIfNull(gate);
-        _gate = gate;
+        _admit = gate.Admitting<Greeting>(inner.Write);
     }
 
     /// <inheritdoc />
     /// <exception cref="Exception">Whatever the gate's rule or the wrapped writer throws propagates.</exception>
-    public sealed override void Write(Greeting greeting) => _gate.Admit(greeting, Inner.Write);
+    public sealed override void Write(Greeting greeting) => _admit(greeting);
 }

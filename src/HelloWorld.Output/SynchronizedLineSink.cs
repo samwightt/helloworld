@@ -7,19 +7,20 @@ namespace HelloWorld.Output;
 /// </summary>
 internal sealed class SynchronizedLineSink : LineSinkDecorator
 {
-    /// <summary>Held while a line is written, so writes are serialised.</summary>
-    private readonly ExclusiveGate _gate = new();
+    /// <summary>The inner sink's <c>WriteLine</c>, behind a gate held while a line is written, so writes are serialised.</summary>
+    private readonly Action<string> _admit;
 
     /// <summary>Creates a decorator over the given sink.</summary>
     /// <param name="inner">The sink whose writes are serialised.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     public SynchronizedLineSink(ILineSink inner) : base(inner)
     {
+        _admit = new ExclusiveGate().Admitting<string>(inner.WriteLine);
     }
 
     /// <inheritdoc />
     protected override void Write(string line)
     {
-        _gate.Admit(line, Inner.WriteLine);
+        _admit(line);
     }
 }

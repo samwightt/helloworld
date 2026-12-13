@@ -65,4 +65,32 @@ public class WorkGateTests
         Assert.IsAssignableFrom<WorkGate>(new ExclusiveGate());
         Assert.IsAssignableFrom<WorkGate>(ReentryGuard.Reporting(HelloWorld.Domain.Breach.Of("again")));
     }
+
+    [Fact]
+    public void Admitting_ReturnsWorkThatRunsThroughTheRuleEachTime()
+    {
+        var gate = new RecordingGate();
+        var seen = new List<string>();
+        var admit = gate.Admitting<string>(seen.Add);
+
+        admit("a");
+        admit("b");
+
+        Assert.Equal(["a", "b"], seen);
+        Assert.Equal(2, gate.Executions);
+    }
+
+    [Fact]
+    public void Admitting_RejectsNullWork() =>
+        Assert.Throws<ArgumentNullException>(() => new RecordingGate().Admitting<string>(null!));
+
+    [Fact]
+    public void Admitting_ReturnedActionRejectsAMissingValueBeforeTheRule()
+    {
+        var gate = new RecordingGate();
+
+        Assert.Throws<ArgumentNullException>(() => gate.Admitting<string>(_ => { })(null!));
+
+        Assert.Equal(0, gate.Executions);
+    }
 }
