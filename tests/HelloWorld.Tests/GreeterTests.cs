@@ -3,12 +3,12 @@ namespace HelloWorld.Tests;
 public class GreeterTests
 {
     [Fact]
-    public void Greet_UsesDefaultSalutation() =>
+    public void Greet_UsesHelloByDefault() =>
         Assert.Equal("Hello, World!", new Greeter().Greet(Recipient.World));
 
     [Fact]
-    public void Greet_UsesCustomSalutation() =>
-        Assert.Equal("Howdy, Sam!", new Greeter("Howdy").Greet(new Recipient("Sam")));
+    public void Greet_UsesGivenSalutation() =>
+        Assert.Equal("Howdy, Sam!", new Greeter(new Salutation("Howdy")).Greet(new Recipient("Sam")));
 
     [Theory]
     [InlineData("Sam", "Hello, Sam!")]
@@ -19,12 +19,6 @@ public class GreeterTests
     [Fact]
     public void Greet_RejectsNullRecipient() =>
         Assert.Throws<ArgumentNullException>(() => new Greeter().Greet(null!));
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void Constructor_RejectsBlankSalutation(string salutation) =>
-        Assert.Throws<ArgumentException>(() => new Greeter(salutation));
 
     [Fact]
     public void Constructor_RejectsNullSalutation() =>

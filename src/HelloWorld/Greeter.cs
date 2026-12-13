@@ -1,19 +1,19 @@
 namespace HelloWorld;
 
-/// <summary>Builds "Hello, {recipient}!" style greetings.</summary>
+/// <summary>Greets recipients using a configured <see cref="Salutation"/>.</summary>
 public sealed class Greeter : IGreeter
 {
-    private readonly string _salutation;
+    private readonly Salutation _salutation;
 
-    public Greeter(string salutation = "Hello")
+    public Greeter() : this(Salutation.Hello)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(salutation);
+    }
+
+    public Greeter(Salutation salutation)
+    {
+        ArgumentNullException.ThrowIfNull(salutation);
         _salutation = salutation;
     }
 
-    public string Greet(Recipient recipient)
-    {
-        ArgumentNullException.ThrowIfNull(recipient);
-        return $"{_salutation}, {recipient}!";
-    }
+    public string Greet(Recipient recipient) => _salutation.AddressTo(recipient);
 }
