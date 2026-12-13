@@ -1,0 +1,49 @@
+using HelloWorld.Application;
+using HelloWorld.Domain;
+using HelloWorld.Output;
+
+namespace HelloWorld.Tests.Application;
+
+public class DeliverGreetingCommandTests
+{
+    private sealed class RecordingWriter : IGreetingWriter
+    {
+        public List<Greeting> Written { get; } = [];
+
+        public void Write(Greeting greeting) => Written.Add(greeting);
+    }
+
+    private sealed class ThrowingSource : IGreetingSource
+    {
+        public Greeting Next() => throw new InvalidOperationException("no greeting");
+    }
+
+    [Fact]
+    public void Execute_WritesTheSourcesGreetingOnceAndReturnsIt()
+    {
+        var greeting = Salutation.Hello.Greet(new Recipient("Sam"));
+        var writer = new RecordingWriter();
+
+        var delivered = new DeliverGreetingCommand(FixedGreetingSource.Of(greeting), writer).Execute();
+
+        Assert.Same(greeting, delivered);
+        Assert.Equal([greeting], writer.Written);
+    }
+
+    [Fact]
+    public void Execute_LetsSourceFailuresPropagateWithoutWriting()
+    {
+        var writer = new RecordingWriter();
+        var command = new DeliverGreetingCommand(new ThrowingSource(), writer);
+
+        Assert.Throws<InvalidOperationException>(command.Execute);
+        Assert.Empty(writer.Written);
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullCollaborators()
+    {
+        Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(null!, new RecordingWriter()));
+        Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand(Greeting.HelloWorld, null!));
+    }
+}
