@@ -36,8 +36,7 @@ internal sealed class Terminal
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static Terminal Over(TextWriter standardOutput, TextWriter standardError, ILineSinkFactory sinks)
     {
-        ArgumentNullException.ThrowIfNull(sinks);
-        return new Terminal(sinks.Create(standardOutput), sinks.Create(standardError));
+        return LineSinkPair.Create(standardOutput, standardError, sinks).ToTerminal();
     }
 
     /// <summary>Creates a terminal over the process's real standard output and standard error.</summary>
