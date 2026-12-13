@@ -65,13 +65,7 @@ internal sealed record ApplicationSettings
     /// <returns>The decorated factory, or the plain greeting factory when no stage is requested.</returns>
     public IApplicationFactory Assemble()
     {
-        IApplicationFactory factory = ToGreetingFactory();
-        foreach (var stage in Stages())
-        {
-            factory = stage.Decorate(factory);
-        }
-
-        return factory;
+        return new DecoratorStack(Stages()).Apply(ToGreetingFactory());
     }
 
     /// <summary>The decorator stages the choices call for, innermost first.</summary>
