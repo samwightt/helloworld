@@ -1,5 +1,6 @@
 using HelloWorld.Application;
 using HelloWorld.Domain;
+using HelloWorld.Output;
 
 namespace HelloWorld.Tests.Application;
 
@@ -12,6 +13,44 @@ public class DeliveryReceiptTests
     [Fact]
     public void For_IssuesAReceiptEqualToOneBuiltDirectly() =>
         Assert.Equal(new DeliveryReceipt(Greeting.HelloWorld), DeliveryReceipt.For(Greeting.HelloWorld));
+
+    private sealed class StubWriter(List<Greeting> log, Exception? failure = null) : IGreetingWriter
+    {
+        public void Write(Greeting greeting)
+        {
+            if (failure is not null) throw failure;
+            log.Add(greeting);
+        }
+    }
+
+    [Fact]
+    public void AfterWriting_WritesTheGreetingOnceAndIssuesItsReceipt()
+    {
+        var log = new List<Greeting>();
+
+        var receipt = DeliveryReceipt.AfterWriting(new StubWriter(log), Greeting.HelloWorld);
+
+        Assert.Equal([Greeting.HelloWorld], log);
+        Assert.True(receipt.IsFor(Greeting.HelloWorld));
+    }
+
+    [Fact]
+    public void AfterWriting_PropagatesAWriterFailure()
+    {
+        var failure = new InvalidOperationException("boom");
+
+        var thrown = Assert.Throws<InvalidOperationException>(() =>
+            DeliveryReceipt.AfterWriting(new StubWriter([], failure), Greeting.HelloWorld));
+
+        Assert.Same(failure, thrown);
+    }
+
+    [Fact]
+    public void AfterWriting_RejectsNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.AfterWriting(null!, Greeting.HelloWorld));
+        Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.AfterWriting(new StubWriter([]), null!));
+    }
 
     [Fact]
     public void For_RejectsNull() =>

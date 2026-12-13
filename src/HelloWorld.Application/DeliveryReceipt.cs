@@ -1,4 +1,5 @@
 using HelloWorld.Domain;
+using HelloWorld.Output;
 
 namespace HelloWorld.Application;
 
@@ -23,6 +24,24 @@ internal sealed record DeliveryReceipt
     /// <returns>A receipt recording <paramref name="greeting"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public static DeliveryReceipt For(Greeting greeting) => new(greeting);
+
+    /// <summary>
+    /// Writes a greeting and only then issues the receipt for it. A receipt is proof that a write
+    /// succeeded, so the only way to obtain one for a real delivery is through the write itself:
+    /// if the writer throws, no receipt can exist.
+    /// </summary>
+    /// <param name="writer">Writes the greeting.</param>
+    /// <param name="greeting">The greeting to write.</param>
+    /// <returns>A receipt for <paramref name="greeting"/>, issued after the write completed.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="Exception">Whatever the writer throws propagates; no receipt is issued.</exception>
+    public static DeliveryReceipt AfterWriting(IGreetingWriter writer, Greeting greeting)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(greeting);
+        writer.Write(greeting);
+        return For(greeting);
+    }
 
     /// <summary>
     /// Tells an observer that this delivery happened, and hands the receipt back so the call can sit

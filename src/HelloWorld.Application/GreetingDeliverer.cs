@@ -27,7 +27,6 @@ internal sealed class GreetingDeliverer : IGreetingDeliverer
     public DeliveryReceipt Deliver(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        _writer.Write(greeting);
-        return DeliveryReceipt.For(greeting);
+        return DeliveryReceipt.AfterWriting(_writer, greeting);
     }
 }
