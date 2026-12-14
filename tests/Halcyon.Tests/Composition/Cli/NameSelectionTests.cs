@@ -10,7 +10,7 @@ public class NameSelectionTests
         var values = new Dictionary<string, string>();
         for (var i = 0; i < options.Length; i++)
         {
-            var flag = options[i] is "--unique" or "--initials" or "--first-names" or "--last-names" or "--surname-first" or "--reverse-words";
+            var flag = options[i] is "--unique" or "--initials" or "--first-names" or "--last-names" or "--surname-first" or "--reverse-words" or "--ascii-only" or "--unaccent" or "--tidy";
             values[options[i]] = flag ? "" : options[++i];
         }
 
@@ -117,6 +117,18 @@ public class NameSelectionTests
     [Fact]
     public void Apply_WithReverseWordsAndSurnameFirst_IsAProblem() =>
         Assert.Equal("--surname-first and --reverse-words cannot be used together.", Run(["Ada Lovelace"], "--surname-first", "--reverse-words").Problem);
+
+    [Fact]
+    public void Apply_WithAsciiOnly_DropsNamesWithOtherCharacters() =>
+        Assert.Equal(["Ada", "O'Neil"], Run(["Ada", "Jos\u00e9", "\u674e\u96f7", "O'Neil"], "--ascii-only").Names);
+
+    [Fact]
+    public void Apply_WithUnaccentAndAsciiOnly_KeepsAccentedNamesButDropsOtherScripts() =>
+        Assert.Equal(["Jose"], Run(["Jos\u00e9", "\u674e\u96f7"], "--unaccent", "--ascii-only").Names);
+
+    [Fact]
+    public void Apply_WithAsciiOnlyThatLeavesNoOne_IsAProblem() =>
+        Assert.Equal("--ascii-only leaves no one to greet.", Run(["\u674e\u96f7"], "--ascii-only").Problem);
 
     [Fact]
     public void Apply_WithNotContains_DropsMatchingNamesIgnoringCase() =>

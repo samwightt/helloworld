@@ -209,6 +209,12 @@ internal static class NameSteps
     /// <returns>The step.</returns>
     public static INameStep Unaccented(string label) => NameStep.Rewriting(label, NameParts.Unaccented);
 
+    /// <summary>Leaves out names that use any character outside plain ASCII (accents, other scripts, emoji).</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep AsciiOnly(string label) =>
+        NameStep.Filtering(label, Specification<string>.Where("plain ASCII", name => name.All(character => character < 128)));
+
     /// <summary>Cuts long names short, counting visible characters.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="longest">The most visible characters kept before the <see cref="Ellipsis"/>.</param>

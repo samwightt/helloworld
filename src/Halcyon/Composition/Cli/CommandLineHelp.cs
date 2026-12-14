@@ -134,6 +134,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.LastNamesOption}         Greet each name by its last word only (Ada Lovelace becomes Lovelace), before --initials; not with --first-names; a flag with no value.",
         $"  {CommandLine.TidyOption}                Collapse runs of white space inside names to one space (Ada   Lovelace becomes Ada Lovelace), before the other name options; a flag with no value.",
         $"  {CommandLine.UnaccentOption}            Write names without accents (Jos\u00e9 becomes Jose), after --rename and before the length filters; a flag with no value.",
+        $"  {CommandLine.AsciiOnlyOption}         Leave out names with any character outside plain ASCII, after --unaccent; leaving out everyone is an error; a flag with no value.",
         $"  {CommandLine.SurnameFirstOption}       Write each name surname first (Ada Lovelace becomes Lovelace, Ada), before --first-names, --last-names and --initials; a flag with no value.",
         $"  {CommandLine.ReverseWordsOption}       Write the words of each name in the opposite order (Ada Lovelace becomes Lovelace Ada); not with --surname-first; a flag with no value.",
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",

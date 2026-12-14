@@ -962,6 +962,14 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithAsciiOnly_DropsNamesWithOtherCharacters() =>
+        Assert.Equal(["Ada"], RequestOf("--name", "Ada,Jos\u00e9", "--group", "each", "--ascii-only")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithAsciiOnlyAndUnaccent_KeepsTheUnaccentedName() =>
+        Assert.Equal(["Ada", "Jose"], RequestOf("--name", "Ada,Jos\u00e9", "--group", "each", "--unaccent", "--ascii-only")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
     public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
     {
         var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--title-cycle", "Dr,Prof")!;

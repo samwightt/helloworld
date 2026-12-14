@@ -86,6 +86,8 @@ the first entry that picks it out, everyone else follows in their usual order); 
 `--tidy` collapses runs of white space inside names to one space (`Ada   Lovelace` becomes `Ada Lovelace`),
 before every other name option so `--surname-first` and `--initials` see single spaces.
 
+`--ascii-only` is a flag that leaves out names with any character outside plain ASCII (after `--unaccent`, so
+`--unaccent --ascii-only` keeps `José` as `Jose` but drops `李雷`); leaving out everyone is an error.
 `--unaccent` writes names without accents (`José Ångström` becomes `Jose Angstrom`, `ß` becomes `ss`); it
 runs after `--rename` and before the length filters, so `--max-length` sees the plain spelling.
 

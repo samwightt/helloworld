@@ -51,6 +51,7 @@ internal static class NameSelection
         List(CommandLine.ExcludeOption, NameSteps.Exclude),
         new(CommandLine.RenameOption, ReadRename),
         Flag(CommandLine.UnaccentOption, NameSteps.Unaccented),
+        Flag(CommandLine.AsciiOnlyOption, NameSteps.AsciiOnly),
         Count(CommandLine.MinLengthOption, NameSteps.MinLength),
         Count(CommandLine.MaxLengthOption, NameSteps.MaxLength),
         Count(CommandLine.MinWordsOption, NameSteps.MinWords),

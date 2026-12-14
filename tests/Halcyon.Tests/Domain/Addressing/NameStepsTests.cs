@@ -40,6 +40,10 @@ public class NameStepsTests
     }
 
     [Fact]
+    public void AsciiOnly_KeepsOnlyNamesOfPlainAsciiCharacters() =>
+        Assert.Equal(["Ada", "a b-c"], Apply(NameSteps.AsciiOnly("a"), "Ada", "Jos\u00e9", "a b-c", "x\U0001F600"));
+
+    [Fact]
     public void NotContaining_DropsNamesWithTheTextIgnoringCase() =>
         Assert.Equal(["Bo"], Apply(NameSteps.NotContaining("n", "AN"), "Ana", "Bo", "Grant"));
 
