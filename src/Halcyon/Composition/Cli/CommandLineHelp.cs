@@ -88,6 +88,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.WidthOption} <n>           Width for --align, 1 to {LineAlignment.MostWidth}, or auto for your terminal's COLUMNS (default: {LineAlignment.DefaultWidth}).",
         $"  {CommandLine.FillOption} <char>         The one character that pads an aligned line, for --align (default: a space).",
         $"  {CommandLine.IndentOption} <n>          Spaces before every line, 0 to {CommandLine.MostIndent}, outside --number, --prefix and --align (default: 0).",
+        $"  {CommandLine.ClipOption} <n>            Cut each finished line to n visible characters, ending it with ... ({CommandLine.MostClip.Least} to {CommandLine.MostClip.Most}; default: no cut).",
         $"  {CommandLine.OutputOption} <file>       Write the greetings to a file (replacing it) instead of the screen; - is the screen.",
         $"  {CommandLine.OutputModeOption} <mode>   With --output: {string.Join(", ", GreetingOutputModes.Names)} the file (default: replace).",
         $"  {CommandLine.StreamOption} <stream>     Where greetings shown on the screen go: {string.Join(", ", GreetingStreams.Names)} (default: stdout); not with --output.",

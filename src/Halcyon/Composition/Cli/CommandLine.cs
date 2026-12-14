@@ -63,6 +63,12 @@ internal abstract class CommandLine
     /// <summary>The most spaces <c>--indent</c> may ask for.</summary>
     public const int MostIndent = 40;
 
+    /// <summary>The name of the option that cuts each line to a number of visible characters.</summary>
+    public const string ClipOption = "--clip";
+
+    /// <summary>The smallest and largest number of characters <see cref="ClipOption"/> may keep.</summary>
+    public static readonly (int Least, int Most) MostClip = (ClippedGreetingFormatter.Ellipsis.Length, 200);
+
     /// <summary>The option that writes the greetings to a file instead of the standard output.</summary>
     public const string OutputOption = "--output";
 
@@ -211,7 +217,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -419,13 +425,13 @@ internal abstract class CommandLine
             return Rejected(alignmentProblem!);
         }
 
-        var indent = 0;
-        if (values.TryGetValue(IndentOption, out var indentText)
-            && (!int.TryParse(indentText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out indent)
-                || indent > MostIndent))
+        if (!WholeNumberOption.TryRead(values, IndentOption, 0, MostIndent, out var indentRead, out var indentProblem)
+            || !WholeNumberOption.TryRead(values, ClipOption, MostClip.Least, MostClip.Most, out var clip, out indentProblem))
         {
-            return Rejected($"{IndentOption} needs a whole number from 0 to {MostIndent}, not '{indentText}'.");
+            return Rejected(indentProblem!);
         }
+
+        var indent = indentRead ?? 0;
 
         if (!OutputOptions.TryRead(values, out var destination, out var outputProblem))
         {
@@ -480,13 +486,12 @@ internal abstract class CommandLine
             return Rejected(numberingProblem!);
         }
 
-        var times = 1;
-        if (values.TryGetValue(RepeatOption, out var repeat)
-            && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
-                || times is < 1 or > GreetingRequest.MostTimes))
+        if (!WholeNumberOption.TryRead(values, RepeatOption, 1, GreetingRequest.MostTimes, out var repeat, out var repeatProblem))
         {
-            return Rejected($"{RepeatOption} needs a whole number from 1 to {GreetingRequest.MostTimes}, not '{repeat}'.");
+            return Rejected(repeatProblem!);
         }
+
+        var times = repeat ?? 1;
 
         foreach (var (option, text) in new[] { (HeaderOption, values.GetValueOrDefault(HeaderOption)), (FooterOption, values.GetValueOrDefault(FooterOption)) })
         {
@@ -496,13 +501,12 @@ internal abstract class CommandLine
             }
         }
 
-        var gap = 0;
-        if (values.TryGetValue(RoundGapOption, out var gapText)
-            && (!int.TryParse(gapText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out gap)
-                || gap > GreetingRequest.MostRoundGap))
+        if (!WholeNumberOption.TryRead(values, RoundGapOption, 0, GreetingRequest.MostRoundGap, out var gapRead, out var gapProblem))
         {
-            return Rejected($"{RoundGapOption} needs a whole number from 0 to {GreetingRequest.MostRoundGap}, not '{gapText}'.");
+            return Rejected(gapProblem!);
         }
+
+        var gap = gapRead ?? 0;
 
         var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
         var conjunction = values.GetValueOrDefault(ConjunctionOption);
@@ -511,20 +515,17 @@ internal abstract class CommandLine
             return Rejected($"{ConjunctionOption} cannot be used: {unusable}");
         }
 
-        var perLine = names.Count;
-        if (values.TryGetValue(PerLineOption, out var perLineText))
+        if (values.ContainsKey(PerLineOption) && !nameGrouping.IsTogether)
         {
-            if (!nameGrouping.IsTogether)
-            {
-                return Rejected($"{PerLineOption} already says how many names share a line; leave out {GroupOption} {nameGrouping.Name}.");
-            }
-
-            if (!int.TryParse(perLineText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out perLine)
-                || perLine is < 1 or > MostNames)
-            {
-                return Rejected($"{PerLineOption} needs a whole number from 1 to {MostNames}, not '{perLineText}'.");
-            }
+            return Rejected($"{PerLineOption} already says how many names share a line; leave out {GroupOption} {nameGrouping.Name}.");
         }
+
+        if (!WholeNumberOption.TryRead(values, PerLineOption, 1, MostNames, out var perLineRead, out var perLineProblem))
+        {
+            return Rejected(perLineProblem!);
+        }
+
+        var perLine = perLineRead ?? names.Count;
 
         var phrases = NamePhrasing.Lines(
             names,
@@ -555,7 +556,7 @@ internal abstract class CommandLine
 
         return new Accepted(new GreetingRequest(
             plan.Greet(recipients),
-            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent) { Template = template },
+            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent) { Template = template, Clip = clip },
             times,
             destination.Target,
             numbering,

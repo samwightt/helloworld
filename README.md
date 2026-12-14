@@ -65,6 +65,10 @@ and after the last (a footer only after a successful run), to the screen or the
 `--indent <n>` (0 to 40) puts that many spaces before every line, outside the
 number, prefix and alignment (`   1. Hello, Ada!`).
 
+`--clip <n>` (3 to 200) cuts each finished line to n visible characters, ending a cut
+line with `...` (`--clip 8 --name Ada` prints `Hello...`). It counts the number, prefix,
+indent and padding too, and leaves shorter lines alone.
+
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 

@@ -593,6 +593,23 @@ public class CommandLineTests
         Assert.Equal(expected, RequestOf("--indent", value)!.Presentation.Indent);
 
     [Theory]
+    [InlineData("3", 3)]
+    [InlineData("200", 200)]
+    public void Parse_WithAClip_AsksForThatManyCharacters(string value, int expected) =>
+        Assert.Equal(expected, RequestOf("--clip", value)!.Presentation.Clip);
+
+    [Fact]
+    public void Parse_WithoutAClip_LeavesLinesWhole() =>
+        Assert.Null(RequestOf("--name", "Ada")!.Presentation.Clip);
+
+    [Theory]
+    [InlineData("2")]
+    [InlineData("201")]
+    [InlineData("short")]
+    public void Parse_WithABadClip_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--clip needs a whole number from 3 to 200, not '{value}'.", ProblemOf("--clip", value));
+
+    [Theory]
     [InlineData("41")]
     [InlineData("-2")]
     [InlineData("deep")]

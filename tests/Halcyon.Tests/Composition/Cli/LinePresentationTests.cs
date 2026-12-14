@@ -82,4 +82,12 @@ public class LinePresentationTests
         Assert.Equal("layout", Assert.Throws<ArgumentNullException>(() => new LinePresentation(null!)).ParamName);
         Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => new LinePresentation(GreetingLayout.Classic).WithLeadingText(null!)).ParamName);
     }
+
+    [Fact]
+    public void Formatter_WithAClip_CutsTheFinishedLine() =>
+        Assert.Equal("  Hell...", new LinePresentation(GreetingLayout.Classic, null, null, LineFormat.Text, 2) { Clip = 9 }.Formatter.Format(Greeting.Of(Salutation.Hello, new Recipient("Ada"))));
+
+    [Fact]
+    public void WithLeadingText_KeepsTheClip() =>
+        Assert.Equal(7, new LinePresentation(GreetingLayout.Classic) { Clip = 7 }.WithLeadingText("1. ").Clip);
 }

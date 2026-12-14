@@ -44,8 +44,17 @@ internal sealed record LinePresentation
     /// <summary>A template that writes the line itself, in place of the layout; <see langword="null"/> to use the layout.</summary>
     public TemplateGreetingFormatter? Template { get; init; }
 
-    /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, placed, then indented.</summary>
-    public IGreetingFormatter Formatter => Indented(Alignment.Apply(Frame.Apply(Own)));
+    /// <summary>The most visible characters a finished line may have; <see langword="null"/> to leave lines whole.</summary>
+    public int? Clip { get; init; }
+
+    /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, placed, indented, then clipped.</summary>
+    public IGreetingFormatter Formatter => Clipped(Indented(Alignment.Apply(Frame.Apply(Own))));
+
+    /// <summary>Puts the clip, if there is one, around a formatter.</summary>
+    /// <param name="formatter">The formatter whose lines may be clipped.</param>
+    /// <returns>The formatter itself when there is no clip, otherwise one that clips its lines.</returns>
+    private IGreetingFormatter Clipped(IGreetingFormatter formatter) =>
+        Clip is { } limit ? new ClippedGreetingFormatter(formatter, limit) : formatter;
 
     /// <summary>Puts the indent, if there is one, around a formatter.</summary>
     /// <param name="formatter">The formatter to indent.</param>
@@ -74,6 +83,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip };
     }
 }
