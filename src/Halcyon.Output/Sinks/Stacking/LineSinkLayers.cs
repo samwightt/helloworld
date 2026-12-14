@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns.Diagnostics;
+
 using Halcyon.Output.Writers.Assembly;
 using Halcyon.Output.Sinks.Decorators;
 
@@ -20,14 +22,14 @@ internal static class LineSinkLayers
     public static ILineSinkLayer Synchronized { get; } = new SynchronizedLayer();
 
     /// <summary>The layer that flushes after every line.</summary>
-    private sealed class FlushingLayer : ILineSinkLayer
+    private sealed class FlushingLayer() : Named("Flushing"), ILineSinkLayer
     {
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer) => FlushingLineSink.Over(inner, writer);
     }
 
     /// <summary>The layer that refuses a write started from inside a write.</summary>
-    private sealed class NonReentrantLayer : ILineSinkLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), ILineSinkLayer
     {
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
@@ -39,7 +41,7 @@ internal static class LineSinkLayers
     }
 
     /// <summary>The layer that serialises writes.</summary>
-    private sealed class SynchronizedLayer : ILineSinkLayer
+    private sealed class SynchronizedLayer() : Named("Synchronized"), ILineSinkLayer
     {
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
@@ -53,7 +55,7 @@ internal static class LineSinkLayers
     public static ILineSinkLayer SingleLine { get; } = new SingleLineLayer();
 
     /// <summary>The layer that keeps every line to one line.</summary>
-    private sealed class SingleLineLayer : ILineSinkLayer
+    private sealed class SingleLineLayer() : Named("SingleLine"), ILineSinkLayer
     {
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)

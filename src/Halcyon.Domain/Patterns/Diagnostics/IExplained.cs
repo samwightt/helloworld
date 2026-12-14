@@ -19,11 +19,35 @@ internal static class Explanations
 {
     /// <summary>Says what a collaborator is: its own phrase if it is <see cref="IExplained"/>, otherwise its readable type name.</summary>
     /// <param name="subject">The collaborator to describe.</param>
-    /// <returns>The phrase, never empty.</returns>
+    /// <returns>The phrase, never empty; a collaborator whose explanation is blank or throws is named by its type instead.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
     public static string Of(object subject)
     {
         ArgumentNullException.ThrowIfNull(subject);
-        return subject is IExplained explained ? explained.Explain() : TypeNames.Of(subject);
+        if (subject is not IExplained explained)
+        {
+            return TypeNames.Of(subject);
+        }
+
+        var phrase = Ask(explained);
+        return string.IsNullOrWhiteSpace(phrase) ? TypeNames.Of(subject) : phrase.Trim();
+    }
+
+    /// <summary>
+    /// Asks a collaborator to explain itself. Explanations are read while a failure message is being
+    /// built, so one that itself fails must not replace the failure being reported.
+    /// </summary>
+    /// <param name="explained">The collaborator to ask.</param>
+    /// <returns>Its explanation, or <see langword="null"/> when it threw.</returns>
+    private static string? Ask(IExplained explained)
+    {
+        try
+        {
+            return explained.Explain();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 }

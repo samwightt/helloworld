@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns.Diagnostics;
+
 namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>The standard layers of the stream source stack, one named instance per concern.</summary>
@@ -7,7 +9,7 @@ internal static class StreamSourceLayers
     public static IStreamSourceLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant requests.</summary>
-    private sealed class NonReentrantLayer : IStreamSourceLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IStreamSourceLayer
     {
         /// <inheritdoc />
         public IStreamSource Wrap(IStreamSource inner) => NonReentrantStreamSource.Over(inner);
@@ -17,7 +19,7 @@ internal static class StreamSourceLayers
     public static IStreamSourceLayer Checked { get; } = new CheckedLayer();
 
     /// <summary>The layer that checks what the stream source produces.</summary>
-    private sealed class CheckedLayer : IStreamSourceLayer
+    private sealed class CheckedLayer() : Named("Checked"), IStreamSourceLayer
     {
         /// <inheritdoc />
         public IStreamSource Wrap(IStreamSource inner) => CheckedStreamSource.Over(inner);
@@ -27,7 +29,7 @@ internal static class StreamSourceLayers
     public static IStreamSourceLayer Synchronized { get; } = new SynchronizedLayer();
 
     /// <summary>The layer that serialises stream requests between threads.</summary>
-    private sealed class SynchronizedLayer : IStreamSourceLayer
+    private sealed class SynchronizedLayer() : Named("Synchronized"), IStreamSourceLayer
     {
         /// <inheritdoc />
         public IStreamSource Wrap(IStreamSource inner) => SynchronizedStreamSource.Over(inner);

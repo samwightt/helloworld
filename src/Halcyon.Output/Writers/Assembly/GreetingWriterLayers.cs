@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns.Diagnostics;
+
 using Halcyon.Output.Writers.Decorators;
 
 namespace Halcyon.Output.Writers.Assembly;
@@ -19,7 +21,7 @@ internal static class GreetingWriterLayers
     public static IGreetingWriterLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that guards against missing greetings.</summary>
-    private sealed class GuardedLayer : IGreetingWriterLayer
+    private sealed class GuardedLayer() : Named("Guarded"), IGreetingWriterLayer
     {
         /// <inheritdoc />
         public IGreetingWriter Wrap(IGreetingWriter inner)
@@ -33,21 +35,21 @@ internal static class GreetingWriterLayers
     public static IGreetingWriterLayer Synchronized { get; } = new SynchronizedLayer();
 
     /// <summary>The layer that fans delivery out to a composite of writers.</summary>
-    private sealed class DestinationsLayer : IGreetingWriterLayer
+    private sealed class DestinationsLayer() : Named("Destinations"), IGreetingWriterLayer
     {
         /// <inheritdoc />
         public IGreetingWriter Wrap(IGreetingWriter inner) => CompositeGreetingWriter.Over(inner);
     }
 
     /// <summary>The layer that refuses re-entrant delivery.</summary>
-    private sealed class NonReentrantLayer : IGreetingWriterLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IGreetingWriterLayer
     {
         /// <inheritdoc />
         public IGreetingWriter Wrap(IGreetingWriter inner) => NonReentrantGreetingWriter.Over(inner);
     }
 
     /// <summary>The layer that serialises delivery.</summary>
-    private sealed class SynchronizedLayer : IGreetingWriterLayer
+    private sealed class SynchronizedLayer() : Named("Synchronized"), IGreetingWriterLayer
     {
         /// <inheritdoc />
         public IGreetingWriter Wrap(IGreetingWriter inner) => SynchronizedGreetingWriter.Over(inner);

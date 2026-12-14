@@ -31,8 +31,8 @@ internal sealed class Chain<TLink>
     public IReadOnlyList<TLink> Links => _links.Items;
 
     /// <summary>Lists the links, innermost first, in the words a failure message uses to show which stack went wrong.</summary>
-    /// <returns>The links' readable type names joined with " > ", or "no layers" for an empty chain.</returns>
-    public string Describe() => Links.Count == 0 ? "no layers" : string.Join(" > ", Links.Select(link => TypeNames.Of(link)));
+    /// <returns>Each link's own explanation (see <see cref="IExplained"/>) or else its readable type name, joined with " > ", or "no layers" for an empty chain.</returns>
+    public string Describe() => Links.Count == 0 ? "no layers" : string.Join(" > ", Links.Select(Explanations.Of));
 
     /// <summary>Copies the chain with one more link at the end.</summary>
     /// <param name="link">The link to add.</param>
