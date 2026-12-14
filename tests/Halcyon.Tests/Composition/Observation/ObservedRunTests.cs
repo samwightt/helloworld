@@ -67,4 +67,28 @@ public class ObservedRunTests
         Assert.Throws<ArgumentNullException>(() => ObservedRun.Of(null!, new LoggingObserver([])));
         Assert.Throws<ArgumentNullException>(() => ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), null!));
     }
+
+    [Fact]
+    public void Execute_ASecondTime_IsRefusedAndNeverRepeatsTheRun()
+    {
+        var log = new List<string>();
+        var run = ObservedRun.Of(new LoggingApp(log, () => ExitCode.Success), new LoggingObserver(log));
+        run.Execute();
+
+        var failure = Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.Contains("Announcing while Concluding", failure.Message);
+        Assert.Equal(3, log.Count);
+    }
+
+    [Fact]
+    public void Execute_AfterTheApplicationThrew_IsRefusedAtTheStageItReached()
+    {
+        var run = ObservedRun.Of(new LoggingApp([], () => throw new InvalidOperationException("boom")), new LoggingObserver([]));
+        Assert.Throws<InvalidOperationException>(run.Execute);
+
+        var failure = Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.Contains("Announcing while Performing", failure.Message);
+    }
 }

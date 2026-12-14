@@ -1,4 +1,5 @@
 using Halcyon.Composition.Support;
+using Halcyon.Domain.Patterns;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 
@@ -19,6 +20,9 @@ internal sealed class ObservedRun
 
     /// <summary>Told about the run's milestones.</summary>
     private readonly IApplicationObserver _observer;
+
+    /// <summary>How far this run has got; it only ever moves forward, one stage at a time.</summary>
+    private RunPhase _phase = RunPhase.Pending;
 
     /// <summary>Creates a run of an application under an observer.</summary>
     /// <param name="application">The application to run.</param>
@@ -53,6 +57,7 @@ internal sealed class ObservedRun
     /// <summary>Tells the observer the application is about to run.</summary>
     private void Announce()
     {
+        Enter(RunPhase.Announcing);
         _observer.Starting();
     }
 
@@ -60,6 +65,7 @@ internal sealed class ObservedRun
     /// <returns>The exit code the application ended with.</returns>
     private ExitCode Perform()
     {
+        Enter(RunPhase.Performing);
         return _application.Run();
     }
 
@@ -67,6 +73,17 @@ internal sealed class ObservedRun
     /// <param name="outcome">The exit code the application ended with.</param>
     private void Conclude(ExitCode outcome)
     {
+        Enter(RunPhase.Concluding);
         _observer.Finished(outcome);
+    }
+
+    /// <summary>Moves the run to its next stage, refusing any other move, so a run is announced, performed and concluded once each, in that order.</summary>
+    /// <param name="next">The stage being entered; it must be the one right after the current stage.</param>
+    /// <exception cref="InvalidOperationException">The run is not at the stage before <paramref name="next"/>, such as a run executed a second time.</exception>
+    private void Enter(RunPhase next)
+    {
+        Breach.Of($"An observed run goes through its stages once, in order. It was asked to enter {next} while {_phase}.")
+            .UnlessHolds(next.Follows(_phase));
+        _phase = next;
     }
 }
