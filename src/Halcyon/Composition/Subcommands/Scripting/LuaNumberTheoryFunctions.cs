@@ -24,6 +24,7 @@ internal static class LuaNumberTheoryFunctions
         new("pell", args => Guard(() => string.Join('\n', PellEquation.Solutions(Count(args, 0), CountOr(args, 1, 1)).Select(s => $"{s.X} {s.Y}")))),
         new("gray", args => Guard(() => (Flag(args, 1) ? GrayCode.Decode(ParseBig(args, 0)) : GrayCode.Encode(ParseBig(args, 0))).ToString())),
         new("zeckendorf", args => Guard(() => string.Join(' ', Zeckendorf.Terms(ParseBig(args, 0))))),
+        new("prng", args => Guard(() => string.Join('\n', PseudoRandom.Draw(Choice(args, 0, GeneratorKind.SplitMix64), (ulong)CountOr(args, 1, 1), CountOr(args, 2, 10))))),
         new("checkdigit", args => Guard(() => CheckDigits.Compute(Choice(args, 1, CheckScheme.Luhn), Text(args, 0)).ToString())),
         new("check_valid", args => Guard(() => CheckDigits.IsValid(Choice(args, 1, CheckScheme.Luhn), Text(args, 0)))),
         new("is_prime", args => Guard(() => PrimeTest.IsPrime(ParseBig(args, 0)))),

@@ -5,6 +5,7 @@ using Halcyon.Domain.Text.Anagrams;
 using Halcyon.Domain.Text.Hashing;
 using Halcyon.Domain.Text.Inspection;
 using Halcyon.Domain.Text.Rewriting;
+using Halcyon.Domain.Trees;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
@@ -18,12 +19,38 @@ internal static class LuaAnalysisFunctions
     [
         new("grep", Grep),
         new("crc", args => Guard(() => CrcModel.Named(TextOr(args, 1, "crc32")) is var model ? model.Format(model.Compute(System.Text.Encoding.UTF8.GetBytes(Text(args, 0))), Flag(args, 2)) : null)),
+        new("trie", args => Guard(() => Trie(args))),
+        new("bloom", args => Guard(() => Bloom(args))),
         new("hash", args => TextHasher.Hash(Text(args, 0), Choice(args, 1, HashKind.Sha256))),
         new("freq", Freq),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
         new("calc", Calc),
     ];
+
+    private static string Trie(IReadOnlyList<object?> args)
+    {
+        var trie = new Halcyon.Domain.Trees.Trie();
+        foreach (var word in Words(args, 0))
+        {
+            trie.Insert(word.ToLowerInvariant());
+        }
+
+        var limit = CountOr(args, 2, 100);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        return string.Join('\n', trie.Complete(TextOr(args, 1, string.Empty).ToLowerInvariant()).Take(limit));
+    }
+
+    private static bool Bloom(IReadOnlyList<object?> args)
+    {
+        var filter = new BloomFilter(CountOr(args, 2, 256), CountOr(args, 3, 3));
+        foreach (var word in Words(args, 0))
+        {
+            filter.Add(word.ToLowerInvariant());
+        }
+
+        return filter.MightContain(Text(args, 1).ToLowerInvariant());
+    }
 
     private static object? Grep(IReadOnlyList<object?> args)
     {

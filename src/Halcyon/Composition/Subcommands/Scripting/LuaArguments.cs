@@ -67,7 +67,7 @@ internal static class LuaArguments
         }
 
         var name = Text(args, index);
-        return Enum.TryParse<T>(name, true, out var value) && Enum.IsDefined(value)
+        return Enum.TryParse<T>(name.Replace("-", string.Empty, StringComparison.Ordinal).Replace("_", string.Empty, StringComparison.Ordinal), true, out var value) && Enum.IsDefined(value)
             ? value
             : throw new ArgumentException($"unknown {typeof(T).Name} '{name}'. Choose one of: {string.Join(", ", Enum.GetNames<T>().Select(member => member.ToLowerInvariant()))}.");
     }
