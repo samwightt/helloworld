@@ -13,6 +13,8 @@ public class BannerClockTests
     [InlineData("--header", "{{date}}", "{{date}}")]
     [InlineData("--header", "{{{date}}}", "{{2026-12-14}}")]
     [InlineData("--header", "{count} of {date}", "{count} of 2026-12-14")]
+    [InlineData("--header", "{weekday} {year}", "Monday 2026")]
+    [InlineData("--footer", "{{weekday}} {weekday}", "{{weekday}} Monday")]
     public void Expand_FillsTheClockPlaceholdersOfABanner(string option, string text, string expected) =>
         Assert.Equal([option, expected, "--name", "Ada"], BannerClock.Expand([option, text, "--name", "Ada"], () => Moment));
 

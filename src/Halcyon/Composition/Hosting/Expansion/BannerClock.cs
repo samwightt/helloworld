@@ -6,13 +6,23 @@ namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
 /// Lets <c>--header</c> and <c>--footer</c> mention the moment the run happens: <c>{date}</c> becomes
-/// <c>2026-12-14</c> and <c>{time}</c> becomes <c>09:30</c>. Like <see cref="AutomaticDayPart"/> the clock is read
+/// <c>2026-12-14</c>, <c>{time}</c> becomes <c>09:30</c>, <c>{year}</c> becomes <c>2026</c> and <c>{weekday}</c>
+/// becomes the English name of the day, <c>Monday</c>. Like <see cref="AutomaticDayPart"/> the clock is read
 /// here, before parsing, so the parser (and <c>BannerText</c>, which fills the counting placeholders) stay pure
 /// functions of their input and tests can supply any moment they like. A doubled brace (<c>{{date}}</c>) is left
 /// alone, so it still prints a literal <c>{date}</c>.
 /// </summary>
 internal static class BannerClock
 {
+    /// <summary>The clock placeholders and the .NET date format each one is written with; adding a placeholder is one row.</summary>
+    private static readonly (string Placeholder, string Format)[] Placeholders =
+    [
+        ("{date}", "yyyy-MM-dd"),
+        ("{time}", "HH:mm"),
+        ("{year}", "yyyy"),
+        ("{weekday}", "dddd"),
+    ];
+
     /// <summary>Fills the clock placeholders of every <c>--header</c> and <c>--footer</c> value.</summary>
     /// <param name="args">The command-line arguments.</param>
     /// <param name="now">Gives the current local time; not called unless a banner uses a clock placeholder.</param>
@@ -54,15 +64,10 @@ internal static class BannerClock
                 result.Append("{{");
                 index++;
             }
-            else if (string.CompareOrdinal(text, index, "{date}", 0, 6) == 0)
+            else if (Placeholders.FirstOrDefault(known => string.CompareOrdinal(text, index, known.Placeholder, 0, known.Placeholder.Length) == 0) is { Placeholder: not null } match)
             {
-                result.Append(moment.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-                index += 5;
-            }
-            else if (string.CompareOrdinal(text, index, "{time}", 0, 6) == 0)
-            {
-                result.Append(moment.Value.ToString("HH:mm", CultureInfo.InvariantCulture));
-                index += 5;
+                result.Append(moment.Value.ToString(match.Format, CultureInfo.InvariantCulture));
+                index += match.Placeholder.Length - 1;
             }
             else
             {
