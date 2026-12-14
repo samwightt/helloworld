@@ -55,6 +55,6 @@ public class CheckedGreetingWriterFactoryTests
 
     [Fact]
     public void Terminal_WriterFrom_RejectsAFactoryThatCreatesNoWriter() =>
-        Assert.Throws<InvalidOperationException>(() =>
+        Assert.ThrowsAny<InvalidOperationException>(() =>
             Terminal.Over(new StringWriter(), new StringWriter()).WriterFrom(new Factory(null), GreetingLayout.Classic));
 }

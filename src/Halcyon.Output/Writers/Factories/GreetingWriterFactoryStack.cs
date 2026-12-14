@@ -1,3 +1,6 @@
+using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Output.Formatting;
+using Halcyon.Output.Sinks;
 using Halcyon.Domain.Patterns.Sequencing;
 
 using Halcyon.Domain.Patterns.Layering;
@@ -23,4 +26,24 @@ internal static class GreetingWriterFactoryStack
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static IGreetingWriterFactory Safe(IGreetingWriterFactory factory) =>
         Layers.WrappedOnce<IGreetingWriterFactory, NonReentrantGreetingWriterFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+
+    /// <summary>Creates a writer through a factory made safe, naming the factory and formatter if that fails.</summary>
+    /// <param name="factory">The factory the caller chose, before any layers.</param>
+    /// <param name="output">Where the writer writes.</param>
+    /// <param name="formatter">How the writer words greetings.</param>
+    /// <returns>The writer the safe factory creates.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/> or <paramref name="formatter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="WriterCreationException">The factory or one of its layers failed, other than fatally.</exception>
+    public static IGreetingWriter Create(IGreetingWriterFactory factory, ILineSink output, IGreetingFormatter formatter)
+    {
+        var safe = Safe(factory);
+        try
+        {
+            return safe.Create(output, Argument.NotNull(formatter));
+        }
+        catch (Exception failure) when (failure is not WriterCreationException && !FatalFailures.Includes(failure))
+        {
+            throw new WriterCreationException(factory, formatter, failure);
+        }
+    }
 }

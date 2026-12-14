@@ -48,7 +48,7 @@ public class GreetingWriterFactoryStackTests
     {
         var terminal = Terminal.Over(new StringWriter(), new StringWriter());
 
-        Assert.Throws<InvalidOperationException>(() => terminal.WriterFrom(new NullFactory(), GreetingLayout.Classic));
+        Assert.ThrowsAny<InvalidOperationException>(() => terminal.WriterFrom(new NullFactory(), GreetingLayout.Classic));
     }
 
     [Fact]
