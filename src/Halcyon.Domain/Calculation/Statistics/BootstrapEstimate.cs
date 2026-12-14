@@ -1,4 +1,6 @@
-namespace Halcyon.Domain.Calculation.Signals;
+using Halcyon.Domain.Calculation.Statistics;
+
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>The statistic a bootstrap estimates.</summary>
 internal enum BootstrapStatistic
@@ -104,7 +106,7 @@ internal sealed class BootstrapEstimate
     public IReadOnlyList<(double Edge, int Count)> Histogram(int bins)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(bins, 1);
-        return Signals.Histogram.Of(Resampled, bins).Select(bin => (bin.Low, bin.Count)).ToList();
+        return Statistics.Histogram.Of(Resampled, bins).Select(bin => (bin.Low, bin.Count)).ToList();
     }
 
     private static double Measure(double[] values, BootstrapStatistic statistic)

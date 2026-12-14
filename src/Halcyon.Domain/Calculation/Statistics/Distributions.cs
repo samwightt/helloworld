@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>Samplers for the continuous distributions the simulations and statistics need.</summary>
 internal static class Distributions

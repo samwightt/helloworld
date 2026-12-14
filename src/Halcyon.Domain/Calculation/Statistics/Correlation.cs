@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>One correlation coefficient with its significance.</summary>
 /// <param name="Coefficient">The coefficient, from -1 to 1.</param>

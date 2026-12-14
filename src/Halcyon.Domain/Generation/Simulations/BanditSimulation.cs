@@ -1,3 +1,4 @@
+using Halcyon.Domain.Calculation.Statistics;
 using Halcyon.Domain.Calculation;
 
 namespace Halcyon.Domain.Generation.Simulations;

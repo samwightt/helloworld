@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>The summary of one group of measurements.</summary>
 /// <param name="Count">How many values.</param>

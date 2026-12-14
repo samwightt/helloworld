@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>One step of a Kaplan–Meier survival curve, at a time at which at least one event happened.</summary>
 /// <param name="Time">The time of the step.</param>

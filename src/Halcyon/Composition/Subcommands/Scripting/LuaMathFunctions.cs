@@ -1,3 +1,4 @@
+using Halcyon.Domain.Calculation.Statistics;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Calculation.Signals;
 using Halcyon.Domain.Charts;

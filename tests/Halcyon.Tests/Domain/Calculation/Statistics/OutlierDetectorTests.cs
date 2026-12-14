@@ -1,6 +1,6 @@
-using Halcyon.Domain.Calculation.Signals;
+using Halcyon.Domain.Calculation.Statistics;
 
-namespace Halcyon.Tests.Domain.Calculation.Signals;
+namespace Halcyon.Tests.Domain.Calculation.Statistics;
 
 public class OutlierDetectorTests
 {

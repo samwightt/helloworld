@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation.Signals;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>How an outlier is recognised.</summary>
 internal enum OutlierMethod

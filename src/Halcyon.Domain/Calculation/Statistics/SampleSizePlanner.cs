@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>The sample size an A/B test needs: how many visitors each group must have for a real lift to be detected with the wanted confidence and power.</summary>
 internal static class SampleSizePlanner

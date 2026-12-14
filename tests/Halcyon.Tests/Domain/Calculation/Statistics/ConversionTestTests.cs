@@ -1,6 +1,7 @@
+using Halcyon.Domain.Calculation.Statistics;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Tests.Domain.Calculation;
+namespace Halcyon.Tests.Domain.Calculation.Statistics;
 
 public class ConversionTestTests
 {

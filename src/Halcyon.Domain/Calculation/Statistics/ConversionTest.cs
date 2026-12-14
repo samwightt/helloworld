@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>The outcome of comparing two conversion rates.</summary>
 /// <param name="RateA">The first group's rate, from 0 to 1.</param>

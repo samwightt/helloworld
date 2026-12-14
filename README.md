@@ -786,7 +786,7 @@ GitHub Actions (`.github/workflows/test.yml`).
 ## Project layout
 
 - `src/Halcyon.Domain`: a separate project holding the domain model. It references nothing else, so the compiler enforces
-  that the domain stays independent. Its numeric code is grouped by theme: `Calculation` (expressions, fractions, calculus, fitting, ODEs), `Calculation/NumberTheory`, `Calculation/Combinatorics` and `Calculation/Signals` (number series: synthesis, filtering, spectra and autocorrelation).
+  that the domain stays independent. Its numeric code is grouped by theme: `Calculation` (expressions, fractions, calculus, fitting, ODEs), `Calculation/NumberTheory`, `Calculation/Combinatorics`, `Calculation/Statistics` (distributions, significance tests, correlation, survival, resampling, histograms and outlier detection) and `Calculation/Signals` (number series: synthesis, filtering, spectra and autocorrelation).
 - `src/Halcyon.Output`: a separate project for rendering and writing
   text (it depends only on the domain).
 - `src/Halcyon.Application`: a separate project for running the application and

@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>The tail probabilities of the Student t and F distributions, which significance tests turn their statistics into p-values with. Both reduce to the regularised incomplete beta function.</summary>
 internal static class TestDistributions

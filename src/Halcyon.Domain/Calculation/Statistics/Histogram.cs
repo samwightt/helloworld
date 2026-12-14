@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Calculation.Signals;
+namespace Halcyon.Domain.Calculation.Statistics;
 
 /// <summary>One bin of a histogram.</summary>
 /// <param name="Low">The inclusive low edge.</param>
