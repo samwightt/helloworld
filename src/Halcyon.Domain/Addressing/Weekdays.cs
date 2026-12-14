@@ -16,6 +16,7 @@ internal static class Weekdays
         ["portuguese"] = ["Boa segunda-feira", "Boa ter\u00e7a-feira", "Boa quarta-feira", "Boa quinta-feira", "Boa sexta-feira", "Bom s\u00e1bado", "Bom domingo"],
         ["dutch"] = ["Fijne maandag", "Fijne dinsdag", "Fijne woensdag", "Fijne donderdag", "Fijne vrijdag", "Fijne zaterdag", "Fijne zondag"],
         ["swedish"] = ["Trevlig m\u00e5ndag", "Trevlig tisdag", "Trevlig onsdag", "Trevlig torsdag", "Trevlig fredag", "Trevlig l\u00f6rdag", "Trevlig s\u00f6ndag"],
+        ["danish"] = ["Dejlig mandag", "Dejlig tirsdag", "Dejlig onsdag", "Dejlig torsdag", "Dejlig fredag", "Dejlig l\u00f8rdag", "Dejlig s\u00f8ndag"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     };
 
