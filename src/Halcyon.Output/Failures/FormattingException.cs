@@ -1,14 +1,14 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Output.Formatting.Channels;
+namespace Halcyon.Output.Failures;
 
 /// <summary>
 /// A formatter failed to turn a value into a line. Names the formatter the caller handed in and the kind of
 /// value it was given, so a failed run says which formatting step broke without the layers around the
 /// formatter showing through.
 /// </summary>
-internal sealed class FormattingException : InvalidOperationException
+internal sealed class FormattingException : OutputFailure
 {
     /// <summary>Creates the exception.</summary>
     /// <param name="formatter">The formatter the caller chose, before any layers.</param>
@@ -23,6 +23,9 @@ internal sealed class FormattingException : InvalidOperationException
 
     /// <summary>The readable type name of the formatter that failed.</summary>
     public string FormatterName { get; }
+
+    /// <inheritdoc />
+    protected override string Doing => "formatting a line";
 
     /// <summary>Words the failure; the cause is reported by whoever formats the failure, so it is not repeated.</summary>
     /// <param name="formatter">The formatter that failed.</param>

@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
@@ -43,7 +44,7 @@ internal static class TerminalSourceStack
         {
             return safe.Open();
         }
-        catch (Exception failure) when (failure is not TerminalOpenException && !FatalFailures.Includes(failure))
+        catch (Exception failure) when (OutputFailure.Dresses<TerminalOpenException>(failure))
         {
             throw new TerminalOpenException(source, failure);
         }

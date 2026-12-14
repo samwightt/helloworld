@@ -1,14 +1,15 @@
+using Halcyon.Output.Terminals.Sources;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Failures;
 
 /// <summary>
 /// A terminal source failed to open a terminal. Names the source the caller handed in (not the layers
 /// wrapped around it) and the kind of failure, so the report of a failed start-up says where the terminal
 /// was to come from rather than only what went wrong inside.
 /// </summary>
-internal sealed class TerminalOpenException : InvalidOperationException
+internal sealed class TerminalOpenException : OutputFailure
 {
     /// <summary>Creates the exception.</summary>
     /// <param name="source">The source the caller asked to open a terminal.</param>
@@ -22,6 +23,9 @@ internal sealed class TerminalOpenException : InvalidOperationException
 
     /// <summary>The readable type name of the source that failed.</summary>
     public string SourceName { get; }
+
+    /// <inheritdoc />
+    protected override string Doing => "opening a terminal";
 
     /// <summary>Words the failure.</summary>
     /// <param name="source">The source that failed.</param>

@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;

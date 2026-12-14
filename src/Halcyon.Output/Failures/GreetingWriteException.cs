@@ -1,14 +1,14 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Output.Writers;
+namespace Halcyon.Output.Failures;
 
 /// <summary>
 /// Writing a greeting failed somewhere beneath the outermost door of the writer stack. Names the greeting
 /// that was being written and the kind of failure, so the report of a failed run says what was to be said
 /// as well as what went wrong.
 /// </summary>
-internal sealed class GreetingWriteException : InvalidOperationException
+internal sealed class GreetingWriteException : OutputFailure
 {
     /// <summary>Creates the exception.</summary>
     /// <param name="greeting">The greeting that was being written.</param>
@@ -22,6 +22,9 @@ internal sealed class GreetingWriteException : InvalidOperationException
 
     /// <summary>The greeting that could not be written.</summary>
     public Greeting Greeting { get; }
+
+    /// <inheritdoc />
+    protected override string Doing => "writing a greeting";
 
     /// <summary>Words the failure.</summary>
     /// <param name="greeting">The greeting that was being written.</param>

@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
@@ -41,7 +42,7 @@ internal static class GreetingWriterFactoryStack
         {
             return safe.Create(output, Argument.NotNull(formatter));
         }
-        catch (Exception failure) when (failure is not WriterCreationException && !FatalFailures.Includes(failure))
+        catch (Exception failure) when (OutputFailure.Dresses<WriterCreationException>(failure))
         {
             throw new WriterCreationException(factory, formatter, failure);
         }

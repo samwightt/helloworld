@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Domain;
 using Halcyon.Output.Writers;
 using Halcyon.Output.Writers.Decorators;

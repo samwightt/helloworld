@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Sinks.Decorators;
@@ -104,7 +105,7 @@ internal sealed record LineSinkPair
         {
             return make();
         }
-        catch (Exception failure) when (failure is not SinkCreationException && !FatalFailures.Includes(failure))
+        catch (Exception failure) when (OutputFailure.Dresses<SinkCreationException>(failure))
         {
             throw new SinkCreationException(side, streams, failure);
         }

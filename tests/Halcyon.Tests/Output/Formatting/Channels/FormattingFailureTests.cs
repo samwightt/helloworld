@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Channels;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Sinks;

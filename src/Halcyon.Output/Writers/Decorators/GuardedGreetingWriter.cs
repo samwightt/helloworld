@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns.Diagnostics;
 
@@ -36,20 +37,9 @@ internal sealed class GuardedGreetingWriter : GreetingWriterDecorator
         {
             Inner.Write(greeting);
         }
-        catch (Exception failure) when (Wraps(failure))
+        catch (Exception failure) when (OutputFailure.Dresses<GreetingWriteException>(failure))
         {
             throw new GreetingWriteException(greeting, failure);
         }
     }
-
-    /// <summary>Decides whether a failure from beneath is dressed in the greeting that was being written.</summary>
-    /// <param name="failure">What the writer beneath threw.</param>
-    /// <returns>
-    /// <see langword="false"/> for a failure already dressed, a fatal failure, or a cancellation (which is a
-    /// request to stop, not a fault in the greeting); <see langword="true"/> otherwise.
-    /// </returns>
-    private static bool Wraps(Exception failure) =>
-        failure is not GreetingWriteException
-        && failure is not OperationCanceledException
-        && !FatalFailures.Includes(failure);
 }

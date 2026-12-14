@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
@@ -59,7 +60,7 @@ internal sealed class FormattedLineChannel<T>
         {
             return FormattedLine.Of(_formatter.Format(value));
         }
-        catch (Exception failure) when (failure is not FormattingException && !FatalFailures.Includes(failure))
+        catch (Exception failure) when (OutputFailure.Dresses<FormattingException>(failure))
         {
             throw new FormattingException(_chosen, value, failure);
         }

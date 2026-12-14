@@ -1,13 +1,13 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals.Streams;
 
-namespace Halcyon.Output.Sinks;
+namespace Halcyon.Output.Failures;
 
 /// <summary>
 /// A line sink could not be made for one half of a stream pair. Says which half it was and which writers the
 /// pair holds, so a factory that fails reports where in the terminal being built it did.
 /// </summary>
-internal sealed class SinkCreationException : InvalidOperationException
+internal sealed class SinkCreationException : OutputFailure
 {
     /// <summary>Creates the exception.</summary>
     /// <param name="side">Which half the sink was for.</param>
@@ -22,6 +22,9 @@ internal sealed class SinkCreationException : InvalidOperationException
 
     /// <summary>Which half of the pair the sink was for.</summary>
     public StreamSide Side { get; }
+
+    /// <inheritdoc />
+    protected override string Doing => "making a sink";
 
     /// <summary>Words the failure.</summary>
     /// <param name="side">Which half the sink was for.</param>
