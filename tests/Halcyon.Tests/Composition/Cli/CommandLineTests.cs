@@ -904,6 +904,31 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithAnEchoCycle_SaysGreetingsInTurn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--echo-cycle", "1,2")!;
+        Assert.Equal(["A", "B", "B", "C"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnEchoCycleAndEchoFor_LetsEchoForWinWithoutUsingATurn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--echo-cycle", "1,2", "--echo-for", "A=3")!;
+        Assert.Equal(["A", "A", "A", "B", "C", "C"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnEchoCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--echo-cycle needs --group each, to say each person's greeting a number of times in turn.", ProblemOf("--name", "A", "--echo-cycle", "2"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1,11")]
+    [InlineData("x")]
+    public void Parse_WithABadEchoCycle_SaysSo(string value) =>
+        Assert.StartsWith("--echo-cycle needs whole numbers from 1 to 10, not '", ProblemOf("--name", "A", "--group", "each", "--echo-cycle", value));
+
+    [Fact]
     public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
     {
         var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--title-cycle", "Dr,Prof")!;
@@ -1849,7 +1874,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--title-cycle", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

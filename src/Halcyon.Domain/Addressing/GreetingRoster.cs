@@ -83,21 +83,26 @@ internal sealed class GreetingRoster
     /// <param name="plan">Which salutation each person gets.</param>
     /// <param name="echo">How many times in a row each person's greeting is said unless they have a count of their own; 1 says it once.</param>
     /// <param name="echoFor">People (by name or <see cref="NamePattern"/>) with a count of their own; when several entries match a person the later one wins.</param>
+    /// <param name="echoCycle">Counts handed out in turn, by position, to the people without one of their own (taking the place of <paramref name="echo"/> for them); <see langword="null"/> or empty for none.</param>
     /// <returns>One greeting per recipient, in order, each said as many times in a row as its person's count.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A count is less than 1.</exception>
-    public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1, IEnumerable<KeyValuePair<string, int>>? echoFor = null)
+    public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1, IEnumerable<KeyValuePair<string, int>>? echoFor = null, IReadOnlyList<int>? echoCycle = null)
     {
         Argument.NotNull(plan, typeof(GreetingRoster));
         var counts = new PersonalRules<int>(echoFor ?? []);
-        if (echo < 1 || (echoFor ?? []).Any(entry => entry.Value < 1))
+        var cycle = echoCycle ?? [];
+        if (echo < 1 || (echoFor ?? []).Any(entry => entry.Value < 1) || cycle.Any(count => count < 1))
         {
             throw new ArgumentOutOfRangeException(nameof(echo), echo, "A greeting is said at least once.");
         }
 
+        var turn = 0;
         return plan.Greet(Recipients)
             .Select(Titled)
-            .SelectMany(greeting => Enumerable.Repeat(greeting, counts.TryFind(greeting.Recipient.ToString(), out var theirs) ? theirs : echo))
+            .SelectMany(greeting => Enumerable.Repeat(
+                greeting,
+                counts.TryFind(greeting.Recipient.ToString(), out var theirs) ? theirs : cycle.Count > 0 ? cycle[turn++ % cycle.Count] : echo))
             .ToArray();
     }
 

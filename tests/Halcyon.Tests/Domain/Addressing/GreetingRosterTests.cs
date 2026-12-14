@@ -117,6 +117,18 @@ public class GreetingRosterTests
     }
 
     [Fact]
+    public void Greet_WithAnEchoCycle_HandsCountsOutInTurnAndEchoForSkipsATurn()
+    {
+        var roster = GreetingRoster.Of(["A", "B", "C", "D"], NameGrouping.Each, "and", false, new NameCasing(AsTyped, []), AsTyped);
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, []), 1, [KeyValuePair.Create("B", 1)], [2, 3]);
+        Assert.Equal(["A", "A", "B", "C", "C", "C", "D", "D"], greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Greet_WithABadEchoCycle_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Roster(NameGrouping.Each, null, null, "a").Greet(new SalutationPlan(Salutation.Hello, []), 1, null, [0]));
+
+    [Fact]
     public void AbsentFromTitles_NamesATitleNobodyGreetedHas()
     {
         var roster = GreetingRoster.Of(["Ada"], NameGrouping.Each, "and", false, new NameCasing(AsTyped, []), AsTyped, [KeyValuePair.Create("Z*", "Dr")]);

@@ -69,6 +69,9 @@ prints Ada twice, then Grace twice), whereas `--repeat` repeats the whole set.
 `--title-for Ada=Dr,G*=Prof` puts a title before particular people's names (`Dr Ada`); it needs `--group each`,
 takes patterns, and the title is written in `--case` but not in `--name-case` or `--case-for`.
 
+`--echo-cycle 1,2,3` hands counts out to the people greeted in turn (Ada once, Grace twice, Linus three times, Ken once, ...);
+it needs `--group each`, beats `--echo`, and people named in `--echo-for` keep their own count without using up a turn.
+
 `--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
 and it needs `--group each`); everyone else keeps `--echo`.
 

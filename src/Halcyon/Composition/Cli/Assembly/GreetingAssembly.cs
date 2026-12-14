@@ -64,7 +64,12 @@ internal static class GreetingAssembly
             return false;
         }
 
-        greetings = roster.Greet(new SalutationPlan(opener, own, cycle), echo ?? 1, echoFor);
+        if (!PerPersonAssembly.TryReadEchoCycle(values, grouping, out var echoCycle, out problem))
+        {
+            return false;
+        }
+
+        greetings = roster.Greet(new SalutationPlan(opener, own, cycle), echo ?? 1, echoFor, echoCycle);
         return true;
     }
 

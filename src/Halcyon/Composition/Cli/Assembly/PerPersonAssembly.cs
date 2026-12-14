@@ -122,6 +122,25 @@ internal static class PerPersonAssembly
         return TitleCycle.TryRead(typed, out cycle, out problem);
     }
 
+    /// <summary>Reads <c>--echo-cycle</c>, the counts handed out in turn.</summary>
+    public static bool TryReadEchoCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<int> cycle, out string? problem)
+    {
+        problem = null;
+        cycle = [];
+        if (!values.TryGetValue(CommandLine.EchoCycleOption, out var typed))
+        {
+            return true;
+        }
+
+        if (!grouping.EachPerson)
+        {
+            problem = $"{CommandLine.EchoCycleOption} needs {CommandLine.GroupOption} each, to say each person's greeting a number of times in turn.";
+            return false;
+        }
+
+        return EchoCycle.TryRead(typed, out cycle, out problem);
+    }
+
     /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
     public static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
     {
