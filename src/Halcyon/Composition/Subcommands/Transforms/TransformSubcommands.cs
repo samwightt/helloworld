@@ -57,6 +57,7 @@ internal static class TransformSubcommands
         new AnovaSubcommand(),
         new CorrelateSubcommand(),
         new ForecastSubcommand(),
+        new OutliersSubcommand(),
         new ClusterSubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),
