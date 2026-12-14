@@ -68,6 +68,7 @@ internal static class LuaMathFunctions
         new("ttest", args => Guard(() => TTestStatistic(args))),
         new("ranktest", args => Guard(() => RankTestStatistic(args))),
         new("permtest", args => Guard(() => PermutationStatistic(args))),
+        new("multitest", args => Guard(() => string.Join(' ', MultipleComparisons.Adjust(SeriesFilter.Parse(Text(args, 0)), Choice(args, 1, CorrectionMethod.Holm)).Select(a => a.Adjusted.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
