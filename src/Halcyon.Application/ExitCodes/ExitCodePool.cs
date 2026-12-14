@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -53,9 +54,44 @@ internal sealed class ExitCodePool
     {
         var wanted = _range.Min + offset;
         var made = _make(wanted);
-        Breach.Of($"The exit code maker was asked for {wanted} but made {made?.Value.ToString() ?? "nothing"}.")
-            .UnlessHolds(made is not null && made.Value == wanted);
-        return made!;
+        if (made is null || made.Value != wanted)
+        {
+            throw Breach.Of(Mismatch(wanted, made)).ToException();
+        }
+
+        return made;
+    }
+
+    /// <summary>Names the maker for a message by the type whose code wrote it.</summary>
+    /// <returns>A readable name; never empty.</returns>
+    private string MakerName()
+    {
+        // A lambda lives in a compiler-generated class (named like "<>c__DisplayClass1_0"); name the type that wrote it instead.
+        var owner = _make.Method.DeclaringType;
+        while (owner is not null && owner.Name.Contains('<', StringComparison.Ordinal))
+        {
+            owner = owner.DeclaringType;
+        }
+
+        return owner is null ? "an unnamed maker" : $"{TypeNames.Of(owner)} lambda";
+    }
+
+    /// <summary>Says how a maker failed to make the code it was asked for.</summary>
+    /// <param name="wanted">The value the pool asked for.</param>
+    /// <param name="made">What the maker returned, if anything.</param>
+    /// <returns>A sentence naming the maker, the value asked for and what came back, and whether the wrong code was another pooled value (so it would be shared under the wrong key) or outside the range altogether.</returns>
+    private string Mismatch(int wanted, ExitCode? made)
+    {
+        var maker = MakerName();
+        if (made is null)
+        {
+            return $"The exit code maker ({maker}) was asked for {wanted} but made nothing.";
+        }
+
+        var where = _range.Contains(made.Value)
+            ? "another value the pool would also have to share, so exit statuses would be mixed up"
+            : $"a value outside {_range.Min} to {_range.Max}, which no process can exit with";
+        return $"The exit code maker ({maker}) was asked for {wanted} but made {made.Value}, {made.Value - wanted:+#;-#} away: {where}.";
     }
 
     /// <summary>Hands out the shared exit code for a value.</summary>

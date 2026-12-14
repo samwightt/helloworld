@@ -70,6 +70,20 @@ public class ExitCodePoolTests
         Assert.Contains("asked for 7 but made 8", failure.InnerException!.Message);
     }
 
+    [Theory]
+    [InlineData(7, 3, "-4 away")]
+    [InlineData(7, 9, "+2 away")]
+    public void Get_SaysHowFarOffTheWrongCodeWasAndThatItWouldBeMixedUp(int asked, int made, string away)
+    {
+        var pool = new ExitCodePool(ExitCodeRange.Process, _ => new ExitCode(made));
+
+        var failure = Assert.Throws<LazyTableException>(() => pool.Get(asked));
+
+        Assert.Contains(away, failure.InnerException!.Message);
+        Assert.Contains("exit statuses would be mixed up", failure.InnerException.Message);
+        Assert.Contains("The exit code maker (ExitCodePoolTests", failure.InnerException.Message);
+    }
+
     [Fact]
     public void Get_RefusesAMakerThatMakesNothing()
     {
