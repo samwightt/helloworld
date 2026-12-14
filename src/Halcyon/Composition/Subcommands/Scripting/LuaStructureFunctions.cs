@@ -43,12 +43,15 @@ internal static class LuaStructureFunctions
                 return string.Join('\n', graph.TopologicalOrder());
             case "components":
                 return string.Join('\n', graph.Components().Select(group => string.Join(' ', group)));
+            case "color":
+                var colors = graph.Coloring();
+                return string.Join('\n', colors.Select((group, color) => $"{color + 1}: {string.Join(' ', group)}").Prepend($"{colors.Count} {(colors.Count == 1 ? "color" : "colors")}"));
             case "path":
                 var found = graph.ShortestPath(Text(args, 2), Text(args, 3), Flag(args, 4))
                     ?? throw new ArgumentException($"there is no route from '{Text(args, 2)}' to '{Text(args, 3)}'.");
                 return string.Create(CultureInfo.InvariantCulture, $"{string.Join(" -> ", found.Route)} (cost {found.Cost:0.##})");
             case var other:
-                throw new ArgumentException($"unknown mode '{other}'. Choose one of: sort, path, components.");
+                throw new ArgumentException($"unknown mode '{other}'. Choose one of: sort, path, components, color.");
         }
     }
 

@@ -15,7 +15,7 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
     private const string To = "--to";
     private const string Undirected = "--undirected";
 
-    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components");
+    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components", "color");
 
     /// <inheritdoc />
     public override string Name => "graph";
@@ -78,6 +78,15 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
                     foreach (var group in graph.Components())
                     {
                         io.Out.WriteLine(string.Join(' ', group));
+                    }
+
+                    return ExitCode.Success;
+                case "color":
+                    var colors = graph.Coloring();
+                    io.Out.WriteLine($"{colors.Count} {(colors.Count == 1 ? "color" : "colors")}");
+                    for (var color = 0; color < colors.Count; color++)
+                    {
+                        io.Out.WriteLine($"{color + 1}: {string.Join(' ', colors[color])}");
                     }
 
                     return ExitCode.Success;

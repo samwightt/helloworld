@@ -176,6 +176,83 @@ internal sealed partial class TextGraph
         return groups;
     }
 
+    /// <summary>The most search steps <see cref="Coloring" /> will take before giving up.</summary>
+    public const int ColoringStepLimit = 2_000_000;
+
+    /// <summary>Colours the nodes with the fewest colours so that no edge joins two nodes of the same colour (edge direction and weights are ignored). The search tries 1, 2, 3, ... colours, always colouring the most constrained node next.</summary>
+    /// <returns>The nodes of each colour, colours in order and nodes in order of appearance; its length is the chromatic number.</returns>
+    /// <exception cref="InvalidOperationException">A node has an edge to itself, or the search exceeded <see cref="ColoringStepLimit" /> steps.</exception>
+    public IReadOnlyList<IReadOnlyList<string>> Coloring()
+    {
+        var neighbours = Symmetric();
+        if (_nodes.Any(node => neighbours[node].Any(edge => edge.To == node)))
+        {
+            throw new InvalidOperationException("A node joined to itself cannot be coloured.");
+        }
+
+        var index = _nodes.Select((node, position) => (node, position)).ToDictionary(pair => pair.node, pair => pair.position);
+        var adjacent = _nodes.Select(node => neighbours[node].Select(edge => index[edge.To]).Distinct().ToArray()).ToArray();
+        var steps = 0;
+        for (var colors = _nodes.Count == 0 ? 0 : 1; colors <= _nodes.Count; colors++)
+        {
+            var assigned = Enumerable.Repeat(-1, _nodes.Count).ToArray();
+            if (Paint(adjacent, assigned, colors, ref steps))
+            {
+                return [.. Enumerable.Range(0, colors).Select(color => (IReadOnlyList<string>)[.. _nodes.Where((_, position) => assigned[position] == color)])];
+            }
+        }
+
+        return [];
+    }
+
+    private static bool Paint(int[][] adjacent, int[] assigned, int colors, ref int steps)
+    {
+        if (++steps > ColoringStepLimit)
+        {
+            throw new InvalidOperationException($"No colouring was settled within {ColoringStepLimit} search steps.");
+        }
+
+        var next = -1;
+        var fewest = int.MaxValue;
+        var most = -1;
+        for (var node = 0; node < assigned.Length; node++)
+        {
+            if (assigned[node] >= 0)
+            {
+                continue;
+            }
+
+            var usable = Enumerable.Range(0, colors).Count(color => adjacent[node].All(other => assigned[other] != color));
+            var degree = adjacent[node].Length;
+            if (usable < fewest || usable == fewest && degree > most)
+            {
+                (next, fewest, most) = (node, usable, degree);
+            }
+        }
+
+        if (next < 0)
+        {
+            return true;
+        }
+
+        var highest = assigned.Max();
+        for (var color = 0; color < colors && color <= highest + 1; color++)
+        {
+            if (adjacent[next].All(other => assigned[other] != color))
+            {
+                assigned[next] = color;
+                if (Paint(adjacent, assigned, colors, ref steps))
+                {
+                    return true;
+                }
+
+                assigned[next] = -1;
+            }
+        }
+
+        return false;
+    }
+
     private IEnumerable<(string From, string To, double Weight)> Edges() =>
         _outgoing.SelectMany(pair => pair.Value.Select(edge => (pair.Key, edge.To, edge.Weight)));
 

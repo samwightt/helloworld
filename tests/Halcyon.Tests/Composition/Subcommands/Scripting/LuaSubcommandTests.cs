@@ -67,6 +67,7 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.graph('a -> b\\nb -> c'))", "a\nb\nc\n")]
     [InlineData("print(halcyon.graph('a -> b : 2\\nb -> c : 3', 'path', 'a', 'c'))", "a -> b -> c (cost 5)\n")]
     [InlineData("print(halcyon.graph('a -> b\\nc', 'components'))", "a b\nc\n")]
+    [InlineData("print(halcyon.graph('a -- b\\nb -- c', 'color'))", "2 colors\n1: b\n2: a c\n")]
     [InlineData("print(halcyon.elect('A > B\\nA > B\\nB > A', 'plurality'))", "A: 2 first choices\nB: 1 first choices\nA wins\n")]
     [InlineData("print(halcyon.matrix('1 2\\n3 4', 'det'))", "-2\n")]
     [InlineData("print(halcyon.matrix('1 2\\n3 4', 'transpose'))", "1  3\n2  4\n")]

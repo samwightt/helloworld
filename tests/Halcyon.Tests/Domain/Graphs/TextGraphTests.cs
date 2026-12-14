@@ -86,4 +86,48 @@ public class TextGraphTests
         Assert.Empty(graph.TopologicalOrder());
         Assert.Empty(graph.Components());
     }
+
+    [Fact]
+    public void ABipartiteGraphNeedsTwoColors()
+    {
+        var colors = TextGraph.Parse("a -- b\nb -- c\nc -- d\nd -- a\n").Coloring();
+
+        Assert.Equal(["a c", "b d"], colors.Select(group => string.Join(' ', group)));
+    }
+
+    [Fact]
+    public void ATriangleNeedsThreeAndAnIsolatedNodeJoinsTheFirstColor()
+    {
+        var colors = TextGraph.Parse("a -- b\nb -- c\nc -- a\nz\n").Coloring();
+
+        Assert.Equal(3, colors.Count);
+        Assert.Equal(["a z", "b", "c"], colors.Select(group => string.Join(' ', group)));
+    }
+
+    [Fact]
+    public void AnOddCycleNeedsThreeAndTheFiveWheelNeedsFour()
+    {
+        Assert.Equal(3, TextGraph.Parse("a -- b\nb -- c\nc -- d\nd -- e\ne -- a\n").Coloring().Count);
+        Assert.Equal(4, TextGraph.Parse("a -- b\nb -- c\nc -- d\nd -- e\ne -- a\nh -- a\nh -- b\nh -- c\nh -- d\nh -- e\n").Coloring().Count);
+    }
+
+    [Fact]
+    public void NeighboursNeverShareAColorEvenWhenEdgesAreDirected()
+    {
+        var graph = TextGraph.Parse("a -> b\nb -> c\nc -> a\nc -> d\nd -> e\ne -> b\n");
+        var colors = graph.Coloring();
+        int ColorOf(string node) => colors.Select((group, color) => (group, color)).First(pair => pair.group.Contains(node)).color;
+
+        foreach (var (from, to) in new[] { ("a", "b"), ("b", "c"), ("c", "a"), ("c", "d"), ("d", "e"), ("e", "b") })
+        {
+            Assert.NotEqual(ColorOf(from), ColorOf(to));
+        }
+    }
+
+    [Fact]
+    public void AnEmptyGraphNeedsNoColorsAndASelfLoopCannotBeColored()
+    {
+        Assert.Empty(TextGraph.Parse(string.Empty).Coloring());
+        Assert.Throws<InvalidOperationException>(() => TextGraph.Parse("a -> a\n").Coloring());
+    }
 }

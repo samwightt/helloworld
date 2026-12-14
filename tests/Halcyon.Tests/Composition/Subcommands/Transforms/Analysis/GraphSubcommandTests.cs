@@ -35,6 +35,16 @@ public class GraphSubcommandTests
         Assert.Equal(["a b", "c"], Lines(Run(["--mode", "components"], "a -> b\nc").Out));
 
     [Fact]
+    public void ColorPrintsTheChromaticNumberAndEachColorClass()
+    {
+        Assert.Equal(["3 colors", "1: a", "2: b", "3: c"], Lines(Run(["--mode", "color"], "a -- b\nb -- c\nc -- a\n").Out));
+        Assert.Equal(["1 color", "1: x"], Lines(Run(["--mode", "color"], "x\n").Out));
+    }
+
+    [Fact]
+    public void ColorRefusesASelfLoop() => Assert.NotEqual(ExitCode.Success, Run(["--mode", "color"], "a -> a\n").Code);
+
+    [Fact]
     public void ACycleFailsNamingIt()
     {
         var (code, _, error) = Run([], "a -> b\nb -> a");
