@@ -1,6 +1,7 @@
+using Halcyon.Composition.Hosting.Expansion;
 using Halcyon.Composition.Cli;
 
-namespace Halcyon.Tests.Composition.Cli;
+namespace Halcyon.Tests.Composition.Hosting.Expansion;
 
 public class ConfigFileTests
 {

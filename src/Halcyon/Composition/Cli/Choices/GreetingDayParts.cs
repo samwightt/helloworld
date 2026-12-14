@@ -3,6 +3,9 @@ namespace Halcyon.Composition.Cli.Choices;
 /// <summary>The parts of the day a user may pick with <c>--time-of-day</c>, each supplying its greeting words.</summary>
 internal static class GreetingDayParts
 {
+    /// <summary>The value of <c>--time-of-day</c> that asks for the part of the day it is now.</summary>
+    public const string AutoMarker = "auto";
+
     /// <summary>The parts of the day and what is said in each, in the order they are listed in messages.</summary>
     private static readonly NamedTable<string> Table = new(
         ("morning", "Good morning"),

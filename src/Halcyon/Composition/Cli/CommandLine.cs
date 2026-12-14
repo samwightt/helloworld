@@ -70,8 +70,11 @@ internal abstract class CommandLine
     /// <summary>The option that chooses what kind of line is written.</summary>
     public const string FormatOption = "--format";
 
-    /// <summary>The option that reads more options from a file; it is read and removed before parsing (see <see cref="ConfigFile"/>).</summary>
+    /// <summary>The option that reads more options from a file; it is read and removed before parsing (see <c>ConfigFile</c> in the Hosting.Expansion namespace).</summary>
     public const string ConfigOption = "--config";
+
+    /// <summary>The option that puts the current time before every line; it is replaced by a <c>--prefix</c> before parsing, so the parser never sees it.</summary>
+    public const string TimestampOption = "--timestamp";
 
     /// <summary>The flag that shows what would be printed without writing anywhere but the screen.</summary>
     public const string DryRunOption = "--dry-run";
@@ -410,7 +413,7 @@ internal abstract class CommandLine
         {
             if (!GreetingDayParts.TryFind(dayPart, out var dayWords))
             {
-                return Rejected($"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", GreetingDayParts.Names)}, {AutomaticDayPart.Marker}.");
+                return Rejected($"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", GreetingDayParts.Names)}, {GreetingDayParts.AutoMarker}.");
             }
 
             opening = dayWords;

@@ -1,7 +1,8 @@
+using Halcyon.Composition.Cli;
 using System.Globalization;
 using Halcyon.Composition.Cli.Choices;
 
-namespace Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
 /// Lets <c>--timestamp time</c> put the current time in front of every line (<c>[14:05] Hello, World!</c>).
@@ -60,5 +61,5 @@ internal static class TimestampOption
     }
 
     /// <summary>The option that stamps the time on every line.</summary>
-    public const string Option = "--timestamp";
+    public const string Option = CommandLine.TimestampOption;
 }

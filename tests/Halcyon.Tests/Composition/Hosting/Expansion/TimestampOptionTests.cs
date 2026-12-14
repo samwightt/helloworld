@@ -1,7 +1,8 @@
+using Halcyon.Composition.Hosting.Expansion;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 
-namespace Halcyon.Tests.Composition.Cli;
+namespace Halcyon.Tests.Composition.Hosting.Expansion;
 
 public class TimestampOptionTests
 {

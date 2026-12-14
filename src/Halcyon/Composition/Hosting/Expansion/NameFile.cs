@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
 /// Lets <c>--name @people.txt</c> (and <c>--exclude @blocked.txt</c> and <c>--only @allowed.txt</c>) mean "read the names from that file, one per line", so a long guest list

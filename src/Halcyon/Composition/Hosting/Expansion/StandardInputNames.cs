@@ -1,5 +1,6 @@
+using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
-namespace Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
 /// Lets <c>--name -</c> mean "read the names from standard input", the usual Unix meaning of a lone

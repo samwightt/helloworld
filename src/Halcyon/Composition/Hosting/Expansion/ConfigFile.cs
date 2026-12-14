@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
 /// Lets <c>--config file</c> supply options from a file of <c>name=value</c> lines (blank lines and lines
