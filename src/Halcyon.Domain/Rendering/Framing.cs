@@ -46,6 +46,14 @@ internal sealed record Framing
     /// <param name="second">The text between the separator and the terminator.</param>
     /// <returns>The framed text.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
+    /// <summary>Words the framing for a message.</summary>
+    /// <returns>For example <c>separator ", " and terminator "!"</c>, with any unprintable character shown as a dot.</returns>
+    public string Describe() =>
+        $"separator \"{Text.Lines.LineText.Verbatim(Separator.Text, QuotedLength)}\" and terminator \"{Text.Lines.LineText.Verbatim(Terminator.Text, QuotedLength)}\"";
+
+    /// <summary>The most visible characters of a mark <see cref="Describe"/> quotes.</summary>
+    private const int QuotedLength = 20;
+
     public string Frame(string first, string second) => Terminator.End(Separator.Join(first, second));
 
     /// <summary>

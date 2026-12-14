@@ -51,7 +51,22 @@ internal sealed record PunctuatedLine
     /// </summary>
     /// <returns>The line's <see cref="Text"/> as greeting text.</returns>
     /// <exception cref="ArgumentException">The line is empty or only whitespace.</exception>
-    public GreetingText ToGreetingText() => GreetingText.Of(Text);
+    public GreetingText ToGreetingText()
+    {
+        var text = Text;
+        try
+        {
+            return GreetingText.Of(text);
+        }
+        catch (ArgumentException failure) when (failure is not ArgumentNullException)
+        {
+            throw new ArgumentException($"The line made from {Describe()} cannot be a greeting text: {failure.Message}", failure.ParamName, failure);
+        }
+    }
+
+    /// <summary>Words how the line was made, for the message of a line that cannot be used.</summary>
+    /// <returns>The two parts and the framing, such as <c>"Hello" and "World" with separator ", " and terminator "!"</c>.</returns>
+    public string Describe() => $"{_parts.Describe()} with {_framing.Describe()}";
 
     /// <inheritdoc />
     public override string ToString() => Text;

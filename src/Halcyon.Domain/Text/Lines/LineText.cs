@@ -96,10 +96,33 @@ internal static class LineText
     /// <returns>The squeezed text with each non-printable character replaced by <c>·</c>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
-    public static string Safely(string text, int longest = int.MaxValue)
+    public static string Safely(string text, int longest = int.MaxValue) => Squeeze(Hidden(text), longest);
+
+    /// <summary>
+    /// Makes a short piece of text, such as a separator, safe to quote exactly: like <see cref="Safely"/>, but spaces are kept
+    /// as they are (a separator of ", " must not be shown as ","), and only line breaks, which would break the message, become dots.
+    /// </summary>
+    /// <param name="text">The text to quote.</param>
+    /// <param name="longest">The most visible characters to keep, the ellipsis included; positive.</param>
+    /// <returns>The text with every hidden character and line break shown as <c>·</c>, cut to <paramref name="longest"/> characters with an ellipsis if longer.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
+    public static string Verbatim(string text, int longest = int.MaxValue)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        var shown = Hidden(text).Replace('\n', '·').Replace('\r', '·');
+        var visible = new System.Globalization.StringInfo(shown);
+        return visible.LengthInTextElements <= longest ? shown : $"{visible.SubstringByTextElements(0, longest - 1)}…";
+    }
+
+    /// <summary>Shows each control, invisible formatting or private-use character as a middle dot.</summary>
+    /// <param name="text">The text to make safe.</param>
+    /// <returns>The text with those characters replaced; white space is left alone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    private static string Hidden(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var shown = string.Create(text.Length, text, static (span, source) =>
+        return string.Create(text.Length, text, static (span, source) =>
         {
             for (var i = 0; i < span.Length; i++)
             {
@@ -109,7 +132,6 @@ internal static class LineText
                 span[i] = hidden ? '·' : source[i];
             }
         });
-        return Squeeze(shown, longest);
     }
 
     /// <summary>Joins problems into one phrase for a message.</summary>

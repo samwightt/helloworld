@@ -48,4 +48,12 @@ internal sealed record LineParts
     /// <returns>The framed text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="framing"/> is <see langword="null"/>.</exception>
     public string FramedBy(Framing framing) => Argument.NotNull(framing).Frame(this);
+
+    /// <summary>Words the two parts for a message.</summary>
+    /// <returns>For example <c>"Hello" and "World"</c>, each cut short past <see cref="QuotedLength"/> visible characters and with unprintable characters shown as dots.</returns>
+    public string Describe() =>
+        $"\"{LineText.Safely(First, QuotedLength)}\" and \"{LineText.Safely(Second, QuotedLength)}\"";
+
+    /// <summary>The most visible characters of a part <see cref="Describe"/> quotes.</summary>
+    private const int QuotedLength = 30;
 }

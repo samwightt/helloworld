@@ -113,4 +113,24 @@ public class LineTextTests
         Assert.Equal("ab…", LineText.Safely("ab\u001bcdef", 3).Replace("·", ""));
         Assert.Throws<ArgumentNullException>(() => LineText.Safely(null!));
     }
+
+    [Theory]
+    [InlineData(", ", ", ")]
+    [InlineData(" ! ", " ! ")]
+    [InlineData("a\u001bb", "a·b")]
+    [InlineData("a\nb\r", "a·b·")]
+    [InlineData("", "")]
+    public void Verbatim_KeepsSpacesAndHidesTheRest(string text, string expected) =>
+        Assert.Equal(expected, LineText.Verbatim(text));
+
+    [Fact]
+    public void Verbatim_CutsLongTextShortWithAnEllipsis() =>
+        Assert.Equal("abc…", LineText.Verbatim("abcdefgh", 4));
+
+    [Fact]
+    public void Verbatim_RejectsBadArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => LineText.Verbatim(null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Verbatim("a", 0));
+    }
 }
