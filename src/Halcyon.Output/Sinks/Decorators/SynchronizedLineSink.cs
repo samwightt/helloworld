@@ -12,7 +12,7 @@ internal sealed class SynchronizedLineSink : GatedLineSink
     /// <summary>Creates a decorator over the given sink.</summary>
     /// <param name="inner">The sink whose writes are serialised.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    public SynchronizedLineSink(ILineSink inner) : base(inner, new ExclusiveGate())
+    public SynchronizedLineSink(ILineSink inner) : base(inner, new ExclusiveGate("line sink"))
     {
     }
 

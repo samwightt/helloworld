@@ -123,7 +123,7 @@ public class ExclusiveGateTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
 
-        Assert.Contains("could not be entered within 0.05 seconds", failure.Message);
+        Assert.StartsWith("The gate could not be entered within 0.05 seconds", failure.Message);
         Assert.Contains("held by thread", failure.Message);
         Assert.Contains("deadlock", failure.Message);
         release.Set();
@@ -189,4 +189,59 @@ public class ExclusiveGateTests
     [Fact]
     public void DefaultPatience_IsThirtySeconds() =>
         Assert.Equal(TimeSpan.FromSeconds(30), ExclusiveGate.DefaultPatience);
+
+    [Fact]
+    public async Task Run_NamesWhatTheGateGuardsAndHowLongTheHolderHasBeenInside()
+    {
+        var gate = new ExclusiveGate("line sink", TimeSpan.FromMilliseconds(60));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = Task.Run(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        }));
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.StartsWith("The line sink could not be entered within 0.06 seconds", failure.Message);
+        Assert.Matches(@"held by thread \d+( \(.+\))? for \d+(\.\d+)? seconds\.", failure.Message);
+        release.Set();
+        await holder;
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Constructor_RefusesABlankSubject(string subject)
+    {
+        var failure = Assert.Throws<ArgumentException>(() => new ExclusiveGate(subject));
+
+        Assert.Contains("A gate's subject cannot be blank", failure.Message);
+    }
+
+    [Fact]
+    public void Constructor_RefusesANullSubject() => Assert.Throws<ArgumentNullException>(() => new ExclusiveGate(null!));
+
+    [Fact]
+    public void Run_NamesTheHoldingThreadWhenItHasAName()
+    {
+        var gate = new ExclusiveGate("gate", TimeSpan.FromMilliseconds(60));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        })) { Name = " greeter " };
+        holder.Start();
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.Matches(@"held by thread \d+ \(greeter\) for", failure.Message);
+        release.Set();
+        holder.Join();
+    }
 }

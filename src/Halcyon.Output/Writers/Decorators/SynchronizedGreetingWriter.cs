@@ -13,7 +13,7 @@ internal sealed class SynchronizedGreetingWriter : GatedGreetingWriter
     /// <summary>Creates a synchronising decorator.</summary>
     /// <param name="inner">The writer whose deliveries are serialised.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private SynchronizedGreetingWriter(IGreetingWriter inner) : base(inner, new ExclusiveGate())
+    private SynchronizedGreetingWriter(IGreetingWriter inner) : base(inner, new ExclusiveGate("greeting writer"))
     {
     }
 
