@@ -7,7 +7,9 @@ internal static class GreetingNumberings
     private static readonly NamedTable<LineNumbering> Table = new(
         ("none", LineNumbering.None),
         ("dot", LineNumbering.Dot),
-        ("paren", LineNumbering.Paren));
+        ("paren", LineNumbering.Paren),
+        ("bracket", LineNumbering.Bracket),
+        ("roman", LineNumbering.Roman));
 
     /// <summary>The numbering names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

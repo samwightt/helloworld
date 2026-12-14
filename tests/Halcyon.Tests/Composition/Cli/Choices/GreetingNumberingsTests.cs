@@ -9,6 +9,8 @@ public class GreetingNumberingsTests
     [InlineData("none", LineNumbering.None)]
     [InlineData("dot", LineNumbering.Dot)]
     [InlineData("PAREN", LineNumbering.Paren)]
+    [InlineData("bracket", LineNumbering.Bracket)]
+    [InlineData("Roman", LineNumbering.Roman)]
     public void TryFind_FindsANumberingInAnyCase(string name, LineNumbering expected)
     {
         Assert.True(GreetingNumberings.TryFind(name, out var found));
@@ -17,9 +19,9 @@ public class GreetingNumberingsTests
 
     [Fact]
     public void TryFind_RefusesAnUnknownName() =>
-        Assert.False(GreetingNumberings.TryFind("roman", out _));
+        Assert.False(GreetingNumberings.TryFind("hex", out _));
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["none", "dot", "paren"], GreetingNumberings.Names);
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman"], GreetingNumberings.Names);
 }

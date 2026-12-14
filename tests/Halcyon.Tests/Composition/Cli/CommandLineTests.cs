@@ -622,16 +622,18 @@ public class CommandLineTests
     [InlineData("none", LineNumbering.None)]
     [InlineData("dot", LineNumbering.Dot)]
     [InlineData("paren", LineNumbering.Paren)]
+    [InlineData("bracket", LineNumbering.Bracket)]
+    [InlineData("roman", LineNumbering.Roman)]
     public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
         Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
 
     [Fact]
     public void Parse_WithAnUnknownNumbering_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown numbering 'roman'. Choose one of: none, dot, paren.", ProblemOf("--number", "roman"));
+        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman.", ProblemOf("--number", "hex"));
 
     [Fact]
     public void Parse_WithListNumberings_ListsThem() =>
-        Assert.Equal(["none", "dot", "paren"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithNoFormat_IsText() =>

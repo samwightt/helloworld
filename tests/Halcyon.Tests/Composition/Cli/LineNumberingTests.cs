@@ -9,6 +9,13 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Dot, 1, "1. ")]
     [InlineData(LineNumbering.Dot, 12, "12. ")]
     [InlineData(LineNumbering.Paren, 3, "3) ")]
+    [InlineData(LineNumbering.Bracket, 7, "[7] ")]
+    [InlineData(LineNumbering.Roman, 1, "i. ")]
+    [InlineData(LineNumbering.Roman, 4, "iv. ")]
+    [InlineData(LineNumbering.Roman, 9, "ix. ")]
+    [InlineData(LineNumbering.Roman, 14, "xiv. ")]
+    [InlineData(LineNumbering.Roman, 49, "xlix. ")]
+    [InlineData(LineNumbering.Roman, 1994, "mcmxciv. ")]
     public void Prefix_WordsTheNumber(LineNumbering numbering, int number, string expected) =>
         Assert.Equal(expected, numbering.Prefix(number));
 

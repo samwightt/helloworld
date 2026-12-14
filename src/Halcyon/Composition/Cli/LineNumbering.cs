@@ -13,6 +13,12 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>1) Hello</c>.</summary>
     Paren,
+
+    /// <summary>Lines read <c>[1] Hello</c>.</summary>
+    Bracket,
+
+    /// <summary>Lines read <c>iii. Hello</c>, in lower-case Roman numerals.</summary>
+    Roman,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -36,7 +42,31 @@ internal static class LineNumberings
             LineNumbering.None => "",
             LineNumbering.Dot => digits + ". ",
             LineNumbering.Paren => digits + ") ",
+            LineNumbering.Bracket => "[" + digits + "] ",
+            LineNumbering.Roman => ToRoman(number) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
+    }
+
+    /// <summary>The Roman numeral values, largest first, with the letters that write them.</summary>
+    private static readonly (int Value, string Letters)[] RomanDigits =
+        [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")];
+
+    /// <summary>Writes a number in lower-case Roman numerals.</summary>
+    /// <param name="number">The number, at least 1; numbers past 3999 simply repeat <c>m</c>.</param>
+    /// <returns>For example <c>xiv</c> for 14.</returns>
+    private static string ToRoman(int number)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var (value, letters) in RomanDigits)
+        {
+            while (number >= value)
+            {
+                text.Append(letters);
+                number -= value;
+            }
+        }
+
+        return text.ToString();
     }
 }

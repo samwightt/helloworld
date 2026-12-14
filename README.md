@@ -44,8 +44,8 @@ may be empty.
 bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `--align`, which pads the whole framed line.
 
-`--number dot|paren` numbers the lines of each round (`1. Hello, Ada!`,
-`2) Hello, Grace!`); the number comes before any `--prefix`, and a `--repeat`
+`--number dot|paren|bracket|roman` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.
 
 `--format json` writes each greeting as one line of JSON for other programs to
