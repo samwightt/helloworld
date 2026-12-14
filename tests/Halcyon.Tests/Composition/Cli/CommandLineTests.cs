@@ -61,6 +61,8 @@ public class CommandLineTests
     [InlineData("--list")]
     [InlineData("--group")]
     [InlineData("--time-of-day")]
+    [InlineData("--separator")]
+    [InlineData("--terminator")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -83,6 +85,8 @@ public class CommandLineTests
     [InlineData("--list")]
     [InlineData("--group")]
     [InlineData("--time-of-day")]
+    [InlineData("--separator")]
+    [InlineData("--terminator")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -270,6 +274,60 @@ public class CommandLineTests
         Assert.Contains(expectedLine, InformationOf("--list", topic)!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithASeparator_ReplacesTheStylesSeparator()
+    {
+        var layout = RequestOf("--separator", " - ")!.Layout;
+
+        Assert.Equal(" - ", layout.Separator);
+        Assert.Equal("!", layout.Terminator);
+    }
+
+    [Fact]
+    public void Parse_WithATerminator_ReplacesTheStylesTerminator()
+    {
+        var layout = RequestOf("--terminator", "?")!.Layout;
+
+        Assert.Equal(", ", layout.Separator);
+        Assert.Equal("?", layout.Terminator);
+    }
+
+    [Fact]
+    public void Parse_WithAStyleAndATerminator_KeepsTheStylesSeparator()
+    {
+        var layout = RequestOf("--style", "casual", "--terminator", "...")!.Layout;
+
+        Assert.Equal(" ", layout.Separator);
+        Assert.Equal("...", layout.Terminator);
+    }
+
+    [Theory]
+    [InlineData("--separator", "")]
+    [InlineData("--separator", "   ")]
+    [InlineData("--terminator", "")]
+    public void Parse_WithABlankSeparatorOrTerminator_IsAllowed(string option, string value) =>
+        Assert.Null(ProblemOf(option, value));
+
+    [Fact]
+    public void Parse_WithAnEmptyTerminator_EndsTheLineWithoutOne() =>
+        Assert.Equal("", RequestOf("--terminator", "")!.Layout.Terminator);
+
+    [Theory]
+    [InlineData("--separator")]
+    [InlineData("--terminator")]
+    public void Parse_WithPunctuationThatCannotBePrinted_SaysWhichOption(string option)
+    {
+        var problem = ProblemOf(option, "a\nb")!;
+
+        Assert.StartsWith($"{option} cannot be used: ", problem);
+    }
+
+    [Theory]
+    [InlineData("--separator")]
+    [InlineData("--terminator")]
+    public void Parse_WithPunctuationThatIsTooLong_SaysWhichOption(string option) =>
+        Assert.StartsWith($"{option} cannot be used: ", ProblemOf(option, new string('x', 33)));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -313,7 +371,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }

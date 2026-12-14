@@ -32,6 +32,10 @@ so on; `auto` picks the part of the day from the local clock (morning 5-11,
 afternoon 12-16, evening 17-20, night otherwise). It beats `--language`, and an
 explicit `--salutation` beats it.
 
+`--separator <text>` and `--terminator <text>` replace the punctuation a style
+supplies (`--separator " - " --terminator "?"` prints `Hello - World?`); either
+may be empty.
+
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 

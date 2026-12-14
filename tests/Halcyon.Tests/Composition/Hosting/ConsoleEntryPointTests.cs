@@ -426,12 +426,39 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithASeparatorAndATerminator_PrintsThem()
+    {
+        var (code, output, _) = RunWithArgs("--separator", " - ", "--terminator", "?", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello - Ada?\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAnEmptyTerminator_PrintsNoTerminator()
+    {
+        var (_, output, _) = RunWithArgs("--terminator", "");
+
+        Assert.Equal("Hello, World\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAnUnprintableSeparator_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--separator", "a\tb");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --separator cannot be used: ", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

@@ -1,5 +1,6 @@
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
+using Halcyon.Output.Formatting;
 
 namespace Halcyon.Composition.Cli;
 
@@ -26,6 +27,15 @@ internal abstract class CommandLine
 
     /// <summary>The option that picks the opening words by part of the day.</summary>
     public const string TimeOfDayOption = "--time-of-day";
+
+    /// <summary>The option that replaces the text between the salutation and the recipient.</summary>
+    public const string SeparatorOption = "--separator";
+
+    /// <summary>The option that replaces the text at the end of the line.</summary>
+    public const string TerminatorOption = "--terminator";
+
+    /// <summary>The options whose value may be blank, because an empty or all-space separator or terminator is meaningful.</summary>
+    private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -54,7 +64,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -181,7 +191,7 @@ internal abstract class CommandLine
             }
 
             var value = args[++i];
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(value) && !BlankAllowedOptions.Contains(option))
             {
                 return Rejected($"{option} needs a value that is not blank.");
             }
@@ -201,6 +211,14 @@ internal abstract class CommandLine
         {
             return Rejected($"Unknown style '{style}'. Choose one of: {string.Join(", ", GreetingStyles.Names)}.");
         }
+
+        var customised = Customise(layout, values.GetValueOrDefault(SeparatorOption), values.GetValueOrDefault(TerminatorOption));
+        if (customised.Problem is not null)
+        {
+            return Rejected(customised.Problem);
+        }
+
+        layout = customised.Layout!;
 
         Func<string, string> recase = text => text;
         if (values.TryGetValue(CaseOption, out var caseName) && !GreetingCases.TryFind(caseName, out recase!))
@@ -250,6 +268,48 @@ internal abstract class CommandLine
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
             layout,
             times));
+    }
+
+    /// <summary>Puts a user's own separator and terminator over a style's.</summary>
+    /// <param name="layout">The style's layout.</param>
+    /// <param name="separator">The user's separator, or <see langword="null"/> to keep the style's.</param>
+    /// <param name="terminator">The user's terminator, or <see langword="null"/> to keep the style's.</param>
+    /// <returns>The layout to use, or a sentence saying which option's text cannot be printed.</returns>
+    private static (GreetingLayout? Layout, string? Problem) Customise(GreetingLayout layout, string? separator, string? terminator)
+    {
+        if (separator is null && terminator is null)
+        {
+            return (layout, null);
+        }
+
+        foreach (var (option, text) in new[] { (SeparatorOption, separator), (TerminatorOption, terminator) })
+        {
+            if (text is not null && !TryUse(text, out var reason))
+            {
+                return (null, $"{option} cannot be used: {reason}");
+            }
+        }
+
+        return (new GreetingLayout(separator ?? layout.Separator, terminator ?? layout.Terminator), null);
+    }
+
+    /// <summary>Checks that a piece of punctuation is acceptable to the layout, by building one with it.</summary>
+    /// <param name="text">The punctuation text.</param>
+    /// <param name="reason">Why the text was refused, when it was.</param>
+    /// <returns><see langword="true"/> when the text can be used as a separator and as a terminator.</returns>
+    private static bool TryUse(string text, out string reason)
+    {
+        try
+        {
+            _ = new GreetingLayout(text, text);
+            reason = "";
+            return true;
+        }
+        catch (ArgumentException failure)
+        {
+            reason = failure.Message.Split('\n')[0].TrimEnd('.');
+            return false;
+        }
     }
 
     /// <summary>Creates the command line that says what was wrong.</summary>
