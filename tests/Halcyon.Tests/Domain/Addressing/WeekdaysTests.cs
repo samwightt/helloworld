@@ -102,6 +102,7 @@ public class WeekdaysTests
     [InlineData("sunday", "pa", "\u0a38\u0a3c\u0a41\u0a2d \u0a10\u0a24\u0a35\u0a3e\u0a30")]
     [InlineData("friday", "ml", "\u0d36\u0d41\u0d2d \u0d35\u0d46\u0d33\u0d4d\u0d33\u0d3f")]
     [InlineData("monday", "km", "\u179f\u17bd\u179f\u17d2\u178f\u17b8\u1790\u17d2\u1784\u17c3\u1785\u17d0\u1793\u17d2\u1791")]
+    [InlineData("saturday", "my", "\u1019\u1004\u103a\u1039\u1002\u101c\u102c\u1005\u1014\u1031\u1014\u1031\u1037\u1015\u102b")]
     [InlineData("friday", "te", "\u0c36\u0c41\u0c2d \u0c36\u0c41\u0c15\u0c4d\u0c30\u0c35\u0c3e\u0c30\u0c02")]
     [InlineData("monday", "telugu", "\u0c36\u0c41\u0c2d \u0c38\u0c4b\u0c2e\u0c35\u0c3e\u0c30\u0c02")]
     [InlineData("friday", "fa", "\u062c\u0645\u0639\u0647 \u0628\u062e\u06cc\u0631")]
@@ -114,7 +115,7 @@ public class WeekdaysTests
     [Fact]
     public void EveryLocalLanguage_HasAGreetingForEveryDay()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian", "esperanto", "malay", "telugu", "marathi", "kannada", "gujarati", "punjabi", "malayalam", "khmer" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian", "esperanto", "malay", "telugu", "marathi", "kannada", "gujarati", "punjabi", "malayalam", "khmer", "burmese" })
         {
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
