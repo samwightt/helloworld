@@ -27,6 +27,8 @@ internal static class LuaAnalysisFunctions
         new("bloom", args => Guard(() => Bloom(args))),
         new("hash", args => TextHasher.Hash(Text(args, 0), Choice(args, 1, HashKind.Sha256))),
         new("freq", Freq),
+        new("entropy", args => Guard(() => TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Conditional(CountOr(args, 2, 0)))),
+        new("entropy_report", args => Guard(() => string.Join('\n', TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Report(CountOr(args, 2, 2))))),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
     ];
