@@ -10,8 +10,12 @@ namespace Halcyon.Composition.Hosting;
 /// </summary>
 /// <param name="Greeting">What the greeting says.</param>
 /// <param name="Layout">How the greeting is written as a line.</param>
-internal sealed record GreetingRequest(Greeting Greeting, GreetingLayout Layout)
+/// <param name="Times">How many times the greeting is printed, from 1 to <see cref="MostTimes"/>.</param>
+internal sealed record GreetingRequest(Greeting Greeting, GreetingLayout Layout, int Times = 1)
 {
-    /// <summary>What the application prints when nothing is asked for: "Hello, World!".</summary>
+    /// <summary>The most times one greeting may be repeated, so a typo cannot flood the terminal.</summary>
+    public const int MostTimes = 100;
+
+    /// <summary>What the application prints when nothing is asked for: "Hello, World!" once.</summary>
     public static GreetingRequest Default { get; } = new(Greeting.HelloWorld, GreetingLayout.Classic);
 }

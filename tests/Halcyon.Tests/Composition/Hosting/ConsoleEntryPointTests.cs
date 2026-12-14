@@ -185,12 +185,32 @@ public class ConsoleEntryPointTests
         Assert.NotEqual("Hello, World!\n", RunWithArgs("--help").Out);
 
     [Fact]
+    public void Run_WithRepeat_PrintsTheGreetingThatManyTimes()
+    {
+        var (code, output, error) = RunWithArgs("--repeat", "3", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\nHello, Ada!\nHello, Ada!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithABadRepeat_PrintsNothingAndReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--repeat", "0");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --repeat needs a whole number from 1 to 100, not '0'.", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--help]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help]\n", error);
     }
 }

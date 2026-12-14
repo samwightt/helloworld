@@ -20,6 +20,9 @@ internal abstract class CommandLine
     /// <summary>The option that chooses the layout by name.</summary>
     public const string StyleOption = "--style";
 
+    /// <summary>The option that says how many times to print the greeting.</summary>
+    public const string RepeatOption = "--repeat";
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
@@ -34,13 +37,14 @@ internal abstract class CommandLine
         $"  {NameOption} <name>         Whom to greet (default: World).",
         $"  {SalutationOption} <word>   The opening word (default: Hello).",
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
+        $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         "  -h, --help               Show this help and exit.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--help]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help]";
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -109,11 +113,20 @@ internal abstract class CommandLine
             return Rejected($"Unknown style '{style}'. Choose one of: {string.Join(", ", GreetingStyles.Names)}.");
         }
 
+        var times = 1;
+        if (values.TryGetValue(RepeatOption, out var repeat)
+            && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
+                || times is < 1 or > GreetingRequest.MostTimes))
+        {
+            return Rejected($"{RepeatOption} needs a whole number from 1 to {GreetingRequest.MostTimes}, not '{repeat}'.");
+        }
+
         return new Accepted(new GreetingRequest(
             Greeting.Of(
                 values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(salutation) : Salutation.Hello,
                 values.TryGetValue(NameOption, out var name) ? new Recipient(name) : Recipient.World),
-            layout));
+            layout,
+            times));
     }
 
     /// <summary>Creates the command line that says what was wrong.</summary>

@@ -21,7 +21,10 @@ Halcyon prints a greeting to standard output: `Hello, World!` by default. Use
 dotnet run --project src/Halcyon -- --name Ada                      # Hello, Ada!
 dotnet run --project src/Halcyon -- --salutation Howdy --name Ada   # Howdy, Ada!
 dotnet run --project src/Halcyon -- --style excited                 # Hello, World!!!
+dotnet run --project src/Halcyon -- --repeat 3                       # three lines
 ```
+
+`--repeat <times>` prints the greeting that many times (1 to 100).
 
 `--help` (or `-h`) lists the options and exits successfully.
 

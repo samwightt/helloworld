@@ -26,9 +26,27 @@ internal static class ConsoleEntryPoint
     public static ExitCode Run(string[] args)
     {
         return CommandLine.Parse(args).Match(
-            request => Run(ApplicationHost.Console(request)),
+            request => RunRepeatedly(ApplicationHost.Console(request), request.Times),
             ReportUsage,
             ShowHelp);
+    }
+
+    /// <summary>Runs a host's application one time after another, stopping at the first that does not succeed.</summary>
+    /// <param name="host">The host whose application is run.</param>
+    /// <param name="times">How many runs to make.</param>
+    /// <returns>The first non-success outcome, or <see cref="ExitCode.Success"/> when every run succeeded.</returns>
+    private static ExitCode RunRepeatedly(ApplicationHost host, int times)
+    {
+        for (var run = 0; run < times; run++)
+        {
+            var code = Run(host);
+            if (code != ExitCode.Success)
+            {
+                return code;
+            }
+        }
+
+        return ExitCode.Success;
     }
 
     /// <summary>Prints the help text on the standard output, where a user who asked for it expects it.</summary>

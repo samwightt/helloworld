@@ -53,6 +53,7 @@ public class CommandLineTests
     [InlineData("--name")]
     [InlineData("--salutation")]
     [InlineData("--style")]
+    [InlineData("--repeat")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -69,6 +70,7 @@ public class CommandLineTests
     [InlineData("--name")]
     [InlineData("--salutation")]
     [InlineData("--style")]
+    [InlineData("--repeat")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -97,6 +99,27 @@ public class CommandLineTests
     [Fact]
     public void Parse_StyleDoesNotChangeTheGreeting() =>
         Assert.Equal(Greeting.HelloWorld, GreetingOf("--style", "formal"));
+
+    [Fact]
+    public void Parse_WithNoRepeat_PrintsOnce() =>
+        Assert.Equal(1, RequestOf()!.Times);
+
+    [Theory]
+    [InlineData("1", 1)]
+    [InlineData("3", 3)]
+    [InlineData("100", 100)]
+    public void Parse_WithRepeat_PrintsThatManyTimes(string value, int times) =>
+        Assert.Equal(times, RequestOf("--repeat", value)!.Times);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("101")]
+    [InlineData("-1")]
+    [InlineData("two")]
+    [InlineData("1.5")]
+    [InlineData("99999999999")]
+    public void Parse_WithABadRepeat_SaysWhatIsNeeded(string value) =>
+        Assert.Equal($"--repeat needs a whole number from 1 to 100, not '{value}'.", ProblemOf("--repeat", value));
 
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
@@ -142,7 +165,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--help" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--help" })
         {
             Assert.Contains(option, CommandLine.HelpText);
         }
