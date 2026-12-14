@@ -19,6 +19,9 @@ public class GreetingCasesTests
     [InlineData("camel", "Ada", "ada")]
     [InlineData("pascal", "good morning", "GoodMorning")]
     [InlineData("pascal", "  ", "")]
+    [InlineData("reverse", "Hello Ada", "adA olleH")]
+    [InlineData("reverse", "", "")]
+    [InlineData("reverse", "e\u0301a", "ae\u0301")]
     [InlineData("mocking", "hello world", "hElLo WoRlD")]
     [InlineData("mocking", "a-b c", "a-B c")]
     public void EachCase_RewritesText(string name, string text, string expected)

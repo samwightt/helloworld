@@ -16,7 +16,24 @@ internal static class GreetingCases
         ("snake", text => Join(text, '_')),
         ("kebab", text => Join(text, '-')),
         ("camel", text => Capitalised(text, keepFirstLower: true)),
-        ("pascal", text => Capitalised(text, keepFirstLower: false)));
+        ("pascal", text => Capitalised(text, keepFirstLower: false)),
+        ("reverse", Reverse));
+
+    /// <summary>Writes text back to front, keeping each visible character (with its accents) whole.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text's text elements in reverse order: <c>olleH</c> for <c>Hello</c>.</returns>
+    private static string Reverse(string text)
+    {
+        var elements = new List<string>();
+        var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(text);
+        while (enumerator.MoveNext())
+        {
+            elements.Add((string)enumerator.Current);
+        }
+
+        elements.Reverse();
+        return string.Concat(elements);
+    }
 
     /// <summary>Writes text in alternating case, lower first, counting only letters: <c>hElLo</c>.</summary>
     /// <param name="text">The text to rewrite.</param>
