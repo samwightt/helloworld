@@ -1065,6 +1065,21 @@ public class CommandLineTests
         Assert.Equal("--template-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--template-for", "Z*={name}"));
 
     [Fact]
+    public void Parse_WithTidy_CollapsesTheSpacingInsideNames() =>
+        Assert.Equal("Lovelace, Ada", GreetingOf("--name", "Ada    Lovelace", "--tidy", "--surname-first")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithTidy_RunsBeforeUniqueAndTheFilters()
+    {
+        var request = RequestOf("--name", "Ada  Lovelace,Ada Lovelace,Bo", "--group", "each", "--tidy", "--unique", "--exclude", "Bo")!;
+        Assert.Equal(["Ada Lovelace"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithTidyTwice_SaysSo() =>
+        Assert.Equal("--tidy was given more than once.", ProblemOf("--tidy", "--tidy"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

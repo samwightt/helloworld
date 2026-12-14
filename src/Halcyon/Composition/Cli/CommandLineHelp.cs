@@ -116,6 +116,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.CheckOption}               Only check the arguments, config file and environment: print and write nothing, exit 0 when they are valid; a flag with no value.",
         $"  {CommandLine.FirstNamesOption}        Greet each name by its first word only (Ada Lovelace becomes Ada), before --initials; a flag with no value.",
         $"  {CommandLine.LastNamesOption}         Greet each name by its last word only (Ada Lovelace becomes Lovelace), before --initials; not with --first-names; a flag with no value.",
+        $"  {CommandLine.TidyOption}                Collapse runs of white space inside names to one space (Ada   Lovelace becomes Ada Lovelace), before the other name options; a flag with no value.",
         $"  {CommandLine.UnaccentOption}            Write names without accents (Jos\u00e9 becomes Jose), after --rename and before the length filters; a flag with no value.",
         $"  {CommandLine.SurnameFirstOption}       Write each name surname first (Ada Lovelace becomes Lovelace, Ada), before --first-names, --last-names and --initials; a flag with no value.",
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",

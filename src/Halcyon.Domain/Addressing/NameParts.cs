@@ -29,6 +29,13 @@ internal static class NameParts
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public static string Surname(string name) => Argument.NotNull(name, typeof(NameParts))[(name.LastIndexOf(' ') + 1)..];
 
+    /// <summary>Tidies the spacing of a name: <c>Ada   Lovelace</c> becomes <c>Ada Lovelace</c>.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The name with every run of white space replaced by one space and none at either end.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static string Tidied(string name) =>
+        string.Join(' ', Argument.NotNull(name, typeof(NameParts)).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
     /// <summary>Writes a name surname first, as in a list: <c>Ada Lovelace</c> becomes <c>Lovelace, Ada</c>.</summary>
     /// <param name="name">The name; words are separated by spaces.</param>
     /// <returns>The last word, a comma and the other words; the name as it is when it has a single word or ends with a space.</returns>

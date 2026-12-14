@@ -45,6 +45,7 @@ internal static class NameSelection
     /// <summary>The readers, in the order their steps run.</summary>
     private static readonly Reader[] Readers =
     [
+        Flag(CommandLine.TidyOption, NameSteps.Tidied),
         Flag(CommandLine.UniqueOption, NameSteps.Unique),
         List(CommandLine.OnlyOption, NameSteps.Only),
         List(CommandLine.ExcludeOption, NameSteps.Exclude),

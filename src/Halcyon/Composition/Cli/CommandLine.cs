@@ -120,6 +120,9 @@ internal abstract class CommandLine
     /// <summary>The flag that writes names without accents.</summary>
     public const string UnaccentOption = "--unaccent";
 
+    /// <summary>The flag that collapses the spacing inside names.</summary>
+    public const string TidyOption = "--tidy";
+
     /// <summary>The flag that writes names surname first.</summary>
     public const string SurnameFirstOption = "--surname-first";
 
@@ -133,7 +136,7 @@ internal abstract class CommandLine
     public const string CheckOption = "--check";
 
     /// <summary>The options that stand alone, taking no value.</summary>
-    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, UnaccentOption, SurnameFirstOption, InitialsOption, FirstNamesOption, LastNamesOption];
+    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, SurnameFirstOption, InitialsOption, FirstNamesOption, LastNamesOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -256,7 +259,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, TemplateForOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, TimeForOption, EchoOption, EchoForOption, TitleForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, UnaccentOption, SurnameFirstOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, TemplateForOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, TimeForOption, EchoOption, EchoForOption, TitleForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, SurnameFirstOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);

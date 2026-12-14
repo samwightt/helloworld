@@ -78,4 +78,17 @@ public class NamePartsAndOrdersTests
     [Fact]
     public void SurnameFirst_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => NameParts.SurnameFirst(null!));
+
+    [Theory]
+    [InlineData("Ada   Lovelace", "Ada Lovelace")]
+    [InlineData("  Ada\t Lovelace  ", "Ada Lovelace")]
+    [InlineData("Ada", "Ada")]
+    [InlineData("   ", "")]
+    [InlineData("", "")]
+    public void Tidied_CollapsesWhiteSpace(string name, string expected) =>
+        Assert.Equal(expected, NameParts.Tidied(name));
+
+    [Fact]
+    public void Tidied_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => NameParts.Tidied(null!));
 }

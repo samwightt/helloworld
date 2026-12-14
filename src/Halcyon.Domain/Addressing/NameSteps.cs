@@ -132,6 +132,11 @@ internal static class NameSteps
     /// <returns>The step.</returns>
     public static INameStep Initials(string label) => NameStep.Rewriting(label, NameParts.Initials);
 
+    /// <summary>Tidies the spacing inside each name.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Tidied(string label) => NameStep.Rewriting(label, NameParts.Tidied);
+
     /// <summary>Writes each name surname first (<c>Lovelace, Ada</c>).</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <returns>The step.</returns>

@@ -66,6 +66,9 @@ takes patterns, and the title is written in `--case` but not in `--name-case` or
 `--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
 and it needs `--group each`); everyone else keeps `--echo`.
 
+`--tidy` collapses runs of white space inside names to one space (`Ada   Lovelace` becomes `Ada Lovelace`),
+before every other name option so `--surname-first` and `--initials` see single spaces.
+
 `--unaccent` writes names without accents (`José Ångström` becomes `Jose Angstrom`, `ß` becomes `ss`); it
 runs after `--rename` and before the length filters, so `--max-length` sees the plain spelling.
 
