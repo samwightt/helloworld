@@ -15,13 +15,14 @@ internal sealed class NonReentrantTerminalSource : Decorator<ITerminalSource>, I
     private static readonly Breach Reentered = Breach.Of("The terminal source was asked to open a terminal while it was already opening one.");
 
     /// <summary>Refuses an opening started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The source to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantTerminalSource(ITerminalSource inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a source so it cannot be re-entered.</summary>

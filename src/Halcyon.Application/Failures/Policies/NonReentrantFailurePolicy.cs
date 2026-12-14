@@ -18,13 +18,14 @@ internal sealed class NonReentrantFailurePolicy : Decorator<IFailurePolicy>, IFa
     private static readonly Breach Reentered = Breach.Of("The failure policy was asked to handle a failure while it was already handling one.");
 
     /// <summary>Refuses a handling started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantFailurePolicy(IFailurePolicy inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a policy so it cannot be re-entered.</summary>

@@ -40,6 +40,7 @@ public class GreetingSourceStackTests
         var ex = Assert.Throws<InvalidOperationException>(() => safe.Next());
 
         Assert.Contains("already producing one", ex.Message);
+        Assert.EndsWith("[CheckedGreetingSource]", ex.Message);
     }
 
     [Fact]
@@ -71,7 +72,7 @@ public class GreetingSourceStackTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => GreetingSourceStack.Safe(new EmptySource()).Next());
 
-        Assert.Equal("The greeting source returned no greeting.", failure.Message);
+        Assert.Equal("The greeting source returned no greeting. [EmptySource]", failure.Message);
     }
 
     [Fact]

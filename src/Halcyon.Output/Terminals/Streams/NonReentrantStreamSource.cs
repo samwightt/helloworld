@@ -16,13 +16,14 @@ internal sealed class NonReentrantStreamSource : Decorator<IStreamSource>, IStre
     private static readonly Breach Reentered = Breach.Of("The stream source was asked for streams while it was already supplying them.");
 
     /// <summary>Refuses a request made while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The source to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantStreamSource(IStreamSource inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a source so it cannot be re-entered.</summary>

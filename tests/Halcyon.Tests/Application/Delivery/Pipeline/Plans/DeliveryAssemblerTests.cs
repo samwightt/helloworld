@@ -65,7 +65,7 @@ public class DeliveryAssemblerTests
 
         var failure = Assert.Throws<InvalidOperationException>(() =>
             DeliveryAssembler.SourceFor(DeliveryPlan.Of(new EmptySource(), new RecordingWriter())).Next());
-        Assert.Equal("The greeting source returned no greeting.", failure.Message);
+        Assert.Equal("The greeting source returned no greeting. [EmptySource]", failure.Message);
     }
 
     [Fact]

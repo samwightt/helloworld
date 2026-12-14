@@ -20,7 +20,7 @@ internal sealed class NonReentrantFactoryDecorator : IApplicationFactoryDecorato
     private readonly IApplicationFactoryDecorator _stage;
 
     /// <summary>Refuses a decorating started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="stage">The decorator to guard.</param>
@@ -28,6 +28,7 @@ internal sealed class NonReentrantFactoryDecorator : IApplicationFactoryDecorato
     private NonReentrantFactoryDecorator(IApplicationFactoryDecorator stage)
     {
         _stage = Require.NotNull(stage);
+        _guard = ReentryGuard.Reporting(Reentered.About(stage));
     }
 
     /// <summary>Wraps a decorator so it cannot be re-entered.</summary>

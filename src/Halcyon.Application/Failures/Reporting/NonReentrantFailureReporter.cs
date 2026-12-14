@@ -17,13 +17,14 @@ internal sealed class NonReentrantFailureReporter : Decorator<IFailureReporter>,
     private static readonly Breach Reentered = Breach.Of("The failure reporter was asked to report while it was already reporting.");
 
     /// <summary>Refuses a report started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The reporter to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantFailureReporter(IFailureReporter inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a reporter so it cannot be re-entered.</summary>

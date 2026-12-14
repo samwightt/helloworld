@@ -25,6 +25,20 @@ internal sealed record Breach
     /// <exception cref="ArgumentException"><paramref name="message"/> is empty or only whitespace.</exception>
     public static Breach Of(string message) => new(message);
 
+    /// <summary>
+    /// The same breach, said about one particular object: a layer's breach is declared once for the
+    /// whole class, but when a stack holds several objects of different types the failure must say
+    /// which of them broke its promise.
+    /// </summary>
+    /// <param name="subject">The object that broke (or was about to break) the promise.</param>
+    /// <returns>A breach whose message is this one's followed by the readable type of <paramref name="subject"/> in brackets; this breach is unchanged, and is returned as it is when it already names that type.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
+    public Breach About(object subject)
+    {
+        var tag = $"[{TypeNames.Of(subject)}]";
+        return Message.EndsWith(tag, StringComparison.Ordinal) ? this : new Breach($"{Message} {tag}");
+    }
+
     /// <summary>What went wrong, naming what was promised.</summary>
     public string Message { get; }
 

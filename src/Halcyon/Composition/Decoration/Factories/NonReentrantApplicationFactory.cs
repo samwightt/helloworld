@@ -20,7 +20,7 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     private readonly IApplicationFactory _inner;
 
     /// <summary>Refuses a creation started while another is in progress, and always releases afterwards.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates a factory guarding the given one.</summary>
     /// <param name="inner">The factory that does the creating.</param>
@@ -28,6 +28,7 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     private NonReentrantApplicationFactory(IApplicationFactory inner)
     {
         _inner = Require.NotNull(inner);
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Guards a factory against re-entrant creation.</summary>

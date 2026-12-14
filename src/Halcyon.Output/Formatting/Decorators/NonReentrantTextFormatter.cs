@@ -17,13 +17,14 @@ internal sealed class NonReentrantTextFormatter<T> : Decorator<ITextFormatter<T>
     private static readonly Breach Reentered = Breach.Of("The formatter was asked to format while it was already formatting.");
 
     /// <summary>Refuses a format started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The formatter to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantTextFormatter(ITextFormatter<T> inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a formatter so it cannot be re-entered.</summary>

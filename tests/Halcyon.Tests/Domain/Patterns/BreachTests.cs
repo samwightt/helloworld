@@ -116,4 +116,33 @@ public class BreachTests
         Assert.Throws<ArgumentNullException>(() => breach.UnlessNone(null!, "Missing"));
         Assert.Throws<ArgumentNullException>(() => breach.UnlessNone([], null!));
     }
+
+    [Fact]
+    public void About_AppendsTheReadableTypeOfTheSubject()
+    {
+        var about = Breach.Of("it broke.").About(new List<string>());
+
+        Assert.Equal("it broke. [List<String>]", about.Message);
+    }
+
+    [Fact]
+    public void About_LeavesTheOriginalBreachUnchanged()
+    {
+        var breach = Breach.Of("it broke.");
+
+        breach.About(new object());
+
+        Assert.Equal("it broke.", breach.Message);
+    }
+
+    [Fact]
+    public void About_RejectsAMissingSubject() => Assert.Throws<ArgumentNullException>(() => Breach.Of("it broke.").About(null!));
+
+    [Fact]
+    public void About_DoesNotNameTheSameTypeTwice()
+    {
+        var once = Breach.Of("it broke.").About(new object());
+
+        Assert.Same(once, once.About(new object()));
+    }
 }

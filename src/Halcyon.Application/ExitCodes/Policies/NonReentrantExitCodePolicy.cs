@@ -16,13 +16,14 @@ internal sealed class NonReentrantExitCodePolicy<TResult> : Decorator<IExitCodeP
     private static readonly Breach Reentered = Breach.Of("The exit code policy was asked for a code while it was already deciding one.");
 
     /// <summary>Refuses a decision started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantExitCodePolicy(IExitCodePolicy<TResult> inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a policy so it cannot be re-entered.</summary>

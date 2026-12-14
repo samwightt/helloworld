@@ -18,13 +18,14 @@ internal sealed class NonReentrantGreetingDeliverer : Decorator<IGreetingDeliver
     private static readonly Breach Reentered = Breach.Of("The deliverer was asked to deliver while it was already delivering.");
 
     /// <summary>Refuses a delivery started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The deliverer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantGreetingDeliverer(IGreetingDeliverer inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a deliverer so it cannot be re-entered.</summary>

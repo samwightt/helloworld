@@ -15,13 +15,14 @@ internal sealed class NonReentrantGreetingSource : Decorator<IGreetingSource>, I
     private static readonly Breach Reentered = Breach.Of("The greeting source was asked for a greeting while it was already producing one.");
 
     /// <summary>Refuses a request made while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The source to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantGreetingSource(IGreetingSource inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a source so it cannot be re-entered.</summary>

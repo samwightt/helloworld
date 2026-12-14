@@ -18,7 +18,7 @@ internal sealed class NonReentrantGreetingWriter : GatedGreetingWriter
     /// <summary>Creates a re-entrancy guard.</summary>
     /// <param name="inner">The writer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private NonReentrantGreetingWriter(IGreetingWriter inner) : base(inner, ReentryGuard.Reporting(Reentered))
+    private NonReentrantGreetingWriter(IGreetingWriter inner) : base(inner, ReentryGuard.Reporting(Reentered.About(Argument.NotNull(inner))))
     {
     }
 

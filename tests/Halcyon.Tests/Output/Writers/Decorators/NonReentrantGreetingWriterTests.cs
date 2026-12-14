@@ -115,6 +115,6 @@ public class NonReentrantGreetingWriterTests
 
         var error = Assert.Throws<InvalidOperationException>(() => writer.Write(Greeting.HelloWorld));
 
-        Assert.Equal("A greeting writer was re-entered while it was already delivering a greeting.", error.Message);
+        Assert.Equal("A greeting writer was re-entered while it was already delivering a greeting. [WritesBackIntoItself]", error.Message);
     }
 }

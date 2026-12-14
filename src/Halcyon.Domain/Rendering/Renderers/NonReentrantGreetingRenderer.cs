@@ -15,13 +15,14 @@ internal sealed class NonReentrantGreetingRenderer : Decorator<IGreetingRenderer
     private static readonly Breach Reentered = Breach.Of("The greeting renderer was asked to render while it was already rendering.");
 
     /// <summary>Refuses a rendering started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The renderer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantGreetingRenderer(IGreetingRenderer inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a renderer so it cannot be re-entered.</summary>

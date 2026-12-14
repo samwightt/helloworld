@@ -17,13 +17,14 @@ internal sealed class NonReentrantDeliveryPipelineFactory : Decorator<IDeliveryP
     private static readonly Breach Reentered = Breach.Of("The delivery pipeline factory was asked to create a pipeline while it was already creating one.");
 
     /// <summary>Refuses a creation started while another is in progress.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The factory to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantDeliveryPipelineFactory(IDeliveryPipelineFactory inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(Reentered.About(inner));
     }
 
     /// <summary>Wraps a factory so it cannot be re-entered.</summary>
