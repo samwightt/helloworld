@@ -64,6 +64,64 @@ internal static class TestDistributions
     public static double FUpperTail(double f, double numerator, double denominator) =>
         RegularizedBeta(denominator / 2, numerator / 2, denominator / (denominator + (numerator * f)));
 
+    /// <summary>Computes the upper-tail p-value of a chi-square statistic.</summary>
+    /// <param name="chiSquare">The statistic, not negative.</param>
+    /// <param name="degreesOfFreedom">The degrees of freedom, positive.</param>
+    /// <returns>The chance of a statistic at least this large if the null hypothesis holds.</returns>
+    public static double ChiSquareUpperTail(double chiSquare, double degreesOfFreedom) =>
+        1 - RegularizedGammaP(degreesOfFreedom / 2, chiSquare / 2);
+
+    /// <summary>Computes the regularised lower incomplete gamma function P(a, x).</summary>
+    /// <param name="a">The shape, positive.</param>
+    /// <param name="x">The upper limit, not negative.</param>
+    /// <returns>The value, from 0 to 1.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The shape is not positive or x is negative.</exception>
+    public static double RegularizedGammaP(double a, double x)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(a);
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        if (x == 0)
+        {
+            return 0;
+        }
+
+        var front = Math.Exp((a * Math.Log(x)) - x - LogGamma(a));
+        if (x < a + 1)
+        {
+            var term = 1 / a;
+            var sum = term;
+            for (var n = 1; n < 1000 && Math.Abs(term) > Math.Abs(sum) * 1e-15; n++)
+            {
+                term *= x / (a + n);
+                sum += term;
+            }
+
+            return Math.Min(1, front * sum);
+        }
+
+        const double tiny = 1e-300;
+        var b = x + 1 - a;
+        var c = 1 / tiny;
+        var d = 1 / b;
+        var h = d;
+        for (var i = 1; i < 1000; i++)
+        {
+            var an = -i * (i - a);
+            b += 2;
+            d = (an * d) + b;
+            d = 1 / (Math.Abs(d) < tiny ? tiny : d);
+            c = b + (an / (Math.Abs(c) < tiny ? tiny : c));
+            var delta = d * c;
+            h *= delta;
+            if (Math.Abs(delta - 1) < 1e-15)
+            {
+                break;
+            }
+        }
+
+        return Math.Max(0, 1 - (front * h));
+    }
+
     private static double Fraction(double a, double b, double x)
     {
         const double tiny = 1e-300;

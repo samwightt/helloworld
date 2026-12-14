@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Halcyon.Domain.Calculation.Combinatorics;
 
 /// <summary>The best way to pair rows with columns of a cost table.</summary>
@@ -17,46 +15,7 @@ internal static class AssignmentProblem
     /// <param name="text">The text to read.</param>
     /// <returns>The rows.</returns>
     /// <exception cref="FormatException">The table is empty, ragged, too large or holds something that is not a finite number.</exception>
-    public static IReadOnlyList<IReadOnlyList<double>> Parse(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var rows = new List<IReadOnlyList<double>>();
-        var number = 0;
-        foreach (var raw in text.Split('\n'))
-        {
-            number++;
-            var words = raw.Split('#')[0].Split([' ', '\t', ',', '\r'], StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length == 0)
-            {
-                continue;
-            }
-
-            var row = new List<double>();
-            foreach (var word in words)
-            {
-                if (!double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
-                {
-                    throw new FormatException($"Line {number}: '{word}' is not a number.");
-                }
-
-                row.Add(value);
-            }
-
-            if (rows.Count > 0 && row.Count != rows[0].Count)
-            {
-                throw new FormatException($"Line {number}: expected {rows[0].Count} values like the first row, not {row.Count}.");
-            }
-
-            rows.Add(row);
-        }
-
-        if (rows.Count is 0 || rows.Count > MostSize || rows[0].Count > MostSize)
-        {
-            throw new FormatException($"Give a table of 1 to {MostSize} rows and columns.");
-        }
-
-        return rows;
-    }
+    public static IReadOnlyList<IReadOnlyList<double>> Parse(string text) => NumberTable.Parse(text, MostSize);
 
     /// <summary>Finds the best pairing.</summary>
     /// <param name="table">The costs, rows by columns, rectangular and not empty.</param>
