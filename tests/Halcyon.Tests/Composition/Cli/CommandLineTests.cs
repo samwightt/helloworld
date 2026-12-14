@@ -1358,6 +1358,26 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithMarkCycle_HandsMarksOutInTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--mark-cycle", "*,+")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["* Hello, Ada!", "+ Hello, Grace!", "* Hello, Linus!"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithMarkCycleAndMarkFor_LetsTheirOwnMarkWinAndUseNoTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--mark-cycle", "*,+", "--mark-for", "Ada=>>")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal([">> Hello, Ada!", "* Hello, Grace!", "+ Hello, Linus!"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithMarkCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--mark-cycle needs --group each, to put the next mark before each person's line.", ProblemOf("--name", "Ada", "--mark-cycle", "*"));
+
+    [Fact]
     public void Parse_WithMarkForWithoutGroupEach_SaysSo() =>
         Assert.Equal("--mark-for needs --group each, to put a mark before each person's line.", ProblemOf("--name", "Ada", "--mark-for", "Ada=*"));
 
@@ -2040,7 +2060,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for", "--mark-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

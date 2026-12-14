@@ -35,7 +35,8 @@ internal static class PresentationAssembly
             || !TryReadTemplateCycle(values, out var templateCycle, out problem)
             || !TryReadStyleCycle(values, out var styleCycle, out problem)
             || !TryReadPersonalStyles(values, out var personalStyles, out problem)
-            || !EachPersonOption.TryRead<IReadOnlyList<KeyValuePair<string, string>>>(values, CommandLine.MarkForOption, "to put a mark before each person's line", EachPersonOption.IsEachPerson(values), MarkOverrides.TryRead, [], out var personalMarks, out problem))
+            || !EachPersonOption.TryRead<IReadOnlyList<KeyValuePair<string, string>>>(values, CommandLine.MarkForOption, "to put a mark before each person's line", EachPersonOption.IsEachPerson(values), MarkOverrides.TryRead, [], out var personalMarks, out problem)
+            || !EachPersonOption.TryRead<IReadOnlyList<string>>(values, CommandLine.MarkCycleOption, "to put the next mark before each person's line", EachPersonOption.IsEachPerson(values), MarkCycle.TryRead, [], out var markCycle, out problem))
         {
             return false;
         }
@@ -44,7 +45,7 @@ internal static class PresentationAssembly
             values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
             values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
         var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
-        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle, StyleCycle = styleCycle, PersonalStyles = personalStyles, PersonalMarks = personalMarks };
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle, StyleCycle = styleCycle, PersonalStyles = personalStyles, PersonalMarks = personalMarks, MarkCycle = markCycle };
         return true;
     }
 

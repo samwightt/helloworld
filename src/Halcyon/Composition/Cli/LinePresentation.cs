@@ -56,6 +56,9 @@ internal sealed record LinePresentation
     /// <summary>Marks put before particular people's lines, by name or pattern; empty for none.</summary>
     public IReadOnlyList<KeyValuePair<string, string>> PersonalMarks { get; init; } = [];
 
+    /// <summary>Marks handed out in turn to people without a mark of their own; empty for none.</summary>
+    public IReadOnlyList<string> MarkCycle { get; init; } = [];
+
     /// <summary>Layouts handed out to the people greeted in turn, in place of <see cref="Layout"/>; empty for none.</summary>
     public IReadOnlyList<GreetingLayout> StyleCycle { get; init; } = [];
 
@@ -72,7 +75,7 @@ internal sealed record LinePresentation
     /// <param name="formatter">The formatter whose lines may be marked.</param>
     /// <returns>The formatter itself when nobody has a mark, otherwise one that marks their lines.</returns>
     private IGreetingFormatter Marked(IGreetingFormatter formatter) =>
-        PersonalMarks.Count == 0 ? formatter : new MarkedGreetingFormatter(formatter, PersonalMarks);
+        PersonalMarks.Count + MarkCycle.Count == 0 ? formatter : new MarkedGreetingFormatter(formatter, PersonalMarks, MarkCycle);
 
     /// <summary>Puts the clip, if there is one, around a formatter.</summary>
     /// <param name="formatter">The formatter whose lines may be clipped.</param>
@@ -113,6 +116,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle, PersonalStyles = PersonalStyles, PersonalMarks = PersonalMarks };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle, PersonalStyles = PersonalStyles, PersonalMarks = PersonalMarks, MarkCycle = MarkCycle };
     }
 }

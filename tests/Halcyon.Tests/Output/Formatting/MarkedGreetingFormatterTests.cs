@@ -23,6 +23,14 @@ public class MarkedGreetingFormatterTests
         Assert.Equal("# Hello, Grace!", Marking(("G*", "*"), ("Gr*", "#")).Format(Of("Grace")));
 
     [Fact]
+    public void Format_HandsTheCycleOutInTurnToPeopleWithoutAMarkOfTheirOwn()
+    {
+        var formatter = new MarkedGreetingFormatter(GreetingLayout.Classic, [KeyValuePair.Create("Ada", "!")], ["*", "+"]);
+
+        Assert.Equal(["* Hello, Bob!", "! Hello, Ada!", "+ Hello, Cy!", "* Hello, Di!"], new[] { "Bob", "Ada", "Cy", "Di" }.Select(name => formatter.Format(Of(name))));
+    }
+
+    [Fact]
     public void Constructor_WithNulls_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => new MarkedGreetingFormatter(null!, []));
