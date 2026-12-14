@@ -9,7 +9,7 @@ internal static class LetterCases
     private static readonly (string Name, Func<string, string> Rule)[] Catalogue =
     [
         ("upper", Upper), ("lower", Lower), ("title", Title), ("swap", Swap), ("mocking", Mocking), ("snake", Snake),
-        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot),
+        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot), ("spaced", Spaced),
     ];
 
     /// <summary>The names of the cases, in the order they are listed in messages.</summary>
@@ -133,6 +133,22 @@ internal static class LetterCases
 
         elements.Reverse();
         return string.Concat(elements);
+    }
+
+    /// <summary>Puts a space between every visible character, keeping each (with its accents) whole.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text's text elements separated by single spaces: <c>H e l l o</c> for <c>Hello</c>; a space in the text becomes three.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Spaced(string text)
+    {
+        var elements = new List<string>();
+        var enumerator = StringInfo.GetTextElementEnumerator(Argument.NotNull(text, typeof(LetterCases)));
+        while (enumerator.MoveNext())
+        {
+            elements.Add((string)enumerator.Current);
+        }
+
+        return string.Join(' ', elements);
     }
 
     /// <summary>Writes text in sentence case: everything lower case except the first letter.</summary>

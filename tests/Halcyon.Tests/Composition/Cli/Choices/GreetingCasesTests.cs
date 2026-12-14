@@ -7,6 +7,15 @@ namespace Halcyon.Tests.Composition.Cli.Choices;
 public class GreetingCasesTests
 {
     [Fact]
+    public void TheTable_OffersSpacedCase()
+    {
+        Assert.True(GreetingCases.TryFind("spaced", out var rule));
+        Assert.Equal("H e l l o   W", rule("Hello W"));
+        Assert.Equal("é a", rule("éa"));
+        Assert.Equal("", rule(""));
+    }
+
+    [Fact]
     public void TheTable_OffersDotCase()
     {
         Assert.True(GreetingCases.TryFind("dot", out var rule));
