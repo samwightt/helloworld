@@ -398,8 +398,8 @@ internal abstract class CommandLine
 
         names = selected.Names;
 
-        var each = false;
-        if (values.TryGetValue(GroupOption, out var grouping) && !GreetingGroupings.TryFind(grouping, out each))
+        GreetingGroupings.TryFind(NameGrouping.TogetherName, out var nameGrouping);
+        if (values.TryGetValue(GroupOption, out var grouping) && !GreetingGroupings.TryFind(grouping, out nameGrouping!))
         {
             return Rejected($"Unknown group '{grouping}'. Choose one of: {string.Join(", ", GreetingGroupings.Names)}.");
         }
@@ -514,9 +514,9 @@ internal abstract class CommandLine
         var perLine = names.Count;
         if (values.TryGetValue(PerLineOption, out var perLineText))
         {
-            if (each)
+            if (!nameGrouping.IsTogether)
             {
-                return Rejected($"{PerLineOption} already says how many names share a line; leave out {GroupOption} each.");
+                return Rejected($"{PerLineOption} already says how many names share a line; leave out {GroupOption} {nameGrouping.Name}.");
             }
 
             if (!int.TryParse(perLineText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out perLine)
@@ -526,12 +526,15 @@ internal abstract class CommandLine
             }
         }
 
-        var recipients = (each ? names : NameList.Phrases(names, perLine, conjunction ?? NameList.Conjunction, values.ContainsKey(OxfordCommaOption)))
-            .Select(name => new Recipient(recase(name))).ToArray();
+        var oxford = values.ContainsKey(OxfordCommaOption);
+        var phrases = values.ContainsKey(PerLineOption)
+            ? NameList.Phrases(names, perLine, conjunction ?? NameList.Conjunction, oxford)
+            : nameGrouping.Partition(names).Select(line => NameList.Phrase(line, conjunction ?? NameList.Conjunction, oxford)).ToArray();
+        var recipients = phrases.Select(name => new Recipient(recase(name))).ToArray();
         IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
         if (values.TryGetValue(LanguageForOption, out var languageFor))
         {
-            if (!each)
+            if (!nameGrouping.EachPerson)
             {
                 return Rejected($"{LanguageForOption} needs {GroupOption} each, to greet each person in their own language.");
             }

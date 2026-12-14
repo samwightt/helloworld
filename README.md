@@ -98,6 +98,9 @@ file instead of replacing it (`replace` is the default). `--dry-run` is a flag
 on the screen and nothing is written, and when `--output` was given `halcyon`
 says on standard error that nothing was written to that file.
 
+`--group initial` greets the names that start with the same letter together, one line
+per letter (`--name Ada,Grace,Anna --group initial` prints `Hello, Ada and Anna!` then
+`Hello, Grace!`; the letters keep the order they first appear in, after any `--order`).
 `--group each` greets every name on a line of its own instead of together:
 `--name :user` (alone or in a list, `--name :user,Ada`) greets the person running
 the program, from `USER` (or `USERNAME`), and `:host` greets the computer, from

@@ -821,6 +821,26 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithGroupInitial_GreetsNamesSharingALetterTogether() =>
+        Assert.Equal(["Ada and Anna", "Grace"], RequestOf("--name", "Ada,Grace,Anna", "--group", "initial")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithGroupInitialAndAConjunction_JoinsEachLineWithIt() =>
+        Assert.Equal(["Ada & alan & Anna"], RequestOf("--name", "Ada,alan,Anna", "--group", "initial", "--conjunction", "&")!.Greetings.Select(greeting => greeting.Recipient.ToString().Replace(", ", " & ")));
+
+    [Fact]
+    public void Parse_WithGroupInitialAfterOrdering_GroupsInThatOrder() =>
+        Assert.Equal(["Zed", "Anna and Ada"], RequestOf("--name", "Ada,Zed,Anna", "--order", "descending", "--group", "initial")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithGroupInitialAndPerLine_IsRefused() =>
+        Assert.Equal("--per-line already says how many names share a line; leave out --group initial.", ProblemOf("--per-line", "2", "--group", "initial"));
+
+    [Fact]
+    public void Parse_WithGroupInitialAndLanguageFor_NeedsGroupEach() =>
+        Assert.Equal("--language-for needs --group each, to greet each person in their own language.", ProblemOf("--name", "Ada", "--group", "initial", "--language-for", "Ada=french"));
+
+    [Fact]
     public void Parse_WithGroupEachAndACase_RewritesEachName() =>
         Assert.Equal(["ADA", "GRACE"], RequestOf("--name", "ada,grace", "--group", "each", "--case", "upper")!.Greetings.Select(g => g.Recipient.ToString()));
 
@@ -830,7 +850,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownGroup_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown group 'pairs'. Choose one of: together, each.", ProblemOf("--group", "pairs"));
+        Assert.Equal("Unknown group 'pairs'. Choose one of: together, each, initial.", ProblemOf("--group", "pairs"));
 
     [Theory]
     [InlineData("morning", "Good morning")]
