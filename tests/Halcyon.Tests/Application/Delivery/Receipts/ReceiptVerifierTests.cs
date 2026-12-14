@@ -65,4 +65,69 @@ public class ReceiptVerifierTests
         Assert.Same(ReceiptVerdict.Missing, verifier.Judge(null));
         Assert.Same(ReceiptVerdict.Mismatched, verifier.Judge(DeliveryReceipt.For(Other)));
     }
+
+    [Fact]
+    public void IsAlreadyAccepted_IsFalseUntilTheReceiptHasBeenVerified()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        var verifier = ReceiptVerifier.Expecting(Greeting.HelloWorld);
+
+        Assert.False(verifier.IsAlreadyAccepted(receipt));
+        verifier.Verify(receipt);
+
+        Assert.True(verifier.IsAlreadyAccepted(receipt));
+    }
+
+    [Fact]
+    public void IsAlreadyAccepted_IsSharedByVerifiersForAnEqualGreeting()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        ReceiptVerifier.Expecting(Greeting.HelloWorld).Verify(receipt);
+
+        Assert.True(ReceiptVerifier.Expecting(Greeting.Of(new Salutation("Hello"), Recipient.World)).IsAlreadyAccepted(receipt));
+    }
+
+    [Fact]
+    public void IsAlreadyAccepted_IsFalseForAnotherGreetingAndForNothing()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        ReceiptVerifier.Expecting(Greeting.HelloWorld).Verify(receipt);
+
+        Assert.False(ReceiptVerifier.Expecting(Other).IsAlreadyAccepted(receipt));
+        Assert.False(ReceiptVerifier.Expecting(Greeting.HelloWorld).IsAlreadyAccepted(null));
+    }
+
+    [Fact]
+    public void Verify_StillRefusesAReceiptForAnotherGreetingAfterItWasAcceptedForOne()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        ReceiptVerifier.Expecting(Greeting.HelloWorld).Verify(receipt);
+
+        Assert.Throws<InvalidOperationException>(() => ReceiptVerifier.Expecting(Other).Verify(receipt));
+    }
+
+    [Fact]
+    public void Verify_AcceptsTheSameReceiptAgainAndAMissingOneIsStillRefused()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        var verifier = ReceiptVerifier.Expecting(Greeting.HelloWorld);
+
+        Assert.Same(receipt, verifier.Verify(receipt));
+        Assert.Same(receipt, verifier.Verify(receipt));
+        Assert.Throws<InvalidOperationException>(() => verifier.Verify(null));
+    }
+
+    [Fact]
+    public void VerifyIssued_RemembersTheReceiptToo()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        var verifier = ReceiptVerifier.Expecting(Greeting.HelloWorld);
+
+        verifier.VerifyIssued(receipt);
+
+        Assert.True(verifier.IsAlreadyAccepted(receipt));
+    }
+
+    [Fact]
+    public void Expecting_RefusesNull() => Assert.Throws<ArgumentNullException>(() => ReceiptVerifier.Expecting(null!));
 }

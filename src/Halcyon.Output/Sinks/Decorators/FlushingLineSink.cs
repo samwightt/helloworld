@@ -1,3 +1,4 @@
+using Halcyon.Output.Sinks;
 namespace Halcyon.Output.Sinks.Decorators;
 
 /// <summary>
@@ -33,6 +34,13 @@ internal sealed class FlushingLineSink : LineSinkDecorator
     protected override void Write(string line)
     {
         Inner.WriteLine(line);
-        _writer.Flush();
+        try
+        {
+            _writer.Flush();
+        }
+        catch (IOException failure)
+        {
+            throw LineWriteException.WhileFlushing(line, _writer, failure);
+        }
     }
 }

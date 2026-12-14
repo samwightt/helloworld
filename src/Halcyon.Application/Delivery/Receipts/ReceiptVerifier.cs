@@ -12,12 +12,27 @@ namespace Halcyon.Application.Delivery.Receipts;
 /// </summary>
 internal sealed class ReceiptVerifier
 {
+    /// <summary>
+    /// The receipts already accepted, each with the greeting it was accepted for. A delivery is
+    /// verified at more than one point (the deliverer stack and the pipeline that drew the
+    /// greeting); the second look at the same receipt for the same greeting is answered from here.
+    /// Weakly held, so remembering a receipt never keeps it alive.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DeliveryReceipt, Greeting> Accepted = new();
+
     /// <summary>What an acceptable receipt must satisfy.</summary>
     private readonly ReceiptExpectation _expected;
 
+    /// <summary>The greeting a receipt must be for.</summary>
+    private readonly Greeting _greeting;
+
     /// <summary>Creates a verifier for one expected greeting.</summary>
     /// <param name="expected">The greeting a receipt must be for.</param>
-    private ReceiptVerifier(Greeting expected) => _expected = ReceiptExpectation.For(expected);
+    private ReceiptVerifier(Greeting expected)
+    {
+        _greeting = Argument.NotNull(expected);
+        _expected = ReceiptExpectation.For(expected);
+    }
 
     /// <summary>Creates a verifier that accepts only receipts for the given greeting.</summary>
     /// <param name="greeting">The greeting that was to be delivered.</param>
@@ -43,7 +58,22 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">There is no receipt, or it is for a different greeting.</exception>
     public DeliveryReceipt Verify(DeliveryReceipt? receipt)
     {
-        return Judge(receipt).Enforce(receipt, _expected);
+        return IsAlreadyAccepted(receipt) ? receipt! : Remember(Judge(receipt).Enforce(receipt, _expected));
+    }
+
+    /// <summary>Says whether this very receipt was already accepted for the expected greeting.</summary>
+    /// <param name="receipt">The receipt, if any.</param>
+    /// <returns><see langword="true"/> only for a receipt that an earlier verification accepted for an equal greeting.</returns>
+    public bool IsAlreadyAccepted(DeliveryReceipt? receipt) =>
+        receipt is not null && Accepted.TryGetValue(receipt, out var greeting) && _greeting.Equals(greeting);
+
+    /// <summary>Records that a receipt was accepted for the expected greeting.</summary>
+    /// <param name="accepted">The receipt that passed verification.</param>
+    /// <returns><paramref name="accepted"/>, so verification can end with it.</returns>
+    private DeliveryReceipt Remember(DeliveryReceipt accepted)
+    {
+        Accepted.AddOrUpdate(accepted, _greeting);
+        return accepted;
     }
 
     /// <summary>
@@ -57,6 +87,6 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        return Judge(Argument.NotNull(issued)).Enforce(issued, _expected);
+        return Verify(Argument.NotNull(issued));
     }
 }

@@ -16,7 +16,26 @@ internal sealed class LineWriteException : IOException
     /// <param name="cause">What the writer threw.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public LineWriteException(string line, TextWriter writer, IOException cause)
-        : base(Wording(line, writer, cause), Argument.NotNull(cause))
+        : this(line, writer, cause, "Could not write")
+    {
+    }
+
+    /// <summary>Creates the exception for a line that was written but could not be flushed to its destination.</summary>
+    /// <param name="line">The line that was written.</param>
+    /// <param name="writer">The writer that refused to flush.</param>
+    /// <param name="cause">What the writer threw.</param>
+    /// <returns>An exception whose message says the line was written but not flushed, so a reader knows it may be lost rather than refused.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static LineWriteException WhileFlushing(string line, TextWriter writer, IOException cause) =>
+        new(line, writer, cause, "Wrote but could not flush");
+
+    /// <summary>Creates the exception with the opening words of its message.</summary>
+    /// <param name="line">The line concerned.</param>
+    /// <param name="writer">The writer that failed.</param>
+    /// <param name="cause">What the writer threw.</param>
+    /// <param name="did">What was being done: "Could not write" or "Wrote but could not flush".</param>
+    private LineWriteException(string line, TextWriter writer, IOException cause, string did)
+        : base(Wording(did, line, writer, cause), Argument.NotNull(cause))
     {
         LineLength = line.Length;
     }
@@ -28,12 +47,13 @@ internal sealed class LineWriteException : IOException
     private const int Quoted = 40;
 
     /// <summary>Words the failure.</summary>
+    /// <param name="did">What was being done.</param>
     /// <param name="line">The line that was being written.</param>
     /// <param name="writer">The writer that refused it.</param>
     /// <param name="cause">What the writer threw.</param>
     /// <returns>"Could not write a line of 13 characters (\"Hello, World!\") to a StreamWriter: The pipe is being closed."</returns>
-    private static string Wording(string line, TextWriter writer, IOException cause) =>
-        $"Could not write a line of {Argument.NotNull(line).Length} characters (\"{Preview(line)}\") to a {TypeNames.Of(Argument.NotNull(writer))}: {Argument.NotNull(cause).Message}";
+    private static string Wording(string did, string line, TextWriter writer, IOException cause) =>
+        $"{did} a line of {Argument.NotNull(line).Length} characters (\"{Preview(line)}\") to a {TypeNames.Of(Argument.NotNull(writer))}: {Argument.NotNull(cause).Message}";
 
     /// <summary>Shortens a line to something that fits in a message.</summary>
     /// <param name="line">The line.</param>

@@ -84,4 +84,30 @@ public class FlushingLineSinkTests
     public void SynchronizedOver_PropagatesFailuresOfTheInnerSink() =>
         Assert.Throws<IOException>(() =>
             SynchronizedLineSink.Over(FlushingLineSink.Over(new FailingSink(), new StringWriter())).WriteLine("x"));
+
+    private sealed class FlushRefusingWriter(Exception failure) : StringWriter
+    {
+        public override void Flush() => throw failure;
+    }
+
+    [Fact]
+    public void WriteLine_SaysTheLineWasWrittenButNotFlushedWhenFlushingFails()
+    {
+        var cause = new IOException("disk full");
+        var writer = new FlushRefusingWriter(cause) { NewLine = "\n" };
+
+        var failure = Assert.Throws<LineWriteException>(() => FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer).WriteLine("hi"));
+
+        Assert.Equal("Wrote but could not flush a line of 2 characters (\"hi\") to a FlushRefusingWriter: disk full", failure.Message);
+        Assert.Same(cause, failure.InnerException);
+        Assert.Equal("hi\n", writer.ToString());
+    }
+
+    [Fact]
+    public void WriteLine_DoesNotWrapAFlushFailureThatIsNotAnIOException() =>
+        Assert.Throws<ObjectDisposedException>(() =>
+        {
+            var writer = new FlushRefusingWriter(new ObjectDisposedException("w"));
+            FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer).WriteLine("hi");
+        });
 }

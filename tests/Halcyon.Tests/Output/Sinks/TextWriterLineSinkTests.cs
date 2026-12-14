@@ -142,4 +142,14 @@ public class TextWriterLineSinkTests
         Assert.Throws<ArgumentNullException>(() => new LineWriteException("x", null!, new IOException()));
         Assert.Throws<ArgumentNullException>(() => new LineWriteException("x", new StringWriter(), null!));
     }
+
+    [Fact]
+    public void WhileFlushing_KeepsTheLineLengthAndRefusesNulls()
+    {
+        var failure = LineWriteException.WhileFlushing("abc", new StringWriter(), new IOException("no"));
+
+        Assert.Equal(3, failure.LineLength);
+        Assert.StartsWith("Wrote but could not flush a line of 3 characters", failure.Message);
+        Assert.Throws<ArgumentNullException>(() => LineWriteException.WhileFlushing(null!, new StringWriter(), new IOException()));
+    }
 }
