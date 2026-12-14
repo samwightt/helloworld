@@ -49,7 +49,7 @@ public class LuaSubcommandTests
     [Fact]
     public void Paint_ColoursAndStripsBack()
     {
-        var output = Run(["-e", "local p = halcyon.paint("hi", "ocean", "words") print(#p > 2, p ~= 'hi')"]).Out;
+        var output = Run(["-e", "local p = halcyon.paint('hi', 'ocean', 'words') print(#p > 2, p ~= 'hi')"]).Out;
 
         Assert.Equal("true\ttrue\n", output);
     }
