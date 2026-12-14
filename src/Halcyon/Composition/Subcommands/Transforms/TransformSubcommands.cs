@@ -49,6 +49,7 @@ internal static class TransformSubcommands
         new TfidfSubcommand(),
         new FitSubcommand(),
         new SpectrumSubcommand(),
+        new FilterSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),

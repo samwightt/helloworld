@@ -55,17 +55,7 @@ internal sealed class SpectrumAnalysis
     /// <exception cref="ArgumentException">There are too few or too many samples.</exception>
     public static IReadOnlyList<double> ParseSamples(string text)
     {
-        var samples = new List<double>();
-        foreach (var token in text.Split([' ', '\t', '\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (!double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
-            {
-                throw new FormatException($"'{token}' is not a number.");
-            }
-
-            samples.Add(value);
-        }
-
+        var samples = SeriesFilter.Parse(text);
         CheckCount(samples.Count);
         return samples;
     }
