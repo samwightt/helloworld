@@ -64,6 +64,7 @@ public class ConfigFileTests
     [InlineData("name Ada", "c line 1: expected name=value, not 'name Ada'.")]
     [InlineData("=Ada", "c line 1: expected name=value, not '=Ada'.")]
     [InlineData("\n\ncolour=red", "c line 3: 'colour' is not a setting a config file can give.")]
+    [InlineData("dry-run=yes", "c line 1: 'dry-run' is not a setting a config file can give.")]
     [InlineData("list=styles", "c line 1: 'list' is not a setting a config file can give.")]
     [InlineData("config=other", "c line 1: 'config' is not a setting a config file can give.")]
     [InlineData("name=A\nname=B", "c line 2: name is set more than once.")]
@@ -127,6 +128,7 @@ public class ConfigFileTests
         Assert.Contains("--name", CommandLine.ConfigurableOptions);
         Assert.Contains("--format", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--list", CommandLine.ConfigurableOptions);
+        Assert.DoesNotContain("--dry-run", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--config", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--help", CommandLine.ConfigurableOptions);
     }

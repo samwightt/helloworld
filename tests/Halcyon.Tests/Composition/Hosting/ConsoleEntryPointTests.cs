@@ -502,6 +502,29 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithDryRunAndAnOutputFile_ShowsTheLinesAndWritesNothing()
+    {
+        var opened = false;
+        var (code, output, error, files) = RunWithFiles((_, _) => { opened = true; return new StringWriter(); }, "--dry-run", "--output", "out.txt", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\n", output);
+        Assert.Equal("halcyon: dry run, nothing was written to 'out.txt'.\n", error);
+        Assert.False(opened);
+        Assert.Empty(files);
+    }
+
+    [Fact]
+    public void Run_WithDryRunAndNoOutputFile_JustPrintsWithoutANote()
+    {
+        var (code, output, error) = RunWithArgs("--dry-run", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");
@@ -772,6 +795,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--list <topic>] [--help] [--version]\n", error);
     }
 }

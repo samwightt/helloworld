@@ -67,6 +67,12 @@ internal abstract class CommandLine
     /// <summary>The option that reads more options from a file; it is read and removed before parsing (see <see cref="ConfigFile"/>).</summary>
     public const string ConfigOption = "--config";
 
+    /// <summary>The flag that shows what would be printed without writing anywhere but the screen.</summary>
+    public const string DryRunOption = "--dry-run";
+
+    /// <summary>The options that stand alone, taking no value.</summary>
+    private static readonly string[] FlagOptions = [DryRunOption];
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -98,7 +104,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -117,8 +123,8 @@ internal abstract class CommandLine
     /// <exception cref="ArgumentNullException">Any path is <see langword="null"/>.</exception>
     public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed);
 
-    /// <summary>The options a config file may set: every option that takes a value except <c>--list</c>.</summary>
-    public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption).ToArray();
+    /// <summary>The options a config file may set: every option that takes a value except <c>--list</c> (flags such as <c>--dry-run</c> are for one run, not for a profile).</summary>
+    public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption && !FlagOptions.Contains(option)).ToArray();
 
     /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
     private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
@@ -220,6 +226,12 @@ internal abstract class CommandLine
             if (values.ContainsKey(option))
             {
                 return Rejected($"{option} was given more than once.");
+            }
+
+            if (FlagOptions.Contains(option))
+            {
+                values[option] = "";
+                continue;
             }
 
             if (i + 1 >= args.Count)
@@ -380,7 +392,8 @@ internal abstract class CommandLine
             new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format),
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
-            numbering));
+            numbering,
+            values.ContainsKey(DryRunOption)));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

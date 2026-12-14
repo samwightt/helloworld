@@ -64,7 +64,10 @@ file) is a usage error with exit code 2.
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
 on standard error and exits with code 1. `--output-mode append` adds to the
-file instead of replacing it (`replace` is the default).
+file instead of replacing it (`replace` is the default). `--dry-run` is a flag
+(it takes no value and cannot be set in a config file): the greetings are shown
+on the screen and nothing is written, and when `--output` was given `halcyon`
+says on standard error that nothing was written to that file.
 
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.

@@ -47,6 +47,27 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesDryRun()
+    {
+        var real = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var dry = new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.None, true);
+
+        Assert.NotEqual(real, dry);
+        Assert.NotEqual(real.GetHashCode(), dry.GetHashCode());
+        Assert.Equal(dry, new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.None, true));
+    }
+
+    [Fact]
+    public void Destination_OfADryRun_IsTheScreenWhateverTheTarget()
+    {
+        var dry = new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, OutputTarget.File("out.txt"), LineNumbering.None, true);
+
+        Assert.Equal(OutputTarget.Screen, dry.Destination);
+        Assert.Equal(OutputTarget.File("out.txt"), dry.Target);
+        Assert.All(dry.Singles(), single => Assert.True(single.DryRun));
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

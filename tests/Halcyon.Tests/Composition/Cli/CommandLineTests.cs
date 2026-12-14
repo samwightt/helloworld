@@ -108,6 +108,32 @@ public class CommandLineTests
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
     [Fact]
+    public void Parse_WithNoDryRun_IsARealRun() =>
+        Assert.False(RequestOf()!.DryRun);
+
+    [Fact]
+    public void Parse_WithDryRun_MarksTheRequestAndTakesNoValue()
+    {
+        var request = RequestOf("--dry-run", "--name", "Ada")!;
+
+        Assert.True(request.DryRun);
+        Assert.Equal(GreetingOf("--name", "Ada"), request.Greeting);
+    }
+
+    [Fact]
+    public void Parse_WithDryRunTwice_SaysSo() =>
+        Assert.Equal("--dry-run was given more than once.", ProblemOf("--dry-run", "--dry-run"));
+
+    [Fact]
+    public void Parse_WithDryRun_ShowsTheScreenAsTheDestinationButKeepsTheTarget()
+    {
+        var request = RequestOf("--dry-run", "--output", "out.txt")!;
+
+        Assert.Equal(OutputTarget.Screen, request.Destination);
+        Assert.Equal("out.txt", request.Target.Path);
+    }
+
+    [Fact]
     public void Parse_WithNoStyle_UsesTheClassicLayout() =>
         Assert.Equal(GreetingLayout.Classic, RequestOf()!.Layout);
 

@@ -22,9 +22,10 @@ internal sealed record GreetingRequest
     /// <param name="times">How many times the greetings are printed, from 1 to <see cref="MostTimes"/>.</param>
     /// <param name="target">Where the greetings go; <see langword="null"/> for the screen.</param>
     /// <param name="numbering">How the lines of a round are numbered.</param>
+    /// <param name="dryRun">Whether to show what would be printed on the screen instead of sending it to <paramref name="target"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greetings"/> or <paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="greetings"/> is empty.</exception>
-    public GreetingRequest(IReadOnlyList<Greeting> greetings, LinePresentation presentation, int times = 1, OutputTarget? target = null, LineNumbering numbering = LineNumbering.None)
+    public GreetingRequest(IReadOnlyList<Greeting> greetings, LinePresentation presentation, int times = 1, OutputTarget? target = null, LineNumbering numbering = LineNumbering.None, bool dryRun = false)
     {
         if (greetings is null)
         {
@@ -41,6 +42,7 @@ internal sealed record GreetingRequest
         Times = times;
         Target = target ?? OutputTarget.Screen;
         Numbering = numbering;
+        DryRun = dryRun;
     }
 
     /// <summary>Creates a request for several greetings laid out by a layout alone.</summary>
@@ -60,9 +62,10 @@ internal sealed record GreetingRequest
     /// <param name="times">How many times it is printed.</param>
     /// <param name="target">Where it goes; <see langword="null"/> for the screen.</param>
     /// <param name="numbering">How lines are numbered.</param>
+    /// <param name="dryRun">Whether this is a dry run.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> or <paramref name="presentation"/> is <see langword="null"/>.</exception>
-    public GreetingRequest(Greeting greeting, LinePresentation presentation, int times = 1, OutputTarget? target = null, LineNumbering numbering = LineNumbering.None)
-        : this([greeting ?? throw new ArgumentNullException(nameof(greeting), "A greeting request needs a greeting.")], presentation, times, target, numbering)
+    public GreetingRequest(Greeting greeting, LinePresentation presentation, int times = 1, OutputTarget? target = null, LineNumbering numbering = LineNumbering.None, bool dryRun = false)
+        : this([greeting ?? throw new ArgumentNullException(nameof(greeting), "A greeting request needs a greeting.")], presentation, times, target, numbering, dryRun)
     {
     }
 
@@ -97,6 +100,12 @@ internal sealed record GreetingRequest
     /// <summary>How the lines of a round are numbered.</summary>
     public LineNumbering Numbering { get; }
 
+    /// <summary>Whether this is a dry run: the lines are shown on the screen and nothing is written to a file.</summary>
+    public bool DryRun { get; }
+
+    /// <summary>Where the lines actually go: the screen for a dry run, otherwise <see cref="Target"/>.</summary>
+    public OutputTarget Destination => DryRun ? OutputTarget.Screen : Target;
+
     /// <summary>The punctuation of each line.</summary>
     public GreetingLayout Layout => Presentation.Layout;
 
@@ -122,7 +131,7 @@ internal sealed record GreetingRequest
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(index + 1)), 1, Target))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(index + 1)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -132,6 +141,7 @@ internal sealed record GreetingRequest
         other is not null
         && Times == other.Times
         && Numbering == other.Numbering
+        && DryRun == other.DryRun
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -145,6 +155,7 @@ internal sealed record GreetingRequest
         hash.Add(Target);
         hash.Add(Times);
         hash.Add(Numbering);
+        hash.Add(DryRun);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

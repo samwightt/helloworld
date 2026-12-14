@@ -115,20 +115,26 @@ internal static class ConsoleEntryPoint
     /// <returns>The application's outcome, or <see cref="ExitCode.Failure"/> when the file could not be written.</returns>
     private static ExitCode Print(GreetingRequest request, ProcessContext context)
     {
-        if (request.OutputPath is null)
+        if (request.Destination.Path is null)
         {
-            return RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times);
+            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times);
+            if (request.DryRun && request.Target.Path is { } skipped && shown == ExitCode.Success)
+            {
+                Console.Error.WriteLine($"halcyon: dry run, nothing was written to '{skipped}'.");
+            }
+
+            return shown;
         }
 
         try
         {
-            using var file = context.OpenOutput(request.OutputPath, request.AppendOutput);
+            using var file = context.OpenOutput(request.Destination.Path, request.Destination.Append);
             var terminal = Halcyon.Output.Terminals.Terminal.Over(file, Console.Error);
             return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request.Times);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            Console.Error.WriteLine($"halcyon: cannot write '{request.OutputPath}': {failure.Message}");
+            Console.Error.WriteLine($"halcyon: cannot write '{request.Destination.Path}': {failure.Message}");
             return ExitCode.Failure;
         }
     }
