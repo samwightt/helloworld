@@ -21,7 +21,44 @@ internal sealed class TextRuleSet
 
     /// <summary>Creates a set over rules that have already been chained.</summary>
     /// <param name="rules">The rules, in order.</param>
-    private TextRuleSet(Chain<ITextRule> rules) => _rules = rules;
+    private TextRuleSet(Chain<ITextRule> rules) => _rules = OfDistinctKinds(rules);
+
+    /// <summary>The most rules one set may hold; every value is passed through all of them.</summary>
+    public const int MostRules = 8;
+
+    /// <summary>
+    /// Checks that no kind of rule appears twice. Rules are tied to the text they are applied to,
+    /// so a repeat is a mistake in how the set was put together. This is checked here, not with the
+    /// layer-order helpers, and the breach is built only when a repeat is found: a breach validates
+    /// its own message with the standard rule set, so building one while the standard set is
+    /// still being created would make the set wait on itself.
+    /// </summary>
+    /// <param name="rules">The rules, in order.</param>
+    /// <returns><paramref name="rules"/>, once checked.</returns>
+    /// <exception cref="InvalidOperationException">The set holds more than <see cref="MostRules"/> rules, or two rules are of the same type or share a name; the message says which and lists the set.</exception>
+    private static Chain<ITextRule> OfDistinctKinds(Chain<ITextRule> rules)
+    {
+        if (rules.Links.Count > MostRules)
+        {
+            throw Breach.Of($"A text rule set holds at most {MostRules} rules, since every value passes through all of them. This one has {rules.Links.Count}. Rules: {rules.Describe()}.").ToException();
+        }
+
+        var repeated = new Offenders();
+        repeated.AddEach(rules.Links.GroupBy(rule => rule.GetType()).Where(group => group.Count() > 1).Select(group => group.Key), static type => TypeNames.Of(type));
+        if (repeated.Count > 0)
+        {
+            repeated.Report(Breach.Of("A text rule set may hold each kind of rule once, or the text is treated twice."), "Repeated", $"Rules: {rules.Describe()}.");
+        }
+
+        var alike = new Offenders();
+        alike.AddEach(rules.Links.GroupBy(rule => Explanations.Of(rule)).Where(group => group.Count() > 1).Select(group => group.Key), static name => name);
+        if (alike.Count > 0)
+        {
+            alike.Report(Breach.Of("Each text rule must have a name of its own, or a failure cannot say which one it means."), "Same name", $"Rules: {rules.Describe()}.");
+        }
+
+        return rules;
+    }
 
     /// <summary>Makes a set from rules.</summary>
     /// <param name="rules">The rules, in the order they apply; may be empty.</param>
@@ -53,6 +90,10 @@ internal sealed class TextRuleSet
         return result;
     }
 
+    /// <summary>Lists the rules in the order they are applied, in the words a failure message uses.</summary>
+    /// <returns>The rules' names joined with " > ", such as "NotBlank > Trimmed"; "no layers" for an empty set.</returns>
+    public string Describe() => _rules.Describe();
+
     /// <summary>Says where a rule stands in this set, for failure messages.</summary>
     /// <param name="position">The rule's zero-based position.</param>
     /// <returns>"rule 2 of 3", or "the only rule" when the set holds just one.</returns>
@@ -72,12 +113,12 @@ internal sealed class TextRuleSet
     /// <param name="place">Where the rule stands in the set, such as "rule 2 of 3", for the failure message.</param>
     /// <returns>The text after <paramref name="rule"/>.</returns>
     /// <exception cref="InvalidOperationException"><paramref name="rule"/> returns nothing for present text.</exception>
-    private static string? Step(string? current, ITextRule rule, string place)
+    private string? Step(string? current, ITextRule rule, string place)
     {
         var next = rule.Apply(current);
         if (current is not null && next is null)
         {
-            throw Breach.Of($"The text rule {TypeNames.Of(rule)} ({place}) dropped the text it was given.").ToException();
+            throw Breach.Of($"The text rule {Explanations.Of(rule)} ({place}) dropped the text it was given. Rules: {Describe()}.").ToException();
         }
 
         return next;

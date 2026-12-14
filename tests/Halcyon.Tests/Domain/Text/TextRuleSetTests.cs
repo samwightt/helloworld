@@ -75,4 +75,77 @@ public class TextRuleSetTests
 
         Assert.Contains("(rule 2 of 3)", failure.Message);
     }
+
+    [Fact]
+    public void Describe_NamesTheStandardRulesInOrder() =>
+        Assert.Equal("NotBlank > Trimmed > SingleLine > Printable", TextRuleSet.Standard.Describe());
+
+    [Fact]
+    public void Of_RefusesTheSameKindOfRuleTwice()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of([TextRules.Trimmed, TextRules.NotBlank, new UpperRule(), new UpperRule()]));
+
+        Assert.Contains("Repeated: UpperRule", failure.Message);
+    }
+
+    [Fact]
+    public void Then_RefusesARuleOfAKindAlreadyInTheSet() =>
+        Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of([new UpperRule()]).Then(new UpperRule()));
+
+    [Fact]
+    public void Apply_ListsEveryRuleWhenOneDropsTheText()
+    {
+        var set = TextRuleSet.Of([TextRules.Trimmed, new DroppingRule()]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => set.Apply("x"));
+
+        Assert.EndsWith("Rules: Trimmed > DroppingRule.", failure.Message);
+    }
+
+    [Fact]
+    public void TheStandardRulesNameThemselvesInFailures()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of([TextRules.Trimmed, new DroppingRule()]).Apply(" x "));
+
+        Assert.Contains("DroppingRule (rule 2 of 2)", failure.Message);
+    }
+
+    private sealed class Called(string name) : Halcyon.Domain.Patterns.Diagnostics.Named(name), ITextRule
+    {
+        public string? Apply(string? text) => text;
+    }
+
+    private sealed class AlsoCalled(string name) : Halcyon.Domain.Patterns.Diagnostics.Named(name), ITextRule
+    {
+        public string? Apply(string? text) => text;
+    }
+
+    [Fact]
+    public void Of_RefusesTwoKindsOfRuleThatShareAName()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of([new Called("Same"), new AlsoCalled("Same")]));
+
+        Assert.Contains("name of its own", failure.Message);
+        Assert.Contains("Same name: Same", failure.Message);
+    }
+
+    [Fact]
+    public void Of_AcceptsTwoKindsOfRuleThatSayDifferentThings() =>
+        Assert.Equal("One > Two", TextRuleSet.Of([new Called("One"), new AlsoCalled("Two")]).Describe());
+
+    [Fact]
+    public void Of_RefusesMoreRulesThanTheLimitAndCountsThem()
+    {
+        var rules = Enumerable.Range(0, TextRuleSet.MostRules + 1).Select(i => (ITextRule)new Called($"Rule{i}")).ToArray();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of(rules));
+
+        Assert.Contains($"at most {TextRuleSet.MostRules} rules", failure.Message);
+        Assert.Contains($"This one has {TextRuleSet.MostRules + 1}.", failure.Message);
+    }
+
+    [Fact]
+    public void Of_AcceptsExactlyTheLimit() =>
+        Assert.NotNull(TextRuleSet.Of(
+            [TextRules.NotBlank, TextRules.Trimmed, TextRules.SingleLine, TextRules.Printable, new UpperRule(), new DroppingRule(), new Called("One"), new AlsoCalled("Two")]));
 }

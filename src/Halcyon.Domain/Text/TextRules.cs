@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns.Diagnostics;
+
 namespace Halcyon.Domain.Text;
 
 /// <summary>
@@ -19,14 +21,14 @@ internal static class TextRules
     public static ITextRule Printable { get; } = new PrintableRule();
 
     /// <summary>The rule behind <see cref="Printable"/>.</summary>
-    private sealed class PrintableRule : ITextRule
+    private sealed class PrintableRule() : Named("Printable"), ITextRule
     {
         /// <inheritdoc />
         public string? Apply(string? text) => text is null ? null : PrintableText.Require(text, "value");
     }
 
     /// <summary>The rule that refuses blank text.</summary>
-    private sealed class NotBlankRule : ITextRule
+    private sealed class NotBlankRule() : Named("NotBlank"), ITextRule
     {
         /// <inheritdoc />
         public string? Apply(string? text)
@@ -37,7 +39,7 @@ internal static class TextRules
     }
 
     /// <summary>The rule that trims text.</summary>
-    private sealed class TrimmedRule : ITextRule
+    private sealed class TrimmedRule() : Named("Trimmed"), ITextRule
     {
         /// <inheritdoc />
         public string? Apply(string? text)
@@ -48,7 +50,7 @@ internal static class TextRules
     }
 
     /// <summary>Refuses text that holds a line break, handing everything else on unchanged.</summary>
-    private sealed class SingleLineRule : ITextRule
+    private sealed class SingleLineRule() : Named("SingleLine"), ITextRule
     {
         /// <inheritdoc />
         public string? Apply(string? text) => text is null ? null : SingleLineText.Require(text, "value");
