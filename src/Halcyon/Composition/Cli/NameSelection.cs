@@ -7,13 +7,72 @@ namespace Halcyon.Composition.Cli;
 /// The pipeline that narrows the names a user typed down to the names to greet:
 /// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
-/// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
+/// <remarks>
+/// Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.
+/// The steps are a table (<c>Steps</c>) walked in order, each a link of a chain that receives the names the previous
+/// link produced, so a new option is one entry in the list instead of another <c>if</c> block in a long method.
+/// </remarks>
 internal static class NameSelection
 {
     /// <summary>What the pipeline produced: the names to greet, or the first problem.</summary>
     /// <param name="Names">The names to greet; the input names when there is a problem.</param>
     /// <param name="Problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
     internal readonly record struct Selected(IReadOnlyList<string> Names, string? Problem);
+
+    /// <summary>
+    /// One link of the chain: the option that switches it on and what it does to the names.
+    /// </summary>
+    /// <param name="Option">The option, such as <c>--only</c>; the step runs only when the user gave it.</param>
+    /// <param name="Run">Applies the step given the option's value (empty for a flag) and the names so far.</param>
+    private sealed record Step(string Option, Func<string, IReadOnlyList<string>, Selected> Run);
+
+    /// <summary>Makes a step that cannot fail and only reshapes the names.</summary>
+    /// <param name="option">The option that switches the step on.</param>
+    /// <param name="reshape">Turns the names so far into the names after the step, given the option's value.</param>
+    /// <returns>The step.</returns>
+    private static Step Reshaping(string option, Func<string, IReadOnlyList<string>, IReadOnlyList<string>> reshape) =>
+        new(option, (value, names) => new Selected(reshape(value, names), null));
+
+    /// <summary>Makes a step that reads a whole-number count from its value.</summary>
+    /// <param name="option">The option that switches the step on.</param>
+    /// <param name="run">Applies the step given the count and the names so far.</param>
+    /// <returns>The step, which reports a bad count in the usual words.</returns>
+    private static Step Counting(string option, Func<int, IReadOnlyList<string>, Selected> run) =>
+        new(option, (value, names) => TryCount(value, out var count) ? run(count, names) : Failed(names, CountProblem(option, value)));
+
+    /// <summary>Makes a step that reads a comma-separated list of names from its value and filters the names by it.</summary>
+    /// <param name="option">The option that switches the step on.</param>
+    /// <param name="stays">Whether a name stays, given the listed names.</param>
+    /// <returns>The step, which refuses an empty entry and an empty result.</returns>
+    private static Step Listing(string option, Func<IReadOnlyList<string>, string, bool> stays) =>
+        new(option, (value, names) =>
+            NameList.TrySplit(value, out var listed)
+                ? KeepMatching(names, option, name => stays(listed, name))
+                : Failed(names, $"{option} has an empty name in its list."));
+
+    /// <summary>The steps, in the order they run: each is a link of a chain that passes its names to the next.</summary>
+    private static readonly Step[] Steps =
+    [
+        Reshaping(CommandLine.UniqueOption, (_, names) => names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
+        Listing(CommandLine.OnlyOption, (listed, name) => listed.Contains(name, StringComparer.OrdinalIgnoreCase)),
+        Listing(CommandLine.ExcludeOption, (listed, name) => !listed.Contains(name, StringComparer.OrdinalIgnoreCase)),
+        Counting(CommandLine.MinLengthOption, (shortest, names) => KeepMatching(names, CommandLine.MinLengthOption, name => name.Length >= shortest)),
+        Counting(CommandLine.MaxLengthOption, (longest, names) => KeepMatching(names, CommandLine.MaxLengthOption, name => name.Length <= longest)),
+        new(CommandLine.ContainsOption, (part, names) => KeepMatching(names, CommandLine.ContainsOption, name => name.Contains(part, StringComparison.OrdinalIgnoreCase))),
+        new(CommandLine.StartsWithOption, (prefix, names) => KeepMatching(names, CommandLine.StartsWithOption, name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))),
+        new(CommandLine.EndsWithOption, (suffix, names) => KeepMatching(names, CommandLine.EndsWithOption, name => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))),
+        new(CommandLine.OrderOption, (orderName, names) =>
+            GreetingOrders.TryFind(orderName, out var arrange)
+                ? new Selected(arrange(names), null)
+                : Failed(names, $"Unknown order '{orderName}'. Choose one of: {string.Join(", ", GreetingOrders.Names)}.")),
+        Counting(CommandLine.SkipOption, (skip, names) => KeepMatching(names.Skip(skip).ToArray(), CommandLine.SkipOption, _ => true)),
+        Counting(CommandLine.EveryOption, (step, names) => new Selected(names.Where((_, index) => index % step == 0).ToArray(), null)),
+        Counting(CommandLine.LimitOption, (keep, names) => new Selected(names.Take(keep).ToArray(), null)),
+        Reshaping(CommandLine.LastNamesOption, (_, names) => names.Select(LastName).ToArray()),
+        Reshaping(CommandLine.FirstNamesOption, (_, names) => names.Select(FirstName).ToArray()),
+        Reshaping(CommandLine.InitialsOption, (_, names) => names.Select(Initials).ToArray()),
+        Counting(CommandLine.TruncateOption, (longest, names) => new Selected(names.Select(name => name.Length > longest ? name[..longest] + Ellipsis : name).ToArray(), null)),
+    ];
 
     /// <summary>Runs every name-shaping option the user gave over the names.</summary>
     /// <param name="values">The scanned option values.</param>
@@ -25,186 +84,28 @@ internal static class NameSelection
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(names);
 
-        if (values.ContainsKey(CommandLine.UniqueOption))
-        {
-            names = names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
-        }
-
-        if (values.TryGetValue(CommandLine.OnlyOption, out var kept))
-        {
-            if (!NameList.TrySplit(kept, out var wanted))
-            {
-                return Failed(names, $"{CommandLine.OnlyOption} has an empty name in its list.");
-            }
-
-            names = names.Where(name => wanted.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
-            if (names.Count == 0)
-            {
-                return Failed(names, $"{CommandLine.OnlyOption} leaves no one to greet.");
-            }
-        }
-
-        if (values.TryGetValue(CommandLine.ExcludeOption, out var excluded))
-        {
-            if (!NameList.TrySplit(excluded, out var left))
-            {
-                return Failed(names, $"{CommandLine.ExcludeOption} has an empty name in its list.");
-            }
-
-            names = names.Where(name => !left.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
-            if (names.Count == 0)
-            {
-                return Failed(names, $"{CommandLine.ExcludeOption} leaves no one to greet.");
-            }
-        }
-
-        if (values.TryGetValue(CommandLine.MinLengthOption, out var minText))
-        {
-            var kept2 = KeepWhere(names, CommandLine.MinLengthOption, minText, shortest => name => name.Length >= shortest);
-            if (kept2.Problem is not null)
-            {
-                return kept2;
-            }
-
-            names = kept2.Names;
-        }
-
-        if (values.TryGetValue(CommandLine.MaxLengthOption, out var maxText))
-        {
-            var kept3 = KeepWhere(names, CommandLine.MaxLengthOption, maxText, longest => name => name.Length <= longest);
-            if (kept3.Problem is not null)
-            {
-                return kept3;
-            }
-
-            names = kept3.Names;
-        }
-
-        if (values.TryGetValue(CommandLine.ContainsOption, out var part))
-        {
-            var foundCon = KeepMatching(names, CommandLine.ContainsOption, name => name.Contains(part, StringComparison.OrdinalIgnoreCase));
-            if (foundCon.Problem is not null)
-            {
-                return foundCon;
-            }
-
-            names = foundCon.Names;
-        }
-
-        if (values.TryGetValue(CommandLine.StartsWithOption, out var prefix))
-        {
-            var foundSta = KeepMatching(names, CommandLine.StartsWithOption, name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-            if (foundSta.Problem is not null)
-            {
-                return foundSta;
-            }
-
-            names = foundSta.Names;
-        }
-
-        if (values.TryGetValue(CommandLine.EndsWithOption, out var suffix))
-        {
-            var foundEnd = KeepMatching(names, CommandLine.EndsWithOption, name => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
-            if (foundEnd.Problem is not null)
-            {
-                return foundEnd;
-            }
-
-            names = foundEnd.Names;
-        }
-
-        if (values.TryGetValue(CommandLine.OrderOption, out var orderName))
-        {
-            if (!GreetingOrders.TryFind(orderName, out var arrange))
-            {
-                return Failed(names, $"Unknown order '{orderName}'. Choose one of: {string.Join(", ", GreetingOrders.Names)}.");
-            }
-
-            names = arrange(names);
-        }
-
-        if (values.TryGetValue(CommandLine.SkipOption, out var skipText))
-        {
-            if (!TryCount(skipText, out var skip))
-            {
-                return Failed(names, CountProblem(CommandLine.SkipOption, skipText));
-            }
-
-            names = names.Skip(skip).ToArray();
-            if (names.Count == 0)
-            {
-                return Failed(names, $"{CommandLine.SkipOption} leaves no one to greet.");
-            }
-        }
-
-        if (values.TryGetValue(CommandLine.EveryOption, out var everyText))
-        {
-            if (!TryCount(everyText, out var step))
-            {
-                return Failed(names, CountProblem(CommandLine.EveryOption, everyText));
-            }
-
-            names = names.Where((_, index) => index % step == 0).ToArray();
-        }
-
-        if (values.TryGetValue(CommandLine.LimitOption, out var limitText))
-        {
-            if (!TryCount(limitText, out var keep))
-            {
-                return Failed(names, CountProblem(CommandLine.LimitOption, limitText));
-            }
-
-            names = names.Take(keep).ToArray();
-        }
-
         if (values.ContainsKey(CommandLine.FirstNamesOption) && values.ContainsKey(CommandLine.LastNamesOption))
         {
             return Failed(names, $"{CommandLine.FirstNamesOption} and {CommandLine.LastNamesOption} cannot be used together.");
         }
 
-        if (values.ContainsKey(CommandLine.LastNamesOption))
+        foreach (var step in Steps)
         {
-            names = names.Select(LastName).ToArray();
-        }
-
-        if (values.ContainsKey(CommandLine.FirstNamesOption))
-        {
-            names = names.Select(FirstName).ToArray();
-        }
-
-        if (values.ContainsKey(CommandLine.InitialsOption))
-        {
-            names = names.Select(Initials).ToArray();
-        }
-
-        if (values.TryGetValue(CommandLine.TruncateOption, out var truncateText))
-        {
-            if (!TryCount(truncateText, out var longest))
+            if (!values.TryGetValue(step.Option, out var value))
             {
-                return Failed(names, CountProblem(CommandLine.TruncateOption, truncateText));
+                continue;
             }
 
-            names = names.Select(name => name.Length > longest ? name[..longest] + Ellipsis : name).ToArray();
+            var result = step.Run(value, names);
+            if (result.Problem is not null)
+            {
+                return result;
+            }
+
+            names = result.Names;
         }
 
         return new Selected(names, null);
-    }
-
-    /// <summary>Keeps the names a length-style filter accepts, after reading its count.</summary>
-    /// <param name="names">The names so far.</param>
-    /// <param name="option">The option, named in any problem.</param>
-    /// <param name="text">The option's value, a count from 1 to <see cref="CommandLine.MostNames"/>.</param>
-    /// <param name="filterFor">Makes the test for a name from the count.</param>
-    /// <returns>The names that pass, or the problem when the count is bad or nobody passes.</returns>
-    private static Selected KeepWhere(IReadOnlyList<string> names, string option, string text, Func<int, Func<string, bool>> filterFor)
-    {
-        if (!TryCount(text, out var count))
-        {
-            return Failed(names, CountProblem(option, text));
-        }
-
-        var passed = names.Where(filterFor(count)).ToArray();
-        return passed.Length == 0 ? Failed(names, $"{option} leaves no one to greet.") : new Selected(passed, null);
     }
 
     /// <summary>Keeps the names a text test accepts.</summary>

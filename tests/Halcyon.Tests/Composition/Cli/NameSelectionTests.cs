@@ -133,6 +133,19 @@ public class NameSelectionTests
         Assert.Equal(["Grace"], Run(["Grace", "Gus", "Alice"], "--starts-with", "g", "--ends-with", "e").Names);
 
     [Fact]
+    public void Apply_WithNoNameShapingOptions_LeavesTheNamesAlone()
+    {
+        var result = NameSelection.Apply(new Dictionary<string, string> { ["--style"] = "formal" }, ["b", "a"]);
+
+        Assert.Equal(["b", "a"], result.Names);
+        Assert.Null(result.Problem);
+    }
+
+    [Fact]
+    public void Apply_StopsAtTheFirstProblem_WithoutRunningLaterSteps() =>
+        Assert.Equal("--only leaves no one to greet.", Run(["Ada"], "--only", "Zed", "--skip", "x").Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");
