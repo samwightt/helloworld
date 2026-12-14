@@ -3,6 +3,7 @@ using System.Text;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Domain.Rendering.Templates;
 
 /// <summary>

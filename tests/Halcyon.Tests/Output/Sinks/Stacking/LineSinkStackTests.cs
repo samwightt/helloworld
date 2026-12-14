@@ -3,6 +3,7 @@ using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Sinks.Factories;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Tests.Output.Sinks;
 
 public class LineSinkStackTests
@@ -98,7 +99,7 @@ public class LineSinkStackTests
     [Fact]
     public void For_WithALayerThatReturnsNoSink_FailsNamingTheLayer()
     {
-        var layers = Halcyon.Domain.Patterns.Sequencing.Chain<ILineSinkLayer>.Of([new RefusingLayer()]);
+        var layers = Halcyon.Domain.Patterns.Layering.Chain<ILineSinkLayer>.Of([new RefusingLayer()]);
 
         var error = Assert.Throws<InvalidOperationException>(() => LineSinkStack.For(new StringWriter(), layers));
 
@@ -110,7 +111,7 @@ public class LineSinkStackTests
     {
         var writer = new StringWriter { NewLine = "\n" };
 
-        LineSinkStack.For(writer, Halcyon.Domain.Patterns.Sequencing.Chain<ILineSinkLayer>.Of([])).WriteLine("x");
+        LineSinkStack.For(writer, Halcyon.Domain.Patterns.Layering.Chain<ILineSinkLayer>.Of([])).WriteLine("x");
 
         Assert.Equal("x\n", writer.ToString());
     }

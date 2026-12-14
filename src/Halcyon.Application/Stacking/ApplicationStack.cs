@@ -3,6 +3,7 @@ using Halcyon.Application.Commands.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Application.Stacking;
 
 /// <summary>

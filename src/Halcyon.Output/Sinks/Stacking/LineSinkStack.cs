@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Output.Sinks.Stacking;
 
 /// <summary>

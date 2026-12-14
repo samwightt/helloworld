@@ -2,7 +2,8 @@ using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Tests.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Layering;
+namespace Halcyon.Tests.Domain.Patterns.Layering;
 
 public class ChainTests
 {
@@ -307,4 +308,55 @@ public class ChainTests
         Assert.Contains("…", longer.Message);
         Assert.True(longer.Message.Length < 230);
     }
+
+    [Fact]
+    public void Of_AcceptsExactlyTheMostLayersAndRefusesOneMore()
+    {
+        var names = Enumerable.Range(1, Chain<string>.MostLayers + 1).Select(i => $"L{i}").ToList();
+
+        var full = Chain<string>.Of(names.Take(Chain<string>.MostLayers));
+        var tooMany = Assert.Throws<InvalidOperationException>(() => full.Then("L17"));
+
+        Assert.Equal(16, full.Links.Count);
+        Assert.Contains("at most 16 layers, but this one has 17", tooMany.Message);
+        Assert.Contains("from String to String", tooMany.Message);
+    }
+
+    [Fact]
+    public void InnermostAndOutermost_AreTheEndsOfTheChainOrNullWhenEmpty()
+    {
+        var chain = Chain<string>.Of(["in", "mid", "out"]);
+
+        Assert.Equal("in", chain.Innermost);
+        Assert.Equal("out", chain.Outermost);
+        Assert.Null(Chain<string>.Of([]).Innermost);
+        Assert.Null(Chain<string>.Of([]).Outermost);
+    }
+
+    [Fact]
+    public void Describe_ListsAStackOfTheLongestListingInFull()
+    {
+        var names = Enumerable.Range(1, Chain<string>.LongestListing).Select(i => $"L{i}").ToList();
+
+        Assert.DoesNotContain("more", Chain<string>.Of(names).Describe());
+    }
+
+    [Fact]
+    public void Describe_LeavesOutTheMiddleOfADeeperStack()
+    {
+        var chain = Chain<string>.Of(Enumerable.Range(1, 14).Select(i => $"L{i}"));
+
+        var text = chain.Describe();
+
+        Assert.Contains("… (6 more) …", text);
+        Assert.Equal(1 + 4 + 4, text.Split(" > ").Length);
+    }
+
+    [Theory]
+    [InlineData(1, 3, "Layer 1 of 3 innermost (L)")]
+    [InlineData(2, 3, "Layer 2 of 3 (L)")]
+    [InlineData(3, 3, "Layer 3 of 3 outermost (L)")]
+    [InlineData(1, 1, "Layer 1 of 1 (L)")]
+    public void LayerFailure_MarksTheEndsOfTheStack(int position, int layers, string expected) =>
+        Assert.StartsWith(expected, new LayerFailure(position, layers, "L", "S", new Exception("x")).Message);
 }

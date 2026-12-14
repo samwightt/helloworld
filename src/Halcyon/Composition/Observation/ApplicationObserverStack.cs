@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Composition.Observation;
 
 /// <summary>

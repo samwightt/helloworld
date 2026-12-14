@@ -1,7 +1,9 @@
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Layering;
+using Halcyon.Domain.Patterns.Sequencing;
+namespace Halcyon.Domain.Patterns.Layering;
 
 /// <summary>
 /// The ordering rules shared by every layer stack, named once. Each stack used to leave its order
@@ -80,9 +82,8 @@ internal static class LayerOrder
     {
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(layer);
-        var outermost = layers.Links.Count > 0 ? layers.Links[^1] : null;
         Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}. Stack: {layers.Describe()}.")
-            .UnlessHolds(ReferenceEquals(outermost, layer));
+            .UnlessHolds(ReferenceEquals(layers.Outermost, layer));
         return layers;
     }
 
@@ -101,9 +102,8 @@ internal static class LayerOrder
     {
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(validator);
-        var innermost = layers.Links.Count > 0 ? layers.Links[0] : null;
         Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject. Stack: {layers.Describe()}.")
-            .UnlessHolds(ReferenceEquals(innermost, validator));
+            .UnlessHolds(ReferenceEquals(layers.Innermost, validator));
         return layers;
     }
 

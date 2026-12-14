@@ -3,6 +3,7 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Composition.Decoration.Decorators;
 
 /// <summary>

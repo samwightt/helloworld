@@ -3,6 +3,7 @@ using Halcyon.Output.Writers.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Output.Writers.Assembly;
 
 /// <summary>

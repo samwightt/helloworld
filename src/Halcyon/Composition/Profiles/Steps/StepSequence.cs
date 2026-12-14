@@ -5,6 +5,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Composition.Profiles;
 using Halcyon.Domain.Patterns.Diagnostics;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Composition.Profiles.Steps;
 
 /// <summary>

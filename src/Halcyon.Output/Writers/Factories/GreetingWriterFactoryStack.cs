@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns.Sequencing;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Output.Writers.Factories;
 
 /// <summary>

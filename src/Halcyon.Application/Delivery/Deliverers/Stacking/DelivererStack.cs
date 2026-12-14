@@ -6,6 +6,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
 using Halcyon.Application.Delivery.Observation;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Application.Delivery.Deliverers.Stacking;
 
 /// <summary>

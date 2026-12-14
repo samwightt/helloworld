@@ -3,6 +3,7 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Output.Formatting.Stacking;
 
 using Halcyon.Output.Formatting.Decorators;

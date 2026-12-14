@@ -1,7 +1,9 @@
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Layering;
+using Halcyon.Domain.Patterns.Sequencing;
+namespace Halcyon.Domain.Patterns.Layering;
 
 /// <summary>
 /// An immutable, ordered chain of links that can be folded into a single result: each link
@@ -19,7 +21,26 @@ internal sealed class Chain<TLink>
 
     /// <summary>Creates a chain over links that have already been checked.</summary>
     /// <param name="checkedLinks">The checked links.</param>
-    private Chain(CheckedSequence<TLink> checkedLinks) => _links = checkedLinks;
+    /// <exception cref="InvalidOperationException">There are more than <see cref="MostLayers"/> links.</exception>
+    private Chain(CheckedSequence<TLink> checkedLinks)
+    {
+        _links = checkedLinks;
+        if (checkedLinks.Items.Count > MostLayers)
+        {
+            throw Breach.Of(
+                $"A stack may have at most {MostLayers} layers, but this one has {checkedLinks.Items.Count}, " +
+                $"from {Explanations.Of(Innermost!)} to {Explanations.Of(Outermost!)}.").ToException();
+        }
+    }
+
+    /// <summary>The most layers a stack may have; deeper than this and no one can reason about the order any more.</summary>
+    public const int MostLayers = 16;
+
+    /// <summary>The layer applied first, closest to the subject; <see langword="null"/> for an empty chain.</summary>
+    public TLink? Innermost => Links.Count > 0 ? Links[0] : null;
+
+    /// <summary>The layer applied last, which callers meet first; <see langword="null"/> for an empty chain.</summary>
+    public TLink? Outermost => Links.Count > 0 ? Links[^1] : null;
 
     /// <summary>Makes a chain from a sequence of links.</summary>
     /// <param name="links">The links, in order; may be empty.</param>
@@ -34,6 +55,7 @@ internal sealed class Chain<TLink>
     /// <returns>
     /// Each link's own explanation (see <see cref="IExplained"/>) or else its readable type name, joined with " > ";
     /// a name that comes up again is numbered ("Checked > Checked (2nd)") so the repeats can be told apart; "no layers" for an empty chain.
+    /// A stack deeper than <see cref="LongestListing"/> shows its first and last <see cref="Margin"/> layers with "… (N more) …" between, so the message stays readable.
     /// </returns>
     public string Describe()
     {
@@ -43,13 +65,26 @@ internal sealed class Chain<TLink>
         }
 
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-        return string.Join(" > ", Links.Select(link =>
+        var names = Links.Select(link =>
         {
             var name = Explanations.Of(link);
             seen[name] = seen.GetValueOrDefault(name) + 1;
             return seen[name] == 1 ? name : $"{name} ({Ordinal(seen[name])})";
-        }));
+        }).ToList();
+        if (names.Count <= LongestListing)
+        {
+            return string.Join(" > ", names);
+        }
+
+        var hidden = names.Count - 2 * Margin;
+        return string.Join(" > ", names.Take(Margin).Append($"… ({hidden} more) …").Concat(names.Skip(names.Count - Margin)));
     }
+
+    /// <summary>The most layers <see cref="Describe"/> lists one by one.</summary>
+    public const int LongestListing = 10;
+
+    /// <summary>How many layers <see cref="Describe"/> keeps at each end when it has to leave some out.</summary>
+    public const int Margin = 4;
 
     /// <summary>Spells a small count as an ordinal for a message.</summary>
     /// <param name="number">The count, two or more.</param>

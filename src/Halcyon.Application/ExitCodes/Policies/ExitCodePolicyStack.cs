@@ -2,6 +2,7 @@ using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>

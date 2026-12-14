@@ -1,6 +1,7 @@
 using Halcyon.Application.Commands.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Application.Commands.Stacking;
 
 /// <summary>

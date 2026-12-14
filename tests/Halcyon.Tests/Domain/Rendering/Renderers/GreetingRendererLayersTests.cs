@@ -3,6 +3,7 @@ using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Rendering.Renderers;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Tests.Domain.Rendering.Renderers;
 
 public class GreetingRendererLayersTests

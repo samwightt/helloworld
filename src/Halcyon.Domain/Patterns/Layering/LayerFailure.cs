@@ -1,7 +1,9 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text.Lines;
 
-namespace Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Layering;
+using Halcyon.Domain.Patterns.Sequencing;
+namespace Halcyon.Domain.Patterns.Layering;
 
 /// <summary>
 /// What assembling a stack throws when one of its layers fails: which layer, where it sits among how many,
@@ -42,6 +44,20 @@ internal sealed class LayerFailure : InvalidOperationException
     private static string Word(int position, int layers, string layer, string stack, Exception cause)
     {
         var reason = LineText.Squeeze(cause.Message ?? string.Empty, LongestReason);
-        return $"Layer {position} of {layers} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Stack: {stack}.";
+        return $"Layer {position} of {layers}{Place(position, layers)} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Stack: {stack}.";
+    }
+
+    /// <summary>Says when a layer is at an end of its stack, where a failure is most telling.</summary>
+    /// <param name="position">The one-based position of the layer.</param>
+    /// <param name="layers">How many layers the stack has.</param>
+    /// <returns>" (innermost)" or " (outermost)" at the ends, otherwise nothing; a lone layer is neither.</returns>
+    private static string Place(int position, int layers)
+    {
+        if (layers == 1)
+        {
+            return string.Empty;
+        }
+
+        return position == 1 ? " innermost" : position == layers ? " outermost" : string.Empty;
     }
 }

@@ -2,6 +2,7 @@ using Halcyon.Composition.Decoration.Decorators;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns.Sequencing;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Composition.Decoration.Stacking;
 
 /// <summary>

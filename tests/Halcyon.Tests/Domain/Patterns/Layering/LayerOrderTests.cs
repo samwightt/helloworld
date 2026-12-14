@@ -5,7 +5,8 @@ using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Output.Writers;
 using Halcyon.Output.Writers.Assembly;
 
-namespace Halcyon.Tests.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Layering;
+namespace Halcyon.Tests.Domain.Patterns.Layering;
 
 public class LayerOrderTests
 {

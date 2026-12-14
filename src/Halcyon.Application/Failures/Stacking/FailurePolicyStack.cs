@@ -1,6 +1,7 @@
 using Halcyon.Application.Failures.Policies;
 using Halcyon.Domain.Patterns.Sequencing;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Application.Failures.Stacking;
 
 /// <summary>

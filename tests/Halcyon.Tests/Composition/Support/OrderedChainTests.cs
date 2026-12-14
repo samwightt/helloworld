@@ -7,6 +7,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Composition.Decoration;
 using Halcyon.Composition.Profiles;
 
+using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Tests.Composition.Support;
 
 public class OrderedChainTests
