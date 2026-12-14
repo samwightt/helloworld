@@ -22,7 +22,7 @@ internal sealed class ExpansionPipeline
     }
 
     /// <summary>
-    /// The expanders every run uses: <c>--name @file</c>, <c>--name :user</c>, <c>--name :host</c>, <c>--language auto</c>, <c>--timestamp</c>, <c>--name -</c> and
+    /// The expanders every run uses: <c>--name @file</c>, <c>--name :user</c>, <c>--name :host</c>, <c>--language auto</c>, <c>--width auto</c>, <c>--timestamp</c>, <c>--name -</c> and
     /// <c>--time-of-day auto</c>, in that order.
     /// </summary>
     public static ExpansionPipeline Standard { get; } = new(
@@ -35,6 +35,7 @@ internal sealed class ExpansionPipeline
         EnvironmentNameExpander.User,
         EnvironmentNameExpander.Host,
         new LocaleLanguageExpander(),
+        new TerminalWidthExpander(),
         new DelegateExpander((args, context) =>
         {
             var result = TimestampOption.Expand(args, context.Now);

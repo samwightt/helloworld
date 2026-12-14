@@ -42,7 +42,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.SeparatorOption} <text>    Text between the salutation and the name; may be empty; overrides --style.",
         $"  {CommandLine.TerminatorOption} <text>   Text at the end of the line; may be empty; overrides --style.",
         $"  {CommandLine.AlignOption} <where>       Place each line: {string.Join(", ", GreetingAlignments.Names)} (default: left).",
-        $"  {CommandLine.WidthOption} <n>           Width for --align, 1 to {LineAlignment.MostWidth} (default: {LineAlignment.DefaultWidth}).",
+        $"  {CommandLine.WidthOption} <n>           Width for --align, 1 to {LineAlignment.MostWidth}, or auto for your terminal's COLUMNS (default: {LineAlignment.DefaultWidth}).",
         $"  {CommandLine.FillOption} <char>         The one character that pads an aligned line, for --align (default: a space).",
         $"  {CommandLine.OutputOption} <file>       Write the greetings to a file (replacing it) instead of the screen; - is the screen.",
         $"  {CommandLine.OutputModeOption} <mode>   With --output: {string.Join(", ", GreetingOutputModes.Names)} the file (default: replace).",

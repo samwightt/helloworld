@@ -48,6 +48,9 @@ bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 line (`[14:05] Hello, World!`); it stands for a `--prefix`, so the two cannot be
 given together.
 
+`--width auto` uses the number in the `COLUMNS` variable (kept between 1 and 200),
+or 80 when it is missing or not a number.
+
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 

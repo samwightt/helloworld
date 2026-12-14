@@ -656,6 +656,27 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithWidthAuto_RightAlignsToTheTerminalColumns()
+    {
+        Func<string, string?> env = name => name == "COLUMNS" ? "20" : null;
+        var originalOut = Console.Out;
+        var output = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+
+            var code = ConsoleEntryPoint.Run(["--align", "right", "--width", "auto", "--name", "Ada"], env, TextReader.Null);
+
+            Assert.Equal(ExitCode.Success, code);
+            Assert.Equal("         Hello, Ada!\n", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");
