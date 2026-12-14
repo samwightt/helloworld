@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
@@ -28,9 +29,9 @@ internal static class LanguageOverrides
         var read = new List<KeyValuePair<string, Salutation>>();
         foreach (var (name, language) in pairs)
         {
-            if (!GreetingLanguages.TryFind(language, out var word))
+            if (!Languages.TryFind(language, out var word))
             {
-                problem = $"Unknown language '{language}'. Choose one of: {string.Join(", ", GreetingLanguages.Names)}.";
+                problem = $"Unknown language '{language}'. Choose one of: {string.Join(", ", Languages.Names)}.";
                 return false;
             }
 

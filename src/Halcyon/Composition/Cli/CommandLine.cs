@@ -246,7 +246,7 @@ internal abstract class CommandLine
     private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
         ("styles", GreetingStyles.Names),
         ("cases", GreetingCases.Names),
-        ("languages", GreetingLanguages.Names),
+        ("languages", Languages.Names),
         ("times", DayParts.Names),
         ("groups", GreetingGroupings.Names),
         ("orders", GreetingOrders.Names),
@@ -433,9 +433,9 @@ internal abstract class CommandLine
         }
 
         var opening = Salutation.Hello.ToString();
-        if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
+        if (values.TryGetValue(LanguageOption, out var language) && !Languages.TryFind(language, out opening!))
         {
-            return Rejected($"Unknown language '{language}'. Choose one of: {string.Join(", ", GreetingLanguages.Names)}.");
+            return Rejected($"Unknown language '{language}'. Choose one of: {string.Join(", ", Languages.Names)}.");
         }
 
         if (!DayPartOptions.TryRead(values, out var dayWords, out var dayProblem))

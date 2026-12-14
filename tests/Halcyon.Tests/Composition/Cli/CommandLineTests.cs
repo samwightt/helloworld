@@ -1208,7 +1208,7 @@ public class CommandLineTests
             Assert.Contains(part, CommandLineHelp.HelpText);
         }
 
-        foreach (var language in GreetingLanguages.Names)
+        foreach (var language in Languages.Names)
         {
             Assert.Contains(language, CommandLineHelp.HelpText);
         }
@@ -1273,7 +1273,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListLanguages_ListsEveryLanguageInOrder() =>
-        Assert.Equal(string.Join(Environment.NewLine, GreetingLanguages.Names), InformationOf("--list", "languages"));
+        Assert.Equal(string.Join(Environment.NewLine, Languages.Names), InformationOf("--list", "languages"));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 
@@ -57,6 +58,6 @@ internal sealed class LocaleLanguageExpander : IArgumentExpander
         Variables
             .Select(context.Environment)
             .Where(locale => !string.IsNullOrWhiteSpace(locale))
-            .Select(locale => GreetingLanguages.TryFindByLocale(locale!, out var name) ? name : null)
+            .Select(locale => Languages.TryFindByLocale(locale!, out var name) ? name : null)
             .FirstOrDefault(name => name is not null) ?? Fallback;
 }

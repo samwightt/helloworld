@@ -1,17 +1,17 @@
-using Halcyon.Composition.Cli.Choices;
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Hosting;
 
-namespace Halcyon.Tests.Composition.Cli.Choices;
+namespace Halcyon.Tests.Domain.Addressing;
 
-public class GreetingLanguagesTests
+public class LanguagesTests
 {
     [Fact]
     public void EveryListedName_HasAWord()
     {
-        foreach (var name in GreetingLanguages.Names)
+        foreach (var name in Languages.Names)
         {
-            Assert.True(GreetingLanguages.TryFind(name, out var word), name);
+            Assert.True(Languages.TryFind(name, out var word), name);
             Assert.False(string.IsNullOrWhiteSpace(word), name);
         }
     }
@@ -19,7 +19,7 @@ public class GreetingLanguagesTests
     [Fact]
     public void English_IsTheDefaultSalutation()
     {
-        Assert.True(GreetingLanguages.TryFind("english", out var word));
+        Assert.True(Languages.TryFind("english", out var word));
         Assert.Equal(Halcyon.Domain.Salutation.Hello.ToString(), word);
     }
 
@@ -40,15 +40,15 @@ public class GreetingLanguagesTests
     [InlineData("indonesian", "Halo")]
     public void TryFind_KnowsTheLaterLanguages(string name, string expected)
     {
-        Assert.True(GreetingLanguages.TryFind(name, out var word));
+        Assert.True(Languages.TryFind(name, out var word));
         Assert.Equal(expected, word);
     }
 
     [Fact]
     public void Names_AreUniqueAndEnglishComesFirst()
     {
-        Assert.Equal("english", GreetingLanguages.Names[0]);
-        Assert.Equal(GreetingLanguages.Names.Count, GreetingLanguages.Names.Distinct().Count());
+        Assert.Equal("english", Languages.Names[0]);
+        Assert.Equal(Languages.Names.Count, Languages.Names.Distinct().Count());
     }
 
     [Fact]
@@ -57,11 +57,11 @@ public class GreetingLanguagesTests
         var found = new List<string>();
         foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id" })
         {
-            Assert.True(GreetingLanguages.TryFindByLocale(code, out var name), code);
+            Assert.True(Languages.TryFindByLocale(code, out var name), code);
             found.Add(name);
         }
 
-        Assert.Equal(GreetingLanguages.Names.OrderBy(name => name), found.OrderBy(name => name));
+        Assert.Equal(Languages.Names.OrderBy(name => name), found.OrderBy(name => name));
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public class GreetingLanguagesTests
     [InlineData("pt-BR", "portuguese")]
     public void TryFindByLocale_ReadsTheLanguagePart(string locale, string expected)
     {
-        Assert.True(GreetingLanguages.TryFindByLocale(locale, out var name));
+        Assert.True(Languages.TryFindByLocale(locale, out var name));
         Assert.Equal(expected, name);
     }
 
@@ -78,20 +78,39 @@ public class GreetingLanguagesTests
     [InlineData("")]
     [InlineData("xx_YY")]
     public void TryFindByLocale_RefusesAnUnknownLocale(string locale) =>
-        Assert.False(GreetingLanguages.TryFindByLocale(locale, out _));
+        Assert.False(Languages.TryFindByLocale(locale, out _));
 
     [Fact]
     public void TryFind_IgnoresCase()
     {
-        Assert.True(GreetingLanguages.TryFind("FrEnCh", out var word));
+        Assert.True(Languages.TryFind("FrEnCh", out var word));
         Assert.Equal("Bonjour", word);
     }
 
     [Fact]
     public void TryFind_RefusesAnUnknownName() =>
-        Assert.False(GreetingLanguages.TryFind("klingon", out _));
+        Assert.False(Languages.TryFind("klingon", out _));
 
     [Fact]
     public void TryFind_RejectsNull() =>
-        Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => GreetingLanguages.TryFind(null!, out _)).ParamName);
+        Assert.Equal("nameOrCode", Assert.Throws<ArgumentNullException>(() => Languages.TryFind(null!, out _)).ParamName);
+
+    [Theory]
+    [InlineData("fr", "Bonjour")]
+    [InlineData("FR", "Bonjour")]
+    [InlineData(" ja ", "\u3053\u3093\u306b\u3061\u306f")]
+    [InlineData("en", "Hello")]
+    public void TryFind_AcceptsATwoLetterCode(string code, string expected)
+    {
+        Assert.True(Languages.TryFind(code, out var word));
+        Assert.Equal(expected, word);
+    }
+
+    [Fact]
+    public void TryFind_RefusesAnUnknownCode() =>
+        Assert.False(Languages.TryFind("xx", out _));
+
+    [Fact]
+    public void TryFindByLocale_RejectsNull() =>
+        Assert.Equal("locale", Assert.Throws<ArgumentNullException>(() => Languages.TryFindByLocale(null!, out _)).ParamName);
 }

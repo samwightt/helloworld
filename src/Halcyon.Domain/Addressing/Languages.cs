@@ -1,11 +1,11 @@
-using Halcyon.Composition.Cli;
-namespace Halcyon.Composition.Cli.Choices;
+namespace Halcyon.Domain.Addressing;
 
-/// <summary>The languages a user may pick with <c>--language</c>, each supplying its word for "hello".</summary>
-internal static class GreetingLanguages
+/// <summary>The languages a greeting can open in, each with its word for "hello" and its two-letter code (ISO 639-1).</summary>
+internal static class Languages
 {
     /// <summary>The languages and their word for "hello", in the order they are listed in messages.</summary>
-    private static readonly NamedTable<string> Table = new(
+    private static readonly (string Name, string Word)[] Table =
+    [
         ("english", "Hello"),
         ("spanish", "Hola"),
         ("french", "Bonjour"),
@@ -28,9 +28,10 @@ internal static class GreetingLanguages
         ("arabic", "\u0645\u0631\u062d\u0628\u0627"),
         ("thai", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35"),
         ("hebrew", "\u05e9\u05dc\u05d5\u05dd"),
-        ("indonesian", "Halo"));
+        ("indonesian", "Halo")
+    ];
 
-    /// <summary>The two-letter locale codes (ISO 639-1) of the languages, by language name.</summary>
+    /// <summary>The two-letter locale codes (ISO 639-1) of the languages, mapped to the language name.</summary>
     private static readonly Dictionary<string, string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
@@ -39,14 +40,29 @@ internal static class GreetingLanguages
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
-    public static IReadOnlyList<string> Names => Table.Names;
+    public static IReadOnlyList<string> Names { get; } = Table.Select(language => language.Name).ToArray();
 
-    /// <summary>Finds a language's word for "hello".</summary>
-    /// <param name="name">The language name, in any case.</param>
+    /// <summary>Finds a language's word for "hello" by its name or its two-letter code.</summary>
+    /// <param name="nameOrCode">The language name (<c>french</c>) or code (<c>fr</c>), in any case.</param>
     /// <param name="word">The opening word, when the language is known.</param>
-    /// <returns><see langword="true"/> when <paramref name="name"/> names a language.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
-    public static bool TryFind(string name, out string word) => Table.TryFind(name, out word);
+    /// <returns><see langword="true"/> when <paramref name="nameOrCode"/> names a language.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="nameOrCode"/> is <see langword="null"/>.</exception>
+    public static bool TryFind(string nameOrCode, out string word)
+    {
+        Argument.NotNull(nameOrCode, typeof(Languages));
+        var name = Codes.TryGetValue(nameOrCode.Trim(), out var named) ? named : nameOrCode;
+        foreach (var language in Table)
+        {
+            if (string.Equals(language.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                word = language.Word;
+                return true;
+            }
+        }
+
+        word = string.Empty;
+        return false;
+    }
 
     /// <summary>Finds the language a locale such as <c>fr_FR.UTF-8</c> or <c>pt-BR</c> speaks.</summary>
     /// <param name="locale">The locale, as an environment variable such as <c>LANG</c> holds it.</param>
@@ -55,10 +71,8 @@ internal static class GreetingLanguages
     /// <exception cref="ArgumentNullException"><paramref name="locale"/> is <see langword="null"/>.</exception>
     public static bool TryFindByLocale(string locale, out string name)
     {
-        ArgumentNullException.ThrowIfNull(locale);
-
+        Argument.NotNull(locale, typeof(Languages));
         var code = locale.Split('_', '-', '.', '@')[0].Trim();
-        name = "";
         return Codes.TryGetValue(code, out name!);
     }
 }
