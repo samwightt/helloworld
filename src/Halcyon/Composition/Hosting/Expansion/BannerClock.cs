@@ -7,7 +7,7 @@ namespace Halcyon.Composition.Hosting.Expansion;
 /// <summary>
 /// Lets <c>--header</c> and <c>--footer</c> mention the moment the run happens: <c>{date}</c> becomes
 /// <c>2026-12-14</c>, <c>{time}</c> becomes <c>09:30</c>, <c>{year}</c> becomes <c>2026</c> and <c>{weekday}</c>
-/// becomes the English name of the day, <c>Monday</c>. Like <see cref="AutomaticDayPart"/> the clock is read
+/// becomes the English name of the day, <c>Monday</c>; <c>{month}</c> becomes the English month, <c>December</c>, and <c>{day}</c> the day of the month, <c>14</c>. Like <see cref="AutomaticDayPart"/> the clock is read
 /// here, before parsing, so the parser (and <c>BannerText</c>, which fills the counting placeholders) stay pure
 /// functions of their input and tests can supply any moment they like. A doubled brace (<c>{{date}}</c>) is left
 /// alone, so it still prints a literal <c>{date}</c>.
@@ -21,6 +21,8 @@ internal static class BannerClock
         ("{time}", "HH:mm"),
         ("{year}", "yyyy"),
         ("{weekday}", "dddd"),
+        ("{month}", "MMMM"),
+        ("{day}", "dd"),
     ];
 
     /// <summary>Fills the clock placeholders of every <c>--header</c> and <c>--footer</c> value.</summary>
