@@ -14,9 +14,12 @@ internal sealed class LineWriteException : IOException
     /// <param name="line">The line that was being written.</param>
     /// <param name="writer">The writer that refused it.</param>
     /// <param name="cause">What the writer threw.</param>
+    /// <param name="earlierLines">How many lines the sink wrote successfully before this one.</param>
+    /// <param name="earlierFailures">How many lines the sink had already failed to write.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public LineWriteException(string line, TextWriter writer, Exception cause)
-        : this(line, writer, cause, "Could not write")
+    /// <exception cref="ArgumentOutOfRangeException">A count is negative.</exception>
+    public LineWriteException(string line, TextWriter writer, Exception cause, long earlierLines = 0, long earlierFailures = 0)
+        : this(line, writer, cause, "Could not write", earlierLines, earlierFailures)
     {
     }
 
@@ -24,20 +27,56 @@ internal sealed class LineWriteException : IOException
     /// <param name="line">The line that was written.</param>
     /// <param name="writer">The writer that refused to flush.</param>
     /// <param name="cause">What the writer threw.</param>
+    /// <param name="earlierLines">How many lines the sink wrote and flushed successfully before this one.</param>
+    /// <param name="earlierFailures">How many lines the sink had already failed to flush.</param>
     /// <returns>An exception whose message says the line was written but not flushed, so a reader knows it may be lost rather than refused.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static LineWriteException WhileFlushing(string line, TextWriter writer, Exception cause) =>
-        new(line, writer, cause, "Wrote but could not flush");
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="earlierLines"/> is negative.</exception>
+    public static LineWriteException WhileFlushing(string line, TextWriter writer, Exception cause, long earlierLines = 0, long earlierFailures = 0) =>
+        new(line, writer, cause, "Wrote but could not flush", earlierLines, earlierFailures);
 
     /// <summary>Creates the exception with the opening words of its message.</summary>
     /// <param name="line">The line concerned.</param>
     /// <param name="writer">The writer that failed.</param>
     /// <param name="cause">What the writer threw.</param>
     /// <param name="did">What was being done: "Could not write" or "Wrote but could not flush".</param>
-    private LineWriteException(string line, TextWriter writer, Exception cause, string did)
-        : base(Wording(did, line, writer, cause), Argument.NotNull(cause))
+    /// <param name="earlierLines">How many lines went through the sink before this one.</param>
+    /// <param name="earlierFailures">How many lines had already failed.</param>
+    private LineWriteException(string line, TextWriter writer, Exception cause, string did, long earlierLines, long earlierFailures)
+        : base(Wording(did, line, writer, cause) + History(earlierLines) + Repeats(earlierFailures), Argument.NotNull(cause))
     {
         LineLength = line.Length;
+        EarlierLines = earlierLines;
+        EarlierFailures = earlierFailures;
+    }
+
+    /// <summary>How many lines the sink had already failed to write before this failure.</summary>
+    public long EarlierFailures { get; }
+
+    /// <summary>Says whether this is a repeat, which separates a one-off hiccup from a destination that is gone for good.</summary>
+    /// <param name="earlierFailures">How many lines had already failed.</param>
+    /// <returns>An empty string for the first failure, else " [failure N of this sink]".</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="earlierFailures"/> is negative.</exception>
+    private static string Repeats(long earlierFailures)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(earlierFailures);
+        return earlierFailures == 0 ? string.Empty : $" [failure {earlierFailures + 1} of this sink]";
+    }
+
+    /// <summary>How many lines the sink had written successfully before the one that failed.</summary>
+    public long EarlierLines { get; }
+
+    /// <summary>
+    /// Says how the sink fared before the failure, which tells a destination that was never writable
+    /// (nothing before it) from one that broke part-way (a closed pipe after some output).
+    /// </summary>
+    /// <param name="earlierLines">How many lines were written before.</param>
+    /// <returns>An empty string for the first line, else " (it had written N line(s) without trouble)".</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="earlierLines"/> is negative.</exception>
+    private static string History(long earlierLines)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(earlierLines);
+        return earlierLines == 0 ? string.Empty : $" (it had written {earlierLines} line{(earlierLines == 1 ? string.Empty : "s")} without trouble)";
     }
 
     /// <summary>How many characters the line had, not counting its line terminator.</summary>

@@ -110,4 +110,44 @@ public class FlushingLineSinkTests
             var writer = new FlushRefusingWriter(new InvalidOperationException("w"));
             FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer).WriteLine("hi");
         });
+
+    private sealed class FlushFailsOnSecond : StringWriter
+    {
+        private int _flushes;
+
+        public override void Flush()
+        {
+            if (++_flushes > 1)
+            {
+                throw new IOException("disk full");
+            }
+        }
+    }
+
+    [Fact]
+    public void Write_ReportsTheEarlierFlushedLinesWhenAFlushFails()
+    {
+        var writer = new FlushFailsOnSecond();
+        var sink = FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer);
+        sink.WriteLine("a");
+
+        var failure = Assert.Throws<LineWriteException>(() => sink.WriteLine("b"));
+
+        Assert.Equal(1, failure.EarlierLines);
+        Assert.Contains("Wrote but could not flush", failure.Message);
+        Assert.Contains("(it had written 1 line without trouble)", failure.Message);
+    }
+
+    [Fact]
+    public void Write_CountsFlushFailuresToo()
+    {
+        var writer = new FlushRefusingWriter(new IOException("x"));
+        var sink = FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer);
+
+        Assert.Throws<LineWriteException>(() => sink.WriteLine("a"));
+        var second = Assert.Throws<LineWriteException>(() => sink.WriteLine("b"));
+
+        Assert.Equal(1, second.EarlierFailures);
+        Assert.Contains("[failure 2 of this sink]", second.Message);
+    }
 }

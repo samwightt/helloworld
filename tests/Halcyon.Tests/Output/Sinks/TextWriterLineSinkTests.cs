@@ -152,4 +152,72 @@ public class TextWriterLineSinkTests
         Assert.StartsWith("Wrote but could not flush a line of 3 characters", failure.Message);
         Assert.Throws<ArgumentNullException>(() => LineWriteException.WhileFlushing(null!, new StringWriter(), new IOException()));
     }
+
+    private sealed class FailsAfterWriter(int allowed) : StringWriter
+    {
+        private int _left = allowed;
+
+        public override void WriteLine(string? value)
+        {
+            if (_left-- <= 0)
+            {
+                throw new IOException("pipe closed");
+            }
+
+            base.WriteLine(value);
+        }
+    }
+
+    [Fact]
+    public void WriteLine_ReportsHowManyLinesWentThroughBeforeTheFailure()
+    {
+        var sink = TextWriterLineSink.Over(new FailsAfterWriter(2));
+        sink.WriteLine("a");
+        sink.WriteLine("b");
+
+        var failure = Assert.Throws<LineWriteException>(() => sink.WriteLine("c"));
+
+        Assert.Equal(2, failure.EarlierLines);
+        Assert.Contains("(it had written 2 lines without trouble)", failure.Message);
+    }
+
+    [Fact]
+    public void WriteLine_SaysNothingOfHistoryWhenTheFirstLineFails()
+    {
+        var failure = Assert.Throws<LineWriteException>(() => TextWriterLineSink.Over(new FailsAfterWriter(0)).WriteLine("a"));
+
+        Assert.Equal(0, failure.EarlierLines);
+        Assert.DoesNotContain("without trouble", failure.Message);
+    }
+
+    [Fact]
+    public void WriteLine_UsesTheSingularForOneEarlierLine()
+    {
+        var sink = TextWriterLineSink.Over(new FailsAfterWriter(1));
+        sink.WriteLine("a");
+
+        Assert.Contains("(it had written 1 line without trouble)", Assert.Throws<LineWriteException>(() => sink.WriteLine("b")).Message);
+    }
+
+    [Fact]
+    public void LineWriteException_RejectsANegativeHistory() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LineWriteException("a", new StringWriter(), new IOException(), -1));
+
+    [Fact]
+    public void WriteLine_CountsRepeatedFailures()
+    {
+        var sink = TextWriterLineSink.Over(new FailsAfterWriter(0));
+
+        var first = Assert.Throws<LineWriteException>(() => sink.WriteLine("a"));
+        var second = Assert.Throws<LineWriteException>(() => sink.WriteLine("b"));
+        var third = Assert.Throws<LineWriteException>(() => sink.WriteLine("c"));
+
+        Assert.Equal([0, 1, 2], new[] { first.EarlierFailures, second.EarlierFailures, third.EarlierFailures });
+        Assert.DoesNotContain("failure 1", first.Message);
+        Assert.EndsWith("[failure 3 of this sink]", third.Message);
+    }
+
+    [Fact]
+    public void LineWriteException_RejectsANegativeFailureCount() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LineWriteException("a", new StringWriter(), new IOException(), 0, -1));
 }

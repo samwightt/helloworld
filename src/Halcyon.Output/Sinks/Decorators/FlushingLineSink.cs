@@ -13,6 +13,12 @@ internal sealed class FlushingLineSink : LineSinkDecorator
     /// <summary>The writer that is flushed after every line.</summary>
     private readonly TextWriter _writer;
 
+    /// <summary>How many lines have been written and flushed successfully; read and bumped with <see cref="Interlocked"/>.</summary>
+    private long _flushed;
+
+    /// <summary>How many flushes have failed; read and bumped with <see cref="Interlocked"/>.</summary>
+    private long _failed;
+
     /// <summary>Creates a flushing decorator.</summary>
     /// <param name="inner">The sink that writes the lines.</param>
     /// <param name="writer">The writer that <paramref name="inner"/> writes to, flushed after each line.</param>
@@ -37,10 +43,11 @@ internal sealed class FlushingLineSink : LineSinkDecorator
         try
         {
             _writer.Flush();
+            Interlocked.Increment(ref _flushed);
         }
         catch (Exception failure) when (LineWriteException.Explains(failure))
         {
-            throw LineWriteException.WhileFlushing(line, _writer, failure);
+            throw LineWriteException.WhileFlushing(line, _writer, failure, Interlocked.Read(ref _flushed), Interlocked.Increment(ref _failed) - 1);
         }
     }
 }

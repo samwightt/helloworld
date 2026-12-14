@@ -8,6 +8,12 @@ internal sealed class TextWriterLineSink : ILineSink
     /// <summary>The writer lines are appended to.</summary>
     private readonly TextWriter _writer;
 
+    /// <summary>How many lines have been written successfully; read and bumped with <see cref="Interlocked"/>.</summary>
+    private long _written;
+
+    /// <summary>How many lines have failed to write; read and bumped with <see cref="Interlocked"/>.</summary>
+    private long _failed;
+
     /// <summary>Creates a sink over the given text writer.</summary>
     /// <param name="writer">The destination for lines.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
@@ -33,10 +39,11 @@ internal sealed class TextWriterLineSink : ILineSink
         try
         {
             _writer.WriteLine(line);
+            Interlocked.Increment(ref _written);
         }
         catch (Exception failure) when (LineWriteException.Explains(failure))
         {
-            throw new LineWriteException(line, _writer, failure);
+            throw new LineWriteException(line, _writer, failure, Interlocked.Read(ref _written), Interlocked.Increment(ref _failed) - 1);
         }
     }
 }
