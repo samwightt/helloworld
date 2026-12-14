@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Text.Measuring;
 
 namespace Halcyon.Domain.Addressing;
@@ -39,7 +40,7 @@ internal static class NameOrders
     /// <returns>The names by vowel count, most first; names with equally many keep their given order.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<string> MostVowelsFirst(IReadOnlyList<string> names) =>
-        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(name => name.Count(letter => "aeiouAEIOU".Contains(letter))).ToArray();
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Vowels.Count).ToArray();
 
     /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
     /// <param name="names">The names.</param>

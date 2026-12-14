@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Guarding;
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Construction;
 
 /// <summary>
@@ -18,7 +19,7 @@ internal static class Needs
     public static string WithArticle(string noun)
     {
         Presence.NotBlank(noun, "A noun to put an article before");
-        return "aeiouAEIOU".Contains(noun.TrimStart()[0]) ? $"an {noun}" : $"a {noun}";
+        return Vowels.Is(noun.TrimStart()[0]) ? $"an {noun}" : $"a {noun}";
     }
 
     /// <summary>Joins phrases into an English list.</summary>

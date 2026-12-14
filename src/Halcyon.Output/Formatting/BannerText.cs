@@ -1,4 +1,5 @@
 using System.Text;
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Output.Formatting;
 
@@ -33,8 +34,8 @@ internal static class BannerText
         ("{longest}", facts => facts.Names.Count == 0 ? "" : facts.Names.MaxBy(name => name.Length)!),
         ("{shortest}", facts => facts.Names.Count == 0 ? "" : facts.Names.MinBy(name => name.Length)!),
         ("{reversed}", facts => string.Join(", ", facts.Names.Reverse())),
-        ("{vowels}", facts => facts.Names.Sum(name => name.Count(letter => "aeiouAEIOU".Contains(letter))).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        ("{consonants}", facts => facts.Names.Sum(name => name.Count(letter => char.IsLetter(letter) && !"aeiouAEIOU".Contains(letter))).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{vowels}", facts => facts.Names.Sum(name => Vowels.Count(name)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{consonants}", facts => facts.Names.Sum(name => Vowels.CountConsonants(name)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("{average}", facts => (facts.Names.Count == 0 ? 0 : facts.Names.Average(name => (double)name.Length)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)),
     ];
 
