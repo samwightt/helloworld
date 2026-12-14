@@ -16,8 +16,8 @@ internal sealed record LineParts
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     private LineParts(string first, string second)
     {
-        First = Argument.NotNull(first);
-        Second = Argument.NotNull(second);
+        First = SingleLineText.Require(first);
+        Second = SingleLineText.Require(second);
     }
 
     /// <summary>The text before the separator.</summary>

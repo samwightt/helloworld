@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
 
 /// <summary>
@@ -12,7 +13,7 @@ internal sealed record Terminator
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public Terminator(string text)
     {
-        Text = Argument.NotNull(text);
+        Text = SingleLineText.Require(text);
     }
 
     /// <summary>

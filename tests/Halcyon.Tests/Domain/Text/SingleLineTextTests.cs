@@ -1,0 +1,59 @@
+using Halcyon.Domain;
+using Halcyon.Domain.Rendering;
+using Halcyon.Domain.Text;
+
+namespace Halcyon.Tests.Domain.Text;
+
+public class SingleLineTextTests
+{
+    [Theory]
+    [InlineData("")]
+    [InlineData("Hello")]
+    [InlineData(", ")]
+    public void Require_ReturnsTextWithoutLineBreaks(string text) => Assert.Same(text, SingleLineText.Require(text));
+
+    [Fact]
+    public void Require_NamesALineFeedAndItsPosition()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => SingleLineText.Require("ab\ncd", "line"));
+
+        Assert.Equal("line", failure.ParamName);
+        Assert.Contains("a line feed at position 3", failure.Message);
+    }
+
+    [Fact]
+    public void Require_NamesACarriageReturn() =>
+        Assert.Contains("a carriage return at position 1", Assert.Throws<ArgumentException>(() => SingleLineText.Require("\rx")).Message);
+
+    [Fact]
+    public void Require_RejectsMissingText() => Assert.Throws<ArgumentNullException>(() => SingleLineText.Require(null));
+
+    [Fact]
+    public void SingleLineRule_PassesNullOnForTheNotBlankRuleToJudgeAndRefusesInteriorBreaks()
+    {
+        Assert.Null(TextRules.SingleLine.Apply(null));
+        Assert.Equal("a b", TextRules.SingleLine.Apply("a b"));
+        Assert.Throws<ArgumentException>(() => TextRules.SingleLine.Apply("a\nb"));
+    }
+
+    [Fact]
+    public void StandardRules_StillTrimATrailingBreakButRefuseAnInteriorOne()
+    {
+        Assert.Equal("World", TextRuleSet.Standard.Apply("World\n"));
+        Assert.Throws<ArgumentException>(() => TextRuleSet.Standard.Apply("Wor\nld"));
+    }
+
+    [Fact]
+    public void Greeting_PartsCannotCarryALineBreak()
+    {
+        Assert.Throws<ArgumentException>(() => new Recipient("Wor\nld"));
+        Assert.Throws<ArgumentException>(() => new Salutation("Hel\r\nlo"));
+    }
+
+    [Fact]
+    public void Separator_AndTerminatorRefuseLineBreaks()
+    {
+        Assert.Throws<ArgumentException>(() => new Separator(",\n"));
+        Assert.Throws<ArgumentException>(() => new Terminator("!\r"));
+    }
+}

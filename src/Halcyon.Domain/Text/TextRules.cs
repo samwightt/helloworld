@@ -12,6 +12,9 @@ internal static class TextRules
     /// <summary>The rule that removes surrounding whitespace; it requires text that is present.</summary>
     public static ITextRule Trimmed { get; } = new TrimmedRule();
 
+    /// <summary>The rule that text stays on one line; it follows trimming, so only a break inside the text counts.</summary>
+    public static ITextRule SingleLine { get; } = new SingleLineRule();
+
     /// <summary>The rule that refuses blank text.</summary>
     private sealed class NotBlankRule : ITextRule
     {
@@ -32,5 +35,12 @@ internal static class TextRules
             ArgumentNullException.ThrowIfNull(text, "value");
             return text.Trim();
         }
+    }
+
+    /// <summary>Refuses text that holds a line break, handing everything else on unchanged.</summary>
+    private sealed class SingleLineRule : ITextRule
+    {
+        /// <inheritdoc />
+        public string? Apply(string? text) => text is null ? null : SingleLineText.Require(text, "value");
     }
 }

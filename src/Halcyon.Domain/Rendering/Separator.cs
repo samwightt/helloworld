@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
 
 /// <summary>
@@ -13,7 +14,7 @@ internal sealed record Separator
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public Separator(string text)
     {
-        Text = Argument.NotNull(text);
+        Text = SingleLineText.Require(text);
     }
 
     /// <summary>
