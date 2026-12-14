@@ -44,6 +44,7 @@ internal static class TransformSubcommands
         new HashSubcommand(),
         new CrcSubcommand(),
         new BloomSubcommand(),
+        new TrieSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),
