@@ -135,7 +135,8 @@ and after the last (a footer only after a successful run), to the screen or the
 `--repeat` count), `{total}`, and the people greeted, `{first}` and `{last}`, everyone greeted, `{names}`, the same list in capitals, `{upper}`, the same list alphabetically, `{sorted}`, their initials run together, `{initials}` (`AGL`), the number of characters in all the names, `{letters}`, the number of words in all the names, `{words}`, and the longest and shortest names, `{longest}` and `{shortest}` (the first of equal length), the number of different names ignoring case, `{distinct}`, the number of names that read the same backwards, `{palindromes}` (`Ada`), the one in the middle of the list, `{middle}` (the earlier of two), everyone greeted from last to first, `{reversed}`, and the number of vowels (a, e, i, o, u) in all the names, `{vowels}`, the number of other letters, `{consonants}`, and the average name length to one decimal, `{average}` (`4.3`) (one comma-separated list with `--group each`; the single phrased line otherwise); `{date}` (`2026-12-14`), `{time}` (`09:30`), `{year}` (`2026`), `{weekday}` (`Monday`), `{month}` (`December`) and `{day}` (`14`) give the moment of the run;
 `--round-header <text>` writes a line before each round of a `--repeat`, and `{round}` in it is the number of the
 round (`--repeat 2 --round-header "Round {round} of {rounds}"` gives `Round 1 of 2` before the first round and `Round 2 of 2`
-before the second); the other placeholders work as in `--header`, and `{round}` is refused in `--header` and `--footer`.
+before the second); `--round-footer <text>` does the same after each round; the other placeholders work as in `--header`, and
+`{round}` is refused in `--header` and `--footer`.
 `--footer "Greeted {count}"` prints `Greeted 3` after three
 names with `--group each`, and `{{` and `}}` write braces (any other brace is an error).
 

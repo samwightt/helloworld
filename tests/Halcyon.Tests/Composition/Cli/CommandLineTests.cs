@@ -103,6 +103,7 @@ public class CommandLineTests
     [InlineData("--number-width")]
     [InlineData("--number-restart")]
     [InlineData("--round-header")]
+    [InlineData("--round-footer")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -647,12 +648,23 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithARoundFooter_FillsItOncePerRound()
+    {
+        Assert.Equal(["End of 1", "End of 2"], RequestOf("--repeat", "2", "--round-footer", "End of {round}")!.RoundFooters);
+        Assert.Empty(RequestOf()!.RoundFooters);
+    }
+
+    [Fact]
+    public void Parse_WithABadRoundFooter_NamesTheOption() =>
+        Assert.StartsWith("--round-footer cannot be used: {nope} is not a placeholder;", ProblemOf("--round-footer", "{nope}"));
+
+    [Fact]
     public void Parse_WithABadRoundHeader_SaysSo() =>
         Assert.StartsWith("--round-header cannot be used: {nope} is not a placeholder;", ProblemOf("--round-header", "{nope}"));
 
     [Fact]
     public void Parse_WithARoundPlaceholderInTheHeader_SaysItBelongsToTheRoundHeader() =>
-        Assert.Equal("--header cannot be used: {round} can only be used in --round-header.", ProblemOf("--header", "{round}"));
+        Assert.Equal("--header cannot be used: {round} can only be used in --round-header and --round-footer.", ProblemOf("--header", "{round}"));
 
     [Fact]
     public void Parse_WithNumberFrom_StartsCountingThere()

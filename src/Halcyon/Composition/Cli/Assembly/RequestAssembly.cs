@@ -42,7 +42,8 @@ internal static class RequestAssembly
             return false;
         }
 
-        if (!TryFillRoundHeaders(values, greetings, delivery, out var roundHeaders, out problem))
+        if (!TryFillRoundLines(values, CommandLine.RoundHeaderOption, greetings, delivery, out var roundHeaders, out problem)
+            || !TryFillRoundLines(values, CommandLine.RoundFooterOption, greetings, delivery, out var roundFooters, out problem))
         {
             return false;
         }
@@ -57,16 +58,17 @@ internal static class RequestAssembly
             Header = header,
             Footer = footer,
             RoundHeaders = roundHeaders,
+            RoundFooters = roundFooters,
         };
         return true;
     }
 
-    /// <summary>Fills in the placeholders of the round header once for every round.</summary>
-    private static bool TryFillRoundHeaders(IReadOnlyDictionary<string, string> values, IReadOnlyList<Greeting> greetings, Delivery delivery, out IReadOnlyList<string> headers, out string? problem)
+    /// <summary>Fills in the placeholders of a per-round line (the round header or footer) once for every round.</summary>
+    private static bool TryFillRoundLines(IReadOnlyDictionary<string, string> values, string option, IReadOnlyList<Greeting> greetings, Delivery delivery, out IReadOnlyList<string> lines, out string? problem)
     {
         problem = null;
-        headers = [];
-        if (!values.TryGetValue(CommandLine.RoundHeaderOption, out var typed))
+        lines = [];
+        if (!values.TryGetValue(option, out var typed))
         {
             return true;
         }
@@ -77,14 +79,14 @@ internal static class RequestAssembly
         {
             if (!BannerText.TryFill(typed, new BannerText.Facts(greetings.Count, delivery.Times, names[0], names[^1], names, round), out var line, out var reason))
             {
-                problem = $"{CommandLine.RoundHeaderOption} cannot be used: {reason}";
+                problem = $"{option} cannot be used: {reason}";
                 return false;
             }
 
             filled.Add(line);
         }
 
-        headers = filled;
+        lines = filled;
         return true;
     }
 

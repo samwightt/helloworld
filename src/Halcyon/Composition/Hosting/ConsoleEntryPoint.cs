@@ -209,6 +209,11 @@ internal static class ConsoleEntryPoint
                     return code;
                 }
             }
+
+            if (request.RoundFooters.Count > 0)
+            {
+                destination.WriteLine(request.RoundFooters[round]);
+            }
         }
 
         if (request.Footer is not null)

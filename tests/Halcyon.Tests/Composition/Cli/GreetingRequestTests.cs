@@ -156,6 +156,16 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesRoundFooters()
+    {
+        var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var footed = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundFooters = ["End"] };
+
+        Assert.NotEqual(none, footed);
+        Assert.Equal(footed, new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundFooters = ["End"] });
+    }
+
+    [Fact]
     public void Equality_ComparesRoundHeaders()
     {
         var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
