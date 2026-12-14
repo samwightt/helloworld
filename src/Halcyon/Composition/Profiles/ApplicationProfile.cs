@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Support;
 using Halcyon.Domain;

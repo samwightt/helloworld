@@ -80,7 +80,14 @@ internal abstract class RunAttempt
         public override ExitCode Resolve(IFailurePolicy policy)
         {
             ArgumentNullException.ThrowIfNull(policy);
-            return policy.Handle(_failure);
+            try
+            {
+                return policy.Handle(_failure);
+            }
+            catch (Exception handling) when (!ReferenceEquals(handling, _failure))
+            {
+                throw new DoubleFailureException(_failure, handling);
+            }
         }
     }
 }

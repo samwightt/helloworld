@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;

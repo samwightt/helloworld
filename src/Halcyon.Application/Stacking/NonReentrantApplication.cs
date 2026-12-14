@@ -1,3 +1,4 @@
+using Halcyon.Application.Stacking;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;

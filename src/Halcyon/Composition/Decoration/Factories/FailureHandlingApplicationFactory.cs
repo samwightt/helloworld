@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Application.Failures.Policies;
 using Halcyon.Composition.Support;
 using Halcyon.Application;

@@ -72,11 +72,14 @@ public class RunAttemptTests
     }
 
     [Fact]
-    public void Resolve_WhenThePolicyThrows_ThePolicysFailurePropagates()
+    public void Resolve_WhenThePolicyThrows_ThePolicysFailureIsReportedWithTheOriginal()
     {
         var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException("first")));
 
-        Assert.Throws<NotSupportedException>(() => attempt.Resolve(new ThrowingPolicy()));
+        var doubled = Assert.Throws<DoubleFailureException>(() => attempt.Resolve(new ThrowingPolicy()));
+
+        Assert.IsType<NotSupportedException>(doubled.Handling);
+        Assert.IsType<InvalidOperationException>(doubled.Original);
     }
 
     private sealed class ThrowingPolicy : IFailurePolicy
@@ -93,5 +96,36 @@ public class RunAttemptTests
     {
         Assert.Throws<ArgumentNullException>(() => RunAttempt.Of(new StubApp(() => ExitCode.Success)).Resolve(null!));
         Assert.Throws<ArgumentNullException>(() => RunAttempt.Of(new StubApp(() => throw new IOException())).Resolve(null!));
+    }
+
+        private sealed class FailingPolicy(Exception thrown) : IFailurePolicy
+    {
+        public ExitCode Handle(Exception failure) => throw thrown;
+    }
+
+    [Fact]
+    public void Resolve_WhenThePolicyFailsToo_KeepsBothFailuresOriginalFirst()
+    {
+        var original = new InvalidOperationException("the run failed");
+        var handling = new IOException("the report failed");
+
+        var doubled = Assert.Throws<DoubleFailureException>(
+            () => RunAttempt.Of(new StubApp(() => throw original)).Resolve(new FailingPolicy(handling)));
+
+        Assert.Equal([original, handling], doubled.InnerExceptions);
+        Assert.Same(original, doubled.Original);
+        Assert.Same(handling, doubled.Handling);
+        Assert.Contains("the run failed", doubled.Message);
+    }
+
+    [Fact]
+    public void Resolve_WhenThePolicyRethrowsTheOriginal_LetsItPropagateUnchanged()
+    {
+        var original = new InvalidOperationException("propagate me");
+
+        var thrown = Assert.Throws<InvalidOperationException>(
+            () => RunAttempt.Of(new StubApp(() => throw original)).Resolve(new FailingPolicy(original)));
+
+        Assert.Same(original, thrown);
     }
 }

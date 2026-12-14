@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;

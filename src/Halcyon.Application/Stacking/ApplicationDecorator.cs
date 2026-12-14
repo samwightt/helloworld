@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application;
+namespace Halcyon.Application.Stacking;
 
 /// <summary>
 /// Base for decorators of an <see cref="IApplication"/> (the Decorator pattern): holds the wrapped

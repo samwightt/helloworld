@@ -1,3 +1,4 @@
+using Halcyon.Application.Stacking;
 using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;

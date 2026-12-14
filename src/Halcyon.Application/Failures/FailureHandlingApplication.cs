@@ -1,3 +1,4 @@
+using Halcyon.Application.Stacking;
 using Halcyon.Application.Failures.Reporting;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.Failures.Policies;

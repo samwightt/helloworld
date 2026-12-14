@@ -26,9 +26,15 @@ internal sealed record FailureMessage
     public static FailureMessage From(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        return new FailureMessage(failure.Message);
+        return new FailureMessage(failure is DoubleFailureException doubled ? Describe(doubled) : failure.Message);
     }
 
     /// <inheritdoc />
+    /// <summary>Words a failure whose handling failed as well: both causes, the run's first.</summary>
+    /// <param name="doubled">The failure holding the run's failure and the policy's.</param>
+    /// <returns>The run's message followed by the policy's, so a reader sees what failed and that reporting it failed too.</returns>
+    private static string Describe(DoubleFailureException doubled) =>
+        $"{doubled.Original.Message} (and handling it failed: {doubled.Handling.Message})";
+
     public override string ToString() => Text;
 }

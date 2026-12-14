@@ -100,6 +100,8 @@ public class FailurePolicyStackTests
     {
         var app = FailureHandlingApplication.Guard(new StubApp(() => throw new Exception("bad")), new RecordingPolicy(null));
 
-        Assert.Throws<InvalidOperationException>(app.Run);
+        var doubled = Assert.Throws<DoubleFailureException>(app.Run);
+
+        Assert.IsType<InvalidOperationException>(doubled.Handling);
     }
 }

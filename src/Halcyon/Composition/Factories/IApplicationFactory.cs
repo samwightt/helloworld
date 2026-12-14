@@ -1,6 +1,6 @@
 using Halcyon.Application;
 
-namespace Halcyon.Composition;
+namespace Halcyon.Composition.Factories;
 
 /// <summary>Builds a fully wired <see cref="IApplication"/>; the composition root's seam.</summary>
 public interface IApplicationFactory

@@ -1,3 +1,4 @@
+using Halcyon.Composition.Factories;
 
 namespace Halcyon.Composition.Decoration.Decorators;
 

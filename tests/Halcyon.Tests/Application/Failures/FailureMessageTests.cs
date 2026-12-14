@@ -24,4 +24,12 @@ public class FailureMessageTests
     [Fact]
     public void FailureLayout_FormatsThroughTheMessage() =>
         Assert.Equal("error: boom", FailureLayout.Error.Format(new Exception("boom")));
+
+    [Fact]
+    public void From_ADoubleFailure_WordsBothCauses()
+    {
+        var doubled = new DoubleFailureException(new InvalidOperationException("run broke"), new IOException("report broke"));
+
+        Assert.Equal("run broke (and handling it failed: report broke)", FailureMessage.From(doubled).Text);
+    }
 }
