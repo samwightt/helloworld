@@ -39,6 +39,7 @@ internal static class GeneratorSubcommands
         new CardsSubcommand(),
         new SandpileSubcommand(),
         new NonogramSubcommand(),
+        new NonogramSolveSubcommand(),
         new QueensSubcommand(),
         new MinesweeperSubcommand(),
         new HanoiSubcommand(),
