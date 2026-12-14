@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Generators;
 /// <summary>
 /// <c>halcyon terrain</c>: draws a seeded map of seas, coasts, forests and mountains made from layered noise.
 /// </summary>
-internal sealed class TerrainSubcommand : ISubcommand
+internal sealed class TerrainSubcommand : OptionsSubcommand<(int Width, int Height, int Seed, int Scale, int Sea)>
 {
     private const string Width = "--width";
     private const string Height = "--height";
@@ -15,37 +15,38 @@ internal sealed class TerrainSubcommand : ISubcommand
     private const string Sea = "--sea";
 
     /// <inheritdoc />
-    public string Name => "terrain";
+    public override string Name => "terrain";
 
     /// <inheritdoc />
-    public string Summary => "Draw a random map of sea, coast, forest and mountains from layered noise.";
+    public override string Summary => "Draw a random map of sea, coast, forest and mountains from layered noise.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon terrain [{Width} <n>] [{Height} <n>] [{Seed} <n>] [{Scale} <n>] [{Sea} <percent>]";
+    public override string Usage => $"Usage: halcyon terrain [{Width} <n>] [{Height} <n>] [{Seed} <n>] [{Scale} <n>] [{Sea} <percent>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Width, Height, Seed, Scale, Sea];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Width, int Height, int Seed, int Scale, int Sea) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Width, Height, Seed, Scale, Sea], [], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         if (!parsed.TryGetBoundedNumber(Width, Terrain.LeastSide, Terrain.MostSide, 60, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Terrain.LeastSide, Terrain.MostSide, 20, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Scale, Terrain.LeastScale, Terrain.MostScale, 12, out var scale, out problem)
             || !parsed.TryGetBoundedNumber(Sea, 0, Terrain.MostSea, 35, out var sea, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        io.Out.WriteLine(Terrain.Create(width, height, scale, sea, seed).Render());
+        options = (width, height, seed, scale, sea);
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute((int Width, int Height, int Seed, int Scale, int Sea) options, SubcommandIo io)
+    {
+        io.Out.WriteLine(Terrain.Create(options.Width, options.Height, options.Scale, options.Sea, options.Seed).Render());
         return ExitCode.Success;
     }
 }

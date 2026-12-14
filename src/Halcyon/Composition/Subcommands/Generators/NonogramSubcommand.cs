@@ -4,7 +4,7 @@ using Halcyon.Domain.Generation;
 namespace Halcyon.Composition.Subcommands.Generators;
 
 /// <summary><c>halcyon nonogram</c>: makes a picture-cross puzzle (run-length clues for a hidden picture), optionally with its solution.</summary>
-internal sealed class NonogramSubcommand : ISubcommand
+internal sealed class NonogramSubcommand : OptionsSubcommand<(int Width, int Height, int Density, int Seed, bool Solution)>
 {
     private const string Width = "--width";
     private const string Height = "--height";
@@ -13,36 +13,40 @@ internal sealed class NonogramSubcommand : ISubcommand
     private const string Solution = "--solution";
 
     /// <inheritdoc />
-    public string Name => "nonogram";
+    public override string Name => "nonogram";
 
     /// <inheritdoc />
-    public string Summary => "Make a nonogram (picture-cross) puzzle, optionally with its solution.";
+    public override string Summary => "Make a nonogram (picture-cross) puzzle, optionally with its solution.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon nonogram [{Width} <n>] [{Height} <n>] [{Density} <percent>] [{Solution}] [{Seed} <n>]";
+    public override string Usage => $"Usage: halcyon nonogram [{Width} <n>] [{Height} <n>] [{Density} <percent>] [{Solution}] [{Seed} <n>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Width, Height, Density, Seed];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Solution];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Width, int Height, int Density, int Seed, bool Solution) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Width, Height, Density, Seed], [Solution], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         if (!parsed.TryGetBoundedNumber(Width, Nonogram.MinimumSide, Nonogram.MaximumSide, 10, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Nonogram.MinimumSide, Nonogram.MaximumSide, width, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Density, 0, 100, 55, out var density, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        io.Out.WriteLine(Nonogram.Random(width, height, density / 100.0, new Random(seed)).Render(parsed.Has(Solution)));
+        options = (width, height, density, seed, parsed.Has(Solution));
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute((int Width, int Height, int Density, int Seed, bool Solution) options, SubcommandIo io)
+    {
+        io.Out.WriteLine(Nonogram.Random(options.Width, options.Height, options.Density / 100.0, new Random(options.Seed)).Render(options.Solution));
         return ExitCode.Success;
     }
 }

@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Generators;
 /// <summary>
 /// <c>halcyon uuid</c>: prints UUIDs, version 4 (random) or 7 (time-ordered) or the nil UUID, in a chosen number and style, seedable for tests and fixtures.
 /// </summary>
-internal sealed class UuidSubcommand : ISubcommand
+internal sealed class UuidSubcommand : OptionsSubcommand<(string Version, int Count, int Seed, bool Upper, bool Hyphens)>
 {
     private const string Count = "--count";
     private const string Version = "--version";
@@ -16,50 +16,55 @@ internal sealed class UuidSubcommand : ISubcommand
     private const int MostCount = 10_000;
 
     /// <inheritdoc />
-    public string Name => "uuid";
+    public override string Name => "uuid";
 
     /// <inheritdoc />
-    public string Summary => "Print UUIDs (version 4, version 7 or nil), optionally seeded for reproducible fixtures.";
+    public override string Summary => "Print UUIDs (version 4, version 7 or nil), optionally seeded for reproducible fixtures.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon uuid [{Count} <n>] [{Version} 4|7|nil] [{Seed} <n>] [{Upper}] [{NoHyphens}]";
+    public override string Usage => $"Usage: halcyon uuid [{Count} <n>] [{Version} 4|7|nil] [{Seed} <n>] [{Upper}] [{NoHyphens}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Count, Version, Seed];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Upper, NoHyphens];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (string Version, int Count, int Seed, bool Upper, bool Hyphens) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Count, Version, Seed], [Upper, NoHyphens], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         var version = parsed.TryGet(Version, out var chosen) ? chosen.ToLowerInvariant() : "4";
         if (version is not ("4" or "7" or "nil"))
         {
-            return SubcommandCatalog.Refuse(this, io, $"Unknown version '{chosen}'. Choose one of: 4, 7, nil.");
+            problem = $"Unknown version '{chosen}'. Choose one of: 4, 7, nil.";
+            return false;
         }
 
         if (!parsed.TryGetBoundedNumber(Count, 1, MostCount, 1, out var count, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var random = new Random(seed);
+        options = (version, count, seed, parsed.Has(Upper), !parsed.Has(NoHyphens));
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute((string Version, int Count, int Seed, bool Upper, bool Hyphens) options, SubcommandIo io)
+    {
+        var random = new Random(options.Seed);
         var now = new DateTimeOffset(io.Context.Now());
-        for (var index = 0; index < count; index++)
+        for (var index = 0; index < options.Count; index++)
         {
-            var bytes = version switch
+            var bytes = options.Version switch
             {
                 "7" => Uuid.Version7(now, random),
                 "nil" => new byte[16],
                 _ => Uuid.Version4(random),
             };
-            io.Out.WriteLine(Uuid.Format(bytes, parsed.Has(Upper), !parsed.Has(NoHyphens)));
+            io.Out.WriteLine(Uuid.Format(bytes, options.Upper, options.Hyphens));
         }
 
         return ExitCode.Success;

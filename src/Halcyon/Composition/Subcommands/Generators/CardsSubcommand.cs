@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Generators;
 /// <summary>
 /// <c>halcyon cards</c>: shuffles a 52-card deck and deals hands from it, optionally naming each five-card hand's poker rank.
 /// </summary>
-internal sealed class CardsSubcommand : ISubcommand
+internal sealed class CardsSubcommand : OptionsSubcommand<(int Hands, int Size, int Seed, bool Ascii, bool Poker)>
 {
     private const string Hands = "--hands";
     private const string Size = "--size";
@@ -15,47 +15,51 @@ internal sealed class CardsSubcommand : ISubcommand
     private const string Poker = "--poker";
 
     /// <inheritdoc />
-    public string Name => "cards";
+    public override string Name => "cards";
 
     /// <inheritdoc />
-    public string Summary => "Shuffle a deck and deal hands, optionally ranked as poker hands.";
+    public override string Summary => "Shuffle a deck and deal hands, optionally ranked as poker hands.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon cards [{Hands} <n>] [{Size} <n>] [{Poker}] [{Ascii}] [{Seed} <n>]";
+    public override string Usage => $"Usage: halcyon cards [{Hands} <n>] [{Size} <n>] [{Poker}] [{Ascii}] [{Seed} <n>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Hands, Size, Seed];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Ascii, Poker];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Hands, int Size, int Seed, bool Ascii, bool Poker) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Hands, Size, Seed], [Ascii, Poker], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         var poker = parsed.Has(Poker);
         if (!parsed.TryGetBoundedNumber(Hands, 1, Deck.Size, 1, out var hands, out problem)
             || !parsed.TryGetBoundedNumber(Size, 1, Deck.Size, 5, out var size, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
         if (poker && size != 5)
         {
-            return SubcommandCatalog.Refuse(this, io, $"{Poker} ranks five-card hands, so {Size} must be 5.");
+            problem = $"{Poker} ranks five-card hands, so {Size} must be 5.";
+            return false;
         }
 
+        options = (hands, size, seed, parsed.Has(Ascii), poker);
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute((int Hands, int Size, int Seed, bool Ascii, bool Poker) options, SubcommandIo io)
+    {
         try
         {
-            var ascii = parsed.Has(Ascii);
-            foreach (var hand in Deck.Deal(new Random(seed), hands, size))
+            foreach (var hand in Deck.Deal(new Random(options.Seed), options.Hands, options.Size))
             {
-                var cards = string.Join(' ', hand.Select(card => card.Show(ascii)));
-                io.Out.WriteLine(poker ? $"{cards}  {PokerHandRanker.Rank(hand)}" : cards);
+                var cards = string.Join(' ', hand.Select(card => card.Show(options.Ascii)));
+                io.Out.WriteLine(options.Poker ? $"{cards}  {PokerHandRanker.Rank(hand)}" : cards);
             }
 
             return ExitCode.Success;
