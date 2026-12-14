@@ -1,3 +1,8 @@
+using Halcyon.Composition.Subcommands.Transforms.Layout;
+using Halcyon.Composition.Subcommands.Transforms.Analysis;
+using Halcyon.Composition.Subcommands.Transforms.Encoding;
+using Halcyon.Composition.Subcommands.Transforms.Editing;
+
 namespace Halcyon.Composition.Subcommands.Transforms;
 
 /// <summary>The subcommands that read text and rewrite, analyse, or lay it out, in the order the help lists them.</summary>

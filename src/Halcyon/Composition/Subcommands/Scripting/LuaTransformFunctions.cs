@@ -1,5 +1,9 @@
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Subcommands.Transforms;
+using Halcyon.Composition.Subcommands.Transforms.Layout;
+using Halcyon.Composition.Subcommands.Transforms.Analysis;
+using Halcyon.Composition.Subcommands.Transforms.Encoding;
+using Halcyon.Composition.Subcommands.Transforms.Editing;
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Generation;
 using Halcyon.Domain.Json;

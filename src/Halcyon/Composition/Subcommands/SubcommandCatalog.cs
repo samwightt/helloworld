@@ -2,6 +2,10 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Subcommands.Generators;
 using Halcyon.Composition.Subcommands.Scripting;
 using Halcyon.Composition.Subcommands.Transforms;
+using Halcyon.Composition.Subcommands.Transforms.Layout;
+using Halcyon.Composition.Subcommands.Transforms.Analysis;
+using Halcyon.Composition.Subcommands.Transforms.Encoding;
+using Halcyon.Composition.Subcommands.Transforms.Editing;
 
 namespace Halcyon.Composition.Subcommands;
 

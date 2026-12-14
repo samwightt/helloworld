@@ -2,6 +2,10 @@ using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Subcommands.Generators;
 using Halcyon.Composition.Subcommands.Scripting;
 using Halcyon.Composition.Subcommands.Transforms;
+using Halcyon.Composition.Subcommands.Transforms.Layout;
+using Halcyon.Composition.Subcommands.Transforms.Analysis;
+using Halcyon.Composition.Subcommands.Transforms.Encoding;
+using Halcyon.Composition.Subcommands.Transforms.Editing;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 
@@ -38,9 +42,15 @@ public class SubcommandCatalogTests
     public void EveryGroupRegistry_HoldsOnlySubcommandsFromItsOwnNamespace()
     {
         Assert.All(GeneratorSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Generators", c.GetType().Namespace));
-        Assert.All(TransformSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Transforms", c.GetType().Namespace));
+        Assert.All(TransformSubcommands.All, c => Assert.StartsWith("Halcyon.Composition.Subcommands.Transforms.", c.GetType().Namespace));
         Assert.All(ScriptingSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Scripting", c.GetType().Namespace));
     }
+
+    [Fact]
+    public void EveryTransform_LivesInAThematicSubfolderNamespace() =>
+        Assert.All(
+            TransformSubcommands.All,
+            c => Assert.Contains(c.GetType().Namespace!.Split('.')[^1], new[] { "Layout", "Analysis", "Encoding", "Editing" }));
 
     [Fact]
     public void All_IsTheGroupsInOrder() =>
