@@ -48,6 +48,9 @@ bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 line (`[14:05] Hello, World!`); it stands for a `--prefix`, so the two cannot be
 given together.
 
+`--fill <char>` pads an aligned line with that one character instead of spaces
+(`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
+
 `--number dot|paren|bracket|roman` numbers the lines of each round (`1. Hello, Ada!`,
 `2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.

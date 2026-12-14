@@ -43,6 +43,9 @@ internal abstract class CommandLine
     /// <summary>The option that sets the width <c>--align</c> places lines in.</summary>
     public const string WidthOption = "--width";
 
+    /// <summary>The option that picks the character used to pad an aligned line.</summary>
+    public const string FillOption = "--fill";
+
     /// <summary>The option that writes the greetings to a file instead of the standard output.</summary>
     public const string OutputOption = "--output";
 
@@ -122,7 +125,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, ListOption];
 
     /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
     private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
@@ -323,6 +326,22 @@ internal abstract class CommandLine
             return Rejected($"Unknown alignment '{alignName}'. Choose one of: {string.Join(", ", GreetingAlignments.Names)}.");
         }
 
+        var fill = ' ';
+        if (values.TryGetValue(FillOption, out var typedFill))
+        {
+            if (!aligned)
+            {
+                return Rejected($"{FillOption} needs {AlignOption}, to say which padding to fill.");
+            }
+
+            if (typedFill.Length != 1 || !TryUse(typedFill, out _))
+            {
+                return Rejected($"{FillOption} needs a single printable character, not '{typedFill}'.");
+            }
+
+            fill = typedFill[0];
+        }
+
         if (values.TryGetValue(WidthOption, out var typedWidth))
         {
             if (!aligned)
@@ -337,12 +356,12 @@ internal abstract class CommandLine
             }
 
             GreetingAlignments.TryFind(alignName!, out var chosen);
-            alignment = new LineAlignment(chosen, width);
+            alignment = new LineAlignment(chosen, width, fill);
         }
         else if (aligned)
         {
             GreetingAlignments.TryFind(alignName!, out var chosen);
-            alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth);
+            alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth, fill);
         }
 
         var append = false;

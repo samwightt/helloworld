@@ -71,6 +71,7 @@ public class CommandLineTests
     [InlineData("--terminator")]
     [InlineData("--align")]
     [InlineData("--width")]
+    [InlineData("--fill")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
@@ -108,6 +109,7 @@ public class CommandLineTests
     [InlineData("--terminator")]
     [InlineData("--align")]
     [InlineData("--width")]
+    [InlineData("--fill")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
@@ -572,6 +574,24 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnAlignmentAndAWidth_UsesBoth() =>
         Assert.Equal(new LineAlignment(GreetingAlignment.Right, 40), RequestOf("--align", "right", "--width", "40")!.Alignment);
+
+    [Fact]
+    public void Parse_WithAFill_PadsWithIt() =>
+        Assert.Equal(new LineAlignment(GreetingAlignment.Right, 40, '.'), RequestOf("--align", "right", "--width", "40", "--fill", ".")!.Alignment);
+
+    [Fact]
+    public void Parse_WithAFillAndNoWidth_UsesTheDefaultWidth() =>
+        Assert.Equal(new LineAlignment(GreetingAlignment.Center, 80, '*'), RequestOf("--align", "center", "--fill", "*")!.Alignment);
+
+    [Fact]
+    public void Parse_WithAFillButNoAlign_SaysItNeedsAlign() =>
+        Assert.Equal("--fill needs --align, to say which padding to fill.", ProblemOf("--fill", "."));
+
+    [Theory]
+    [InlineData("ab")]
+    [InlineData("\u0007")]
+    public void Parse_WithABadFill_SaysItNeedsOneCharacter(string value) =>
+        Assert.Equal($"--fill needs a single printable character, not '{value}'.", ProblemOf("--align", "right", "--fill", value));
 
     [Theory]
     [InlineData("0")]

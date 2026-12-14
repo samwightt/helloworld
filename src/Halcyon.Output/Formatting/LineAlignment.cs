@@ -9,7 +9,8 @@ namespace Halcyon.Output.Formatting;
 /// </summary>
 /// <param name="Kind">Where the line sits.</param>
 /// <param name="Width">The width to place it in, in text elements (what a person sees as characters).</param>
-public sealed record LineAlignment(GreetingAlignment Kind, int Width)
+/// <param name="Fill">The character that pads the line; a space unless the user picked another.</param>
+public sealed record LineAlignment(GreetingAlignment Kind, int Width, char Fill = ' ')
 {
     /// <summary>The most a width may be, so a typo cannot print a screenful of spaces.</summary>
     public const int MostWidth = 200;
@@ -22,7 +23,7 @@ public sealed record LineAlignment(GreetingAlignment Kind, int Width)
 
     /// <summary>Pads a line so it sits where this alignment puts it.</summary>
     /// <param name="line">The line to place.</param>
-    /// <returns><paramref name="line"/> with spaces added on the left; unchanged when aligned left or already as wide as the width.</returns>
+    /// <returns><paramref name="line"/> with <see cref="Fill"/> characters added on the left; unchanged when aligned left or already as wide as the width.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
     public string Place(string line)
     {
@@ -39,7 +40,7 @@ public sealed record LineAlignment(GreetingAlignment Kind, int Width)
             _ => 0,
         };
 
-        return indent > 0 ? new string(' ', indent) + line : line;
+        return indent > 0 ? new string(Fill, indent) + line : line;
     }
 
     /// <summary>Wraps a formatter so its lines are placed by this alignment.</summary>
