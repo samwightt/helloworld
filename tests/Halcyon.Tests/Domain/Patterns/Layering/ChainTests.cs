@@ -187,13 +187,23 @@ public class ChainTests
     }
 
     [Fact]
+    public void RequireOutside_SaysWhenALinkIsNotInTheChainAtAll()
+    {
+        var chain = Chain<string>.Of(["inner"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("outer", "inner", "why"));
+
+        Assert.Contains("String is not in the chain and String is layer 1 of 1.", failure.Message);
+    }
+
+    [Fact]
     public void RequireOutside_RefusesAnOuterLinkThatIsInside()
     {
         var chain = Chain<string>.Of(["outer", "inner"]);
 
         var failure = Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("outer", "inner", "locks guard guards"));
 
-        Assert.Equal("String must be outside String: locks guard guards Stack: String > String (2nd).", failure.Message);
+        Assert.Equal("String must be outside String: locks guard guards String is layer 1 of 2 and String is layer 2 of 2. Stack: String > String (2nd).", failure.Message);
     }
 
     [Fact]

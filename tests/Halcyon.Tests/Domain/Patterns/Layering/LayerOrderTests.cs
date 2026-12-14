@@ -66,6 +66,7 @@ public class LayerOrderTests
         var failure = Assert.Throws<InvalidOperationException>(() => chain.ArgumentGuardOutermost("argumentGuard"));
 
         Assert.Contains("must be the outermost layer", failure.Message);
+        Assert.Contains("It is layer 1 of 2, counted from the innermost.", failure.Message);
     }
 
     [Fact]
@@ -97,6 +98,16 @@ public class LayerOrderTests
             Chain<string>.Of(["lock", "validator"]).ValidatorInnermost("validator"));
 
         Assert.Contains("must be the innermost layer", failure.Message);
+        Assert.Contains("It is layer 2 of 2, counted from the innermost.", failure.Message);
+    }
+
+    [Fact]
+    public void ValidatorInnermost_SaysWhenTheValidatorIsNotInTheStackAtAll()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            Chain<string>.Of(["lock"]).ValidatorInnermost("validator"));
+
+        Assert.Contains("It is not in the stack.", failure.Message);
     }
 
     [Fact]
@@ -216,6 +227,7 @@ public class LayerOrderTests
         var swapped = Assert.Throws<InvalidOperationException>(() => Chain<object>.Of([two, one]).ValidatorsInnermost(one, two));
 
         Assert.Contains("Two must be innermost layer 2", between.Message);
+        Assert.Contains("It is layer 3 of 3, counted from the innermost.", between.Message);
         Assert.Contains("One must be innermost layer 1", swapped.Message);
     }
 

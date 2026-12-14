@@ -143,9 +143,24 @@ internal sealed class Chain<TLink>
 
         var outerAt = PositionOf(outer);
         var innerAt = PositionOf(inner);
-        Breach.Of($"{TypeNames.Of(outer)} must be outside {TypeNames.Of(inner)}: {reason} Stack: {Describe()}.")
-            .UnlessHolds(innerAt >= 0 && outerAt > innerAt);
+        if (innerAt < 0 || outerAt <= innerAt)
+        {
+            throw Breach.Of($"{TypeNames.Of(outer)} must be outside {TypeNames.Of(inner)}: {reason} {Positions(outer, outerAt, inner, innerAt)} Stack: {Describe()}.").ToException();
+        }
+
         return this;
+    }
+
+    /// <summary>Says where two links stand, for the message of an ordering rule that was broken.</summary>
+    /// <param name="outer">The link that should be outside.</param>
+    /// <param name="outerAt">Where <paramref name="outer"/> stands, or -1.</param>
+    /// <param name="inner">The link that should be inside.</param>
+    /// <param name="innerAt">Where <paramref name="inner"/> stands, or -1.</param>
+    /// <returns>A sentence giving each link's place counted from the innermost, or saying that it is not in the chain.</returns>
+    private string Positions(TLink outer, int outerAt, TLink inner, int innerAt)
+    {
+        string Say(TLink link, int at) => at < 0 ? $"{TypeNames.Of(link)} is not in the chain" : $"{TypeNames.Of(link)} is layer {at + 1} of {Links.Count}";
+        return $"{Say(outer, outerAt)} and {Say(inner, innerAt)}.";
     }
 
     /// <summary>Finds where a link stands in the chain.</summary>
@@ -188,8 +203,11 @@ internal sealed class Chain<TLink>
         }
 
         var wrapped = Wrapped(seed, wrap);
-        Breach.Of($"The outermost layer of the chain made a {Decorations.Describe(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped. Stack: {Describe()}.")
-            .UnlessHolds(wrapped is TOutermost);
+        if (wrapped is not TOutermost)
+        {
+            throw Breach.Of($"The outermost layer of the chain made a {Decorations.Describe(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped. Stack: {Describe()}.").ToException();
+        }
+
         return wrapped;
     }
 

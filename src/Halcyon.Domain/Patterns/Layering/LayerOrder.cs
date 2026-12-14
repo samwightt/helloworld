@@ -69,6 +69,25 @@ internal static class LayerOrder
         where TLayer : class =>
         Outermost(layers, reentryGuard, "so a nested call is refused before it reaches the layers beneath it");
 
+    /// <summary>Says where a layer actually stands in a chain, for the message of an ordering rule it broke.</summary>
+    /// <typeparam name="TLayer">The kind of layer.</typeparam>
+    /// <param name="layers">The chain that was checked.</param>
+    /// <param name="layer">The layer the rule was about.</param>
+    /// <returns>"It is layer 3 of 5, counted from the innermost." or "It is not in the stack."</returns>
+    private static string Whereabouts<TLayer>(Chain<TLayer> layers, TLayer layer)
+        where TLayer : class
+    {
+        for (var place = 0; place < layers.Links.Count; place++)
+        {
+            if (ReferenceEquals(layers.Links[place], layer))
+            {
+                return $"It is layer {place + 1} of {layers.Links.Count}, counted from the innermost.";
+            }
+        }
+
+        return "It is not in the stack.";
+    }
+
     /// <summary>Asserts that a layer is the last, outermost one, giving the reason a violation is explained with.</summary>
     /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
     /// <param name="layers">The stack's layers, innermost first.</param>
@@ -82,8 +101,11 @@ internal static class LayerOrder
     {
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(layer);
-        Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}. Stack: {layers.Describe()}.")
-            .UnlessHolds(ReferenceEquals(layers.Outermost, layer));
+        if (!ReferenceEquals(layers.Outermost, layer))
+        {
+            throw Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}. {Whereabouts(layers, layer)} Stack: {layers.Describe()}.").ToException();
+        }
+
         return layers;
     }
 
@@ -102,8 +124,11 @@ internal static class LayerOrder
     {
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(validator);
-        Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject. Stack: {layers.Describe()}.")
-            .UnlessHolds(ReferenceEquals(layers.Innermost, validator));
+        if (!ReferenceEquals(layers.Innermost, validator))
+        {
+            throw Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject. {Whereabouts(layers, validator)} Stack: {layers.Describe()}.").ToException();
+        }
+
         return layers;
     }
 
@@ -126,8 +151,10 @@ internal static class LayerOrder
         for (var place = 0; place < validators.Length; place++)
         {
             var found = place < layers.Links.Count ? layers.Links[place] : null;
-            Breach.Of($"{Explanations.Of(validators[place])} must be innermost layer {place + 1} so it checks exactly what reaches the subject. Stack: {layers.Describe()}.")
-                .UnlessHolds(ReferenceEquals(found, validators[place]));
+            if (!ReferenceEquals(found, validators[place]))
+            {
+                throw Breach.Of($"{Explanations.Of(validators[place])} must be innermost layer {place + 1} so it checks exactly what reaches the subject. {Whereabouts(layers, validators[place])} Stack: {layers.Describe()}.").ToException();
+            }
         }
 
         return layers;
