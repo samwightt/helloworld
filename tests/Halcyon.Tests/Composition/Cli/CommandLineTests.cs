@@ -1161,8 +1161,8 @@ public class CommandLineTests
     }
 
     [Theory]
-    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {reversed}, {vowels}, or {{ and }} for braces.")]
-    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {reversed}, {vowels}, or {{ and }} for braces.")]
+    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {reversed}, {vowels}, {average}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {reversed}, {vowels}, {average}, or {{ and }} for braces.")]
     [InlineData("--footer", "oops }", "--footer cannot be used: a lone } needs doubling (}}) to be printed.")]
     public void Parse_WithABadBannerPlaceholder_SaysSo(string option, string text, string expected) =>
         Assert.Equal(expected, ProblemOf(option, text));
