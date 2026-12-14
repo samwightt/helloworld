@@ -44,6 +44,7 @@ internal static class GeneratorSubcommands
         new CardsSubcommand(),
         new BingoSubcommand(),
         new SandpileSubcommand(),
+        new MontecarloSubcommand(),
         new NonogramSubcommand(),
         new NonogramSolveSubcommand(),
         new QueensSubcommand(),
