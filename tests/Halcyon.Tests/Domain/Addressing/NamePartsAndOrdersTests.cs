@@ -36,6 +36,25 @@ public class NamePartsAndOrdersTests
     }
 
     [Theory]
+    [InlineData("", "")]
+    [InlineData("a", "a")]
+    [InlineData("a b", "a b")]
+    [InlineData("a b c", "a c b")]
+    [InlineData("a b c d", "a c b d")]
+    [InlineData("a b c d e f", "a d b e c f")]
+    [InlineData("a b c d e", "a d b e c")]
+    public void Interleaved_WeavesTheTwoHalves(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.Interleaved(names));
+    }
+
+    [Fact]
+    public void Interleaved_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.Interleaved(null!));
+
+    [Theory]
     [InlineData("Ada Lovelace", "Lovelace Ada")]
     [InlineData("Ada  Byron   Lovelace", "Lovelace Byron Ada")]
     [InlineData("Ada", "Ada")]

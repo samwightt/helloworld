@@ -180,11 +180,11 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownOrder_ListsTheChoices() =>
-        Assert.Equal("Unknown order 'random'. Choose one of: given, ascending, descending, reversed, shortest, longest, surname, outside-in, length-alpha.", ProblemOf("--order", "random"));
+        Assert.Equal("Unknown order 'random'. Choose one of: given, ascending, descending, reversed, shortest, longest, surname, outside-in, length-alpha, interleaved.", ProblemOf("--order", "random"));
 
     [Fact]
     public void Parse_WithListOrders_ListsThem() =>
-        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest", "surname", "outside-in", "length-alpha"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
+        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest", "surname", "outside-in", "length-alpha", "interleaved"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithUnique_DropsRepeatedNamesIgnoringCase() =>

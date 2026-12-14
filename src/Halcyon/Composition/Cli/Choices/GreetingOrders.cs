@@ -15,7 +15,8 @@ internal static class GreetingOrders
         ("longest", NameOrders.Longest),
         ("surname", NameOrders.BySurname),
         ("outside-in", NameOrders.OutsideIn),
-        ("length-alpha", NameOrders.ByLengthThenAlphabet));
+        ("length-alpha", NameOrders.ByLengthThenAlphabet),
+        ("interleaved", NameOrders.Interleaved));
 
     /// <summary>The order names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

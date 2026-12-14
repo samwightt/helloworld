@@ -34,6 +34,27 @@ internal static class NameOrders
     public static IReadOnlyList<string> ByLengthThenAlphabet(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderBy(TextExtent.Measure).ThenBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
 
+    /// <summary>Weaves the first half of the given order with the second, like riffling two halves of a deck.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The first name, the first of the second half, the second name, the second of the second half, and so on; with an odd count the first half is the longer one and ends the list.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> Interleaved(IReadOnlyList<string> names)
+    {
+        Argument.NotNull(names, typeof(NameOrders));
+        var middle = (names.Count + 1) / 2;
+        var result = new List<string>(names.Count);
+        for (var index = 0; index < middle; index++)
+        {
+            result.Add(names[index]);
+            if (middle + index < names.Count)
+            {
+                result.Add(names[middle + index]);
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Takes names alternately from the front and the back of the given order, so the two ends are greeted first.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the last, the second, the second to last, and so on until the middle.</returns>
