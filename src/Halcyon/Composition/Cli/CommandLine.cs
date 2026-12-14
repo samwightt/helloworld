@@ -43,6 +43,12 @@ internal abstract class CommandLine
     /// <summary>The option that sets the width <c>--align</c> places lines in.</summary>
     public const string WidthOption = "--width";
 
+    /// <summary>The option that writes the greetings to a file instead of the standard output.</summary>
+    public const string OutputOption = "--output";
+
+    /// <summary>The value of <c>--output</c> that means the standard output, the default.</summary>
+    public const string StandardOutputMarker = "-";
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -71,7 +77,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -304,7 +310,8 @@ internal abstract class CommandLine
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
             layout,
             times,
-            alignment));
+            alignment,
+            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? output : null));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

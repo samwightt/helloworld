@@ -1,3 +1,4 @@
+using Halcyon.Output.Terminals;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Observation.Running;
@@ -73,6 +74,14 @@ internal sealed class ApplicationHost
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
     public static ApplicationHost Console(GreetingRequest request) =>
         new ApplicationHost(ConsoleApplicationFactory.Standard(request)).Observing(CompositeApplicationObserver.Silent());
+
+    /// <summary>Creates a host that prints a request on a given terminal instead of the console.</summary>
+    /// <param name="terminal">Receives the greeting on its output and failure reports on its error sink.</param>
+    /// <param name="request">What to print, and how.</param>
+    /// <returns>A host like <see cref="Console(GreetingRequest)"/> over <paramref name="terminal"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static ApplicationHost On(Terminal terminal, GreetingRequest request) =>
+        new ApplicationHost(new ConsoleApplicationFactory(terminal, request)).Observing(CompositeApplicationObserver.Silent());
 
     /// <summary>Copies the host with a different observer, keeping its factory.</summary>
     /// <param name="observer">The observer to tell when applications start and finish.</param>

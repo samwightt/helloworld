@@ -47,6 +47,17 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesTheOutputPath()
+    {
+        var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var file = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt");
+
+        Assert.NotEqual(screen, file);
+        Assert.Equal(file, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt"));
+        Assert.Equal(file.GetHashCode(), new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt").GetHashCode());
+    }
+
+    [Fact]
     public void Formatter_IsTheLayoutWhenUnaligned() =>
         Assert.Same(GreetingLayout.Classic, new GreetingRequest(To("Ada"), GreetingLayout.Classic).Formatter);
 

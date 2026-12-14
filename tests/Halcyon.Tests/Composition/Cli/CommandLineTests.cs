@@ -65,6 +65,7 @@ public class CommandLineTests
     [InlineData("--terminator")]
     [InlineData("--align")]
     [InlineData("--width")]
+    [InlineData("--output")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -74,6 +75,7 @@ public class CommandLineTests
     [InlineData("--salutation", "")]
     [InlineData("--salutation", " ")]
     [InlineData("--style", " ")]
+    [InlineData("--output", " ")]
     public void Parse_WithABlankValue_SaysItMustNotBeBlank(string option, string value) =>
         Assert.Equal($"{option} needs a value that is not blank.", ProblemOf(option, value));
 
@@ -91,6 +93,7 @@ public class CommandLineTests
     [InlineData("--terminator")]
     [InlineData("--align")]
     [InlineData("--width")]
+    [InlineData("--output")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -371,6 +374,22 @@ public class CommandLineTests
         Assert.All(RequestOf("--name", "A,B", "--group", "each", "--align", "right")!.Singles(), single => Assert.Equal(GreetingAlignment.Right, single.Alignment.Kind));
 
     [Fact]
+    public void Parse_WithNoOutput_WritesToTheStandardOutput() =>
+        Assert.Null(RequestOf()!.OutputPath);
+
+    [Fact]
+    public void Parse_WithAnOutput_NamesTheFile() =>
+        Assert.Equal("greetings.txt", RequestOf("--output", "greetings.txt")!.OutputPath);
+
+    [Fact]
+    public void Parse_WithOutputDash_MeansTheStandardOutput() =>
+        Assert.Null(RequestOf("--output", "-")!.OutputPath);
+
+    [Fact]
+    public void Parse_WithAnOutput_SplitsIntoSinglesThatKeepIt() =>
+        Assert.All(RequestOf("--name", "A,B", "--group", "each", "--output", "out.txt")!.Singles(), single => Assert.Equal("out.txt", single.OutputPath));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -414,7 +433,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }

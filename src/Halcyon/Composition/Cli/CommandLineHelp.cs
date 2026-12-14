@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--list <topic>] [--help] [--version]";
 
     /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
     public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
@@ -36,6 +36,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.TerminatorOption} <text>   Text at the end of the line; may be empty; overrides --style.",
         $"  {CommandLine.AlignOption} <where>       Place each line: {string.Join(", ", GreetingAlignments.Names)} (default: left).",
         $"  {CommandLine.WidthOption} <n>           Width for --align, 1 to {LineAlignment.MostWidth} (default: {LineAlignment.DefaultWidth}).",
+        $"  {CommandLine.OutputOption} <file>       Write the greetings to a file (replacing it) instead of the screen; - is the screen.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups or alignments, one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
