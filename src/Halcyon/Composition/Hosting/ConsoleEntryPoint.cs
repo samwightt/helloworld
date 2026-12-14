@@ -79,7 +79,13 @@ internal static class ConsoleEntryPoint
             return ReportUsage(configured.Problem);
         }
 
-        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(configured.Args!, context.Input), context.Now);
+        var named = NameFile.Expand(configured.Args!, context.OpenInputFile);
+        if (named.Problem is not null)
+        {
+            return ReportUsage(named.Problem);
+        }
+
+        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(named.Args!, context.Input), context.Now);
         return Blamed(CommandLine.Parse(expanded, context.Environment), args, configured, context).Match(
             request => Print(request, context),
             ReportUsage,

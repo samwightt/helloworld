@@ -708,6 +708,25 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithANamesFile_GreetsEveryNameInIt()
+    {
+        var (code, output, _) = RunWithConfig("Ada\nGrace\n", null, "--name", "@guests.txt", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\nHello, Grace!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAMissingNamesFile_ReportsUsage()
+    {
+        var (code, output, error) = RunWithConfig(null, null, "--name", "@nope.txt");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: cannot read the names file 'nope.txt': no nope.txt", error);
+    }
+
+    [Fact]
     public void Run_WithAConfigFile_UsesItsSettings()
     {
         var (code, output, _) = RunWithConfig("name = Ada\nstyle = excited\n# comment", null, "--config", "my.cfg");

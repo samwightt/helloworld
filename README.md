@@ -70,6 +70,9 @@ on the screen and nothing is written, and when `--output` was given `halcyon`
 says on standard error that nothing was written to that file.
 
 `--group each` greets every name on a line of its own instead of together:
+`--name @guests.txt` reads the names from a file, one per line (like `--name -`
+for standard input); a file that cannot be read is a usage error.
+
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before
 they are greeted; `reversed` flips the typed order without sorting; `given`
