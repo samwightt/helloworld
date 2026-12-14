@@ -111,22 +111,6 @@ internal sealed class TextRuleSet
     /// <summary>Says where a rule stands in this set, for failure messages.</summary>
     /// <param name="position">The rule's zero-based position.</param>
     /// <returns>"rule 2 of 3", or "the only rule" when the set holds just one.</returns>
-    private string Place(int position)
-    {
-        if (_rules.Links.Count == 1)
-        {
-            return "the only rule";
-        }
-
-        return $"rule {position + 1} of {_rules.Links.Count}";
-    }
-
-    /// <summary>Applies one rule and checks it kept the text it was given.</summary>
-    /// <param name="current">The text so far.</param>
-    /// <param name="position">Which rule to apply, counted from zero; the rule's place in the set is only worded if it fails.</param>
-    /// <returns>The text after the rule at <paramref name="position"/>.</returns>
-    /// <exception cref="ArgumentException">The rule refuses the text; the message says which rule, where it stands, and why, and the rule's own failure is the cause.</exception>
-    /// <exception cref="InvalidOperationException">The rule returns nothing for present text.</exception>
     private string? Step(string? current, int position)
     {
         var rule = _rules.Links[position];
@@ -137,12 +121,12 @@ internal sealed class TextRuleSet
         }
         catch (ArgumentException failure) when (failure is not ArgumentNullException)
         {
-            throw new ArgumentException($"The text rule {Explanations.Of(rule)} ({Place(position)}) refused the text: {ArgumentFailures.Reason(failure)}", failure.ParamName, failure);
+            throw RuleRefusal.Refused(rule, new RulePlace(position, _rules.Links.Count), failure);
         }
 
         if (current is not null && next is null)
         {
-            throw Breach.Of($"The text rule {Explanations.Of(rule)} ({Place(position)}) dropped the text it was given. Rules: {Describe()}.").ToException();
+            throw RuleRefusal.Dropped(rule, new RulePlace(position, _rules.Links.Count), Describe());
         }
 
         return next;
