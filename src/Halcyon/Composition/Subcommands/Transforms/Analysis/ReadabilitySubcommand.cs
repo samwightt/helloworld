@@ -5,7 +5,7 @@ using Halcyon.Domain.Text.Readability;
 namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
 /// <summary><c>halcyon readability</c>: counts words, sentences and syllables in English text and scores how hard it is to read.</summary>
-internal sealed class ReadabilitySubcommand : TextInputSubcommand<bool>
+internal sealed class ReadabilitySubcommand : PlainTextSubcommand
 {
     /// <inheritdoc />
     public override string Name => "readability";
@@ -17,14 +17,7 @@ internal sealed class ReadabilitySubcommand : TextInputSubcommand<bool>
     public override string Usage => "Usage: halcyon readability [<file> | -]";
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out bool options, out string? problem)
-    {
-        (options, problem) = (false, null);
-        return true;
-    }
-
-    /// <inheritdoc />
-    protected override ExitCode Execute(bool options, string text, SubcommandIo io)
+    protected override ExitCode Execute(string text, SubcommandIo io)
     {
         ReadabilityReport report;
         try

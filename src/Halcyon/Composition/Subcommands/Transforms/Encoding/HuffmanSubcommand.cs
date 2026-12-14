@@ -8,7 +8,7 @@ namespace Halcyon.Composition.Subcommands.Transforms.Encoding;
 /// <c>halcyon huffman</c>: builds the Huffman code for a file or standard input and shows the table of characters, counts and bit strings
 /// with the size it saves, optionally with the encoded bits.
 /// </summary>
-internal sealed class HuffmanSubcommand : TextInputSubcommand<bool>
+internal sealed class HuffmanSubcommand : FlagTextSubcommand
 {
     private const string Bits = "--bits";
 
@@ -22,18 +22,10 @@ internal sealed class HuffmanSubcommand : TextInputSubcommand<bool>
     public override string Usage => $"Usage: halcyon huffman [<file> | -] [{Bits}]";
 
     /// <inheritdoc />
-    protected override IReadOnlyList<string> FlagOptions => [Bits];
+    protected override string Flag => Bits;
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out bool options, out string? problem)
-    {
-        problem = null;
-        options = parsed.Has(Bits);
-        return true;
-    }
-
-    /// <inheritdoc />
-    protected override ExitCode Execute(bool options, string text, SubcommandIo io)
+    protected override ExitCode Execute(string text, bool showBits, SubcommandIo io)
     {
         var body = text.TrimEnd('\r', '\n');
         if (body.Length == 0)
@@ -52,7 +44,7 @@ internal sealed class HuffmanSubcommand : TextInputSubcommand<bool>
         io.Out.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
             $"{original} bits as UTF-8 -> {code.EncodedLength} bits ({100.0 * code.EncodedLength / original:0.#}%); entropy limit {code.Entropy:0.#} bits"));
-        if (options)
+        if (showBits)
         {
             io.Out.WriteLine(code.Encode(body));
         }

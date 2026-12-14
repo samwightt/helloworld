@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms.Encoding;
 /// <summary>
 /// <c>halcyon rle</c>: run-length encodes a file or standard input (<c>aaab</c> becomes <c>3ab</c>), or decodes it again with <c>--decode</c>.
 /// </summary>
-internal sealed class RleSubcommand : TextInputSubcommand<bool>
+internal sealed class RleSubcommand : FlagTextSubcommand
 {
     private const string Decode = "--decode";
 
@@ -20,18 +20,10 @@ internal sealed class RleSubcommand : TextInputSubcommand<bool>
     public override string Usage => $"Usage: halcyon rle [<file> | -] [{Decode}]";
 
     /// <inheritdoc />
-    protected override IReadOnlyList<string> FlagOptions => [Decode];
+    protected override string Flag => Decode;
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out bool decode, out string? problem)
-    {
-        decode = parsed.Has(Decode);
-        problem = null;
-        return true;
-    }
-
-    /// <inheritdoc />
-    protected override ExitCode Execute(bool decode, string text, SubcommandIo io)
+    protected override ExitCode Execute(string text, bool decode, SubcommandIo io)
     {
         if (!decode)
         {

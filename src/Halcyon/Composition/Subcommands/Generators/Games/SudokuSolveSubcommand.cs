@@ -4,7 +4,7 @@ using Halcyon.Domain.Generation;
 namespace Halcyon.Composition.Subcommands.Generators.Games;
 
 /// <summary><c>halcyon sudoku-solve</c>: solves a Sudoku read from a file or standard input, such as one printed by <c>halcyon sudoku</c>.</summary>
-internal sealed class SudokuSolveSubcommand : TextInputSubcommand<bool>
+internal sealed class SudokuSolveSubcommand : FlagTextSubcommand
 {
     private const string Quiet = "--quiet";
 
@@ -18,18 +18,10 @@ internal sealed class SudokuSolveSubcommand : TextInputSubcommand<bool>
     public override string Usage => $"Usage: halcyon sudoku-solve [<file> | -] [{Quiet}]";
 
     /// <inheritdoc />
-    protected override IReadOnlyList<string> FlagOptions => [Quiet];
+    protected override string Flag => Quiet;
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out bool options, out string? problem)
-    {
-        options = parsed.Has(Quiet);
-        problem = null;
-        return true;
-    }
-
-    /// <inheritdoc />
-    protected override ExitCode Execute(bool quiet, string text, SubcommandIo io)
+    protected override ExitCode Execute(string text, bool quiet, SubcommandIo io)
     {
         SudokuSolver.Outcome outcome;
         try
