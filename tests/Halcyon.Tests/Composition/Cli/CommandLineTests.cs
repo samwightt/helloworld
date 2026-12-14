@@ -1905,16 +1905,17 @@ public class CommandLineTests
     [InlineData("star", LineNumbering.Star)]
     [InlineData("plus", LineNumbering.Plus)]
     [InlineData("equals", LineNumbering.EqualsSign)]
+    [InlineData("tilde", LineNumbering.Tilde)]
     public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
         Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
 
     [Fact]
     public void Parse_WithAnUnknownNumbering_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter, padded, dash, slash, arrow, pipe, star, plus, equals.", ProblemOf("--number", "hex"));
+        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter, padded, dash, slash, arrow, pipe, star, plus, equals, tilde.", ProblemOf("--number", "hex"));
 
     [Fact]
     public void Parse_WithListNumberings_ListsThem() =>
-        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash", "slash", "arrow", "pipe", "star", "plus", "equals"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash", "slash", "arrow", "pipe", "star", "plus", "equals", "tilde"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithNoFormat_IsText() =>
