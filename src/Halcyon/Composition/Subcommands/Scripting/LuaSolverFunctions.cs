@@ -23,11 +23,17 @@ internal static class LuaSolverFunctions
         new("spell", Spell),
         new("sudoku_solve", SudokuSolve),
         new("maze_solve", MazeSolve),
+        new("nonogram_solve", NonogramSolve),
     ];
 
     private static object? SudokuSolve(IReadOnlyList<object?> args) =>
         Try(() => SudokuSolver.Solve(SudokuSolver.Parse(Text(args, 0))).Solution) is { } solution
             ? Sudoku.Render(solution)
+            : throw new ArgumentException("this puzzle has no solution.");
+
+    private static object? NonogramSolve(IReadOnlyList<object?> args) =>
+        Try(() => NonogramSolver.Solve(NonogramClues.Parse(Text(args, 0))).Picture) is { } picture
+            ? Nonogram.FromPicture(picture).Render(true)
             : throw new ArgumentException("this puzzle has no solution.");
 
     private static object? MazeSolve(IReadOnlyList<object?> args) =>

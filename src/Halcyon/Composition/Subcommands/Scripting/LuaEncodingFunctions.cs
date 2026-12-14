@@ -1,4 +1,5 @@
 using Halcyon.Domain.Ciphers;
+using Halcyon.Domain.Text.Barcodes;
 using Halcyon.Domain.Text.Codecs;
 using Halcyon.Domain.Text.RunLength;
 using Halcyon.Scripting.Lua;
@@ -17,6 +18,8 @@ internal static class LuaEncodingFunctions
             : TextCodec.Encode(Text(args, 1), Choice<CodecFormat>(args, 0, CodecFormat.Base64)))),
         new("rle", args => Convert(() => Flag(args, 1) ? RunLengthCodec.Decode(Text(args, 0)) : RunLengthCodec.Encode(Text(args, 0)))),
         new("cryptogram", Cryptogram),
+        new("barcode", args => Convert(() => string.Join('\n', Code39.Render(Text(args, 0), CountOr(args, 1, 1), CountOr(args, 2, 5), Flag(args, 3) ? '#' : '█')))),
+        new("barcode_read", args => Convert(() => Code39Reader.Read(Text(args, 0)))),
     ];
 
     private static object? Cryptogram(IReadOnlyList<object?> args)
