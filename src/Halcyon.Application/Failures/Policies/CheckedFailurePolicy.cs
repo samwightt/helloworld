@@ -18,6 +18,9 @@ internal sealed class CheckedFailurePolicy : Decorator<IFailurePolicy>, IFailure
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the failures handled and the empty answers, to say which one came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedFailurePolicy(IFailurePolicy inner) : base(inner)
     {
     }
@@ -30,11 +33,15 @@ internal sealed class CheckedFailurePolicy : Decorator<IFailurePolicy>, IFailure
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    public ExitCode Handle(Exception failure) =>
-        Inner.Handle(failure) ?? throw NoCode().ToException();
+    public ExitCode Handle(Exception failure)
+    {
+        var request = _ledger.Begin();
+        return Inner.Handle(failure) ?? throw NoCode(request).ToException();
+    }
 
     /// <summary>Words the failure of a policy that answers no exit code, naming the policy chain and where to look.</summary>
     /// <returns>The breach naming the wrapped policy's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoCode() =>
-        Breach.Of($"The failure policy {Decorations.Describe(Inner)} answered no exit code. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoCode(long request) =>
+        Breach.Of($"The failure policy {Decorations.Describe(Inner)} answered no exit code. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}{_ledger.Failed(request)}");
 }

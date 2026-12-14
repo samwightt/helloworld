@@ -18,6 +18,9 @@ internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecora
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedGreetingWriterFactory(IGreetingWriterFactory inner) : base(inner)
     {
     }
@@ -30,11 +33,15 @@ internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecora
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no writer.</exception>
-    protected override IGreetingWriter Review(IGreetingWriter? writer) =>
-        writer ?? throw NoWriter().ToException();
+    protected override IGreetingWriter Review(IGreetingWriter? writer)
+    {
+        var request = _ledger.Begin();
+        return writer ?? throw NoWriter(request).ToException();
+    }
 
     /// <summary>Words the failure of a factory that creates no writer, naming the factory chain and where to look.</summary>
     /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoWriter() =>
-        Breach.Of($"The greeting writer factory {Decorations.Describe(Inner)} created no writer. {Decorations.Blame(Inner, "created nothing", "dropped the writer")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoWriter(long request) =>
+        Breach.Of($"The greeting writer factory {Decorations.Describe(Inner)} created no writer. {Decorations.Blame(Inner, "created nothing", "dropped the writer")}{_ledger.Failed(request)}");
 }

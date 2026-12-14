@@ -19,6 +19,9 @@ internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactory
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedGreetingDelivererFactory(IGreetingDelivererFactory inner) : base(inner)
     {
     }
@@ -31,11 +34,15 @@ internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no deliverer.</exception>
-    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer) =>
-        deliverer ?? throw NoDeliverer().ToException();
+    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer)
+    {
+        var request = _ledger.Begin();
+        return deliverer ?? throw NoDeliverer(request).ToException();
+    }
 
     /// <summary>Words the failure of a factory that creates no deliverer, naming the chain and where to look.</summary>
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoDeliverer() =>
-        Breach.Of($"The deliverer factory {Decorations.Describe(Inner)} created no deliverer. {Decorations.Blame(Inner, "created nothing", "dropped the deliverer")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoDeliverer(long request) =>
+        Breach.Of($"The deliverer factory {Decorations.Describe(Inner)} created no deliverer. {Decorations.Blame(Inner, "created nothing", "dropped the deliverer")}{_ledger.Failed(request)}");
 }

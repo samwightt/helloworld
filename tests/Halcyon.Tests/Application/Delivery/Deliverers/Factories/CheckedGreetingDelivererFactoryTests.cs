@@ -73,4 +73,15 @@ public class CheckedGreetingDelivererFactoryTests
 
         Assert.Throws<InvalidOperationException>(() => DeliveryAssembler.DelivererFor(plan, new Factory(null)));
     }
+
+    [Fact]
+    public void Create_SaysWhichRequestCreatedNothing()
+    {
+        var factory = CheckedGreetingDelivererFactory.Over(new Factory(null));
+
+        Assert.Throws<InvalidOperationException>(() => factory.Create(new Writer(), new Observer()));
+        var second = Assert.Throws<InvalidOperationException>(() => factory.Create(new Writer(), new Observer()));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

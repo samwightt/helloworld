@@ -21,6 +21,9 @@ internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<T
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedExitCodePolicy(IExitCodePolicy<TResult> inner) : base(inner)
     {
     }
@@ -33,11 +36,15 @@ internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<T
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    protected override ExitCode Review(ExitCode? code) =>
-        code ?? throw NoCode().ToException();
+    protected override ExitCode Review(ExitCode? code)
+    {
+        var request = _ledger.Begin();
+        return code ?? throw NoCode(request).ToException();
+    }
 
     /// <summary>Words the failure of a policy that answers no exit code, naming the policy chain, the kind of result it judges and where to look.</summary>
     /// <returns>The breach naming the wrapped policy's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoCode() =>
-        Breach.Of($"The exit code policy {Decorations.Describe(Inner)} answered no exit code for a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoCode(long request) =>
+        Breach.Of($"The exit code policy {Decorations.Describe(Inner)} answered no exit code for a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}{_ledger.Failed(request)}");
 }

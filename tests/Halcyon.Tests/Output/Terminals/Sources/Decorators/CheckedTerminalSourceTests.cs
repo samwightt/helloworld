@@ -52,4 +52,15 @@ public class CheckedTerminalSourceTests
         Assert.ThrowsAny<InvalidOperationException>(() => Terminal.From(new OpensNothing()));
         Assert.Throws<ArgumentNullException>(() => Terminal.From(null!));
     }
+
+    [Fact]
+    public void Open_SaysWhichRequestOpenedNothing()
+    {
+        var source = CheckedTerminalSource.Over(new OpensNothing());
+
+        Assert.Throws<InvalidOperationException>(() => source.Open());
+        var second = Assert.Throws<InvalidOperationException>(() => source.Open());
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

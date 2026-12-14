@@ -42,4 +42,15 @@ public class CheckedExitCodePolicyTests
     [Fact]
     public void Stack_Safe_PutsTheReentryGuardOutsideTheCheck() =>
         Assert.IsType<NonReentrantExitCodePolicy<string>>(ExitCodePolicyStack.Safe<string>(new Policy(ExitCode.Success)));
+
+    [Fact]
+    public void CodeFor_SaysWhichRequestAnsweredNothing()
+    {
+        var policy = CheckedExitCodePolicy<string>.Over(new Policy(null));
+
+        Assert.Throws<InvalidOperationException>(() => policy.CodeFor("x"));
+        var second = Assert.Throws<InvalidOperationException>(() => policy.CodeFor("x"));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

@@ -104,4 +104,16 @@ public class FailurePolicyStackTests
 
         Assert.IsType<InvalidOperationException>(doubled.Handling);
     }
+
+    [Fact]
+    public void Checked_SaysWhichRequestAnsweredNothing()
+    {
+        var policy = CheckedFailurePolicy.Over(new RecordingPolicy(null));
+
+        var first = Assert.Throws<InvalidOperationException>(() => policy.Handle(new IOException()));
+        var second = Assert.Throws<InvalidOperationException>(() => policy.Handle(new IOException()));
+
+        Assert.DoesNotContain("(request", first.Message);
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

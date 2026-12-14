@@ -57,4 +57,15 @@ public class CheckedGreetingWriterFactoryTests
     public void Terminal_WriterFrom_RejectsAFactoryThatCreatesNoWriter() =>
         Assert.ThrowsAny<InvalidOperationException>(() =>
             Terminal.Over(new StringWriter(), new StringWriter()).WriterFrom(new Factory(null), GreetingLayout.Classic));
+
+    [Fact]
+    public void Create_SaysWhichRequestCreatedNothing()
+    {
+        var factory = CheckedGreetingWriterFactory.Over(new Factory(null));
+
+        Assert.Throws<InvalidOperationException>(() => factory.Create(Sink, GreetingLayout.Classic));
+        var second = Assert.Throws<InvalidOperationException>(() => factory.Create(Sink, GreetingLayout.Classic));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

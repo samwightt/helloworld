@@ -20,6 +20,9 @@ internal sealed class CheckedTerminalSource : TerminalSourceDecorator
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedTerminalSource(ITerminalSource inner) : base(inner)
     {
     }
@@ -32,11 +35,15 @@ internal sealed class CheckedTerminalSource : TerminalSourceDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source opened no terminal.</exception>
-    protected override Terminal Review(Terminal? terminal) =>
-        terminal ?? throw NoTerminal().ToException();
+    protected override Terminal Review(Terminal? terminal)
+    {
+        var request = _ledger.Begin();
+        return terminal ?? throw NoTerminal(request).ToException();
+    }
 
     /// <summary>Words the failure of a source that opens no terminal, naming the source chain and where to look.</summary>
     /// <returns>The breach naming the wrapped source's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoTerminal() =>
-        Breach.Of($"The terminal source {Decorations.Describe(Inner)} opened no terminal. {Decorations.Blame(Inner, "opened nothing", "dropped the terminal")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoTerminal(long request) =>
+        Breach.Of($"The terminal source {Decorations.Describe(Inner)} opened no terminal. {Decorations.Blame(Inner, "opened nothing", "dropped the terminal")}{_ledger.Failed(request)}");
 }

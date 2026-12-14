@@ -16,6 +16,9 @@ internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedLineSinkFactory(ILineSinkFactory inner) : base(inner)
     {
     }
@@ -28,11 +31,15 @@ internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
-    protected override ILineSink Review(ILineSink? sink) =>
-        sink ?? throw NoSink().ToException();
+    protected override ILineSink Review(ILineSink? sink)
+    {
+        var request = _ledger.Begin();
+        return sink ?? throw NoSink(request).ToException();
+    }
 
     /// <summary>Words the failure of a factory that creates no sink, naming the factory chain and where to look.</summary>
     /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoSink() =>
-        Breach.Of($"The line sink factory {Decorations.Describe(Inner)} created no sink. {Decorations.Blame(Inner, "created nothing", "dropped the sink")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoSink(long request) =>
+        Breach.Of($"The line sink factory {Decorations.Describe(Inner)} created no sink. {Decorations.Blame(Inner, "created nothing", "dropped the sink")}{_ledger.Failed(request)}");
 }

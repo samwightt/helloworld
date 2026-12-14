@@ -35,4 +35,15 @@ public class CheckedLineSinkFactoryTests
     [Fact]
     public void Pair_FailsWhenTheFactoryCreatesNoSink() =>
         Assert.ThrowsAny<InvalidOperationException>(() => LineSinkPair.Create(new StringWriter(), new StringWriter(), new NullFactory()));
+
+    [Fact]
+    public void Create_SaysWhichRequestCreatedNothing()
+    {
+        var factory = CheckedLineSinkFactory.Over(new NullFactory());
+
+        Assert.Throws<InvalidOperationException>(() => factory.Create(new StringWriter()));
+        var second = Assert.Throws<InvalidOperationException>(() => factory.Create(new StringWriter()));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }
