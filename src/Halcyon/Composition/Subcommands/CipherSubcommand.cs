@@ -48,7 +48,7 @@ internal sealed class CipherSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
 
         var text = parsed.Positionals is [_, "-"]
@@ -62,7 +62,7 @@ internal sealed class CipherSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }

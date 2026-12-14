@@ -46,14 +46,13 @@ internal sealed class MarkovSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
-        var source = parsed.Positionals.Count == 0 ? "-" : parsed.Positionals[0];
+        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
         string corpus;
         try
         {
-            using var reader = source == "-" ? null : io.Context.OpenInputFile(source);
-            corpus = (reader ?? io.Context.Input).ReadToEnd();
+            corpus = SubcommandInput.Read(io, source);
         }
-        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
         {
             io.Error.WriteLine($"halcyon markov: cannot read '{source}': {failure.Message}");
             return ExitCode.Failure;

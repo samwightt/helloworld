@@ -40,10 +40,9 @@ internal sealed class LuaSubcommand : ISubcommand
             chunk = parsed.Positionals[0];
             try
             {
-                using var reader = chunk == "-" ? null : io.Context.OpenInputFile(chunk);
-                source = (reader ?? io.Context.Input).ReadToEnd();
+                source = SubcommandInput.Read(io, chunk);
             }
-            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
             {
                 io.Error.WriteLine($"halcyon lua: cannot read '{chunk}': {failure.Message}");
                 return ExitCode.Failure;

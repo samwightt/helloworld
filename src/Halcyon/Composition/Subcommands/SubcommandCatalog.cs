@@ -25,6 +25,14 @@ internal static class SubcommandCatalog
     public static IReadOnlyList<string> HelpLines { get; } =
         ["", "Subcommands (a wrong argument prints that subcommand's usage):", .. All.Select(command => $"  {command.Name,-8} {command.Summary}")];
 
+    /// <summary>Reports an exception raised while validating arguments (the .NET "(Parameter 'x')" suffix is dropped from its message).</summary>
+    /// <param name="subcommand">The subcommand whose usage is shown.</param>
+    /// <param name="io">Where the report goes.</param>
+    /// <param name="failure">The exception to report.</param>
+    /// <returns><see cref="UsageError"/>.</returns>
+    public static ExitCode Refuse(ISubcommand subcommand, SubcommandIo io, Exception failure) =>
+        Refuse(subcommand, io, failure.Message.Split(" (Parameter")[0]);
+
     /// <summary>Reports a mistake in a subcommand's arguments.</summary>
     /// <param name="subcommand">The subcommand whose usage is shown.</param>
     /// <param name="io">Where the report goes.</param>
