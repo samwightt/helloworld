@@ -1,4 +1,7 @@
 using Halcyon.Composition.Subcommands;
+using Halcyon.Composition.Subcommands.Generators;
+using Halcyon.Composition.Subcommands.Scripting;
+using Halcyon.Composition.Subcommands.Transforms;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 
@@ -6,7 +9,7 @@ public class SubcommandCatalogTests
 {
     [Fact]
     public void All_ListsEverySubcommandWithUniqueNames() =>
-        Assert.Equal(["lorem", "lua", "markov", "pattern", "banner", "cipher", "madlib", "stats", "table", "lines", "wordsearch", "maze", "diff", "template", "grammar", "chart", "sudoku", "replace", "life", "calendar", "dice", "tree", "pipe", "json", "mandelbrot", "acrostic", "columns", "pascal", "uuid", "scramble", "wrap", "codec", "frame", "spiral", "rotate", "typo", "rle", "cron", "grep", "inspect", "hash", "freq", "paint", "anagram", "haiku", "calc", "terrain", "automaton", "lsystem", "passphrase"], SubcommandCatalog.All.Select(command => command.Name));
+        Assert.Equal(["lorem", "markov", "pattern", "banner", "madlib", "wordsearch", "maze", "grammar", "sudoku", "life", "calendar", "dice", "mandelbrot", "acrostic", "pascal", "uuid", "cron", "calc", "terrain", "automaton", "lsystem", "cipher", "stats", "table", "lines", "diff", "template", "chart", "replace", "tree", "json", "columns", "scramble", "wrap", "codec", "frame", "spiral", "rotate", "typo", "rle", "grep", "inspect", "hash", "freq", "paint", "anagram", "haiku", "passphrase", "lua", "pipe"], SubcommandCatalog.All.Select(command => command.Name));
 
     [Fact]
     public void TryFind_MatchesTheExactName()
@@ -30,4 +33,18 @@ public class SubcommandCatalogTests
             Assert.Contains(SubcommandCatalog.HelpLines, line => line.Contains(command.Name) && line.Contains(command.Summary));
         }
     }
+
+    [Fact]
+    public void EveryGroupRegistry_HoldsOnlySubcommandsFromItsOwnNamespace()
+    {
+        Assert.All(GeneratorSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Generators", c.GetType().Namespace));
+        Assert.All(TransformSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Transforms", c.GetType().Namespace));
+        Assert.All(ScriptingSubcommands.All, c => Assert.Equal("Halcyon.Composition.Subcommands.Scripting", c.GetType().Namespace));
+    }
+
+    [Fact]
+    public void All_IsTheGroupsInOrder() =>
+        Assert.Equal(
+            GeneratorSubcommands.All.Concat(TransformSubcommands.All).Concat(ScriptingSubcommands.All).Select(c => c.Name),
+            SubcommandCatalog.All.Select(c => c.Name));
 }

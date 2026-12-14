@@ -1,0 +1,31 @@
+namespace Halcyon.Composition.Subcommands.Generators;
+
+/// <summary>The subcommands that make text from nothing (or from numbers and seeds), in the order the help lists them.</summary>
+internal static class GeneratorSubcommands
+{
+    /// <summary>Every subcommand in this group.</summary>
+    public static IReadOnlyList<ISubcommand> All { get; } =
+    [
+        new LoremSubcommand(),
+        new MarkovSubcommand(),
+        new PatternSubcommand(),
+        new BannerSubcommand(),
+        new MadlibSubcommand(),
+        new WordsearchSubcommand(),
+        new MazeSubcommand(),
+        new GrammarSubcommand(),
+        new SudokuSubcommand(),
+        new LifeSubcommand(),
+        new CalendarSubcommand(),
+        new DiceSubcommand(),
+        new MandelbrotSubcommand(),
+        new AcrosticSubcommand(),
+        new PascalSubcommand(),
+        new UuidSubcommand(),
+        new CronSubcommand(),
+        new CalcSubcommand(),
+        new TerrainSubcommand(),
+        new AutomatonSubcommand(),
+        new LsystemSubcommand(),
+    ];
+}

@@ -1,0 +1,37 @@
+namespace Halcyon.Composition.Subcommands.Transforms;
+
+/// <summary>The subcommands that read text and rewrite, analyse, or lay it out, in the order the help lists them.</summary>
+internal static class TransformSubcommands
+{
+    /// <summary>Every subcommand in this group.</summary>
+    public static IReadOnlyList<ISubcommand> All { get; } =
+    [
+        new CipherSubcommand(),
+        new StatsSubcommand(),
+        new TableSubcommand(),
+        new LinesSubcommand(),
+        new DiffSubcommand(),
+        new TemplateSubcommand(),
+        new ChartSubcommand(),
+        new ReplaceSubcommand(),
+        new TreeSubcommand(),
+        new JsonSubcommand(),
+        new ColumnsSubcommand(),
+        new ScrambleSubcommand(),
+        new WrapSubcommand(),
+        new CodecSubcommand(),
+        new FrameSubcommand(),
+        new SpiralSubcommand(),
+        new RotateSubcommand(),
+        new TypoSubcommand(),
+        new RleSubcommand(),
+        new GrepSubcommand(),
+        new InspectSubcommand(),
+        new HashSubcommand(),
+        new FreqSubcommand(),
+        new PaintSubcommand(),
+        new AnagramSubcommand(),
+        new HaikuSubcommand(),
+        new PassphraseSubcommand(),
+    ];
+}
