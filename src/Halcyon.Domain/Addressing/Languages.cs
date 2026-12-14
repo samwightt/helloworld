@@ -61,6 +61,7 @@ internal static class Languages
         ("urdu", "\u0627\u0644\u0633\u0644\u0627\u0645\u0020\u0639\u0644\u06cc\u06a9\u0645", "\u0627\u0648\u0631"),
         ("malay", "Salam", "dan"),
         ("amharic", "\u1230\u120b\u121d", "\u12a5\u1293"),
+        ("marathi", "\u0928\u092e\u0938\u094d\u0915\u093e\u0930", "\u0906\u0923\u093f"),
         ("telugu", "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02", "\u0c2e\u0c30\u0c3f\u0c2f\u0c41"),
         ("georgian", "\u10d2\u10d0\u10db\u10d0\u10e0\u10ef\u10dd\u10d1\u10d0", "\u10d3\u10d0"),
         ("albanian", "P\u00ebrsh\u00ebndetje", "dhe"),
@@ -73,7 +74,7 @@ internal static class Languages
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["am"] = "amharic", ["te"] = "telugu", ["ms"] = "malay", ["ur"] = "urdu", ["ta"] = "tamil", ["bn"] = "bengali", ["kk"] = "kazakh", ["ne"] = "nepali", ["uz"] = "uzbek", ["mn"] = "mongolian", ["hy"] = "armenian", ["sq"] = "albanian", ["fa"] = "persian",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["am"] = "amharic", ["te"] = "telugu", ["mr"] = "marathi", ["ms"] = "malay", ["ur"] = "urdu", ["ta"] = "tamil", ["bn"] = "bengali", ["kk"] = "kazakh", ["ne"] = "nepali", ["uz"] = "uzbek", ["mn"] = "mongolian", ["hy"] = "armenian", ["sq"] = "albanian", ["fa"] = "persian",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
