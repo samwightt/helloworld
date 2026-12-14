@@ -83,6 +83,9 @@ names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window
 `--truncate <n>` cuts each name longer than n characters and adds `...`:
 `--name Alexander --truncate 4` greets `Alex...`.
 
+`--conjunction <word>` changes the word before the last of several names greeted
+together: `--name Ada,Grace,Linus --conjunction "&"` greets `Ada, Grace & Linus`.
+
 `--summary` is a flag: after a successful run it says on standard error how many
 lines were printed (`halcyon: printed 4 lines.`), whether they went to the
 screen or a file.

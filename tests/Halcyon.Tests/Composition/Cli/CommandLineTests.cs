@@ -65,6 +65,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--skip")]
     [InlineData("--truncate")]
+    [InlineData("--conjunction")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -241,6 +242,28 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithSummaryTwice_SaysSo() =>
         Assert.Equal("--summary was given more than once.", ProblemOf("--summary", "--summary"));
+
+    [Fact]
+    public void Parse_WithConjunction_JoinsTheLastNameWithIt() =>
+        Assert.Equal("Ada, Grace & Zed", GreetingOf("--name", "Ada,Grace,Zed", "--conjunction", "&")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithConjunctionAndOneName_ChangesNothing() =>
+        Assert.Equal(GreetingOf("--name", "Ada"), GreetingOf("--name", "Ada", "--conjunction", "y"));
+
+    [Fact]
+    public void Parse_WithConjunctionAndGroupEach_HasNothingToJoin() =>
+        Assert.Equal(
+            [GreetingOf("--name", "Ada"), GreetingOf("--name", "Grace")],
+            RequestOf("--name", "Ada,Grace", "--group", "each", "--conjunction", "y")!.Singles().Select(single => single.Greeting));
+
+    [Fact]
+    public void Parse_WithABlankConjunction_IsRefused() =>
+        Assert.Equal("--conjunction needs a value that is not blank.", ProblemOf("--conjunction", " "));
+
+    [Fact]
+    public void Parse_WithAnUnprintableConjunction_IsRefused() =>
+        Assert.StartsWith("--conjunction cannot be used:", ProblemOf("--conjunction", "a\tb"));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

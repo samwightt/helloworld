@@ -59,6 +59,18 @@ public class NameListTests
     public void Phrase_RejectsNullAndEmpty()
     {
         Assert.Equal("names", Assert.Throws<ArgumentNullException>(() => NameList.Phrase(null!)).ParamName);
+        Assert.Equal("conjunction", Assert.Throws<ArgumentNullException>(() => NameList.Phrase(["a", "b"], null!)).ParamName);
         Assert.Equal("names", Assert.Throws<ArgumentException>(() => NameList.Phrase([])).ParamName);
     }
+}
+
+public class NameListConjunctionTests
+{
+    [Fact]
+    public void Phrase_WithAConjunction_UsesItBeforeTheLastName() =>
+        Assert.Equal("Ada, Grace y Linus", NameList.Phrase(["Ada", "Grace", "Linus"], "y"));
+
+    [Fact]
+    public void Phrase_WithTwoNames_JoinsThemWithTheConjunction() =>
+        Assert.Equal("Ada or Grace", NameList.Phrase(["Ada", "Grace"], "or"));
 }

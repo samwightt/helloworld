@@ -119,6 +119,9 @@ internal abstract class CommandLine
     /// <summary>The option that skips the first few names.</summary>
     public const string SkipOption = "--skip";
 
+    /// <summary>The option that picks the word joining the last of several names.</summary>
+    public const string ConjunctionOption = "--conjunction";
+
     /// <summary>The option that shortens long names.</summary>
     public const string TruncateOption = "--truncate";
 
@@ -129,7 +132,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -395,7 +398,13 @@ internal abstract class CommandLine
         }
 
         var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
-        var recipients = each ? names : [NameList.Phrase(names)];
+        var conjunction = values.GetValueOrDefault(ConjunctionOption);
+        if (conjunction is not null && !TryUse(conjunction, out var unusable))
+        {
+            return Rejected($"{ConjunctionOption} cannot be used: {unusable}");
+        }
+
+        var recipients = each ? names : [conjunction is null ? NameList.Phrase(names) : NameList.Phrase(names, conjunction)];
         return new Accepted(new GreetingRequest(
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
             new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format),
