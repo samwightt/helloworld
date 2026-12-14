@@ -850,7 +850,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownSalutationCase_SaysSo() =>
-        Assert.Equal("Unknown case 'bogus' for --salutation-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe.", ProblemOf("--salutation-case", "bogus"));
+        Assert.Equal("Unknown case 'bogus' for --salutation-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe, upper-dot.", ProblemOf("--salutation-case", "bogus"));
 
     [Fact]
     public void Parse_WithCaseFor_WritesThosePeopleInTheirOwnCase()
@@ -1607,7 +1607,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
-        Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe.", ProblemOf("--name-case", "bogus"));
+        Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe, upper-dot.", ProblemOf("--name-case", "bogus"));
 
     [Fact]
     public void Parse_WithNoCase_KeepsTheWordsAsTyped() =>
@@ -1615,7 +1615,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownCase_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown case 'bogus'. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe.", ProblemOf("--case", "bogus"));
+        Assert.Equal("Unknown case 'bogus'. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train, constant, dot, spaced, slash, cobol, flat, pascal-snake, pipe, upper-dot.", ProblemOf("--case", "bogus"));
 
     [Theory]
     [InlineData("english", "Hello")]

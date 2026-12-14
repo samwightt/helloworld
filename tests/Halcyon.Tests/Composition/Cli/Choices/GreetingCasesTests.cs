@@ -47,6 +47,14 @@ public class GreetingCasesTests
     }
 
     [Fact]
+    public void TheTable_OffersUpperDotCase()
+    {
+        Assert.True(GreetingCases.TryFind("upper-dot", out var rule));
+        Assert.Equal("GOOD.MORNING", rule("good  morning"));
+        Assert.Equal("", rule(""));
+    }
+
+    [Fact]
     public void TheTable_OffersPipeCase()
     {
         Assert.True(GreetingCases.TryFind("pipe", out var rule));
