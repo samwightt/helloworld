@@ -39,7 +39,7 @@ internal static class BannerClock
         List<string>? expanded = null;
         for (var index = 0; index < args.Count - 1; index++)
         {
-            if (args[index] is not (CommandLine.HeaderOption or CommandLine.FooterOption))
+            if (args[index] is not (CommandLine.HeaderOption or CommandLine.FooterOption or CommandLine.RoundHeaderOption))
             {
                 continue;
             }

@@ -115,6 +115,9 @@ internal sealed record GreetingRequest
     /// <summary>A line written once after the last greeting of a successful run, or <see langword="null"/> for none.</summary>
     public string? Footer { get; init; }
 
+    /// <summary>The line written before each round of greetings, one per round, or none when <c>--round-header</c> was not given.</summary>
+    public IReadOnlyList<string> RoundHeaders { get; init; } = [];
+
     /// <summary>The most blank lines <c>--round-gap</c> may ask for between rounds.</summary>
     public const int MostRoundGap = 10;
 
@@ -176,6 +179,7 @@ internal sealed record GreetingRequest
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
+        && RoundHeaders.SequenceEqual(other.RoundHeaders)
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -197,6 +201,7 @@ internal sealed record GreetingRequest
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
+        hash.Add(RoundHeaders.Count);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

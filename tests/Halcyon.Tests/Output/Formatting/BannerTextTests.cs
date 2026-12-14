@@ -135,6 +135,16 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_Round_IsOnlyForRoundHeaders()
+    {
+        Assert.True(BannerText.TryFill("Round {round} of {rounds}", Run with { Round = 2 }, out var text, out _));
+        Assert.Equal("Round 2 of 2", text);
+
+        Assert.False(BannerText.TryFill("{round}", Run, out _, out var problem));
+        Assert.Equal("{round} can only be used in --round-header.", problem);
+    }
+
+    [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{upper}", "{sorted}", "{initials}", "{letters}", "{words}", "{longest}", "{shortest}", "{distinct}", "{palindromes}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{upper}", "{sorted}", "{initials}", "{letters}", "{words}", "{longest}", "{shortest}", "{distinct}", "{palindromes}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}", "{round}"], BannerText.Placeholders);
 }

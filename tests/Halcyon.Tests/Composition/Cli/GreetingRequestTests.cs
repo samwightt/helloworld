@@ -156,6 +156,18 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesRoundHeaders()
+    {
+        var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var headed = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundHeaders = ["One"] };
+        var same = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundHeaders = ["One"] };
+
+        Assert.NotEqual(none, headed);
+        Assert.Equal(headed, same);
+        Assert.Equal(headed.GetHashCode(), same.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesNumberDown()
     {
         var up = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

@@ -102,6 +102,7 @@ public class CommandLineTests
     [InlineData("--number-step")]
     [InlineData("--number-width")]
     [InlineData("--number-restart")]
+    [InlineData("--round-header")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -162,6 +163,7 @@ public class CommandLineTests
     [InlineData("--number-step")]
     [InlineData("--number-width")]
     [InlineData("--number-restart")]
+    [InlineData("--round-header")]
     [InlineData("--format")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
@@ -636,6 +638,21 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnUnprintableHeader_IsRefused() =>
         Assert.StartsWith("--header cannot be used:", ProblemOf("--header", "a\u0007b"));
+
+    [Fact]
+    public void Parse_WithARoundHeader_FillsItOncePerRound()
+    {
+        Assert.Equal(["Round 1/3", "Round 2/3", "Round 3/3"], RequestOf("--repeat", "3", "--round-header", "Round {round}/{rounds}")!.RoundHeaders);
+        Assert.Empty(RequestOf()!.RoundHeaders);
+    }
+
+    [Fact]
+    public void Parse_WithABadRoundHeader_SaysSo() =>
+        Assert.StartsWith("--round-header cannot be used: {nope} is not a placeholder;", ProblemOf("--round-header", "{nope}"));
+
+    [Fact]
+    public void Parse_WithARoundPlaceholderInTheHeader_SaysItBelongsToTheRoundHeader() =>
+        Assert.Equal("--header cannot be used: {round} can only be used in --round-header.", ProblemOf("--header", "{round}"));
 
     [Fact]
     public void Parse_WithNumberFrom_StartsCountingThere()
@@ -1167,8 +1184,8 @@ public class CommandLineTests
     }
 
     [Theory]
-    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {upper}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {palindromes}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
-    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {upper}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {palindromes}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
+    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {upper}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {palindromes}, {middle}, {reversed}, {vowels}, {consonants}, {average}, {round}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {upper}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {palindromes}, {middle}, {reversed}, {vowels}, {consonants}, {average}, {round}, or {{ and }} for braces.")]
     [InlineData("--footer", "oops }", "--footer cannot be used: a lone } needs doubling (}}) to be printed.")]
     public void Parse_WithABadBannerPlaceholder_SaysSo(string option, string text, string expected) =>
         Assert.Equal(expected, ProblemOf(option, text));

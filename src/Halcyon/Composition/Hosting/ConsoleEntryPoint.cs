@@ -173,7 +173,7 @@ internal static class ConsoleEntryPoint
 
     /// <summary>
     /// Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed: the
-    /// header first, the footer last (only after a success), and the gap's blank lines between the rounds.
+    /// header first, the footer last (only after a success), each round's own header line, and the gap's blank lines between the rounds.
     /// </summary>
     /// <param name="hosts">The hosts whose applications are run, one per greeting.</param>
     /// <param name="request">Says how many rounds to make, what separates them, and any header and footer.</param>
@@ -194,6 +194,11 @@ internal static class ConsoleEntryPoint
                 {
                     destination.WriteLine();
                 }
+            }
+
+            if (request.RoundHeaders.Count > 0)
+            {
+                destination.WriteLine(request.RoundHeaders[round]);
             }
 
             foreach (var host in hosts)

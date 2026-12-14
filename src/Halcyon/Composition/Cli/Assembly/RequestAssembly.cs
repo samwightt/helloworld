@@ -42,6 +42,11 @@ internal static class RequestAssembly
             return false;
         }
 
+        if (!TryFillRoundHeaders(values, greetings, delivery, out var roundHeaders, out problem))
+        {
+            return false;
+        }
+
         request = new GreetingRequest(greetings, presentation, delivery.Times, delivery.Target, delivery.Numbering, values.ContainsKey(CommandLine.DryRunOption))
         {
             Summary = values.ContainsKey(CommandLine.SummaryOption),
@@ -51,7 +56,35 @@ internal static class RequestAssembly
             ToStandardError = delivery.ToStandardError,
             Header = header,
             Footer = footer,
+            RoundHeaders = roundHeaders,
         };
+        return true;
+    }
+
+    /// <summary>Fills in the placeholders of the round header once for every round.</summary>
+    private static bool TryFillRoundHeaders(IReadOnlyDictionary<string, string> values, IReadOnlyList<Greeting> greetings, Delivery delivery, out IReadOnlyList<string> headers, out string? problem)
+    {
+        problem = null;
+        headers = [];
+        if (!values.TryGetValue(CommandLine.RoundHeaderOption, out var typed))
+        {
+            return true;
+        }
+
+        var names = greetings.Select(greeting => greeting.Recipient.ToString()).ToArray();
+        var filled = new List<string>();
+        for (var round = 1; round <= delivery.Times; round++)
+        {
+            if (!BannerText.TryFill(typed, new BannerText.Facts(greetings.Count, delivery.Times, names[0], names[^1], names, round), out var line, out var reason))
+            {
+                problem = $"{CommandLine.RoundHeaderOption} cannot be used: {reason}";
+                return false;
+            }
+
+            filled.Add(line);
+        }
+
+        headers = filled;
         return true;
     }
 

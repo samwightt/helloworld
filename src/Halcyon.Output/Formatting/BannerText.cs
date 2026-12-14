@@ -6,7 +6,7 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// The text of a header or footer, which may count what was printed: <c>{count}</c> is the number of
 /// greetings in a round, <c>{rounds}</c> how many rounds are printed and <c>{total}</c> the number of
-/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted <c>{names}</c> lists everyone greeted, separated by commas, <c>{upper}</c> lists them in capitals, <c>{sorted}</c> lists everyone greeted alphabetically whatever order they were greeted in, <c>{initials}</c> is their first letters run together in upper case, <c>{letters}</c> counts the characters in all the names, and <c>{longest}</c> and <c>{shortest}</c> are the longest and shortest names (the first of equal length), <c>{words}</c> counts the words in all the names, <c>{distinct}</c> counts the different names, ignoring case, <c>{palindromes}</c> counts the names that read the same backwards, <c>{middle}</c> is the one in the middle of the list (the earlier of the two when there is an even number), <c>{reversed}</c> lists everyone greeted from last to first, <c>{vowels}</c> counts the vowels (a, e, i, o, u) in all the names, <c>{consonants}</c> counts the other letters, <c>{average}</c> is the average name length to one decimal place.
+/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted <c>{names}</c> lists everyone greeted, separated by commas, <c>{upper}</c> lists them in capitals, <c>{sorted}</c> lists everyone greeted alphabetically whatever order they were greeted in, <c>{initials}</c> is their first letters run together in upper case, <c>{letters}</c> counts the characters in all the names, and <c>{longest}</c> and <c>{shortest}</c> are the longest and shortest names (the first of equal length), <c>{words}</c> counts the words in all the names, <c>{distinct}</c> counts the different names, ignoring case, <c>{palindromes}</c> counts the names that read the same backwards, <c>{middle}</c> is the one in the middle of the list (the earlier of the two when there is an even number), <c>{round}</c> (only in a round header) is the number of the round about to be printed, <c>{reversed}</c> lists everyone greeted from last to first, <c>{vowels}</c> counts the vowels (a, e, i, o, u) in all the names, <c>{consonants}</c> counts the other letters, <c>{average}</c> is the average name length to one decimal place.
 /// <c>{{</c> and <c>}}</c> write a brace.
 /// </summary>
 internal static class BannerText
@@ -17,7 +17,8 @@ internal static class BannerText
     /// <param name="First">The first person greeted, as greeted.</param>
     /// <param name="Last">The last person greeted, as greeted.</param>
     /// <param name="Names">Everyone greeted, as greeted, in order.</param>
-    public readonly record struct Facts(int Greetings, int Rounds, string First, string Last, IReadOnlyList<string> Names);
+    /// <param name="Round">Which round is about to be printed, from 1; 0 for the header and footer, which belong to no round.</param>
+    public readonly record struct Facts(int Greetings, int Rounds, string First, string Last, IReadOnlyList<string> Names, int Round = 0);
 
     /// <summary>The placeholders and what each says, in the order they are listed.</summary>
     private static readonly (string Placeholder, Func<Facts, string> Value)[] Known =
@@ -42,6 +43,7 @@ internal static class BannerText
         ("{vowels}", facts => facts.Names.Sum(name => Vowels.Count(name)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("{consonants}", facts => facts.Names.Sum(name => Vowels.CountConsonants(name)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("{average}", facts => (facts.Names.Count == 0 ? 0 : facts.Names.Average(name => (double)name.Length)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)),
+        ("{round}", facts => facts.Round.ToString(System.Globalization.CultureInfo.InvariantCulture)),
     ];
 
     /// <summary>The placeholders a banner may use, in the order they are listed.</summary>
@@ -82,6 +84,12 @@ internal static class BannerText
                 if (known < 0)
                 {
                     problem = $"{placeholder} is not a placeholder; use {string.Join(", ", Placeholders)}, or {{{{ and }}}} for braces.";
+                    return false;
+                }
+
+                if (placeholder == "{round}" && facts.Round == 0)
+                {
+                    problem = "{round} can only be used in --round-header.";
                     return false;
                 }
 
