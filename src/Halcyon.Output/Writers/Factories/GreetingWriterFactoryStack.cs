@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Output.Failures;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Formatting;
@@ -33,14 +34,24 @@ internal static class GreetingWriterFactoryStack
     /// <param name="output">Where the writer writes.</param>
     /// <param name="formatter">How the writer words greetings.</param>
     /// <returns>The writer the safe factory creates.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="factory"/> or <paramref name="formatter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/>, <paramref name="output"/> or <paramref name="formatter"/> is <see langword="null"/>; a missing sink is named in the message.</exception>
     /// <exception cref="WriterCreationException">The factory or one of its layers failed, other than fatally.</exception>
     public static IGreetingWriter Create(IGreetingWriterFactory factory, ILineSink output, IGreetingFormatter formatter)
     {
         var safe = Safe(factory);
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output), $"{TypeNames.Of(factory)} cannot create a greeting writer without a sink to write to.");
+        }
+
+        if (formatter is null)
+        {
+            throw new ArgumentNullException(nameof(formatter), $"{TypeNames.Of(factory)} cannot create a greeting writer without a formatter.");
+        }
+
         try
         {
-            return safe.Create(output, Argument.NotNull(formatter));
+            return safe.Create(output, formatter);
         }
         catch (Exception failure) when (OutputFailure.Dresses<WriterCreationException>(failure))
         {

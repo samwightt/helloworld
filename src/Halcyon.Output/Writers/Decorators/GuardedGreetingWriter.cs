@@ -14,6 +14,12 @@ namespace Halcyon.Output.Writers.Decorators;
 /// </summary>
 internal sealed class GuardedGreetingWriter : GreetingWriterDecorator
 {
+    /// <summary>How many non-null greetings were offered to the writer; bumped with <see cref="Interlocked"/>.</summary>
+    private long _offered;
+
+    /// <summary>How many greetings failed to write; bumped with <see cref="Interlocked"/>.</summary>
+    private long _failed;
+
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The writer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -32,14 +38,19 @@ internal sealed class GuardedGreetingWriter : GreetingWriterDecorator
     /// <exception cref="GreetingWriteException">A layer or the destination beneath failed, other than fatally; the failure is the cause.</exception>
     public override void Write(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), "A greeting writer cannot write a missing greeting.");
+        }
+
+        var sequence = Interlocked.Increment(ref _offered);
         try
         {
             Inner.Write(greeting);
         }
         catch (Exception failure) when (OutputFailure.Dresses<GreetingWriteException>(failure))
         {
-            throw new GreetingWriteException(greeting, failure);
+            throw new GreetingWriteException(greeting, failure, sequence, Interlocked.Increment(ref _failed) - 1);
         }
     }
 }

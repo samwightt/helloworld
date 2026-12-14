@@ -1,3 +1,4 @@
+using Halcyon.Output.Failures;
 using Halcyon.Domain;
 using Halcyon.Output.Writers;
 using Halcyon.Output.Writers.Assembly;
@@ -58,5 +59,40 @@ public class GuardedGreetingWriterTests
         Assert.Empty(inner.Written);
         stacked.Write(Greeting.HelloWorld);
         Assert.Single(inner.Written);
+    }
+
+    private sealed class FailsOnSecond : IGreetingWriter
+    {
+        private int _calls;
+
+        public void Write(Greeting greeting)
+        {
+            if (++_calls is 2 or 3)
+            {
+                throw new IOException("gone");
+            }
+        }
+    }
+
+    [Fact]
+    public void Write_NumbersEachGreetingAndCountsEarlierFailures()
+    {
+        var writer = GuardedGreetingWriter.Over(new FailsOnSecond());
+        writer.Write(Greeting.HelloWorld);
+
+        var second = Assert.Throws<GreetingWriteException>(() => writer.Write(Greeting.HelloWorld));
+        var third = Assert.Throws<GreetingWriteException>(() => writer.Write(Greeting.HelloWorld));
+
+        Assert.Equal((2, 0), (second.Sequence, second.EarlierFailures));
+        Assert.Equal((3, 1), (third.Sequence, third.EarlierFailures));
+        Assert.EndsWith("(request 3, after 1 earlier failure)", third.Message);
+    }
+
+    [Fact]
+    public void Write_NamesTheGuardInTheNullMessage()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GuardedGreetingWriter.Over(new RecordingWriter()).Write(null!));
+
+        Assert.Contains("cannot write a missing greeting", failure.Message);
     }
 }

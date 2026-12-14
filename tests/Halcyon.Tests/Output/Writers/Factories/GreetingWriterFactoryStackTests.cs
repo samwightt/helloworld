@@ -58,4 +58,24 @@ public class GreetingWriterFactoryStackTests
 
         Assert.Same(once, GreetingWriterFactoryStack.Safe(once));
     }
+
+    [Fact]
+    public void Create_NamesTheFactoryWhenTheSinkIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() =>
+            GreetingWriterFactoryStack.Create(StandardGreetingWriterFactory.Instance, null!, GreetingLayout.Classic));
+
+        Assert.Equal("output", failure.ParamName);
+        Assert.Contains("StandardGreetingWriterFactory cannot create a greeting writer without a sink", failure.Message);
+    }
+
+    [Fact]
+    public void Create_NamesTheFactoryWhenTheFormatterIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() =>
+            GreetingWriterFactoryStack.Create(StandardGreetingWriterFactory.Instance, TextWriterLineSink.Over(new StringWriter()), null!));
+
+        Assert.Equal("formatter", failure.ParamName);
+        Assert.Contains("without a formatter", failure.Message);
+    }
 }

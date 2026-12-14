@@ -13,12 +13,23 @@ internal sealed class GreetingWriteException : OutputFailure
     /// <summary>Creates the exception.</summary>
     /// <param name="greeting">The greeting that was being written.</param>
     /// <param name="cause">What the writer stack threw.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public GreetingWriteException(Greeting greeting, Exception cause)
-        : base(Wording(greeting), Argument.NotNull(cause))
+    /// <param name="sequence">Which greeting offered to the writer this was, counting from 1.</param>
+    /// <param name="earlierFailures">How many earlier greetings had failed to write.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> or <paramref name="cause"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is below 1 or <paramref name="earlierFailures"/> is negative.</exception>
+    public GreetingWriteException(Greeting greeting, Exception cause, long sequence = 1, long earlierFailures = 0)
+        : base(Wording(greeting) + RequestHistory.Say(sequence, earlierFailures), Argument.NotNull(cause))
     {
         Greeting = greeting;
+        Sequence = sequence;
+        EarlierFailures = earlierFailures;
     }
+
+    /// <summary>Which request to the writer failed, counting from 1.</summary>
+    public long Sequence { get; }
+
+    /// <summary>How many requests to the writer had already failed.</summary>
+    public long EarlierFailures { get; }
 
     /// <summary>The greeting that could not be written.</summary>
     public Greeting Greeting { get; }

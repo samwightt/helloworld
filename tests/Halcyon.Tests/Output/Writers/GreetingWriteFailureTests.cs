@@ -50,4 +50,12 @@ public class GreetingWriteFailureTests
         Assert.Throws<ArgumentNullException>(() => new GreetingWriteException(null!, new IOException()));
         Assert.Throws<ArgumentNullException>(() => new GreetingWriteException(Greeting.HelloWorld, null!));
     }
+
+    [Fact]
+    public void Message_CarriesTheRequestHistoryOnlyWhenThereIsOne()
+    {
+        Assert.Equal("Could not write the greeting \"Hello World\"", new GreetingWriteException(Greeting.HelloWorld, new IOException()).Message);
+        Assert.EndsWith("(request 2, after 1 earlier failure)", new GreetingWriteException(Greeting.HelloWorld, new IOException(), 2, 1).Message);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GreetingWriteException(Greeting.HelloWorld, new IOException(), 0));
+    }
 }
