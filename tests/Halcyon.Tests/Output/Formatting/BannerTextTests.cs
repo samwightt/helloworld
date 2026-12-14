@@ -21,6 +21,7 @@ public class BannerTextTests
     [InlineData("{letters}", "13")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
+    [InlineData("{distinct}", "3")]
     [InlineData("{middle}", "Grace")]
     [InlineData("{reversed}", "Linus, Grace, Ada")]
     [InlineData("{vowels}", "6")]
@@ -117,6 +118,13 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_Distinct_IgnoresCaseAndCountsRepeatsOnce()
+    {
+        Assert.True(BannerText.TryFill("{distinct}", new BannerText.Facts(4, 1, "Ada", "ADA", ["Ada", "Bo", "ada", "ADA"]), out var text, out _));
+        Assert.Equal("2", text);
+    }
+
+    [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{distinct}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
 }
