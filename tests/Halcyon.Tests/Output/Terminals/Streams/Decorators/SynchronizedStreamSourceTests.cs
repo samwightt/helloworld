@@ -1,6 +1,8 @@
+using Halcyon.Output.Terminals.Streams.Stacking;
+using Halcyon.Output.Terminals.Streams.Decorators;
 using Halcyon.Output.Terminals.Streams;
 
-namespace Halcyon.Tests.Output.Terminals.Streams;
+namespace Halcyon.Tests.Output.Terminals.Streams.Decorators;
 
 public class SynchronizedStreamSourceTests
 {

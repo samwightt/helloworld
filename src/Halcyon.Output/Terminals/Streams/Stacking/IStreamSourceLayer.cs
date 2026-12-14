@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Stacking;
 
 /// <summary>
 /// One layer of the standard stream source stack (a Strategy for how to wrap a stream source): adds a

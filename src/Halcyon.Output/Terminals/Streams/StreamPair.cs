@@ -36,7 +36,7 @@ internal sealed class StreamPair
         where TResult : class => _streams.Map(convert);
 
     /// <summary>Whether output and error are the very same writer, so the two sides share one place to write.</summary>
-    public bool IsOneStream => ReferenceEquals(Output, Error);
+    public bool IsOneStream => _streams.IsOneObject;
 
     /// <summary>Picks one of the two streams by side.</summary>
     /// <param name="side">Which stream to pick.</param>
@@ -52,10 +52,7 @@ internal sealed class StreamPair
 
     /// <summary>Says what the pair holds, for messages.</summary>
     /// <returns>"one StreamWriter for output and error", or "output: StreamWriter, error: StringWriter".</returns>
-    public string Describe() =>
-        IsOneStream
-            ? $"one {TypeNames.Of(Output)} for output and error"
-            : $"output: {TypeNames.Of(Output)}, error: {TypeNames.Of(Error)}";
+    public string Describe() => _streams.Describe();
 
     /// <summary>Captures the process's current standard output and standard error.</summary>
     /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>

@@ -1,6 +1,7 @@
+using Halcyon.Output.Terminals.Streams.Decorators;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Stacking;
 
 /// <summary>The standard layers of the stream source stack, one named instance per concern.</summary>
 internal static class StreamSourceLayers

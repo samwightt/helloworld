@@ -1,7 +1,9 @@
+using Halcyon.Output.Terminals.Sources.Stacking;
+using Halcyon.Output.Terminals.Sources.Decorators;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Terminals.Sources;
 
-namespace Halcyon.Tests.Output.Terminals.Sources;
+namespace Halcyon.Tests.Output.Terminals.Sources.Stacking;
 
 public class TerminalSourceLayersTests
 {

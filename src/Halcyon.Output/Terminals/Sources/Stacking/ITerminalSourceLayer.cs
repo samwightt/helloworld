@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Stacking;
 
 /// <summary>
 /// One layer of the standard terminal source stack (a Strategy for how to wrap a source): adds a

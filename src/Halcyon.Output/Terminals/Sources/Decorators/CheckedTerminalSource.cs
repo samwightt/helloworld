@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ITerminalSource"/> so a source that breaks its contract by opening no

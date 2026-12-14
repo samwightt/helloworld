@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IStreamSource"/> so threads take turns asking it for streams. The console

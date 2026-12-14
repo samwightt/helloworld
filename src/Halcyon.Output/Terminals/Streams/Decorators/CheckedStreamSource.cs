@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IStreamSource"/> so a source that breaks its contract by supplying no

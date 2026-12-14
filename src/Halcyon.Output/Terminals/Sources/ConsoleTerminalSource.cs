@@ -1,3 +1,4 @@
+using Halcyon.Output.Terminals.Streams.Stacking;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Terminals.Streams;
 namespace Halcyon.Output.Terminals.Sources;

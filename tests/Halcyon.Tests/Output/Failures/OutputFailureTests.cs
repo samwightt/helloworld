@@ -101,4 +101,23 @@ public class OutputFailureMessageTests
     {
         public Halcyon.Output.Terminals.Terminal Open() => null!;
     }
+
+    [Fact]
+    public void SinkCreation_NamesTheStreamAndNotesASharedOne()
+    {
+        var shared = new StringWriter();
+        var one = new SinkCreationException(
+            Halcyon.Output.Terminals.Streams.StreamSide.Error,
+            new Halcyon.Output.Terminals.Streams.StreamPair(shared, shared),
+            new IOException("closed"));
+        var two = new SinkCreationException(
+            Halcyon.Output.Terminals.Streams.StreamSide.Output,
+            new Halcyon.Output.Terminals.Streams.StreamPair(new StringWriter(), new StringWriter()),
+            new IOException("closed"));
+
+        Assert.Contains("for the error half over StringWriter (one StringWriter for output and error); the output half shares that stream", one.Message);
+        Assert.Contains("closed", one.Message);
+        Assert.DoesNotContain("shares that stream", two.Message);
+        Assert.Contains("for the output half over StringWriter (output: StringWriter, error: StringWriter)", two.Message);
+    }
 }

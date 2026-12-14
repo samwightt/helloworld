@@ -163,10 +163,71 @@ public class OutputErrorPairTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => OutputErrorPair<string>.Build(side => side == StreamSide.Error ? null! : "o"));
 
-        Assert.Equal("Making the error half of the pair produced nothing.", failure.Message);
+        Assert.StartsWith("Making the error half of the pair of String produced nothing although the output half was made as String", failure.Message);
+    }
+
+    [Fact]
+    public void Build_DoesNotMentionAnOutputHalfWhenTheOutputHalfIsTheOneMissing()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => OutputErrorPair<string>.Build(_ => null!));
+
+        Assert.Contains("Making the output half of the pair of String produced nothing (", failure.Message);
+        Assert.DoesNotContain("although", failure.Message);
+    }
+
+    private sealed class EmptyMaker
+    {
+        public string? Make(StreamSide side) => null;
+    }
+
+    [Fact]
+    public void Build_NamesTheMakerThatProducedNothing()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => OutputErrorPair<string>.Build(new EmptyMaker().Make!));
+
+        Assert.Contains("(EmptyMaker made it)", failure.Message);
     }
 
     [Fact]
     public void Build_RejectsAMissingMaker() =>
         Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Build(null!));
+
+    [Fact]
+    public void Constructor_NamesTheMissingHalfAndParameter()
+    {
+        var output = Assert.Throws<ArgumentNullException>(() => new OutputErrorPair<string>(null!, "err"));
+        var error = Assert.Throws<ArgumentNullException>(() => new OutputErrorPair<string>("out", null!));
+
+        Assert.Equal("output", output.ParamName);
+        Assert.Contains("output half", output.Message);
+        Assert.Contains("String", output.Message);
+        Assert.Equal("error", error.ParamName);
+        Assert.Contains("error half", error.Message);
+    }
+
+    [Fact]
+    public void IsOneObject_IsTrueOnlyForTheSameInstance()
+    {
+        var shared = new object();
+
+        Assert.True(new OutputErrorPair<object>(shared, shared).IsOneObject);
+        Assert.False(new OutputErrorPair<object>(shared, new object()).IsOneObject);
+    }
+
+    [Fact]
+    public void Describe_CollapsesASharedHalfAndSplitsDistinctOnes()
+    {
+        var shared = new StringWriter();
+
+        Assert.Equal("one StringWriter for output and error", new OutputErrorPair<TextWriter>(shared, shared).Describe());
+        Assert.Equal("output: StringWriter, error: StreamWriter", new OutputErrorPair<TextWriter>(new StringWriter(), new StreamWriter(Stream.Null)).Describe());
+    }
+
+    [Fact]
+    public void Half_NamesTheUnknownSideValue()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new OutputErrorPair<string>("o", "e").Half((StreamSide)7));
+
+        Assert.Contains("not side 7", ex.Message);
+    }
 }

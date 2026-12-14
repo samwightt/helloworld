@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -19,9 +20,26 @@ internal sealed record OutputErrorPair<T>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public OutputErrorPair(T output, T error)
     {
-        Output = Argument.NotNull(output);
-        Error = Argument.NotNull(error);
+        Output = output ?? throw Missing(StreamSide.Output, nameof(output));
+        Error = error ?? throw Missing(StreamSide.Error, nameof(error));
     }
+
+    /// <summary>Builds the exception for a half that was not supplied, naming the half and what the pair holds.</summary>
+    /// <param name="side">Which half is missing.</param>
+    /// <param name="parameter">The constructor parameter that was <see langword="null"/>.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> saying which half of a pair of <typeparamref name="T"/> is missing.</returns>
+    private static ArgumentNullException Missing(StreamSide side, string parameter) =>
+        new(parameter, $"A pair of {TypeNames.Of(typeof(T))} needs its {side.Wording()}, and it was null.");
+
+    /// <summary>Whether both halves are the very same object, as when one stream serves output and errors alike.</summary>
+    public bool IsOneObject => ReferenceEquals(Output, Error);
+
+    /// <summary>Says what the pair holds, collapsing it to one description when both halves are one object.</summary>
+    /// <returns>For example <c>one StringWriter for output and error</c> or <c>output: A, error: B</c>.</returns>
+    public string Describe() =>
+        IsOneObject
+            ? $"one {TypeNames.Of(Output)} for output and error"
+            : $"output: {TypeNames.Of(Output)}, error: {TypeNames.Of(Error)}";
 
     /// <summary>
     /// Pairs two halves through a named factory, so code that holds a pair says what it is making
@@ -65,7 +83,7 @@ internal sealed record OutputErrorPair<T>
     {
         StreamSide.Output => Output,
         StreamSide.Error => Error,
-        _ => throw new ArgumentOutOfRangeException(nameof(side), side, "A pair has only an output half and an error half."),
+        _ => throw new ArgumentOutOfRangeException(nameof(side), side, $"A pair has only an output half and an error half, not side {(int)side}."),
     };
 
     /// <summary>
@@ -80,17 +98,35 @@ internal sealed record OutputErrorPair<T>
     public static OutputErrorPair<T> Build(Func<StreamSide, T> make)
     {
         ArgumentNullException.ThrowIfNull(make);
-        return Of(Made(StreamSide.Output, make), Made(StreamSide.Error, make));
+        var output = Made(StreamSide.Output, make, null);
+        return Of(output, Made(StreamSide.Error, make, output));
     }
 
-    /// <summary>Makes one half and insists something was made, naming the half if not.</summary>
+    /// <summary>Makes one half and insists something was made, naming the half and what came before it if not.</summary>
     /// <param name="side">Which half is being made.</param>
     /// <param name="make">Makes the half for a side.</param>
+    /// <param name="output">The output half already made when the error half is being made; <see langword="null"/> while making the output half.</param>
     /// <returns>What <paramref name="make"/> made for <paramref name="side"/>.</returns>
     /// <exception cref="InvalidOperationException"><paramref name="make"/> made nothing; the message names <paramref name="side"/>.</exception>
-    private static T Made(StreamSide side, Func<StreamSide, T> make)
+    private static T Made(StreamSide side, Func<StreamSide, T> make, T? output)
     {
         var made = make(side);
-        return made ?? throw Breach.Of($"Making the {side.Wording()} of the pair produced nothing.").ToException();
+        return made ?? throw Breach.Of(Nothing(side, make, output)).ToException();
+    }
+
+    /// <summary>
+    /// Words the failure of a maker that produced nothing for a half: which half, what the pair
+    /// would hold, who the maker is, and, for the error half, that the output half had been made
+    /// (so the fault lies in how the maker treats the error side). Built only when making fails.
+    /// </summary>
+    /// <param name="side">The half that came out empty.</param>
+    /// <param name="make">The maker that produced nothing.</param>
+    /// <param name="output">The output half already made, if any.</param>
+    /// <returns>The message for the breach.</returns>
+    private static string Nothing(StreamSide side, Func<StreamSide, T> make, T? output)
+    {
+        var maker = make.Target is { } target ? TypeNames.Of(target.GetType()) : TypeNames.Of(make.Method.DeclaringType ?? typeof(T));
+        var earlier = output is null ? string.Empty : $" although the output half was made as {TypeNames.Of(output)}";
+        return $"Making the {side.Wording()} of the pair of {TypeNames.Of(typeof(T))} produced nothing{earlier} ({maker} made it).";
     }
 }

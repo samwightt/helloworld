@@ -1,7 +1,8 @@
+using Halcyon.Output.Terminals.Streams.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Stacking;
 
 /// <summary>
 /// Assembles the production layers around a stream source, in one place, like the other stacks:

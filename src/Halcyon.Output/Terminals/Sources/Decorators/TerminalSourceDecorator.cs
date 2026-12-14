@@ -2,7 +2,7 @@ using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Decorators;
 
 /// <summary>
 /// Base for terminal sources that wrap another <see cref="ITerminalSource"/> and act on the

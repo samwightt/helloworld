@@ -1,5 +1,6 @@
+using Halcyon.Output.Terminals.Sources.Decorators;
 using Halcyon.Domain.Patterns.Diagnostics;
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Stacking;
 
 /// <summary>
 /// The standard layers of the terminal source stack, one named instance per concern, so the stack is

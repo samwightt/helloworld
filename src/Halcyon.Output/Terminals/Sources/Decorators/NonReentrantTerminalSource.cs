@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ITerminalSource"/> so it refuses to open a terminal while it is still

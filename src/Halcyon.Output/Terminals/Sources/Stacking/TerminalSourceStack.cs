@@ -1,3 +1,4 @@
+using Halcyon.Output.Terminals.Sources.Decorators;
 using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Sinks.Stacking;
@@ -7,7 +8,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Output.Terminals.Sources;
+namespace Halcyon.Output.Terminals.Sources.Stacking;
 
 /// <summary>
 /// Assembles the production layers around a terminal source, in one place, like the other

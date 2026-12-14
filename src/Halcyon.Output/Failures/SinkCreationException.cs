@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals.Streams;
 
@@ -30,7 +31,22 @@ internal sealed class SinkCreationException : OutputFailure
     /// <param name="side">Which half the sink was for.</param>
     /// <param name="streams">The streams the sink was to write to.</param>
     /// <param name="cause">What the factory threw.</param>
-    /// <returns>"Could not make the error half's sink over error StringWriter (output is a different writer): reason".</returns>
-    private static string Wording(StreamSide side, StreamPair streams, Exception cause) =>
-        $"Could not make the sink for the {side.Wording()} ({Argument.NotNull(streams).Describe()}): {Argument.NotNull(cause).Message}";
+    /// <returns>"Could not make the sink for the error half over StringWriter (output: A, error: B; ...): reason".</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    private static string Wording(StreamSide side, StreamPair streams, Exception cause)
+    {
+        var all = Argument.NotNull(streams);
+        var reason = Argument.NotNull(cause).Message;
+        var target = TypeNames.Of(all.Half(side));
+        return $"Could not make the sink for the {side.Wording()} over {target} ({all.Describe()}){Sharing(side, all)}: {reason}";
+    }
+
+    /// <summary>Notes that a failure for one half also leaves the other half without a sink when both halves share a stream.</summary>
+    /// <param name="side">Which half the sink was for.</param>
+    /// <param name="streams">The streams the sink was to write to.</param>
+    /// <returns>An empty string, or a sentence-fragment naming the other half when the stream is shared.</returns>
+    private static string Sharing(StreamSide side, StreamPair streams) =>
+        streams.IsOneStream
+            ? $"; the {(side == StreamSide.Output ? StreamSide.Error : StreamSide.Output).Wording()} shares that stream, so it is affected too"
+            : string.Empty;
 }

@@ -1,3 +1,4 @@
+using Halcyon.Output.Terminals.Sources.Stacking;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Formatting;

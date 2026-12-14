@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Output.Terminals.Streams;
+namespace Halcyon.Output.Terminals.Streams.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IStreamSource"/> so it refuses to supply streams while it is still

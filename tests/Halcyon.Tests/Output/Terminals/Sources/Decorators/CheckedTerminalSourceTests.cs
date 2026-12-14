@@ -1,8 +1,9 @@
+using Halcyon.Output.Terminals.Sources.Decorators;
 using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Terminals;
 
-namespace Halcyon.Tests.Output.Terminals.Sources;
+namespace Halcyon.Tests.Output.Terminals.Sources.Decorators;
 
 public class CheckedTerminalSourceTests
 {
