@@ -70,6 +70,9 @@ internal static class LuaMathFunctions
         new("permtest", args => Guard(() => PermutationStatistic(args))),
         new("multitest", args => Guard(() => string.Join(' ', MultipleComparisons.Adjust(SeriesFilter.Parse(Text(args, 0)), Choice(args, 1, CorrectionMethod.Holm)).Select(a => a.Adjusted.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))))),
         new("normtest", args => Guard(() => NormalityStatistic(args))),
+        new("power", args => Guard(() => args.Count > 3 && args[3] is not null
+            ? TTestPower.Power(Count(args, 3), Real(args, 0), RealOr(args, 1, 0.05), !Flag(args, 4))
+            : (double)TTestPower.Plan(Real(args, 0), RealOr(args, 1, 0.05), RealOr(args, 2, 0.8), !Flag(args, 4)).PerGroup)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
