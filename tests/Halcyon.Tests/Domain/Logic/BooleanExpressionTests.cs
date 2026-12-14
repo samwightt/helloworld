@@ -84,4 +84,21 @@ public class BooleanExpressionTests
     [Fact]
     public void TooManyVariablesAreRefused() =>
         Assert.Throws<FormatException>(() => BooleanExpression.Parse(string.Join(" or ", Enumerable.Range(0, BooleanExpression.MostVariables + 1).Select(i => "v" + i))));
+
+    [Fact]
+    public void RenderTablePadsColumnsToTheVariableNamesAndClassifies()
+    {
+        Assert.Equal(
+            ["alpha b | result", "0     0 | 1", "0     1 | 1", "1     0 | 0", "1     1 | 1", "contingent (3 of 4 rows true)"],
+            BooleanExpression.Parse("alpha -> b").RenderTable());
+        Assert.Equal(["result", "1", "tautology"], BooleanExpression.Parse("true").RenderTable());
+        Assert.Equal("contradiction", BooleanExpression.Parse("a and not a").RenderTable()[^1]);
+    }
+
+    [Fact]
+    public void DescribeComparisonNamesTheDifference()
+    {
+        Assert.Equal("equivalent", BooleanExpression.Parse("a or b").DescribeComparison(BooleanExpression.Parse("b or a")));
+        Assert.Equal("not equivalent: they differ when a=0, b=1", BooleanExpression.Parse("a -> b").DescribeComparison(BooleanExpression.Parse("b -> a")));
+    }
 }

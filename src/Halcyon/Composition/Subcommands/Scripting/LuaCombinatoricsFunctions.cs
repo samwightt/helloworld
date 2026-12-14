@@ -18,6 +18,7 @@ internal static class LuaCombinatoricsFunctions
     /// <summary>Gets the functions, in the order they are documented.</summary>
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
+        new("sat", args => Guard(() => Sat(args))),
         new("josephus", args => Guard(() => string.Join(' ', Josephus.Order(Count(args, 0), CountOr(args, 1, 3))))),
         new("partitions", args => Guard(() => Partitions(args))),
         new("partition_count", args => Guard(() => IntegerPartitions.Count(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2)).ToString())),
@@ -35,6 +36,22 @@ internal static class LuaCombinatoricsFunctions
         new("sorting", args => Sorting(args)),
         new("subset", args => Subset(args)),
     ];
+
+    private static object? Sat(IReadOnlyList<object?> args)
+    {
+        var formula = CnfFormula.Parse(Text(args, 0));
+        switch (TextOr(args, 1, "solve").ToLowerInvariant())
+        {
+            case "solve":
+                return formula.Solve() is { } model ? formula.Format(model) : null;
+            case "all":
+                return string.Join('\n', formula.Enumerate(CountOr(args, 2, 20)).Select(formula.Format));
+            case "count":
+                return formula.CountModels().ToString();
+            case var other:
+                throw new ArgumentException($"unknown mode '{other}'. Choose one of: solve, all, count.");
+        }
+    }
 
     private static string Partitions(IReadOnlyList<object?> args)
     {

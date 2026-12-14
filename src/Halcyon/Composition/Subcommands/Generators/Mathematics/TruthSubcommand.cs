@@ -55,14 +55,8 @@ internal sealed class TruthSubcommand : TextInputSubcommand<bool>
             return SubcommandCatalog.Refuse(this, io, $"{Equivalent} needs exactly two expressions, one per line.");
         }
 
-        if (expressions[0].FindDifference(expressions[1]) is not { } difference)
-        {
-            io.Out.WriteLine("equivalent");
-            return ExitCode.Success;
-        }
-
-        io.Out.WriteLine($"not equivalent: they differ when {string.Join(", ", difference.Select(pair => $"{pair.Key}={(pair.Value ? 1 : 0)}"))}");
-        return ExitCode.Of(1);
+        io.Out.WriteLine(expressions[0].DescribeComparison(expressions[1]));
+        return expressions[0].FindDifference(expressions[1]) is null ? ExitCode.Success : ExitCode.Of(1);
     }
 
     private static ExitCode Tables(List<BooleanExpression> expressions, List<string> lines, SubcommandIo io)
@@ -74,23 +68,15 @@ internal sealed class TruthSubcommand : TextInputSubcommand<bool>
                 io.Out.WriteLine();
             }
 
-            var expression = expressions[index];
-            var rows = expression.Table().ToList();
-            var header = expression.Variables.Count == 0 ? "result" : $"{string.Join(' ', expression.Variables)} | result";
-            io.Out.WriteLine(lines.Count > 1 ? $"{lines[index]}" : header);
             if (lines.Count > 1)
             {
-                io.Out.WriteLine(header);
+                io.Out.WriteLine(lines[index]);
             }
 
-            foreach (var (values, result) in rows)
+            foreach (var line in expressions[index].RenderTable())
             {
-                var cells = values.Select((value, column) => (value ? "1" : "0").PadRight(expression.Variables[column].Length));
-                io.Out.WriteLine(values.Length == 0 ? (result ? "1" : "0") : $"{string.Join(' ', cells)} | {(result ? 1 : 0)}");
+                io.Out.WriteLine(line);
             }
-
-            var ones = rows.Count(row => row.Result);
-            io.Out.WriteLine(ones == rows.Count ? "tautology" : ones == 0 ? "contradiction" : $"contingent ({ones} of {rows.Count} rows true)");
         }
 
         return ExitCode.Success;

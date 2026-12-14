@@ -1,6 +1,7 @@
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Lines;
+using Halcyon.Domain.Logic;
 using Halcyon.Domain.Text.Anagrams;
 using Halcyon.Domain.Text.Hashing;
 using Halcyon.Domain.Text.Inspection;
@@ -30,6 +31,8 @@ internal static class LuaAnalysisFunctions
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
         new("calc", Calc),
+        new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
+        new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
 
     private static string Trie(IReadOnlyList<object?> args)

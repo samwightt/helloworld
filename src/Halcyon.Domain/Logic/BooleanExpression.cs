@@ -61,6 +61,31 @@ internal sealed class BooleanExpression
         }
     }
 
+    /// <summary>Draws the truth table.</summary>
+    /// <returns>A header line, one line per row (<c>a b | 1</c>) and a closing verdict: <c>tautology</c>, <c>contradiction</c> or <c>contingent (k of n rows true)</c>.</returns>
+    public IReadOnlyList<string> RenderTable()
+    {
+        var rows = Table().ToList();
+        var lines = new List<string> { Variables.Count == 0 ? "result" : $"{string.Join(' ', Variables)} | result" };
+        foreach (var (values, result) in rows)
+        {
+            var cells = values.Select((value, column) => (value ? "1" : "0").PadRight(Variables[column].Length));
+            lines.Add(values.Length == 0 ? (result ? "1" : "0") : $"{string.Join(' ', cells)} | {(result ? 1 : 0)}");
+        }
+
+        var ones = rows.Count(row => row.Result);
+        lines.Add(ones == rows.Count ? "tautology" : ones == 0 ? "contradiction" : $"contingent ({ones} of {rows.Count} rows true)");
+        return lines;
+    }
+
+    /// <summary>Says how two expressions differ, or that they do not.</summary>
+    /// <param name="other">The other expression.</param>
+    /// <returns><c>equivalent</c>, or <c>not equivalent: they differ when a=0, b=1</c>.</returns>
+    public string DescribeComparison(BooleanExpression other) =>
+        FindDifference(other) is { } difference
+            ? $"not equivalent: they differ when {string.Join(", ", difference.Select(pair => $"{pair.Key}={(pair.Value ? 1 : 0)}"))}"
+            : "equivalent";
+
     /// <summary>Compares two expressions over the union of their variables.</summary>
     /// <param name="other">The other expression.</param>
     /// <returns>An assignment (variable names with values) on which they differ, or <see langword="null" /> when they are equivalent.</returns>
