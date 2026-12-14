@@ -1,0 +1,55 @@
+using Halcyon.Domain.Text;
+
+namespace Halcyon.Domain.Patterns.Sequencing;
+
+/// <summary>
+/// The ordering rules shared by every layer stack, named once. Each stack used to leave its order
+/// as a comment and a list; a layer moved by mistake would then compile, pass every single-threaded
+/// test, and fail only when two threads met. Stating a rule here and asserting it where the stack is
+/// declared turns that mistake into an immediate, explained failure.
+/// </summary>
+internal static class LayerOrder
+{
+    /// <summary>Why the lock must wrap the guard rather than sit beneath it.</summary>
+    private const string LockOutsideGuardReason =
+        "beneath the guard, a second thread would reach it and be mistaken for a nested call.";
+
+    /// <summary>
+    /// Asserts that the layer which makes threads take turns sits outside the layer which refuses
+    /// re-entry, so only a genuinely nested call on one thread reaches the guard.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="synchronized">The layer that makes threads take turns.</param>
+    /// <param name="nonReentrant">The layer that refuses re-entry.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The lock is not outside the guard, or either is missing.</exception>
+    public static Chain<TLayer> LockOutsideGuard<TLayer>(this Chain<TLayer> layers, TLayer synchronized, TLayer nonReentrant)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        return layers.RequireOutside(synchronized, nonReentrant, LockOutsideGuardReason);
+    }
+
+    /// <summary>
+    /// Asserts that the layer which refuses a missing argument is the outermost, so a missing value is
+    /// turned away before any other layer (and the subject itself) can be handed it.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="argumentGuard">The layer that refuses missing arguments.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The layer is missing or is not the last one.</exception>
+    public static Chain<TLayer> ArgumentGuardOutermost<TLayer>(this Chain<TLayer> layers, TLayer argumentGuard)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        ArgumentNullException.ThrowIfNull(argumentGuard);
+        var outermost = layers.Links.Count > 0 ? layers.Links[^1] : null;
+        Breach.Of($"{TypeNames.Of(argumentGuard)} must be the outermost layer so a missing argument never reaches the layers beneath it.")
+            .UnlessHolds(ReferenceEquals(outermost, argumentGuard));
+        return layers;
+    }
+}

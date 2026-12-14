@@ -22,7 +22,8 @@ internal static class GreetingWriterStack
         GreetingWriterLayers.NonReentrant,
         GreetingWriterLayers.Synchronized,
         GreetingWriterLayers.Guarded,
-    ]);
+    ]).LockOutsideGuard(GreetingWriterLayers.Synchronized, GreetingWriterLayers.NonReentrant)
+     .ArgumentGuardOutermost(GreetingWriterLayers.Guarded);
 
     /// <summary>Builds the standard stack of writers around a text writer.</summary>
     /// <param name="text">The writer that renders and writes each greeting.</param>

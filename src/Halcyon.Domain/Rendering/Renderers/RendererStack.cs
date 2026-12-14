@@ -13,7 +13,8 @@ internal static class RendererStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingRendererLayer> Layers =
         Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.NonReentrant, GreetingRendererLayers.Synchronized, GreetingRendererLayers.Guarded])
-            .RequireOutside(GreetingRendererLayers.Synchronized, GreetingRendererLayers.NonReentrant, "inside the guard, a second thread would look like a nested call.");
+            .LockOutsideGuard(GreetingRendererLayers.Synchronized, GreetingRendererLayers.NonReentrant)
+            .ArgumentGuardOutermost(GreetingRendererLayers.Guarded);
 
     /// <summary>Wraps a renderer in the standard layers.</summary>
     /// <param name="renderer">The renderer to make safe.</param>

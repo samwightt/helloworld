@@ -1,0 +1,96 @@
+using Halcyon.Application.Commands.Stacking;
+using Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Output.Sinks.Stacking;
+using Halcyon.Output.Writers;
+using Halcyon.Output.Writers.Assembly;
+
+namespace Halcyon.Tests.Domain.Patterns.Sequencing;
+
+public class LayerOrderTests
+{
+    [Fact]
+    public void LockOutsideGuard_AcceptsALockThatWrapsTheGuard()
+    {
+        var chain = Chain<string>.Of(["checked", "guard", "lock"]);
+
+        Assert.Same(chain, chain.LockOutsideGuard("lock", "guard"));
+    }
+
+    [Fact]
+    public void LockOutsideGuard_ExplainsWhyALockBeneathTheGuardIsRefused()
+    {
+        var chain = Chain<string>.Of(["lock", "guard"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.LockOutsideGuard("lock", "guard"));
+
+        Assert.Contains("mistaken for a nested call", failure.Message);
+    }
+
+    [Fact]
+    public void LockOutsideGuard_RefusesAStackMissingTheLock()
+    {
+        var chain = Chain<string>.Of(["guard"]);
+
+        Assert.Throws<InvalidOperationException>(() => chain.LockOutsideGuard("lock", "guard"));
+    }
+
+    [Fact]
+    public void LockOutsideGuard_RejectsNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((Chain<string>)null!).LockOutsideGuard("a", "b"));
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a", "b"]).LockOutsideGuard(null!, "a"));
+    }
+
+    [Fact]
+    public void ArgumentGuardOutermost_AcceptsTheLastLayer()
+    {
+        var chain = Chain<string>.Of(["lock", "argumentGuard"]);
+
+        Assert.Same(chain, chain.ArgumentGuardOutermost("argumentGuard"));
+    }
+
+    [Fact]
+    public void ArgumentGuardOutermost_RefusesAGuardWithLayersOutsideIt()
+    {
+        var chain = Chain<string>.Of(["argumentGuard", "lock"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.ArgumentGuardOutermost("argumentGuard"));
+
+        Assert.Contains("must be the outermost layer", failure.Message);
+    }
+
+    [Fact]
+    public void ArgumentGuardOutermost_RefusesAnEmptyStackAndAMissingGuard()
+    {
+        Assert.Throws<InvalidOperationException>(() => Chain<string>.Of([]).ArgumentGuardOutermost("argumentGuard"));
+        Assert.Throws<InvalidOperationException>(() => Chain<string>.Of(["a"]).ArgumentGuardOutermost("argumentGuard"));
+    }
+
+    [Fact]
+    public void ArgumentGuardOutermost_RejectsNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((Chain<string>)null!).ArgumentGuardOutermost("a"));
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).ArgumentGuardOutermost(null!));
+    }
+
+    [Fact]
+    public void EveryStandardStack_BuildsWithItsLockOutsideItsGuard()
+    {
+        // Each stack checks its order in its static initialiser; using one proves the rule holds.
+        Assert.NotNull(LineSinkStack.For(new StringWriter()));
+        Assert.NotNull(GreetingWriterStack.Around(new NullWriter()));
+        Assert.NotNull(CommandStack.Safe(new Constant()));
+    }
+
+    private sealed class NullWriter : IGreetingWriter
+    {
+        public void Write(Halcyon.Domain.Greeting greeting)
+        {
+        }
+    }
+
+    private sealed class Constant : Halcyon.Application.Commands.ICommand<string>
+    {
+        public string Execute() => "x";
+    }
+}

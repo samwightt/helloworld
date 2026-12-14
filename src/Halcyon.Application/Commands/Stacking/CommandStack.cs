@@ -26,6 +26,6 @@ internal static class CommandStack
         var checkedResult = CommandLayers.Checked<TResult>();
         var nonReentrant = CommandLayers.NonReentrant<TResult>();
         var synchronized = CommandLayers.Synchronized<TResult>();
-        return Chain<ICommandLayer<TResult>>.Of([checkedResult, nonReentrant, synchronized]);
+        return Chain<ICommandLayer<TResult>>.Of([checkedResult, nonReentrant, synchronized]).LockOutsideGuard(synchronized, nonReentrant);
     }
 }
