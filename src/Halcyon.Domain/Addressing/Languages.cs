@@ -61,6 +61,7 @@ internal static class Languages
         ("urdu", "\u0627\u0644\u0633\u0644\u0627\u0645\u0020\u0639\u0644\u06cc\u06a9\u0645", "\u0627\u0648\u0631"),
         ("malay", "Salam", "dan"),
         ("amharic", "\u1230\u120b\u121d", "\u12a5\u1293"),
+        ("sinhala", "\u0d86\u0dba\u0dd4\u0db6\u0ddd\u0dc0\u0db1\u0dca", "\u0dc3\u0dc4"),
         ("malayalam", "\u0d28\u0d2e\u0d38\u0d4d\u0d15\u0d3e\u0d30\u0d02", "\u0d12\u0d2a\u0d4d\u0d2a\u0d02"),
         ("punjabi", "\u0a38\u0a24 \u0a38\u0a4d\u0a30\u0a40 \u0a05\u0a15\u0a3e\u0a32", "\u0a05\u0a24\u0a47"),
         ("gujarati", "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7", "\u0a85\u0aa8\u0ac7"),
@@ -78,7 +79,7 @@ internal static class Languages
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["am"] = "amharic", ["te"] = "telugu", ["mr"] = "marathi", ["kn"] = "kannada", ["gu"] = "gujarati", ["pa"] = "punjabi", ["ml"] = "malayalam", ["ms"] = "malay", ["ur"] = "urdu", ["ta"] = "tamil", ["bn"] = "bengali", ["kk"] = "kazakh", ["ne"] = "nepali", ["uz"] = "uzbek", ["mn"] = "mongolian", ["hy"] = "armenian", ["sq"] = "albanian", ["fa"] = "persian",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["am"] = "amharic", ["te"] = "telugu", ["mr"] = "marathi", ["kn"] = "kannada", ["gu"] = "gujarati", ["pa"] = "punjabi", ["ml"] = "malayalam", ["si"] = "sinhala", ["ms"] = "malay", ["ur"] = "urdu", ["ta"] = "tamil", ["bn"] = "bengali", ["kk"] = "kazakh", ["ne"] = "nepali", ["uz"] = "uzbek", ["mn"] = "mongolian", ["hy"] = "armenian", ["sq"] = "albanian", ["fa"] = "persian",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
