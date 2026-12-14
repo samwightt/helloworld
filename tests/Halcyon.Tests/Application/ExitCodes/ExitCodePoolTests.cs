@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Application.ExitCodes;
 
 namespace Halcyon.Tests.Application.ExitCodes;
@@ -64,9 +65,9 @@ public class ExitCodePoolTests
     {
         var pool = new ExitCodePool(ExitCodeRange.Process, value => new ExitCode(value + 1 > 255 ? 0 : value + 1));
 
-        var failure = Assert.Throws<InvalidOperationException>(() => pool.Get(7));
+        var failure = Assert.Throws<LazyTableException>(() => pool.Get(7));
 
-        Assert.Contains("asked for 7 but made 8", failure.Message);
+        Assert.Contains("asked for 7 but made 8", failure.InnerException!.Message);
     }
 
     [Fact]
@@ -74,9 +75,9 @@ public class ExitCodePoolTests
     {
         var pool = new ExitCodePool(ExitCodeRange.Process, _ => null!);
 
-        var failure = Assert.Throws<InvalidOperationException>(() => pool.Get(7));
+        var failure = Assert.Throws<LazyTableException>(() => pool.Get(7));
 
-        Assert.Contains("made nothing", failure.Message);
+        Assert.Contains("made nothing", failure.InnerException!.Message);
     }
 
     [Fact]

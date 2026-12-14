@@ -79,7 +79,7 @@ public class LazyTableTests
         LazyTable<string>? table = null;
         table = LazyTable<string>.Of(3, i => table!.Get(i));
 
-        var failure = Assert.Throws<InvalidOperationException>(() => table.Get(1));
+        var failure = Assert.IsType<InvalidOperationException>(Assert.Throws<LazyTableException>(() => table.Get(1)).InnerException);
 
         Assert.Contains("asked for the entry it was creating", failure.Message);
         Assert.Contains("Position 1 of 3.", failure.Message);
@@ -100,7 +100,7 @@ public class LazyTableTests
         var attempts = 0;
         var table = LazyTable<string>.Of(1, _ => ++attempts == 1 ? throw new InvalidOperationException("boom") : "ok");
 
-        Assert.Throws<InvalidOperationException>(() => table.Get(0));
+        Assert.Throws<LazyTableException>(() => table.Get(0));
         Assert.Equal("ok", table.Get(0));
     }
 
@@ -124,4 +124,45 @@ public class LazyTableTests
     [Fact]
     public void Of_AllowsAnEmptyTableThatHoldsNothing() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => LazyTable<string>.Of(0, _ => "x").Get(0));
+
+    [Fact]
+    public void Get_NamesThePositionWhenTheFactoryFails()
+    {
+        var cause = new IOException("disk");
+        var table = LazyTable<string>.Of(5, index => index == 3 ? throw cause : "ok");
+
+        var failure = Assert.Throws<LazyTableException>(() => table.Get(3));
+
+        Assert.Equal(3, failure.Position);
+        Assert.Equal(5, failure.Size);
+        Assert.Equal("The table's entry factory failed at position 3 of 5", failure.Message);
+        Assert.Same(cause, failure.InnerException);
+        Assert.Equal("ok", table.Get(2));
+    }
+
+    [Fact]
+    public void Get_DoesNotWrapFatalFailuresOrCancellations()
+    {
+        Assert.Throws<OutOfMemoryException>(() => LazyTable<string>.Of(1, _ => throw new OutOfMemoryException()).Get(0));
+        Assert.Throws<OperationCanceledException>(() => LazyTable<string>.Of(1, _ => throw new OperationCanceledException()).Get(0));
+    }
+
+    [Fact]
+    public void Get_NamesOnlyTheInnermostTableWhenTablesAreNested()
+    {
+        var inner = LazyTable<string>.Of(2, _ => throw new IOException("deep"));
+        var outer = LazyTable<string>.Of(4, index => inner.Get(index % 2));
+
+        var failure = Assert.Throws<LazyTableException>(() => outer.Get(3));
+
+        Assert.Equal(1, failure.Position);
+        Assert.Equal(2, failure.Size);
+        Assert.IsType<IOException>(failure.InnerException);
+    }
+
+    [Fact]
+    public void Dresses_RefusesNull() => Assert.Throws<ArgumentNullException>(() => LazyTableException.Dresses(null!));
+
+    [Fact]
+    public void Constructor_RefusesANullCause() => Assert.Throws<ArgumentNullException>(() => new LazyTableException(0, 1, null!));
 }

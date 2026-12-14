@@ -74,14 +74,40 @@ internal sealed class LazyTable<T>
     private T Create(int index)
     {
         var inProgress = _creating.Value!;
-        Breach.Of($"{AskedForItself} Position {index} of {_slots.Length}.").UnlessHolds(inProgress.Add(index));
+        if (!inProgress.Add(index))
+        {
+            throw Breach.Of($"{AskedForItself} Position {index} of {_slots.Length}.").ToException();
+        }
+
         try
         {
-            return Breach.Of($"{NothingCreated} Position {index} of {_slots.Length}.").Unless(_create(index));
+            var created = MakeEntry(index);
+            if (created is null)
+            {
+                throw Breach.Of($"{NothingCreated} Position {index} of {_slots.Length}.").ToException();
+            }
+
+            return created;
         }
         finally
         {
             inProgress.Remove(index);
+        }
+    }
+
+    /// <summary>Asks the factory for an entry, naming the position if it fails.</summary>
+    /// <param name="index">The position to make.</param>
+    /// <returns>What the factory made, which may be missing if it broke its contract.</returns>
+    /// <exception cref="LazyTableException">The factory failed, other than fatally or by being cancelled.</exception>
+    private T? MakeEntry(int index)
+    {
+        try
+        {
+            return _create(index);
+        }
+        catch (Exception failure) when (LazyTableException.Dresses(failure))
+        {
+            throw new LazyTableException(index, _slots.Length, failure);
         }
     }
 }
