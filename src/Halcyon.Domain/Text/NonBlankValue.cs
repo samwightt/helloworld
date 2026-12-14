@@ -27,8 +27,34 @@ public abstract record NonBlankValue
     /// <exception cref="ArgumentException"><paramref name="value"/> breaks a rule.</exception>
     private protected NonBlankValue(string value, TextRuleSet rules)
     {
-        _value = NonBlankText.Normalize(value, rules);
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value), $"A {TypeNames.Of(GetType())} needs some text.");
+        }
+
+        try
+        {
+            _value = NonBlankText.Normalize(value, rules);
+        }
+        catch (ArgumentException failure) when (failure is not ArgumentNullException)
+        {
+            throw Rejected(GetType(), value, failure);
+        }
     }
+
+    /// <summary>Makes the failure of text a value type refuses, quoting the text and saying how long it was when it had to be cut.</summary>
+    /// <param name="type">The kind of value that refused.</param>
+    /// <param name="value">The refused text.</param>
+    /// <param name="cause">Why the rules refused it.</param>
+    /// <returns>An <see cref="ArgumentException"/> naming the type and quoting the start of the text, with <paramref name="cause"/> as its cause.</returns>
+    private static ArgumentException Rejected(Type type, string value, ArgumentException cause)
+    {
+        var size = value.Length > QuotedLength ? $" ({value.Length} characters)" : string.Empty;
+        return new ArgumentException($"A {TypeNames.Of(type)} cannot be made from \"{Lines.LineText.Safely(value, QuotedLength)}\"{size}: {cause.Message}", cause.ParamName, cause);
+    }
+
+    /// <summary>The most visible characters of the rejected text a message quotes.</summary>
+    private const int QuotedLength = 30;
 
     /// <summary>The validated text, trimmed and never blank.</summary>
     protected string Value => _value;

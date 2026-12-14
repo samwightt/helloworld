@@ -64,4 +64,31 @@ public class RecipientTests
     [Fact]
     public void GreetedBy_RejectsNullGreeter() =>
         Assert.Throws<ArgumentNullException>(() => Recipient.World.GreetedBy(null!));
+ 
+    [Fact]
+    public void Constructor_RejectingBlankName_SaysWhichValueAndWhatWasGiven()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => new Recipient("   "));
+
+        Assert.StartsWith("A Recipient cannot be made from \"\": ", failure.Message);
+        Assert.IsAssignableFrom<ArgumentException>(failure.InnerException);
+    }
+
+    [Fact]
+    public void Constructor_RejectingLongName_SaysHowLongItWasAndCutsTheQuote()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => new Recipient(new string('x', 5000)));
+
+        Assert.Contains("(5000 characters)", failure.Message);
+        Assert.DoesNotContain(new string('x', 40), failure.Message);
+    }
+
+    [Fact]
+    public void Constructor_RejectingNullName_SaysTheValueNeedsText()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new Recipient(null!));
+
+        Assert.Equal("value", failure.ParamName);
+        Assert.StartsWith("A Recipient needs some text.", failure.Message);
+    }
 }

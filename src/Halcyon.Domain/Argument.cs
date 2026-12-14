@@ -19,5 +19,12 @@ internal static class Argument
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     public static T NotNull<T>(T? value, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
         where T : class =>
-        value ?? throw new ArgumentNullException(parameterName);
+        value ?? throw Missing<T>(parameterName);
+
+    /// <summary>Makes the failure of a required argument that was not given, saying what kind of object it should have been.</summary>
+    /// <typeparam name="T">The type of the missing argument.</typeparam>
+    /// <param name="parameterName">The name of the parameter.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> for <paramref name="parameterName"/> that says "A Recipient is required."</returns>
+    private static ArgumentNullException Missing<T>(string? parameterName) =>
+        new(parameterName, $"A {Halcyon.Domain.Text.TypeNames.Of(typeof(T))} is required.");
 }

@@ -21,4 +21,14 @@ public class ArgumentTests
 
         Assert.Equal("missing", thrown.ParamName);
     }
+ 
+    [Fact]
+    public void NotNull_SaysWhatKindOfObjectWasRequired()
+    {
+        Recipient? missing = null;
+
+        var thrown = Assert.Throws<ArgumentNullException>(() => Argument.NotNull(missing));
+
+        Assert.StartsWith("A Recipient is required.", thrown.Message);
+    }
 }

@@ -50,4 +50,14 @@ public class RequireTests
 
         Assert.Equal("label", ex.ParamName);
     }
+ 
+    [Fact]
+    public void NotNull_SaysWhatKindOfObjectWasRequired()
+    {
+        string? missing = null;
+
+        var thrown = Assert.Throws<ArgumentNullException>(() => Require.NotNull(missing));
+
+        Assert.StartsWith("A String is required.", thrown.Message);
+    }
 }
