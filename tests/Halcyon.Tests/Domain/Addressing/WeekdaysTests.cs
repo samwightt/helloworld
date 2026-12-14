@@ -99,6 +99,7 @@ public class WeekdaysTests
     [InlineData("saturday", "kn", "\u0cb6\u0cc1\u0cad \u0cb6\u0ca8\u0cbf\u0cb5\u0cbe\u0cb0")]
     [InlineData("tuesday", "gu", "\u0ab6\u0ac1\u0aad \u0aae\u0a82\u0a97\u0ab3\u0ab5\u0abe\u0ab0")]
     [InlineData("sunday", "pa", "\u0a38\u0a3c\u0a41\u0a2d \u0a10\u0a24\u0a35\u0a3e\u0a30")]
+    [InlineData("friday", "ml", "\u0d36\u0d41\u0d2d \u0d35\u0d46\u0d33\u0d4d\u0d33\u0d3f")]
     [InlineData("friday", "te", "\u0c36\u0c41\u0c2d \u0c36\u0c41\u0c15\u0c4d\u0c30\u0c35\u0c3e\u0c30\u0c02")]
     [InlineData("monday", "telugu", "\u0c36\u0c41\u0c2d \u0c38\u0c4b\u0c2e\u0c35\u0c3e\u0c30\u0c02")]
     [InlineData("friday", "fa", "\u062c\u0645\u0639\u0647 \u0628\u062e\u06cc\u0631")]
@@ -111,7 +112,7 @@ public class WeekdaysTests
     [Fact]
     public void EveryLocalLanguage_HasAGreetingForEveryDay()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian", "esperanto", "malay", "telugu", "marathi", "kannada", "gujarati", "punjabi" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian", "esperanto", "malay", "telugu", "marathi", "kannada", "gujarati", "punjabi", "malayalam" })
         {
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
