@@ -35,9 +35,9 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     protected override string Review(string? text)
     {
         var present = NoText.About(Inner).Unless(text);
-        var problem = SingleLineText.ProblemWith(present);
-        Breach.Of($"The {TypeNames.Of(Inner)} formatter produced text containing {problem}; a line must be one line.")
-            .UnlessHolds(problem is null);
+        var problems = LineText.ProblemsWith(present);
+        Breach.Of($"The {TypeNames.Of(Inner)} formatter produced text containing {LineText.Say(problems)}; a line must be one printable line.")
+            .UnlessHolds(problems.Count == 0);
         return present;
     }
 }

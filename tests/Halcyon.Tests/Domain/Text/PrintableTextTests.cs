@@ -56,4 +56,12 @@ public class PrintableTextTests
         Assert.Equal("value", Assert.Throws<ArgumentException>(() => TextRules.Printable.Apply("\u0000")).ParamName);
         Assert.Null(TextRules.Printable.Apply(null));
     }
+
+    [Fact]
+    public void ProblemWith_CanLeaveLineBreaksToTheSingleLineCheck()
+    {
+        Assert.Null(PrintableText.ProblemWith("a\r\nb", ignoreLineBreaks: true));
+        Assert.Equal("U+001B at position 3", PrintableText.ProblemWith("\n\n\u001b", ignoreLineBreaks: true));
+        Assert.NotNull(PrintableText.ProblemWith("a\nb"));
+    }
 }

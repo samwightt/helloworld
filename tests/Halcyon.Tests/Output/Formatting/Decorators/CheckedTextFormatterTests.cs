@@ -54,6 +54,29 @@ public class CheckedTextFormatterTests
         Assert.Contains($"at position {position}", failure.Message);
     }
 
+    [Theory]
+    [InlineData("a\u001bb", "U+001B at position 2")]
+    [InlineData("\u202e", "U+202E at position 1")]
+    public void Format_RefusesUnprintableTextAndSaysWhatAndWhere(string text, string expected)
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter(text)).Format(1));
+
+        Assert.Contains(expected, failure.Message);
+        Assert.Contains("one printable line", failure.Message);
+    }
+
+    [Fact]
+    public void Format_SaysEveryKindOfProblemAtOnce()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter("a\nb\u001b")).Format(1));
+
+        Assert.Contains("a line feed at position 2 and also U+001B at position 4", failure.Message);
+    }
+
+    [Fact]
+    public void Format_AcceptsNonAsciiPrintableText() =>
+        Assert.Equal("¡Hola, 世界!", CheckedTextFormatter<int>.Over(new FixedFormatter("¡Hola, 世界!")).Format(1));
+
     [Fact]
     public void Format_RefusesALineBreakThroughTheStandardStack()
     {

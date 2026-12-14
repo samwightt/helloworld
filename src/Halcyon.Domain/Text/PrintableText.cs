@@ -31,16 +31,17 @@ internal static class PrintableText
 
     /// <summary>Finds the unprintable characters of text without throwing, for callers that report them in their own words.</summary>
     /// <param name="text">The text to look through.</param>
+    /// <param name="ignoreLineBreaks">Leave carriage returns and line feeds to <see cref="SingleLineText"/>, so a caller that runs both checks does not report one break twice.</param>
     /// <returns>"U+001B at position 3" for the first one, with " and 2 more" when there are others; <see langword="null"/> when the text is printable.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public static string? ProblemWith(string text)
+    public static string? ProblemWith(string text, bool ignoreLineBreaks = false)
     {
         ArgumentNullException.ThrowIfNull(text);
         var first = -1;
         var others = 0;
         for (var at = 0; at < text.Length; at++)
         {
-            if (!IsUnprintable(text[at]))
+            if (!IsUnprintable(text[at]) || (ignoreLineBreaks && text[at] is '\r' or '\n'))
             {
                 continue;
             }
