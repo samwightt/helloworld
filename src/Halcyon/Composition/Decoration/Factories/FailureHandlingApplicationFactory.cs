@@ -23,7 +23,7 @@ internal sealed class FailureHandlingApplicationFactory : WrappingApplicationFac
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public FailureHandlingApplicationFactory(IApplicationFactory inner, IFailurePolicy policy) : base(inner)
     {
-        _policy = Require.NotNull(policy);
+        _policy = Require.NotNull(policy, typeof(FailureHandlingApplicationFactory));
     }
 
     /// <summary>

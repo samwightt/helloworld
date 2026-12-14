@@ -19,7 +19,7 @@ internal abstract class DelegatingApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
     protected DelegatingApplicationFactory(IApplicationFactory target)
     {
-        _target = Require.NotNull(target);
+        _target = Require.NotNull(target, typeof(DelegatingApplicationFactory));
     }
 
     /// <inheritdoc />

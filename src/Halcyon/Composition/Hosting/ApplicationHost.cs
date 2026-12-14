@@ -56,7 +56,7 @@ internal sealed class ApplicationHost
             throw new ArgumentNullException(nameof(observer), "An application host needs an observer to tell about runs; use the silent one to tell no one.");
         }
 
-        _factory = Require.NotNull(factory);
+        _factory = Require.NotNull(factory, typeof(ApplicationHost));
         _observer = observer;
     }
 

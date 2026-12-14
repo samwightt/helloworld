@@ -32,7 +32,11 @@ internal abstract class ApplicationProfile : NamedChoice
     /// <exception cref="InvalidOperationException">The profile leaves a required aspect undecided.</exception>
     public ApplicationBuilder Configure(ApplicationBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        if (builder is null)
+        {
+            throw new ArgumentNullException(nameof(builder), $"The {this} profile has no application builder to configure.");
+        }
+
         return ProfileRequirements.Standard.Verify(ConfigureCore(builder), ToString());
     }
 

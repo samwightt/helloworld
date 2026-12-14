@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Composition.Observation;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
@@ -40,7 +41,11 @@ internal sealed class GuardedApplicationObserver : Decorator<IApplicationObserve
     /// <exception cref="ArgumentNullException"><paramref name="outcome"/> is <see langword="null"/>.</exception>
     public void Finished(ExitCode outcome)
     {
-        ArgumentNullException.ThrowIfNull(outcome);
+        if (outcome is null)
+        {
+            throw new ArgumentNullException(nameof(outcome), $"{TypeNames.Of(Inner)} cannot be told a run finished without an exit code.");
+        }
+
         Tell(() => $"that the run finished with {outcome.Describe()}", () => Inner.Finished(outcome));
     }
 

@@ -45,8 +45,8 @@ internal sealed class ObservedRun
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private ObservedRun(IApplication application, IApplicationObserver observer)
     {
-        _application = Require.NotNull(application);
-        _observer = Require.NotNull(observer);
+        _application = Require.NotNull(application, typeof(ObservedRun));
+        _observer = Require.NotNull(observer, typeof(ObservedRun));
     }
 
     /// <summary>Sets up a run of an application under an observer, without starting it.</summary>

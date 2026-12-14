@@ -20,7 +20,7 @@ internal sealed class SafeApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="layered"/> is <see langword="null"/>.</exception>
     private SafeApplicationFactory(IApplicationFactory layered)
     {
-        _layered = Require.NotNull(layered);
+        _layered = Require.NotNull(layered, typeof(SafeApplicationFactory));
     }
 
     /// <summary>Marks an already layered factory as safe.</summary>

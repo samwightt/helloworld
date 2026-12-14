@@ -214,4 +214,22 @@ public class ApplicationSettingsTests
     [Fact]
     public void ChangedFrom_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).ChangedFrom(null!));
+
+    [Fact]
+    public void ChangedFrom_SaysThereIsNothingToCompareWith()
+    {
+        var settings = ApplicationSettings.For(Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter()));
+
+        var failure = Assert.Throws<ArgumentNullException>(() => settings.ChangedFrom(null!));
+
+        Assert.Contains("no earlier settings to compare", failure.Message);
+    }
+
+    [Fact]
+    public void GreetingDelivery_NamesItselfWhenAPartIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new GreetingDelivery(null!, Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter())));
+
+        Assert.Contains("A GreetingDelivery needs a IGreetingSource, and 'source' was null.", failure.Message);
+    }
 }

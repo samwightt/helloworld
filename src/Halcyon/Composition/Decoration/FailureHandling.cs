@@ -33,8 +33,16 @@ internal abstract class FailureHandling : NamedChoice
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DecoratorStack Extend(DecoratorStack stack, Terminal terminal)
     {
-        ArgumentNullException.ThrowIfNull(stack);
-        ArgumentNullException.ThrowIfNull(terminal);
+        if (stack is null)
+        {
+            throw new ArgumentNullException(nameof(stack), $"{this} has no decorator stack to extend.");
+        }
+
+        if (terminal is null)
+        {
+            throw new ArgumentNullException(nameof(terminal), $"{this} needs a terminal to report failures to.");
+        }
+
         return ExtendCore(stack, terminal);
     }
 
@@ -63,7 +71,11 @@ internal abstract class FailureHandling : NamedChoice
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public IApplicationFactory Decorate(IApplicationFactory factory, Terminal terminal)
     {
-        ArgumentNullException.ThrowIfNull(factory);
+        if (factory is null)
+        {
+            throw new ArgumentNullException(nameof(factory), $"{this} has no application factory to decorate.");
+        }
+
         return FactoryDecoratorStack.Safe(StackFor(terminal)).Decorate(factory);
     }
 

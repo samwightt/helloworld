@@ -60,4 +60,17 @@ public class RequireTests
 
         Assert.StartsWith("A String is required.", thrown.Message);
     }
+
+    [Fact]
+    public void NotNullFor_NamesTheOwnerAndTheTypeNeeded()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Require.NotNull<string>(null, typeof(RequireTests)));
+
+        Assert.Equal("null", failure.ParamName);
+        Assert.Contains("A RequireTests needs a String, and 'null' was null.", failure.Message);
+    }
+
+    [Fact]
+    public void NotNullFor_ReturnsThePresentValue() =>
+        Assert.Equal("x", Require.NotNull("x", typeof(RequireTests)));
 }

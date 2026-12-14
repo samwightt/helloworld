@@ -29,7 +29,7 @@ internal sealed class NonReentrantFactoryDecorator : IApplicationFactoryDecorato
     /// <exception cref="ArgumentNullException"><paramref name="stage"/> is <see langword="null"/>.</exception>
     private NonReentrantFactoryDecorator(IApplicationFactoryDecorator stage)
     {
-        _stage = Require.NotNull(stage);
+        _stage = Require.NotNull(stage, typeof(NonReentrantFactoryDecorator));
         _guard = ReentryGuard.Beneath(Reentered, stage);
     }
 

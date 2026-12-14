@@ -26,7 +26,7 @@ internal sealed class CheckedFactoryDecorator : IApplicationFactoryDecorator
     /// <exception cref="ArgumentNullException"><paramref name="stage"/> is <see langword="null"/>.</exception>
     private CheckedFactoryDecorator(IApplicationFactoryDecorator stage)
     {
-        _stage = Require.NotNull(stage);
+        _stage = Require.NotNull(stage, typeof(CheckedFactoryDecorator));
     }
 
     /// <summary>Wraps a stage so the factories it returns are checked.</summary>

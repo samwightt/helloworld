@@ -35,7 +35,7 @@ internal sealed class GreetingApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     private GreetingApplicationFactory(DeliveryPlan plan)
     {
-        _plan = Require.NotNull(plan);
+        _plan = Require.NotNull(plan, typeof(GreetingApplicationFactory));
     }
 
     /// <summary>Creates a factory for applications that carry out a delivery plan, named for what it is given.</summary>

@@ -23,8 +23,8 @@ internal sealed record ApplicationSettings
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private ApplicationSettings(GreetingDelivery delivery, FailureHandling failureHandling)
     {
-        Delivery = Require.NotNull(delivery);
-        FailureHandling = Require.NotNull(failureHandling);
+        Delivery = Require.NotNull(delivery, typeof(ApplicationSettings));
+        FailureHandling = Require.NotNull(failureHandling, typeof(ApplicationSettings));
     }
 
     /// <summary>What is delivered and where.</summary>
@@ -83,7 +83,11 @@ internal sealed record ApplicationSettings
     /// <exception cref="ArgumentNullException"><paramref name="earlier"/> is <see langword="null"/>.</exception>
     public IReadOnlyList<string> ChangedFrom(ApplicationSettings earlier)
     {
-        ArgumentNullException.ThrowIfNull(earlier);
+        if (earlier is null)
+        {
+            throw new ArgumentNullException(nameof(earlier), "There are no earlier settings to compare these settings with.");
+        }
+
         var changed = new List<string>(3);
         if (!ReferenceEquals(Source, earlier.Source))
         {

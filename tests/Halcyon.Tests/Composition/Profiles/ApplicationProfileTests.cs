@@ -125,4 +125,13 @@ public class ApplicationProfileTests
         Assert.IsAssignableFrom<ApplicationProfile>(ApplicationProfile.Production);
         Assert.NotEqual(typeof(ApplicationProfile), ApplicationProfile.Production.GetType());
     }
+
+    [Fact]
+    public void Configure_NamesTheProfileWhenThereIsNoBuilder()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ApplicationProfile.Production.Configure(null!));
+
+        Assert.Equal("builder", failure.ParamName);
+        Assert.Contains("profile has no application builder to configure", failure.Message);
+    }
 }

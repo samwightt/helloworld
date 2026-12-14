@@ -33,9 +33,9 @@ internal sealed record GreetingDelivery
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public GreetingDelivery(IGreetingSource source, Terminal terminal, IGreetingFormatter layout)
     {
-        Source = Require.NotNull(source);
-        Terminal = Require.NotNull(terminal);
-        Layout = Require.NotNull(layout);
+        Source = Require.NotNull(source, typeof(GreetingDelivery));
+        Terminal = Require.NotNull(terminal, typeof(GreetingDelivery));
+        Layout = Require.NotNull(layout, typeof(GreetingDelivery));
     }
 
     /// <summary>Supplies the greeting to deliver.</summary>

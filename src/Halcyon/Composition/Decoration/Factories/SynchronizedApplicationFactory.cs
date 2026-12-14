@@ -24,7 +24,7 @@ internal sealed class SynchronizedApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private SynchronizedApplicationFactory(IApplicationFactory inner)
     {
-        _inner = Require.NotNull(inner);
+        _inner = Require.NotNull(inner, typeof(SynchronizedApplicationFactory));
     }
 
     /// <summary>Makes a factory's creations take turns.</summary>

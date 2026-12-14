@@ -29,7 +29,7 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantApplicationFactory(IApplicationFactory inner)
     {
-        _inner = Require.NotNull(inner);
+        _inner = Require.NotNull(inner, typeof(NonReentrantApplicationFactory));
         _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 

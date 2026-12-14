@@ -19,6 +19,23 @@ internal static class Require
         where T : class =>
         value ?? throw Missing<T>(parameterName);
 
+    /// <summary>
+    /// Returns the value, or throws an exception that says which object needed it. A constructor that
+    /// passes its own type gets "A GreetingDelivery needs a Terminal, and 'terminal' was null." instead
+    /// of a message that could have come from any of the dozens of constructors that take one.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="value">The value to check.</param>
+    /// <param name="owner">The type that needs the value, named in the message.</param>
+    /// <param name="parameterName">Filled in by the compiler with the argument's expression; names the parameter in the exception.</param>
+    /// <returns><paramref name="value"/>, guaranteed not to be <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>; the message names <paramref name="owner"/> and the type needed.</exception>
+    public static T NotNull<T>(T? value, Type owner, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
+        where T : class =>
+        value ?? throw new ArgumentNullException(
+            parameterName,
+            $"A {Halcyon.Domain.Text.TypeNames.Of(owner)} needs a {Halcyon.Domain.Text.TypeNames.Of(typeof(T))}, and '{parameterName}' was null.");
+
     /// <summary>Makes the failure of a required argument that was not given, saying what kind of object it should have been.</summary>
     /// <typeparam name="T">The type of the missing argument.</typeparam>
     /// <param name="parameterName">The name of the parameter.</param>

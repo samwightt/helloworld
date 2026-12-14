@@ -138,4 +138,17 @@ public class FailureHandlingTests
         var factory = new ThrowingFactory();
         Assert.Same(factory, DecoratorStack.Empty.Apply(factory));
     }
+
+    [Fact]
+    public void NullArguments_SayWhatTheChoiceLacked()
+    {
+        var terminal = Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter());
+        var stack = Assert.Throws<ArgumentNullException>(() => FailureHandling.Propagate.Extend(null!, terminal));
+        var report = Assert.Throws<ArgumentNullException>(() => FailureHandling.Propagate.Extend(DecoratorStack.Empty, null!));
+        var factory = Assert.Throws<ArgumentNullException>(() => FailureHandling.Propagate.Decorate(null!, terminal));
+
+        Assert.Contains("Propagate has no decorator stack to extend", stack.Message);
+        Assert.Contains("Propagate needs a terminal to report failures to", report.Message);
+        Assert.Contains("Propagate has no application factory to decorate", factory.Message);
+    }
 }

@@ -18,7 +18,11 @@ internal abstract class FactoryDecoratorBase : IApplicationFactoryDecorator
     /// <exception cref="InvalidOperationException">The stage produced no factory.</exception>
     public IApplicationFactory Decorate(IApplicationFactory inner)
     {
-        ArgumentNullException.ThrowIfNull(inner);
+        if (inner is null)
+        {
+            throw new ArgumentNullException(nameof(inner), $"{TypeNames.Of(this)} has no factory to decorate.");
+        }
+
         return DecorateCore(inner)
             ?? throw new InvalidOperationException($"{TypeNames.Of(this)} produced no factory.");
     }

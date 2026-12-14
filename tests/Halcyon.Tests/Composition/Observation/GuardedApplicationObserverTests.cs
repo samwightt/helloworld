@@ -174,4 +174,13 @@ public class GuardedApplicationObserverTests
         Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), "x", 1, 0, null!));
         Assert.Throws<ArgumentNullException>(() => ObserverNotificationException.Dresses(null!));
     }
+
+    [Fact]
+    public void Finished_NamesTheObserverWhenThereIsNoExitCode()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GuardedApplicationObserver.Over(new RecordingObserver()).Finished(null!));
+
+        Assert.Equal("outcome", failure.ParamName);
+        Assert.Contains("RecordingObserver cannot be told a run finished without an exit code", failure.Message);
+    }
 }
