@@ -62,9 +62,9 @@ internal sealed class LineTemplate
         Of(
         [
             LineTokens.First,
-            LineTokens.Literal(Argument.NotNull(separator).Text),
+            Argument.NotNull(separator).ToToken(),
             LineTokens.Second,
-            LineTokens.Literal(Argument.NotNull(terminator).Text),
+            Argument.NotNull(terminator).ToToken(),
         ]);
 
     /// <summary>Fills the template from the parts of a line.</summary>

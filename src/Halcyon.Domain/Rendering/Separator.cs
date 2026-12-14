@@ -1,4 +1,3 @@
-using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
 
 /// <summary>
@@ -7,14 +6,13 @@ namespace Halcyon.Domain.Rendering;
 /// own type a separator can only be used as one, and the operation that belongs to it, joining two
 /// pieces, is named for what it does. May legitimately be empty, unlike the non-blank values.
 /// </summary>
-internal sealed record Separator
+internal sealed record Separator : PunctuationMark
 {
     /// <summary>Creates a separator.</summary>
     /// <param name="text">The fixed text; may be empty.</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public Separator(string text)
+    public Separator(string text) : base(text)
     {
-        Text = SingleLineText.Require(text);
     }
 
     /// <summary>
@@ -23,9 +21,6 @@ internal sealed record Separator
     /// </summary>
     /// <returns>A separator whose text is <c>", "</c>.</returns>
     public static Separator CommaSpace() => new(", ");
-
-    /// <summary>The fixed text, possibly empty.</summary>
-    public string Text { get; }
 
     /// <summary>Joins two pieces of text with this separator between them.</summary>
     /// <param name="before">The text before the separator.</param>
@@ -38,7 +33,4 @@ internal sealed record Separator
         ArgumentNullException.ThrowIfNull(after);
         return string.Concat(before, Text, after);
     }
-
-    /// <inheritdoc />
-    public override string ToString() => Text;
 }
