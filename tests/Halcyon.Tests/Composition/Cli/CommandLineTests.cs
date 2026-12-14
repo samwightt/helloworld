@@ -1098,6 +1098,24 @@ public class CommandLineTests
         Assert.Equal("--prioritise has an empty name in its list.", ProblemOf("--prioritise", "Ada,"));
 
     [Fact]
+    public void Parse_WithSkipLast_LeavesOutTheLastNames()
+    {
+        var request = RequestOf("--name", "A,B,C,D", "--group", "each", "--skip", "1", "--skip-last", "2")!;
+        Assert.Equal(["B"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithSkipLastLeavingNoOne_SaysSo() =>
+        Assert.Equal("--skip-last leaves no one to greet.", ProblemOf("--name", "A,B", "--skip-last", "2"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1001")]
+    [InlineData("many")]
+    public void Parse_WithABadSkipLast_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--skip-last needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--skip-last", value));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

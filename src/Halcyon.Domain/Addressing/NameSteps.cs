@@ -106,6 +106,12 @@ internal static class NameSteps
     /// <returns>The step, which fails when it drops everyone.</returns>
     public static INameStep Skip(string label, int count) => NameStep.Selecting(label, names => names.Skip(count).ToArray());
 
+    /// <summary>Drops the last few names.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="count">How many to drop.</param>
+    /// <returns>The step, which fails when it drops everyone.</returns>
+    public static INameStep SkipLast(string label, int count) => NameStep.Selecting(label, names => names.SkipLast(count).ToArray());
+
     /// <summary>Keeps every nth name, starting with the first.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="step">The spacing between the names kept; 1 keeps all.</param>

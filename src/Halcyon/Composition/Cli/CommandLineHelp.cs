@@ -91,6 +91,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.ShuffleOption} <seed>      Shuffle the names; the same seed (0 to {int.MaxValue}) always gives the same order; after --order.",
         $"  {CommandLine.TailOption} <n>            Keep only the last n names, 1 to {CommandLine.MostNames}, after --limit.",
         $"  {CommandLine.SkipOption} <n>            Skip the first n names, 1 to {CommandLine.MostNames}, after --order and before --limit.",
+        $"  {CommandLine.SkipLastOption} <n>       Leave out the last n names, 1 to {CommandLine.MostNames}, after --skip and before --every; leaving out everyone is an error.",
         $"  {CommandLine.TruncateOption} <n>        Cut each name longer than n characters (1 to {CommandLine.MostNames}) and add \"...\".",
         $"  {CommandLine.ConjunctionOption} <word>  The word before the last of several names, together (default: {NamePhrasing.DefaultConjunction}).",
         $"  {CommandLine.SeparatorOption} <text>    Text between the salutation and the name; may be empty; overrides --style.",

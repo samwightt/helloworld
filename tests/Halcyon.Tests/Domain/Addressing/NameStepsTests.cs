@@ -89,6 +89,8 @@ public class NameStepsTests
         Assert.Equal(["Jose"], Apply(NameSteps.Unaccented("u"), "Jos\u00e9"));
         Assert.Equal(["Lovelace, Ada"], Apply(NameSteps.SurnameFirst("s"), "Ada Lovelace"));
         Assert.Equal(["Ada Lovelace"], Apply(NameSteps.Tidied("t"), "Ada   Lovelace"));
+        Assert.Equal(["A", "B"], Apply(NameSteps.SkipLast("s", 1), "A", "B", "C"));
+        Assert.True(NameSteps.SkipLast("s", 1).MustLeaveSomeone);
     }
 
     [Fact]

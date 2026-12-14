@@ -66,6 +66,8 @@ takes patterns, and the title is written in `--case` but not in `--name-case` or
 `--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
 and it needs `--group each`); everyone else keeps `--echo`.
 
+`--skip-last <n>` leaves out the last n names (after `--skip`, before `--every`; leaving out everyone is an error).
+
 `--prioritise Grace,A*` greets those people first, in that order (entries may be patterns, each name goes under
 the first entry that picks it out, everyone else follows in their usual order); it runs after `--order` and
 `--shuffle` and before `--skip`, `--every` and `--limit`, so `--prioritise Grace --limit 1` greets Grace.
