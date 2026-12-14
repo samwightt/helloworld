@@ -17,7 +17,7 @@ internal sealed class TextRuleSet
     private readonly Chain<ITextRule> _rules;
 
     /// <summary>The domain's standard rules: text must be present and not blank, is trimmed, and must then stay on one line.</summary>
-    public static TextRuleSet Standard { get; } = Of([TextRules.NotBlank, TextRules.Trimmed, TextRules.SingleLine]);
+    public static TextRuleSet Standard { get; } = Of([TextRules.NotBlank, TextRules.Trimmed, TextRules.SingleLine, TextRules.Printable]);
 
     /// <summary>Creates a set over rules that have already been chained.</summary>
     /// <param name="rules">The rules, in order.</param>

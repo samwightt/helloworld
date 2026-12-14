@@ -15,6 +15,16 @@ internal static class TextRules
     /// <summary>The rule that text stays on one line; it follows trimming, so only a break inside the text counts.</summary>
     public static ITextRule SingleLine { get; } = new SingleLineRule();
 
+    /// <summary>The rule that refuses control and invisible formatting characters.</summary>
+    public static ITextRule Printable { get; } = new PrintableRule();
+
+    /// <summary>The rule behind <see cref="Printable"/>.</summary>
+    private sealed class PrintableRule : ITextRule
+    {
+        /// <inheritdoc />
+        public string? Apply(string? text) => text is null ? null : PrintableText.Require(text, "value");
+    }
+
     /// <summary>The rule that refuses blank text.</summary>
     private sealed class NotBlankRule : ITextRule
     {

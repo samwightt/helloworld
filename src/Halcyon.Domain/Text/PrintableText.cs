@@ -1,0 +1,72 @@
+using System.Globalization;
+
+namespace Halcyon.Domain.Text;
+
+/// <summary>
+/// The rule that text meant to be shown must be shown: free of control characters (an escape or a
+/// bell would be sent to the terminal and acted on) and of invisible formatting characters
+/// (zero-width marks and right-to-left overrides would hide or reorder what a reader sees). The
+/// companion of <see cref="SingleLineText"/>, which keeps text to one line; between them a value is
+/// safe to put in a line of output.
+/// </summary>
+internal static class PrintableText
+{
+    /// <summary>Checks that text can be printed as it stands.</summary>
+    /// <param name="text">The text to check.</param>
+    /// <param name="parameterName">The parameter a failure names; defaults to the caller's argument expression.</param>
+    /// <returns><paramref name="text"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="text"/> has an unprintable character; the message gives its code and one-based position, and how many more there are.</exception>
+    public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
+    {
+        ArgumentNullException.ThrowIfNull(text, parameterName);
+        var problem = ProblemWith(text);
+        if (problem is not null)
+        {
+            throw new ArgumentException($"Text to print cannot contain a control or invisible formatting character. Found {problem}.", parameterName);
+        }
+
+        return text;
+    }
+
+    /// <summary>Finds the unprintable characters of text without throwing, for callers that report them in their own words.</summary>
+    /// <param name="text">The text to look through.</param>
+    /// <returns>"U+001B at position 3" for the first one, with " and 2 more" when there are others; <see langword="null"/> when the text is printable.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string? ProblemWith(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var first = -1;
+        var others = 0;
+        for (var at = 0; at < text.Length; at++)
+        {
+            if (!IsUnprintable(text[at]))
+            {
+                continue;
+            }
+
+            if (first < 0)
+            {
+                first = at;
+            }
+            else
+            {
+                others++;
+            }
+        }
+
+        if (first < 0)
+        {
+            return null;
+        }
+
+        var found = $"U+{(int)text[first]:X4} at position {first + 1}";
+        return others == 0 ? found : $"{found} and {others} more";
+    }
+
+    /// <summary>Tells whether a character would be acted on or hidden by a terminal rather than shown.</summary>
+    /// <param name="character">The character to judge.</param>
+    /// <returns><see langword="true"/> for control characters and for the Unicode "format" category.</returns>
+    private static bool IsUnprintable(char character) =>
+        char.IsControl(character) || char.GetUnicodeCategory(character) == UnicodeCategory.Format;
+}
