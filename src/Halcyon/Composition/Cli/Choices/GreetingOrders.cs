@@ -10,7 +10,13 @@ internal static class GreetingOrders
         ("descending", names => names.OrderByDescending(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
         ("reversed", names => names.Reverse().ToArray()),
         ("shortest", names => names.OrderBy(Length).ToArray()),
-        ("longest", names => names.OrderByDescending(Length).ToArray()));
+        ("longest", names => names.OrderByDescending(Length).ToArray()),
+        ("surname", names => names.OrderBy(Surname, StringComparer.OrdinalIgnoreCase).ToArray()));
+
+    /// <summary>Picks the word a name is sorted by for <c>surname</c>.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The text after the last space; the whole name when it has no space.</returns>
+    private static string Surname(string name) => name[(name.LastIndexOf(' ') + 1)..];
 
     /// <summary>Counts what a person sees as the characters of a name.</summary>
     /// <param name="name">The name.</param>

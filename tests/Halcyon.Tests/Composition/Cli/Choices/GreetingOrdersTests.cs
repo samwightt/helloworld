@@ -27,6 +27,13 @@ public class GreetingOrdersTests
     }
 
     [Fact]
+    public void TryFind_SurnameOrdersByTheLastWordKeepingTheTypedOrderOfTies()
+    {
+        Assert.True(GreetingOrders.TryFind("surname", out var arrange));
+        Assert.Equal(["Grace Hopper", "Bo Lovelace", "Ada Lovelace", "Zed"], arrange(["Bo Lovelace", "Zed", "Ada Lovelace", "Grace Hopper"]));
+    }
+
+    [Fact]
     public void TryFind_CountsTextElementsNotCodeUnits()
     {
         Assert.True(GreetingOrders.TryFind("shortest", out var arrange));
@@ -39,5 +46,5 @@ public class GreetingOrdersTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest"], GreetingOrders.Names);
+        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest", "surname"], GreetingOrders.Names);
 }
