@@ -22,6 +22,9 @@ internal static class LuaMathFunctions
         new("cfrac", args => Guard(() => string.Join(' ', ContinuedFraction.Expand(Fraction.Parse(Text(args, 0)))))),
         new("egyptian", args => Guard(() => Egyptian(Text(args, 0)))),
         new("aliquot", args => Guard(() => string.Join(' ', AliquotSequence.Trace(Count(args, 0), CountOr(args, 1, 50)).Terms))),
+        new("pell", args => Guard(() => string.Join('\n', PellEquation.Solutions(Count(args, 0), CountOr(args, 1, 1)).Select(s => $"{s.X} {s.Y}")))),
+        new("partitions", args => Guard(() => Partitions(args))),
+        new("partition_count", args => Guard(() => IntegerPartitions.Count(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2)).ToString())),
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
@@ -43,6 +46,14 @@ internal static class LuaMathFunctions
 
     private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
         $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
+
+    private static string Partitions(IReadOnlyList<object?> args)
+    {
+        var limit = CountOr(args, 3, 100);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        return string.Join('\n', IntegerPartitions.List(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2))
+            .Take(limit).Select(parts => string.Join(' ', parts)));
+    }
 
     private static string Egyptian(string text)
     {
