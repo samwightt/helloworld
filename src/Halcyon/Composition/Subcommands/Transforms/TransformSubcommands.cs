@@ -43,5 +43,6 @@ internal static class TransformSubcommands
         new MarkdownSubcommand(),
         new FuzzySubcommand(),
         new LadderSubcommand(),
+        new BoggleSubcommand(),
     ];
 }
