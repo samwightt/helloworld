@@ -267,11 +267,11 @@ those from `--language-for` (`--salutation-case upper --name Ada` prints `HELLO,
 opening words alone (`--name-case upper --name Ada` prints `Hello, ADA!`); with `--case` too, the name
 case is applied first.
 
-`--case upper|lower|title|swap|mocking|snake|kebab|camel|pascal|reverse|sentence|train` rewrites the letter case of the greeting's
+`--case upper|lower|title|swap|mocking|snake|kebab|camel|pascal|reverse|sentence|train|constant` rewrites the letter case of the greeting's
 words (`HELLO, ADA!`); `swap` flips each letter's case and `mocking` alternates
 lower and upper (`hElLo, aDa!`); `snake` and `kebab` lower-case words and join them
 with `_` or `-` (`good_morning, ada!`); `camel` and `pascal` run the words together with capital
-letters (`goodMorning` or `GoodMorning`); `sentence` capitalises only the first letter of each part (`Good day, Ada!` rather than title case's `Good Day`); `reverse` writes each word back to front (`olleH, adA!`); `train` capitalises each word and joins with hyphens (`Good-Day`).
+letters (`goodMorning` or `GoodMorning`); `sentence` capitalises only the first letter of each part (`Good day, Ada!` rather than title case's `Good Day`); `constant` upper-cases the words and joins them with underscores (`GOOD_MORNING`); `reverse` writes each word back to front (`olleH, adA!`); `train` capitalises each word and joins with hyphens (`Good-Day`).
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 

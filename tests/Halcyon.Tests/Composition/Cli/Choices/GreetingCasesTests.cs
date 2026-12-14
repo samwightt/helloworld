@@ -7,6 +7,13 @@ namespace Halcyon.Tests.Composition.Cli.Choices;
 public class GreetingCasesTests
 {
     [Fact]
+    public void TheTable_OffersConstantCase()
+    {
+        Assert.True(GreetingCases.TryFind("constant", out var rule));
+        Assert.Equal("GOOD_MORNING", rule("good  morning"));
+    }
+
+    [Fact]
     public void TheTable_OffersTrainCase()
     {
         Assert.True(GreetingCases.TryFind("train", out var rule));

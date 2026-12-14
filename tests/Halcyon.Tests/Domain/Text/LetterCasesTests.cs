@@ -9,7 +9,7 @@ public class LetterCasesTests
         ["upper"] = LetterCases.Upper, ["lower"] = LetterCases.Lower, ["title"] = LetterCases.Title,
         ["swap"] = LetterCases.Swap, ["mocking"] = LetterCases.Mocking, ["snake"] = LetterCases.Snake,
         ["kebab"] = LetterCases.Kebab, ["camel"] = LetterCases.Camel, ["pascal"] = LetterCases.Pascal,
-        ["reverse"] = LetterCases.Reverse, ["sentence"] = LetterCases.Sentence, ["train"] = LetterCases.Train,
+        ["reverse"] = LetterCases.Reverse, ["sentence"] = LetterCases.Sentence, ["train"] = LetterCases.Train, ["constant"] = LetterCases.Constant,
     };
 
     [Theory]
