@@ -48,4 +48,18 @@ internal static class LineSinkLayers
             return SynchronizedLineSink.Over(inner);
         }
     }
+
+    /// <summary>The layer that refuses a line containing a line break.</summary>
+    public static ILineSinkLayer SingleLine { get; } = new SingleLineLayer();
+
+    /// <summary>The layer that keeps every line to one line.</summary>
+    private sealed class SingleLineLayer : ILineSinkLayer
+    {
+        /// <inheritdoc />
+        public ILineSink Wrap(ILineSink inner, TextWriter writer)
+        {
+            ArgumentNullException.ThrowIfNull(writer);
+            return SingleLineSink.Over(inner);
+        }
+    }
 }

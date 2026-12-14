@@ -74,6 +74,31 @@ public class LayerOrderTests
     }
 
     [Fact]
+    public void ValidatorInnermost_AcceptsTheFirstLayer()
+    {
+        var chain = Chain<string>.Of(["validator", "lock"]);
+
+        Assert.Same(chain, chain.ValidatorInnermost("validator"));
+    }
+
+    [Fact]
+    public void ValidatorInnermost_RefusesAValidatorWithLayersBeneathIt()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            Chain<string>.Of(["lock", "validator"]).ValidatorInnermost("validator"));
+
+        Assert.Contains("must be the innermost layer", failure.Message);
+    }
+
+    [Fact]
+    public void ValidatorInnermost_RefusesAnEmptyStackAndRejectsNulls()
+    {
+        Assert.Throws<InvalidOperationException>(() => Chain<string>.Of([]).ValidatorInnermost("validator"));
+        Assert.Throws<ArgumentNullException>(() => ((Chain<string>)null!).ValidatorInnermost("a"));
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).ValidatorInnermost(null!));
+    }
+
+    [Fact]
     public void EveryStandardStack_BuildsWithItsLockOutsideItsGuard()
     {
         // Each stack checks its order in its static initialiser; using one proves the rule holds.

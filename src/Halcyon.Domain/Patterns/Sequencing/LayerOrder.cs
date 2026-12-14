@@ -52,4 +52,25 @@ internal static class LayerOrder
             .UnlessHolds(ReferenceEquals(outermost, argumentGuard));
         return layers;
     }
+
+    /// <summary>
+    /// Asserts that a validating layer is the innermost, so it judges exactly what reaches the subject
+    /// and no layer beneath it can change the value after it was checked.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="validator">The layer that must sit directly around the subject.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The layer is missing or is not the first one.</exception>
+    public static Chain<TLayer> ValidatorInnermost<TLayer>(this Chain<TLayer> layers, TLayer validator)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        ArgumentNullException.ThrowIfNull(validator);
+        var innermost = layers.Links.Count > 0 ? layers.Links[0] : null;
+        Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject.")
+            .UnlessHolds(ReferenceEquals(innermost, validator));
+        return layers;
+    }
 }
