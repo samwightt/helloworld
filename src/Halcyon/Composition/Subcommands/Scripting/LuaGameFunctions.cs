@@ -23,6 +23,7 @@ internal static class LuaGameFunctions
         new("roundrobin", RoundRobinFixtures),
         new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("bingo", BingoCards),
+        new("nim", args => Nim(args)),
         new("tictactoe", args => string.Join('\n', TicTacToe.Parse(Text(args, 0)).Moves().Select(move => $"{move.Cell} {move.Outcome.ToString().ToLowerInvariant()}"))),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
@@ -82,4 +83,12 @@ internal static class LuaGameFunctions
         return string.Join('\n', TournamentBracket.Render(entrants));
     }
 
+
+    private static string Nim(IReadOnlyList<object?> args)
+    {
+        var heaps = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a heap size."))
+            .ToList();
+        return string.Join('\n', NimGame.WinningMoves(heaps, Flag(args, 1)).Select(move => $"take {move.Take} from heap {move.Heap}"));
+    }
 }
