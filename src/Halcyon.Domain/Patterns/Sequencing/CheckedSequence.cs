@@ -48,14 +48,47 @@ internal sealed class CheckedSequence<T>
     /// <param name="state">The value handed to <paramref name="action"/> with each element.</param>
     /// <param name="action">The work to run on each element, given the element and <paramref name="state"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
-    /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates; later elements are not reached.</exception>
+    /// <exception cref="Exception">
+    /// Every element is visited even when one fails. A single failure is rethrown as it was, keeping its
+    /// type and stack; several are gathered into one <see cref="AggregateException"/> that says how many
+    /// of the elements failed, in the order they were visited.
+    /// </exception>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
         ArgumentNullException.ThrowIfNull(action);
+        List<Exception>? failures = null;
         foreach (var item in _items)
         {
-            action(item, state);
+            try
+            {
+                action(item, state);
+            }
+            catch (Exception failure)
+            {
+                (failures ??= []).Add(failure);
+            }
         }
+
+        if (failures is not null)
+        {
+            Escalate(failures);
+        }
+    }
+
+    /// <summary>Rethrows what went wrong while visiting: the lone failure itself, or all of them together.</summary>
+    /// <param name="failures">The failures collected, at least one, in visiting order.</param>
+    /// <exception cref="Exception">The only failure, rethrown with its original stack trace.</exception>
+    /// <exception cref="AggregateException">There were several failures.</exception>
+    private void Escalate(List<Exception> failures)
+    {
+        if (failures.Count == 1)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        throw new AggregateException(
+            $"{failures.Count} of {_items.Length} elements failed.",
+            failures);
     }
 
     /// <summary>Threads a value through every element in order.</summary>

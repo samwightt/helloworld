@@ -31,13 +31,13 @@ public class CompositeGreetingWriterTests
         CompositeGreetingWriter.Of().Write(Greeting.HelloWorld);
 
     [Fact]
-    public void Write_StopsAtTheFirstFailingWriter()
+    public void Write_StillReachesLaterWritersAfterAFailure()
     {
         var log = new List<string>();
         var composite = CompositeGreetingWriter.Of(new Recording("a", log), new Failing(), new Recording("c", log));
 
         Assert.Throws<InvalidOperationException>(() => composite.Write(Greeting.HelloWorld));
-        Assert.Equal(["a:World"], log);
+        Assert.Equal(["a:World", "c:World"], log);
     }
 
     [Fact]

@@ -34,13 +34,13 @@ public class CompositeDeliveryObserverTests
         CompositeDeliveryObserver.Of().Delivered(Receipt());
 
     [Fact]
-    public void Delivered_StopsAtTheFirstFailingObserver()
+    public void Delivered_StillReachesLaterObserversAfterAFailure()
     {
         var log = new List<string>();
         var composite = CompositeDeliveryObserver.Of(new Recording("a", log), new Failing(), new Recording("c", log));
 
         Assert.Throws<InvalidOperationException>(() => composite.Delivered(Receipt()));
-        Assert.Equal(["a:World"], log);
+        Assert.Equal(["a:World", "c:World"], log);
     }
 
     [Fact]

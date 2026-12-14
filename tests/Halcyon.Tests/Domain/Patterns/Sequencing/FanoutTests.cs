@@ -27,7 +27,7 @@ public class FanoutTests
     }
 
     [Fact]
-    public void Each_StopsAtTheFirstFailure()
+    public void Each_StillVisitsLaterMembersAfterAFailure()
     {
         var seen = new List<string>();
 
@@ -40,7 +40,7 @@ public class FanoutTests
             }
         }));
 
-        Assert.Equal(["a", "b"], seen);
+        Assert.Equal(["a", "b", "c"], seen);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class FanoutTests
     }
 
     [Fact]
-    public void Each_WithState_StopsAtTheFirstFailure()
+    public void Each_WithState_StillVisitsLaterMembersAfterAFailure()
     {
         var seen = new List<string>();
 
@@ -111,7 +111,7 @@ public class FanoutTests
             }
         }));
 
-        Assert.Equal(["a", "b"], seen);
+        Assert.Equal(["a", "b", "c"], seen);
     }
 
     [Fact]

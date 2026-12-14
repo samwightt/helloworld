@@ -107,7 +107,7 @@ public class CheckedSequenceTests
         Assert.Throws<ArgumentNullException>(() => CheckedSequence<string>.Of("a").Each(0, null!));
 
     [Fact]
-    public void Each_StopsAtTheFirstFailure()
+    public void Each_StillVisitsLaterElementsAfterAFailure()
     {
         var seen = new List<string>();
 
@@ -119,6 +119,51 @@ public class CheckedSequenceTests
                 throw new InvalidOperationException();
             }
         }));
+
+        Assert.Equal(["a", "b", "c"], seen);
+    }
+
+    [Fact]
+    public void Each_RethrowsALoneFailureWithItsOwnTypeAndStack()
+    {
+        var failure = new InvalidOperationException("only one");
+
+        var thrown = Assert.Throws<InvalidOperationException>(() =>
+            CheckedSequence<string>.Of("a", "b").Each(0, (item, _) =>
+            {
+                if (item == "b")
+                {
+                    throw failure;
+                }
+            }));
+
+        Assert.Same(failure, thrown);
+        Assert.Contains(nameof(Each_RethrowsALoneFailureWithItsOwnTypeAndStack), thrown.StackTrace);
+    }
+
+    [Fact]
+    public void Each_GathersSeveralFailuresInVisitingOrder()
+    {
+        var first = new InvalidOperationException("first");
+        var second = new ArgumentException("second");
+
+        var thrown = Assert.Throws<AggregateException>(() =>
+            CheckedSequence<string>.Of("a", "b", "c", "d").Each(0, (item, _) =>
+            {
+                if (item == "a") { throw first; }
+                if (item == "c") { throw second; }
+            }));
+
+        Assert.Equal([first, second], thrown.InnerExceptions);
+        Assert.StartsWith("2 of 4 elements failed.", thrown.Message);
+    }
+
+    [Fact]
+    public void Each_ThrowsNothingWhenNoElementFails()
+    {
+        var seen = new List<string>();
+
+        CheckedSequence<string>.Of("a", "b").Each(seen, (item, list) => list.Add(item));
 
         Assert.Equal(["a", "b"], seen);
     }

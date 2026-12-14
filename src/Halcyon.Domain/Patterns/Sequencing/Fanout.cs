@@ -3,7 +3,7 @@ namespace Halcyon.Domain.Patterns.Sequencing;
 /// <summary>
 /// An ordered, immutable group of collaborators that an action is applied to one after another.
 /// The shared core of every composite in the program: it owns the checked copy of the members and
-/// the "do this to each, in order, stopping at the first failure" loop, so a composite only says
+/// the "do this to each, in order, even if one fails" loop, so a composite only says
 /// what to do to each member.
 /// </summary>
 /// <typeparam name="T">The type of member.</typeparam>
@@ -38,7 +38,7 @@ internal sealed class Fanout<T>
     /// <summary>Applies an action to every member, in order.</summary>
     /// <param name="action">What to do to each member.</param>
     /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
-    /// <exception cref="Exception">A failing action's exception propagates and later members are not visited.</exception>
+    /// <exception cref="Exception">Every member is visited; failures are rethrown afterwards.</exception>
     public void Each(Action<T> action)
     {
         ArgumentNullException.ThrowIfNull(action);
@@ -55,7 +55,7 @@ internal sealed class Fanout<T>
     /// <param name="state">The value handed to <paramref name="action"/> with each member.</param>
     /// <param name="action">The work to run on each member, given the member and <paramref name="state"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
-    /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates; later members are not reached.</exception>
+    /// <exception cref="Exception">Every member is visited; a lone failure is rethrown as is, several as an <see cref="AggregateException"/>.</exception>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
         _members.Each(state, action);
