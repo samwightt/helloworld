@@ -256,6 +256,13 @@ public class DayPartsTests
     }
 
     [Fact]
+    public void TryFind_InBurmese_UsesTheLocalWords()
+    {
+        Assert.True(DayParts.TryFind("night", "my", out var words));
+        Assert.Equal("\u1019\u1004\u103a\u1039\u1002\u101c\u102c\u100a\u1015\u102b", words);
+    }
+
+    [Fact]
     public void TryFind_InKhmer_UsesTheLocalWords()
     {
         Assert.True(DayParts.TryFind("night", "km", out var words));
@@ -332,7 +339,7 @@ public class DayPartsTests
     [Fact]
     public void EveryLocalLanguage_HasAWordForEveryPart()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "norwegian", "finnish", "czech", "russian", "indonesian", "turkish", "hungarian", "danish", "romanian", "icelandic", "catalan", "slovak", "bulgarian", "lithuanian", "estonian", "latvian", "croatian", "slovenian", "serbian", "afrikaans", "welsh", "basque", "esperanto", "georgian", "uzbek", "kazakh", "bengali", "malay", "tagalog", "telugu", "marathi", "kannada", "gujarati", "punjabi", "malayalam", "sinhala", "khmer" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "norwegian", "finnish", "czech", "russian", "indonesian", "turkish", "hungarian", "danish", "romanian", "icelandic", "catalan", "slovak", "bulgarian", "lithuanian", "estonian", "latvian", "croatian", "slovenian", "serbian", "afrikaans", "welsh", "basque", "esperanto", "georgian", "uzbek", "kazakh", "bengali", "malay", "tagalog", "telugu", "marathi", "kannada", "gujarati", "punjabi", "malayalam", "sinhala", "khmer", "burmese" })
         {
             foreach (var part in DayParts.Names)
             {
