@@ -128,6 +128,23 @@ public class NamePartsAndOrdersTests
     public void PalindromesFirst_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.PalindromesFirst(null!));
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Bo Ada Cy", "Ada Bo Cy")]
+    [InlineData("Zed Al Ann", "Zed Al Ann")]
+    [InlineData("Eve Ada", "Ada Eve")]
+    [InlineData("Ada! Bob?", "Ada! Bob?")]
+    public void ByLastLetter_SortsByTheLastLetterIgnoringCaseAndPunctuation(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.ByLastLetter(names));
+    }
+
+    [Fact]
+    public void ByLastLetter_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.ByLastLetter(null!));
+
     [Fact]
     public void Rotated_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Rotated(null!));

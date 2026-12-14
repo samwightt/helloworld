@@ -56,6 +56,19 @@ internal static class NameOrders
     public static IReadOnlyList<string> PalindromesFirst(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Palindromes.Is).ToArray();
 
+    /// <summary>Sorts the names by their last letter, as if they were read back to front, ignoring case.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names ordered by their last letter (<c>Ada</c> and <c>Eva</c> before <c>Bo</c>); names ending in the same letter keep their given order, and names with no letters come first.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> ByLastLetter(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderBy(LastLetter).ToArray();
+
+    /// <summary>Finds the last letter of a name, in lower case.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The last letter, or the null character when the name has none.</returns>
+    private static char LastLetter(string name) =>
+        name.LastOrDefault(char.IsLetter) is var letter && letter != '\0' ? char.ToLowerInvariant(letter) : '\0';
+
     /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The names in the reverse of the outside-in order, so the two ends are greeted last: <c>A B C D E</c> becomes <c>C D B E A</c>.</returns>
