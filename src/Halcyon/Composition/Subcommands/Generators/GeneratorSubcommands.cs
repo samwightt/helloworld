@@ -75,6 +75,7 @@ internal static class GeneratorSubcommands
         new ModpowSubcommand(),
         new RsaSubcommand(),
         new JosephusSubcommand(),
+        new SatSubcommand(),
         new CfracSubcommand(),
         new AliquotSubcommand(),
         new PellSubcommand(),
