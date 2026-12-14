@@ -65,6 +65,7 @@ internal static class LuaMathFunctions
         new("regress_predict", args => Guard(() => MultipleRegression.Fit(MultipleRegression.Parse(Text(args, 0))).Predict(Words(args, 1).Select(w => double.Parse(w, System.Globalization.CultureInfo.InvariantCulture)).ToList()))),
         new("kde", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 2, 0)).At(Real(args, 1)))),
         new("kde_bandwidth", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 1, 0)).Bandwidth)),
+        new("ttest", args => Guard(() => TTestStatistic(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -119,6 +120,29 @@ internal static class LuaMathFunctions
             "p" => model.FPValue,
             "error" => model.ResidualStandardError,
             _ => throw new ArgumentException("The statistic must be r2, adjusted, f, p, error, coefficients or p-values."),
+        };
+    }
+
+    private static object? TTestStatistic(IReadOnlyList<object?> args)
+    {
+        var kind = TextOr(args, 1, "welch").ToLowerInvariant() switch
+        {
+            "welch" => TTestKind.Welch,
+            "pooled" => TTestKind.Pooled,
+            "paired" => TTestKind.Paired,
+            "one-sample" => TTestKind.OneSample,
+            _ => throw new ArgumentException("The test must be welch, pooled, paired or one-sample."),
+        };
+        var result = TTest.Run(TTest.Parse(Text(args, 0)), kind, RealOr(args, 3, 0));
+        return TextOr(args, 2, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "t" => result.T,
+            "difference" => result.Difference,
+            "low" => result.Low,
+            "high" => result.High,
+            "d" => result.EffectSize,
+            _ => throw new ArgumentException("The statistic must be p, t, difference, low, high or d."),
         };
     }
 
