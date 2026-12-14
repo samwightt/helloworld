@@ -25,6 +25,8 @@ internal static class LuaMathFunctions
         new("pell", args => Guard(() => string.Join('\n', PellEquation.Solutions(Count(args, 0), CountOr(args, 1, 1)).Select(s => $"{s.X} {s.Y}")))),
         new("partitions", args => Guard(() => Partitions(args))),
         new("partition_count", args => Guard(() => IntegerPartitions.Count(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2)).ToString())),
+        new("gray", args => Guard(() => (Flag(args, 1) ? GrayCode.Decode(ParseBig(args, 0)) : GrayCode.Encode(ParseBig(args, 0))).ToString())),
+        new("zeckendorf", args => Guard(() => string.Join(' ', Zeckendorf.Terms(ParseBig(args, 0))))),
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
