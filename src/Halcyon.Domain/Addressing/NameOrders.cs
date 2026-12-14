@@ -34,6 +34,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> ByLengthThenAlphabet(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderBy(TextExtent.Measure).ThenBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
 
+    /// <summary>Puts the names with the most vowels (a, e, i, o, u, in either case) first.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by vowel count, most first; names with equally many keep their given order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> MostVowelsFirst(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(name => name.Count(letter => "aeiouAEIOU".Contains(letter))).ToArray();
+
     /// <summary>Weaves the first half of the given order with the second, like riffling two halves of a deck.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the first of the second half, the second name, the second of the second half, and so on; with an odd count the first half is the longer one and ends the list.</returns>

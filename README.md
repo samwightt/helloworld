@@ -195,7 +195,7 @@ to each line; it cannot be combined with `--group each`, which is `--per-line 1`
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before
 they are greeted; `reversed` flips the typed order without sorting; `shortest` and `longest` order
-by length (ties keep the typed order); `surname` sorts by the last word of each name; `length-alpha` sorts by length and then alphabetically; `interleaved` weaves the first half of the typed order with the second (`A B C D E F` becomes `A D B E C F`); `outside-in` alternates between the two ends of the typed order (`A B C D` becomes `A D B C`); `given`
+by length (ties keep the typed order); `surname` sorts by the last word of each name; `length-alpha` sorts by length and then alphabetically; `vowels` puts the names with the most vowels first (ties keep the typed order); `interleaved` weaves the first half of the typed order with the second (`A B C D E F` becomes `A D B E C F`); `outside-in` alternates between the two ends of the typed order (`A B C D` becomes `A D B C`); `given`
 keeps the typed order (the default). `--unique` is a
 flag that greets each name once, ignoring case and keeping the first spelling:
 `--name Ada,ada,Grace --unique` greets `Ada and Grace`. `--limit <n>` (1 to 1000)

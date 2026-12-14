@@ -50,6 +50,22 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.Interleaved(names));
     }
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Bob Ada Eve", "Ada Eve Bob")]
+    [InlineData("Lynn Ian Oui", "Oui Ian Lynn")]
+    [InlineData("AEIOU xyz", "AEIOU xyz")]
+    public void MostVowelsFirst_SortsByVowelCountKeepingTheGivenOrderOfTies(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.MostVowelsFirst(names));
+    }
+
+    [Fact]
+    public void MostVowelsFirst_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.MostVowelsFirst(null!));
+
     [Fact]
     public void Interleaved_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Interleaved(null!));
