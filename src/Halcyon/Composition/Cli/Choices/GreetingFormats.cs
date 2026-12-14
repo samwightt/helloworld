@@ -4,7 +4,7 @@ namespace Halcyon.Composition.Cli.Choices;
 internal static class GreetingFormats
 {
     /// <summary>The formats, in the order they are listed in messages.</summary>
-    private static readonly NamedTable<LineFormat> Table = new(("text", LineFormat.Text), ("json", LineFormat.Json), ("csv", LineFormat.Csv), ("xml", LineFormat.Xml), ("yaml", LineFormat.Yaml));
+    private static readonly NamedTable<LineFormat> Table = new(("text", LineFormat.Text), ("json", LineFormat.Json), ("csv", LineFormat.Csv), ("xml", LineFormat.Xml), ("html", LineFormat.Html), ("yaml", LineFormat.Yaml));
 
     /// <summary>The format names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

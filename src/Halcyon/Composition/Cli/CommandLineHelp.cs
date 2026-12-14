@@ -122,7 +122,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.SuffixOption} <text>       Text after every line; may be empty.",
         $"  {CommandLine.NumberOption} <style>      Number the lines of each round: {string.Join(", ", GreetingNumberings.Names)} (default: none).",
         $"  {CommandLine.NumberFromOption} <n>      The number the first line gets, 1 to {GreetingRequest.MostNumberFrom}, for --number (default: 1).",
-        $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json, csv, xml and yaml write one JSON object, CSV record, XML element or YAML list item per greeting (default: text).",
+        $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json, csv, xml, html and yaml write one JSON object, CSV record, XML element, HTML list item or YAML list item per greeting (default: text).",
         $"  {CommandLine.ConfigOption} <file>       Read options from a file of name=value lines (# starts a comment); arguments override it.",
         $"  {CommandLine.TimestampOption} <kind>      Put the current time before every line: {string.Join(", ", GreetingTimestamps.Names)}; replaces --prefix.",
         $"  {CommandLine.DryRunOption}               Show what would be printed on the screen, without writing to --output; a flag with no value.",

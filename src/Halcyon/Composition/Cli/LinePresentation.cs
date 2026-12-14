@@ -65,7 +65,7 @@ internal sealed record LinePresentation
     private IGreetingFormatter Indented(IGreetingFormatter formatter) =>
         Indent == 0 ? formatter : new IndentedGreetingFormatter(formatter, Indent);
 
-    /// <summary>The formatter that writes the line itself: a template when one was given, JSON, CSV, XML or YAML for those formats, otherwise the layout.</summary>
+    /// <summary>The formatter that writes the line itself: a template when one was given, JSON, CSV, XML, HTML or YAML for those formats, otherwise the layout.</summary>
     private IGreetingFormatter Own => PersonalTemplates.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual, PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value)));
 
     /// <summary>The formatter for everyone without a template of their own.</summary>
@@ -74,6 +74,7 @@ internal sealed record LinePresentation
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
         LineFormat.Xml => XmlGreetingFormatter.Instance,
+        LineFormat.Html => HtmlGreetingFormatter.Instance,
         LineFormat.Yaml => YamlGreetingFormatter.Instance,
         _ => Layout,
     };

@@ -630,6 +630,16 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithHtmlFormat_WritesOneEscapedListItemPerGreeting()
+    {
+        var (code, output, error) = RunWithArgs("--format", "html", "--name", "Ada & Co");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("<li>Hello, Ada &amp; Co!</li>\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithARoundGap_PutsBlankLinesBetweenRoundsOnly()
     {
         var (code, output, _) = RunWithArgs("--repeat", "3", "--round-gap", "2", "--name", "Ada");

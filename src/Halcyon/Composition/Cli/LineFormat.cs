@@ -15,6 +15,9 @@ public enum LineFormat
     /// <summary>Each greeting is one XML <c>greeting</c> element.</summary>
     Xml,
 
+    /// <summary>Each greeting is one HTML <c>li</c> element.</summary>
+    Html,
+
     /// <summary>Each greeting is one YAML list item holding a flow mapping.</summary>
     Yaml,
 }

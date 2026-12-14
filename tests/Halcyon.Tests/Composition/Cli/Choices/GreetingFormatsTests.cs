@@ -23,5 +23,5 @@ public class GreetingFormatsTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["text", "json", "csv", "xml", "yaml"], GreetingFormats.Names);
+        Assert.Equal(["text", "json", "csv", "xml", "html", "yaml"], GreetingFormats.Names);
 }

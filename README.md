@@ -124,7 +124,7 @@ starts counting again each round. `--number-from <n>` (1 to 1000) starts the cou
 at n instead of 1.
 
 `--format xml` writes `<greeting salutation="Hello" recipient="Ada">Hello, Ada!</greeting>`
-(reserved characters escaped). `--format yaml` writes each greeting as a YAML list item,
+(reserved characters escaped). `--format html` writes `<li>Hello, Ada!</li>` (escaped), ready to paste into a `<ul>`. `--format yaml` writes each greeting as a YAML list item,
 `- {salutation: "Hello", recipient: "Ada", text: "Hello, Ada!"}`, so a run is a YAML list.
 `--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;
 quoted as RFC 4180 says). `--format json` writes each greeting as one line of JSON for other programs to
