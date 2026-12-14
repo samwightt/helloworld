@@ -16,6 +16,7 @@ public class BannerTextTests
     [InlineData("{first}", "Ada")]
     [InlineData("{last}", "Linus")]
     [InlineData("{names}", "Ada, Grace, Linus")]
+    [InlineData("{sorted}", "Ada, Grace, Linus")]
     [InlineData("{initials}", "AGL")]
     [InlineData("{letters}", "13")]
     [InlineData("{longest}", "Grace")]
@@ -61,6 +62,15 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_SortedIgnoresCaseAndTheOrderGreeted()
+    {
+        var facts = new BannerText.Facts(3, 1, "linus", "Ada", ["linus", "bob", "Ada"]);
+
+        Assert.True(BannerText.TryFill("{sorted}", facts, out var text, out _));
+        Assert.Equal("Ada, bob, linus", text);
+    }
+
+    [Fact]
     public void TryFill_LettersIsZeroForNobody()
     {
         Assert.True(BannerText.TryFill("{letters}", new BannerText.Facts(0, 1, "", "", []), out var text, out _));
@@ -82,5 +92,5 @@ public class BannerTextTests
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{initials}", "{letters}", "{longest}", "{shortest}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}"], BannerText.Placeholders);
 }
