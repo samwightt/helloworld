@@ -119,6 +119,7 @@ public class CommandLineTests
     [InlineData("ascending", "Ada,Grace,Zed")]
     [InlineData("descending", "Zed,Grace,Ada")]
     [InlineData("given", "Zed,Ada,Grace")]
+    [InlineData("reversed", "Grace,Ada,Zed")]
     public void Parse_WithOrder_SortsTheNamesBeforeJoining(string order, string sortedCsv)
     {
         var request = RequestOf("--name", "Zed,Ada,Grace", "--order", order)!;
@@ -134,11 +135,11 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownOrder_ListsTheChoices() =>
-        Assert.Equal("Unknown order 'random'. Choose one of: given, ascending, descending.", ProblemOf("--order", "random"));
+        Assert.Equal("Unknown order 'random'. Choose one of: given, ascending, descending, reversed.", ProblemOf("--order", "random"));
 
     [Fact]
     public void Parse_WithListOrders_ListsThem() =>
-        Assert.Equal(["given", "ascending", "descending"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
+        Assert.Equal(["given", "ascending", "descending", "reversed"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithUnique_DropsRepeatedNamesIgnoringCase() =>

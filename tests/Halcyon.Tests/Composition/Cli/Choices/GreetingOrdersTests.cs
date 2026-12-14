@@ -9,6 +9,7 @@ public class GreetingOrdersTests
     [Theory]
     [InlineData("given", new[] { "grace", "Ada", "Zed", "ada" })]
     [InlineData("ascending", new[] { "Ada", "ada", "grace", "Zed" })]
+    [InlineData("reversed", new[] { "ada", "Zed", "Ada", "grace" })]
     [InlineData("DESCENDING", new[] { "Zed", "grace", "Ada", "ada" })]
     public void TryFind_ReturnsAFunctionThatOrdersNames(string name, string[] expected)
     {
@@ -22,5 +23,5 @@ public class GreetingOrdersTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["given", "ascending", "descending"], GreetingOrders.Names);
+        Assert.Equal(["given", "ascending", "descending", "reversed"], GreetingOrders.Names);
 }

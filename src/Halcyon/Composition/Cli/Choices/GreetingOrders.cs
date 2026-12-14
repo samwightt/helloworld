@@ -7,7 +7,8 @@ internal static class GreetingOrders
     private static readonly NamedTable<Func<IReadOnlyList<string>, IReadOnlyList<string>>> Table = new(
         ("given", names => names),
         ("ascending", names => names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
-        ("descending", names => names.OrderByDescending(name => name, StringComparer.OrdinalIgnoreCase).ToArray()));
+        ("descending", names => names.OrderByDescending(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
+        ("reversed", names => names.Reverse().ToArray()));
 
     /// <summary>The order names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

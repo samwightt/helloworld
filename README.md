@@ -72,7 +72,8 @@ says on standard error that nothing was written to that file.
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before
-they are greeted; `given` keeps the typed order (the default). `--unique` is a
+they are greeted; `reversed` flips the typed order without sorting; `given`
+keeps the typed order (the default). `--unique` is a
 flag that greets each name once, ignoring case and keeping the first spelling:
 `--name Ada,ada,Grace --unique` greets `Ada and Grace`. `--limit <n>` (1 to 1000)
 greets only the first n names, after `--unique` and `--order` have been applied.
