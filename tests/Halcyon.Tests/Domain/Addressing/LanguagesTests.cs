@@ -70,6 +70,7 @@ public class LanguagesTests
     [InlineData("urdu", "\u0627\u0644\u0633\u0644\u0627\u0645\u0020\u0639\u0644\u06cc\u06a9\u0645")]
     [InlineData("malay", "Salam")]
     [InlineData("amharic", "\u1230\u120b\u121d")]
+    [InlineData("gujarati", "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7")]
     [InlineData("kannada", "\u0ca8\u0cae\u0cb8\u0ccd\u0c95\u0cbe\u0cb0")]
     [InlineData("marathi", "\u0928\u092e\u0938\u094d\u0915\u093e\u0930")]
     [InlineData("telugu", "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02")]
@@ -112,7 +113,7 @@ public class LanguagesTests
     public void EveryLanguage_HasALocaleCode()
     {
         var found = new List<string>();
-        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn" })
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn", "gu" })
         {
             Assert.True(Languages.TryFindByLocale(code, out var name), code);
             found.Add(name);
@@ -221,6 +222,7 @@ public class LanguagesTests
     [InlineData("ur", "\u0627\u0648\u0631")]
     [InlineData("ms", "dan")]
     [InlineData("am", "\u12a5\u1293")]
+    [InlineData("gu", "\u0a85\u0aa8\u0ac7")]
     [InlineData("kn", "\u0cae\u0ca4\u0ccd\u0ca4\u0cc1")]
     [InlineData("mr", "\u0906\u0923\u093f")]
     [InlineData("te", "\u0c2e\u0c30\u0c3f\u0c2f\u0c41")]
