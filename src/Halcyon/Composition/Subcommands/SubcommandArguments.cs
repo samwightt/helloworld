@@ -8,6 +8,7 @@ internal sealed class SubcommandArguments
 {
     private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<string>> _repeated = new(StringComparer.Ordinal);
 
     private SubcommandArguments()
     {
@@ -26,6 +27,36 @@ internal sealed class SubcommandArguments
     /// <param name="value">The value when it was given.</param>
     /// <returns><see langword="true"/> when it was given.</returns>
     public bool TryGet(string option, out string value) => _values.TryGetValue(option, out value!);
+
+    /// <summary>Reads every value of an option that may be given several times.</summary>
+    /// <param name="option">The option, with its dashes.</param>
+    /// <returns>The values in the order given; empty when the option was not given.</returns>
+    public IReadOnlyList<string> GetAll(string option) => _repeated.TryGetValue(option, out var values) ? values : [];
+
+    /// <summary>Reads an option given several times as <c>name=value</c> pairs; a later pair with the same name wins.</summary>
+    /// <param name="option">The option, with its dashes.</param>
+    /// <param name="shape">How the pair is written, for the message (such as <c>label=word</c>).</param>
+    /// <param name="pairs">The pairs when all are well formed.</param>
+    /// <param name="problem">What is wrong when one is not: it has no name, no value or no equals sign.</param>
+    /// <returns><see langword="true"/> when every pair is well formed.</returns>
+    public bool TryGetAssignments(string option, string shape, out Dictionary<string, string> pairs, out string? problem)
+    {
+        pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+        problem = null;
+        foreach (var pair in GetAll(option))
+        {
+            var equals = pair.IndexOf('=');
+            if (equals <= 0 || equals == pair.Length - 1)
+            {
+                problem = $"{option} needs {shape}, not '{pair}'.";
+                return false;
+            }
+
+            pairs[pair[..equals]] = pair[(equals + 1)..];
+        }
+
+        return true;
+    }
 
     /// <summary>Reads a whole-number option.</summary>
     /// <param name="option">The option, with its dashes.</param>
@@ -89,8 +120,21 @@ internal sealed class SubcommandArguments
     /// <param name="problem">What is wrong when they are not: an unknown option, a missing value, or an option given twice.</param>
     /// <returns><see langword="true"/> when the arguments are understood.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static bool TryParse(IReadOnlyList<string> args, IReadOnlyCollection<string> valueOptions, IReadOnlyCollection<string> flagOptions, out SubcommandArguments parsed, out string? problem)
+    public static bool TryParse(IReadOnlyList<string> args, IReadOnlyCollection<string> valueOptions, IReadOnlyCollection<string> flagOptions, out SubcommandArguments parsed, out string? problem) =>
+        TryParse(args, valueOptions, flagOptions, [], out parsed, out problem);
+
+    /// <summary>Splits a subcommand's arguments like the shorter overload, and also accepts options that may be given several times.</summary>
+    /// <param name="args">The arguments after the subcommand's name.</param>
+    /// <param name="valueOptions">The options that take a value, once.</param>
+    /// <param name="flagOptions">The options that stand alone.</param>
+    /// <param name="repeatableOptions">The options that take a value and may be given any number of times (read them with <see cref="GetAll"/>).</param>
+    /// <param name="parsed">The split arguments when they are understood.</param>
+    /// <param name="problem">What is wrong when they are not: an unknown option, a missing value, or a once-only option given twice.</param>
+    /// <returns><see langword="true"/> when the arguments are understood.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static bool TryParse(IReadOnlyList<string> args, IReadOnlyCollection<string> valueOptions, IReadOnlyCollection<string> flagOptions, IReadOnlyCollection<string> repeatableOptions, out SubcommandArguments parsed, out string? problem)
     {
+        ArgumentNullException.ThrowIfNull(repeatableOptions);
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(valueOptions);
         ArgumentNullException.ThrowIfNull(flagOptions);
@@ -100,7 +144,22 @@ internal sealed class SubcommandArguments
         for (var index = 0; index < args.Count; index++)
         {
             var arg = args[index];
-            if (valueOptions.Contains(arg))
+            if (repeatableOptions.Contains(arg))
+            {
+                if (index + 1 >= args.Count)
+                {
+                    problem = $"{arg} needs a value.";
+                    return false;
+                }
+
+                if (!parsed._repeated.TryGetValue(arg, out var values))
+                {
+                    parsed._repeated[arg] = values = [];
+                }
+
+                values.Add(args[++index]);
+            }
+            else if (valueOptions.Contains(arg))
             {
                 if (index + 1 >= args.Count)
                 {

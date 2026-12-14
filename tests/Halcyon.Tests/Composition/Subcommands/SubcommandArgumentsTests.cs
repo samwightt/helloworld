@@ -78,4 +78,44 @@ public class SubcommandArgumentsTests
         Assert.False(parsed.TryGetBoundedNumber("--seed", 1, 9, 4, out _, out var problem));
         Assert.Equal("--seed must be between 1 and 9.", problem);
     }
+
+    [Fact]
+    public void RepeatableOptions_CollectEveryValueInOrder()
+    {
+        Assert.True(SubcommandArguments.TryParse(["--set", "a=1", "x", "--set", "b=2"], Values, Flags, ["--set"], out var parsed, out _));
+
+        Assert.Equal(["a=1", "b=2"], parsed.GetAll("--set"));
+        Assert.Equal(["x"], parsed.Positionals);
+        Assert.Empty(parsed.GetAll("--other"));
+    }
+
+    [Fact]
+    public void RepeatableOptions_NeedAValue()
+    {
+        Assert.False(SubcommandArguments.TryParse(["--set"], Values, Flags, ["--set"], out _, out var problem));
+        Assert.Equal("--set needs a value.", problem);
+    }
+
+    [Fact]
+    public void TryGetAssignments_ReadsPairsAndLetsLaterOnesWin()
+    {
+        SubcommandArguments.TryParse(["--set", "a=1", "--set", "b=x=y", "--set", "a=3"], Values, Flags, ["--set"], out var parsed, out _);
+
+        Assert.True(parsed.TryGetAssignments("--set", "name=value", out var pairs, out var problem));
+        Assert.Null(problem);
+        Assert.Equal("3", pairs["a"]);
+        Assert.Equal("x=y", pairs["b"]);
+    }
+
+    [Theory]
+    [InlineData("x")]
+    [InlineData("=x")]
+    [InlineData("x=")]
+    public void TryGetAssignments_RefusesMalformedPairs(string pair)
+    {
+        SubcommandArguments.TryParse(["--set", pair], Values, Flags, ["--set"], out var parsed, out _);
+
+        Assert.False(parsed.TryGetAssignments("--set", "name=value", out _, out var problem));
+        Assert.Equal($"--set needs name=value, not '{pair}'.", problem);
+    }
 }

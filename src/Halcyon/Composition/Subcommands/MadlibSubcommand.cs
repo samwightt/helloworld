@@ -25,27 +25,7 @@ internal sealed class MadlibSubcommand : ISubcommand
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
     {
-        // --set may be repeated, so it is read apart from the other options.
-        var sets = new List<string>();
-        var rest = new List<string>();
-        for (var index = 0; index < args.Count; index++)
-        {
-            if (args[index] == Set)
-            {
-                if (index + 1 >= args.Count)
-                {
-                    return SubcommandCatalog.Refuse(this, io, $"{Set} needs a value.");
-                }
-
-                sets.Add(args[++index]);
-            }
-            else
-            {
-                rest.Add(args[index]);
-            }
-        }
-
-        if (!SubcommandArguments.TryParse(rest, [Count, Seed], [], out var parsed, out var problem))
+        if (!SubcommandArguments.TryParse(args, [Count, Seed], [], [Set], out var parsed, out var problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
@@ -61,16 +41,9 @@ internal sealed class MadlibSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
-        var pins = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var pair in sets)
+        if (!parsed.TryGetAssignments(Set, "label=word", out var pins, out problem))
         {
-            var equals = pair.IndexOf('=');
-            if (equals <= 0 || equals == pair.Length - 1)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"{Set} needs label=word, not '{pair}'.");
-            }
-
-            pins[pair[..equals]] = pair[(equals + 1)..];
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         var story = parsed.Positionals is ["-"]
