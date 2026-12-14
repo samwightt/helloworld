@@ -61,6 +61,7 @@ public class CommandLineTests
     [InlineData("--list")]
     [InlineData("--group")]
     [InlineData("--order")]
+    [InlineData("--limit")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -95,6 +96,7 @@ public class CommandLineTests
     [InlineData("--list")]
     [InlineData("--group")]
     [InlineData("--order")]
+    [InlineData("--limit")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -149,6 +151,26 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithUniqueTwice_SaysSo() =>
         Assert.Equal("--unique was given more than once.", ProblemOf("--unique", "--unique"));
+
+    [Fact]
+    public void Parse_WithLimit_KeepsOnlyTheFirstNames() =>
+        Assert.Equal(GreetingOf("--name", "Zed,Ada"), GreetingOf("--name", "Zed,Ada,Grace", "--limit", "2"));
+
+    [Fact]
+    public void Parse_WithLimitBeyondTheNames_KeepsAll() =>
+        Assert.Equal(GreetingOf("--name", "Ada,Grace"), GreetingOf("--name", "Ada,Grace", "--limit", "9"));
+
+    [Fact]
+    public void Parse_WithLimitAndOrder_KeepsTheFirstOfTheSortedNames() =>
+        Assert.Equal(GreetingOf("--name", "Ada"), GreetingOf("--name", "Zed,Ada,Grace", "--order", "ascending", "--limit", "1"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1001")]
+    [InlineData("-1")]
+    [InlineData("two")]
+    public void Parse_WithABadLimit_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--limit needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--limit", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

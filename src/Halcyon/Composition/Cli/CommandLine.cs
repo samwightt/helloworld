@@ -107,11 +107,17 @@ internal abstract class CommandLine
     /// <summary>The option that puts several names in an order.</summary>
     public const string OrderOption = "--order";
 
+    /// <summary>The option that keeps only the first few names.</summary>
+    public const string LimitOption = "--limit";
+
+    /// <summary>The most names <c>--limit</c> may ask for.</summary>
+    public const int MostNames = 1000;
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -277,6 +283,17 @@ internal abstract class CommandLine
             }
 
             names = arrange(names);
+        }
+
+        if (values.TryGetValue(LimitOption, out var limit))
+        {
+            if (!int.TryParse(limit, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var keep)
+                || keep is < 1 or > MostNames)
+            {
+                return Rejected($"{LimitOption} needs a whole number from 1 to {MostNames}, not '{limit}'.");
+            }
+
+            names = names.Take(keep).ToArray();
         }
 
         var each = false;
