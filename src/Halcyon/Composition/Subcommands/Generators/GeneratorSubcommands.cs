@@ -70,6 +70,7 @@ internal static class GeneratorSubcommands
         new PellSubcommand(),
         new PartitionSubcommand(),
         new StirlingSubcommand(),
+        new DyckSubcommand(),
         new GraySubcommand(),
         new ZeckendorfSubcommand(),
         new PermuteSubcommand(),
