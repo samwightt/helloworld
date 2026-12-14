@@ -1,3 +1,5 @@
+using Halcyon.Output.Formatting;
+
 namespace Halcyon.Composition.Cli.Assembly;
 
 /// <summary>Assembles the whole <see cref="GreetingRequest"/> from the scanned options by asking each part of the request's assemblies in turn: what is said, how a line looks, and how the lines are delivered.</summary>
@@ -21,6 +23,12 @@ internal static class RequestAssembly
             return false;
         }
 
+        if (!TryFillBanner(values, CommandLine.HeaderOption, greetings.Count, delivery, out var header, out problem)
+            || !TryFillBanner(values, CommandLine.FooterOption, greetings.Count, delivery, out var footer, out problem))
+        {
+            return false;
+        }
+
         request = new GreetingRequest(greetings, presentation, delivery.Times, delivery.Target, delivery.Numbering, values.ContainsKey(CommandLine.DryRunOption))
         {
             Summary = values.ContainsKey(CommandLine.SummaryOption),
@@ -28,9 +36,29 @@ internal static class RequestAssembly
             RoundGap = delivery.RoundGap,
             NumberFrom = delivery.NumberFrom,
             ToStandardError = delivery.ToStandardError,
-            Header = delivery.Header,
-            Footer = delivery.Footer,
+            Header = header,
+            Footer = footer,
         };
+        return true;
+    }
+
+    /// <summary>Fills in the counting placeholders of a header or footer.</summary>
+    private static bool TryFillBanner(IReadOnlyDictionary<string, string> values, string option, int greetings, Delivery delivery, out string? banner, out string? problem)
+    {
+        problem = null;
+        banner = null;
+        if (!values.TryGetValue(option, out var typed))
+        {
+            return true;
+        }
+
+        if (!BannerText.TryFill(typed, greetings, delivery.Times, out var filled, out var reason))
+        {
+            problem = $"{option} cannot be used: {reason}";
+            return false;
+        }
+
+        banner = filled;
         return true;
     }
 }

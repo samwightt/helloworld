@@ -913,6 +913,21 @@ public class CommandLineTests
         Assert.Equal("Unknown time 'dusk' for Ada. Choose one of: morning, afternoon, evening, night, or an hour such as 9 or 2pm.", ProblemOf("--name", "Ada", "--group", "each", "--time-for", "Ada=dusk"));
 
     [Fact]
+    public void Parse_WithCountingPlaceholdersInTheBanners_FillsThemIn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--repeat", "2", "--header", "{count} x {rounds}", "--footer", "{total} greetings {{done}}")!;
+        Assert.Equal("3 x 2", request.Header);
+        Assert.Equal("6 greetings {done}", request.Footer);
+    }
+
+    [Theory]
+    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops }", "--footer cannot be used: a lone } needs doubling (}}) to be printed.")]
+    public void Parse_WithABadBannerPlaceholder_SaysSo(string option, string text, string expected) =>
+        Assert.Equal(expected, ProblemOf(option, text));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

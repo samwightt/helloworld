@@ -10,6 +10,11 @@ Existing options are never removed; they may only be extended.
 
 ## Behaviour changes
 
+### `--header` and `--footer` treat braces specially
+
+`{count}`, `{rounds}` and `{total}` are now filled in with numbers, and `{{`/`}}` write braces. Any
+other `{` or `}` in a header or footer is an error, so text that used braces must double them.
+
 ### Name filters count visible characters
 
 `--min-length`, `--max-length`, `--truncate` and similar options now count

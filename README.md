@@ -60,7 +60,9 @@ with `--output` (unless `--dry-run` is given).
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by
-`--summary`.
+`--summary`. They can count what is printed: `{count}` (greetings in a round), `{rounds}` (the
+`--repeat` count) and `{total}`; `--footer "Greeted {count}"` prints `Greeted 3` after three
+names with `--group each`, and `{{` and `}}` write braces (any other brace is an error).
 
 `--indent <n>` (0 to 40) puts that many spaces before every line, outside the
 number, prefix and alignment (`   1. Hello, Ada!`).
