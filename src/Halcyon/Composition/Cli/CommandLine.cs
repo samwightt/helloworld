@@ -157,7 +157,7 @@ internal abstract class CommandLine
     public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption && !FlagOptions.Contains(option)).ToArray();
 
     /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
-    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, OrderOption, NumberOption, FormatOption];
+    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, OrderOption, NumberOption, FormatOption, TimeOfDayOption, AlignOption, WidthOption, PrefixOption, SuffixOption, SeparatorOption, TerminatorOption];
 
     /// <summary>The environment variables that supply defaults, in the order the options are listed.</summary>
     public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();
@@ -180,7 +180,7 @@ internal abstract class CommandLine
 
     /// <summary>Names the environment variable that supplies an option's default.</summary>
     /// <param name="option">The option, such as <c>--name</c>.</param>
-    /// <returns>The variable, such as <c>HALCYON_NAME</c>.</returns>
+    /// <returns>The variable, such as <c>HALCYON_NAME</c>; dashes become underscores (<c>HALCYON_TIME_OF_DAY</c>).</returns>
     /// <exception cref="ArgumentNullException"><paramref name="option"/> is <see langword="null"/>.</exception>
     public static string VariableFor(string option)
     {
@@ -189,7 +189,7 @@ internal abstract class CommandLine
             throw new ArgumentNullException(nameof(option), "There is no option to name an environment variable for.");
         }
 
-        return "HALCYON_" + option.TrimStart('-').ToUpperInvariant();
+        return "HALCYON_" + option.TrimStart('-').Replace('-', '_').ToUpperInvariant();
     }
 
     /// <summary>

@@ -139,7 +139,9 @@ per line.
 These options can also be set with an environment variable named
 after them (`HALCYON_NAME`, `HALCYON_SALUTATION`, `HALCYON_STYLE`, `HALCYON_REPEAT`,
 `HALCYON_CASE`, `HALCYON_LANGUAGE`, `HALCYON_GROUP`, `HALCYON_ORDER`,
-`HALCYON_NUMBER`, `HALCYON_FORMAT`); an argument on the command line overrides
+`HALCYON_NUMBER`, `HALCYON_FORMAT`, `HALCYON_TIME_OF_DAY` (which may be `auto`),
+`HALCYON_ALIGN`, `HALCYON_WIDTH`, `HALCYON_PREFIX`, `HALCYON_SUFFIX`,
+`HALCYON_SEPARATOR`, `HALCYON_TERMINATOR`); an argument on the command line overrides
 the variable, and a blank variable is ignored.
 
 `--help` (or `-h`) lists the options and `--version` prints the version

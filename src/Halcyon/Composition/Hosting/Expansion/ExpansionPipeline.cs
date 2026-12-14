@@ -41,7 +41,7 @@ internal sealed class ExpansionPipeline
             return From(result.Args, result.Problem);
         }),
         new DelegateExpander((args, context) => ExpansionResult.Of(StandardInputNames.Expand(args, context.Input))),
-        new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticDayPart.Expand(args, context.Now))),
+        new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticDayPart.Expand(WithAutoFromEnvironment(args, context), context.Now))),
     ]);
 
     /// <summary>Runs every step over the arguments.</summary>
@@ -68,6 +68,16 @@ internal sealed class ExpansionPipeline
 
         return ExpansionResult.Of(current);
     }
+
+    /// <summary>
+    /// Turns <c>HALCYON_TIME_OF_DAY=auto</c> into an explicit <c>--time-of-day auto</c> when no <c>--time-of-day</c> is given, so the
+    /// clock-reading step after it resolves it too (environment defaults are only filled in once expansion is over).
+    /// </summary>
+    private static IReadOnlyList<string> WithAutoFromEnvironment(IReadOnlyList<string> args, ProcessContext context) =>
+        args.Contains(CommandLine.TimeOfDayOption)
+        || !string.Equals(context.Environment(CommandLine.VariableFor(CommandLine.TimeOfDayOption))?.Trim(), AutomaticDayPart.Marker, StringComparison.OrdinalIgnoreCase)
+            ? args
+            : [.. args, CommandLine.TimeOfDayOption, AutomaticDayPart.Marker];
 
     /// <summary>Joins the two halves an existing expander's own result type carries into an <see cref="ExpansionResult"/>.</summary>
     private static ExpansionResult From(IReadOnlyList<string>? args, string? problem) =>

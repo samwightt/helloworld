@@ -52,6 +52,22 @@ public class ExpansionPipelineTests
     }
 
     [Fact]
+    public void Standard_ResolvesTimeOfDayAutoFromTheEnvironmentToo()
+    {
+        var context = Context(now: () => new DateTime(2026, 12, 14, 19, 0, 0)).WithEnvironment(name => name == "HALCYON_TIME_OF_DAY" ? " AUTO" : null);
+
+        Assert.Equal(["--name", "Ada", "--time-of-day", "evening"], ExpansionPipeline.Standard.Run(["--name", "Ada"], context).Args);
+    }
+
+    [Fact]
+    public void Standard_LetsAnExplicitTimeOfDayBeatTheEnvironment()
+    {
+        var context = Context().WithEnvironment(name => name == "HALCYON_TIME_OF_DAY" ? "auto" : null);
+
+        Assert.Equal(["--time-of-day", "morning"], ExpansionPipeline.Standard.Run(["--time-of-day", "morning"], context).Args);
+    }
+
+    [Fact]
     public void Standard_ReadsStandardInputForANameDash() =>
         Assert.Equal(["--name", "Ada"], ExpansionPipeline.Standard.Run(["--name", "-"], Context(input: new StringReader("Ada\n"))).Args);
 

@@ -2,6 +2,7 @@ using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
+using Halcyon.Output.Formatting;
 
 namespace Halcyon.Tests.Composition.Cli;
 
@@ -24,6 +25,7 @@ public class CommandLineEnvironmentTests
     [InlineData("--salutation", "HALCYON_SALUTATION")]
     [InlineData("--language", "HALCYON_LANGUAGE")]
     [InlineData("--list", "HALCYON_LIST")]
+    [InlineData("--time-of-day", "HALCYON_TIME_OF_DAY")]
     public void VariableFor_NamesTheVariableAfterTheOption(string option, string variable) =>
         Assert.Equal(variable, CommandLine.VariableFor(option));
 
@@ -99,6 +101,24 @@ public class CommandLineEnvironmentTests
     }
 
     [Fact]
+    public void Variables_SupplyTimeOfDayAlignmentAndPunctuation()
+    {
+        var request = RequestOf(Env(
+            ("HALCYON_TIME_OF_DAY", "evening"), ("HALCYON_ALIGN", "right"), ("HALCYON_WIDTH", "30"),
+            ("HALCYON_PREFIX", "> "), ("HALCYON_SUFFIX", " <"), ("HALCYON_SEPARATOR", "; "), ("HALCYON_TERMINATOR", "?")))!;
+
+        Assert.Equal("Good evening", request.Greeting.Salutation.ToString());
+        Assert.Equal(new LineAlignment(GreetingAlignment.Right, 30), request.Alignment);
+        Assert.Equal(new LineFrame("> ", " <"), request.Frame);
+        Assert.Equal("; ", request.Layout.Separator);
+        Assert.Equal("?", request.Layout.Terminator);
+    }
+
+    [Fact]
+    public void Variables_ForWidthWithoutAlignAreBlamedOnTheEnvironment() =>
+        Assert.Equal("--width needs --align, to say where in that width the line goes. (Check the environment: HALCYON_WIDTH.)", ProblemOf(Env(("HALCYON_WIDTH", "30"))));
+
+    [Fact]
     public void Variables_ForGroupAreOverriddenByArguments() =>
         Assert.Single(RequestOf(Env(("HALCYON_NAME", "Ada,Grace"), ("HALCYON_GROUP", "each")), "--group", "together")!.Greetings);
 
@@ -115,7 +135,7 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void HelpText_NamesTheEnvironmentVariables()
     {
-        Assert.Equal(10, CommandLine.EnvironmentVariables.Count);
+        Assert.Equal(17, CommandLine.EnvironmentVariables.Count);
         foreach (var variable in CommandLine.EnvironmentVariables)
         {
             Assert.Contains(variable, CommandLineHelp.HelpText);
