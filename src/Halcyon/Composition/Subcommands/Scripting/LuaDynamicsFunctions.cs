@@ -7,7 +7,7 @@ using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions for dynamical systems, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c>, <c>epidemic</c>, <c>orbit</c>, <c>flock</c>, <c>pendulum</c> and <c>bezier</c> (the last one lives in <c>Mathematics</c> but is a curve evaluated like the rest).</summary>
+/// <summary>The <c>halcyon.*</c> functions for dynamical systems, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c>, <c>epidemic</c>, <c>orbit</c>, <c>flock</c>, <c>pendulum</c>, <c>ising</c>, <c>schelling</c> and <c>bezier</c> (the last one lives in <c>Mathematics</c> but is a curve evaluated like the rest).</summary>
 internal static class LuaDynamicsFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
@@ -22,9 +22,27 @@ internal static class LuaDynamicsFunctions
         new("flock", args => Guard(() => Flock(args))),
         new("pendulum", args => Guard(() => Pendulum(args))),
         new("pendulum_divergence", args => Guard(() => DivergenceOf(args))),
+        new("ising", args => Guard(() => string.Join('\n', RunIsing(args).Render()))),
+        new("ising_magnetisation", args => Guard(() => RunIsing(args).Magnetisation)),
+        new("schelling", args => Guard(() => string.Join('\n', RunSchelling(args).Render()))),
+        new("schelling_segregation", args => Guard(() => RunSchelling(args).Segregation)),
         new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
         new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
+
+    private static IsingModel RunIsing(IReadOnlyList<object?> args)
+    {
+        var model = IsingModel.Create(CountOr(args, 0, 40), Flag(args, 4), new Random(Seed(args, 3)));
+        model.Run(CountOr(args, 2, 200), RealOr(args, 1, 2));
+        return model;
+    }
+
+    private static SchellingModel RunSchelling(IReadOnlyList<object?> args)
+    {
+        var model = SchellingModel.Create(CountOr(args, 0, 30), RealOr(args, 1, 0.1), new Random(Seed(args, 4)));
+        model.Run(CountOr(args, 3, 100), RealOr(args, 2, 0.4));
+        return model;
+    }
 
     private static BezierCurve Curve(IReadOnlyList<object?> args) => BezierCurve.Of(ParsedWords(args, 0, BezierCurve.ParsePoint));
 
