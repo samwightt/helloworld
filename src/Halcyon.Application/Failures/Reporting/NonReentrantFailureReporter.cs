@@ -16,7 +16,7 @@ namespace Halcyon.Application.Failures.Reporting;
 internal sealed class NonReentrantFailureReporter : Decorator<IFailureReporter>, IFailureReporter
 {
     /// <summary>The breach of a failure reported from inside the report of a failure.</summary>
-    private static readonly Breach Reentered = Breach.Of("The failure reporter was asked to report while it was already reporting.");
+    private static readonly Breach Reentered = Breach.WhileBusy("failure reporter", "to report", "reporting");
 
     /// <summary>Refuses a report started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

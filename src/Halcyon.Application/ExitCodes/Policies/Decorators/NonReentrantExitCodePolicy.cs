@@ -15,7 +15,7 @@ namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 internal sealed class NonReentrantExitCodePolicy<TResult> : Decorator<IExitCodePolicy<TResult>>, IExitCodePolicy<TResult>
 {
     /// <summary>The breach of a code requested from inside a decision.</summary>
-    private static readonly Breach Reentered = Breach.Of("The exit code policy was asked for a code while it was already deciding one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("exit code policy", "for a code", "deciding one");
 
     /// <summary>Refuses a decision started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

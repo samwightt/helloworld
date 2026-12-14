@@ -14,7 +14,7 @@ namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 internal sealed class NonReentrantGreetingRenderer : Decorator<IGreetingRenderer>, IGreetingRenderer
 {
     /// <summary>The breach of a greeting rendered from inside the rendering of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The greeting renderer was asked to render while it was already rendering.");
+    private static readonly Breach Reentered = Breach.WhileBusy("greeting renderer", "to render", "rendering");
 
     /// <summary>Refuses a rendering started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

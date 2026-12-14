@@ -17,7 +17,7 @@ namespace Halcyon.Application.Delivery.Deliverers.Decorators;
 internal sealed class NonReentrantGreetingDeliverer : Decorator<IGreetingDeliverer>, IGreetingDeliverer
 {
     /// <summary>The breach of a delivery started from inside a delivery.</summary>
-    private static readonly Breach Reentered = Breach.Of("The deliverer was asked to deliver while it was already delivering.");
+    private static readonly Breach Reentered = Breach.WhileBusy("deliverer", "to deliver", "delivering");
 
     /// <summary>Refuses a delivery started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

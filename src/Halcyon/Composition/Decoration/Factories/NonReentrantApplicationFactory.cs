@@ -16,7 +16,7 @@ namespace Halcyon.Composition.Decoration.Factories;
 internal sealed class NonReentrantApplicationFactory : IApplicationFactory
 {
     /// <summary>The breach of a factory asked to create from inside its own creation.</summary>
-    private static readonly Breach Reentered = Breach.Of("The application factory was asked to create an application while it was already creating one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("application factory", "to create an application", "creating one");
 
     /// <summary>The factory that does the creating.</summary>
     private readonly IApplicationFactory _inner;

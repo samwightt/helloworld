@@ -31,7 +31,7 @@ internal sealed class NonReentrantApplication : ApplicationDecorator
     /// <param name="application">The application being guarded.</param>
     /// <returns>The breach naming the type of <paramref name="application"/>, so a loop through several decorators says which one.</returns>
     private static Breach ReenteredBy(IApplication application) =>
-        Breach.Of($"The application {TypeNames.Of(application)} was asked to run while it was already running.");
+        Breach.WhileBusy($"application {TypeNames.Of(application)}", "to run", "running");
 
     /// <summary>Guards an application against re-entrant runs.</summary>
     /// <param name="application">The application to guard.</param>

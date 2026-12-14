@@ -14,7 +14,7 @@ namespace Halcyon.Output.Terminals.Sources.Decorators;
 internal sealed class NonReentrantTerminalSource : Decorator<ITerminalSource>, ITerminalSource
 {
     /// <summary>The breach of a terminal opened from inside the opening of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The terminal source was asked to open a terminal while it was already opening one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("terminal source", "to open a terminal", "opening one");
 
     /// <summary>Refuses an opening started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

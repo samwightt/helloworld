@@ -16,7 +16,7 @@ namespace Halcyon.Application.Delivery.Pipeline.Factories;
 internal sealed class NonReentrantDeliveryPipelineFactory : Decorator<IDeliveryPipelineFactory>, IDeliveryPipelineFactory
 {
     /// <summary>The breach of a pipeline requested from inside the creation of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The delivery pipeline factory was asked to create a pipeline while it was already creating one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("delivery pipeline factory", "to create a pipeline", "creating one");
 
     /// <summary>Refuses a creation started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

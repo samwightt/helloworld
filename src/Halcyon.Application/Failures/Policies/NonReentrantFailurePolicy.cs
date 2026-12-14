@@ -17,7 +17,7 @@ namespace Halcyon.Application.Failures.Policies;
 internal sealed class NonReentrantFailurePolicy : Decorator<IFailurePolicy>, IFailurePolicy
 {
     /// <summary>The breach of a failure handled from inside the handling of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The failure policy was asked to handle a failure while it was already handling one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("failure policy", "to handle a failure", "handling one");
 
     /// <summary>Refuses a handling started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

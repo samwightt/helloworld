@@ -16,7 +16,7 @@ namespace Halcyon.Composition.Decoration.Decorators;
 internal sealed class NonReentrantFactoryDecorator : IApplicationFactoryDecorator
 {
     /// <summary>The breach of a factory decorated from inside the decorating of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The factory decorator was asked to decorate while it was already decorating.");
+    private static readonly Breach Reentered = Breach.WhileBusy("factory decorator", "to decorate", "decorating");
 
     /// <summary>The decorator that does the work.</summary>
     private readonly IApplicationFactoryDecorator _stage;

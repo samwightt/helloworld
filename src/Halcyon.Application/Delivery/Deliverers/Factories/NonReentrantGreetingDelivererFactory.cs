@@ -16,7 +16,7 @@ namespace Halcyon.Application.Delivery.Deliverers.Factories;
 internal sealed class NonReentrantGreetingDelivererFactory : Decorator<IGreetingDelivererFactory>, IGreetingDelivererFactory
 {
     /// <summary>The breach of a deliverer requested from inside the creation of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The greeting deliverer factory was asked to create a deliverer while it was already creating one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("greeting deliverer factory", "to create a deliverer", "creating one");
 
     /// <summary>Refuses a creation started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

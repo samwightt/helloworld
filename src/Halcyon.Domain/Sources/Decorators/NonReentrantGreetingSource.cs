@@ -14,7 +14,7 @@ namespace Halcyon.Domain.Sources.Decorators;
 internal sealed class NonReentrantGreetingSource : Decorator<IGreetingSource>, IGreetingSource
 {
     /// <summary>The breach of a greeting requested from inside a request for a greeting.</summary>
-    private static readonly Breach Reentered = Breach.Of("The greeting source was asked for a greeting while it was already producing one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("greeting source", "for a greeting", "producing one");
 
     /// <summary>Refuses a request made while another is in progress.</summary>
     private readonly ReentryGuard _guard;

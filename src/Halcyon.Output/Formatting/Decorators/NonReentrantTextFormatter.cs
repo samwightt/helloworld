@@ -16,7 +16,7 @@ namespace Halcyon.Output.Formatting.Decorators;
 internal sealed class NonReentrantTextFormatter<T> : Decorator<ITextFormatter<T>>, ITextFormatter<T>
 {
     /// <summary>The breach of a value formatted from inside the formatting of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The formatter was asked to format while it was already formatting.");
+    private static readonly Breach Reentered = Breach.WhileBusy("formatter", "to format", "formatting");
 
     /// <summary>Refuses a format started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

@@ -34,7 +34,7 @@ internal sealed class NonReentrantCommand<TResult> : ICommand<TResult>
     /// <param name="command">The command being guarded.</param>
     /// <returns>The breach naming the type of <paramref name="command"/>, so a loop through several commands says which one.</returns>
     private static Breach ReenteredBy(ICommand<TResult> command) =>
-        Breach.Of($"The command {TypeNames.Of(command)} was asked to execute while it was already executing.");
+        Breach.WhileBusy($"command {TypeNames.Of(command)}", "to execute", "executing");
 
     /// <summary>Guards a command against re-entrant execution.</summary>
     /// <param name="command">The command to guard.</param>

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Decoration;
@@ -27,6 +28,55 @@ internal sealed record Breach
     /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="message"/> is empty or only whitespace.</exception>
     public static Breach Of(string message) => new(message);
+
+    /// <summary>
+    /// Names the breach of a component that must not be asked to work while it is already working, so
+    /// every such guard words it the same way: "The line sink was asked to write while it was already
+    /// writing a line."
+    /// </summary>
+    /// <param name="subject">What was re-entered, as it reads after "The" ("line sink").</param>
+    /// <param name="asked">What it was asked to do, with its "to" ("to write").</param>
+    /// <param name="activity">What it was already doing ("writing a line").</param>
+    /// <returns>The breach, worded from the three parts with surrounding white space and a trailing full stop removed.</returns>
+    /// <exception cref="ArgumentNullException">Any part is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Any part is empty or only whitespace, <paramref name="subject"/> starts with an article, or <paramref name="asked"/> does not start with "to" or "for".</exception>
+    public static Breach WhileBusy(string subject, string asked, string activity)
+    {
+        var who = Subject(subject);
+        var request = Request(asked);
+        var busy = Presence.NotBlank(activity, "What a re-entered component was already doing").Trim().TrimEnd('.');
+        return Of($"The {who} was asked {request} while it was already {busy}.");
+    }
+
+    /// <summary>Checks the subject of a re-entry breach.</summary>
+    /// <param name="subject">What was re-entered.</param>
+    /// <returns><paramref name="subject"/> trimmed.</returns>
+    /// <exception cref="ArgumentException"><paramref name="subject"/> is blank or starts with an article.</exception>
+    private static string Subject(string subject)
+    {
+        var who = Presence.NotBlank(subject, "A re-entry breach's subject").Trim();
+        if (who.StartsWith("the ", StringComparison.OrdinalIgnoreCase) || who.StartsWith("a ", StringComparison.OrdinalIgnoreCase) || who.StartsWith("an ", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"A re-entry breach's subject is written without an article, since the sentence adds \"The\", but was \"{who}\".", nameof(subject));
+        }
+
+        return who;
+    }
+
+    /// <summary>Checks what a re-entered component was asked to do.</summary>
+    /// <param name="asked">The request, with its "to" or "for".</param>
+    /// <returns><paramref name="asked"/> trimmed.</returns>
+    /// <exception cref="ArgumentException"><paramref name="asked"/> is blank or does not start with "to" or "for".</exception>
+    private static string Request(string asked)
+    {
+        var request = Presence.NotBlank(asked, "What a re-entered component was asked to do").Trim();
+        if (!request.StartsWith("to ", StringComparison.Ordinal) && !request.StartsWith("for ", StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"What a re-entered component was asked must begin with \"to\" or \"for\", as in \"to write\", but was \"{request}\".", nameof(asked));
+        }
+
+        return request;
+    }
 
     /// <summary>
     /// The same breach, said about one particular object: a layer's breach is declared once for the

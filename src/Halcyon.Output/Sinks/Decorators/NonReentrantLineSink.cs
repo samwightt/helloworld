@@ -14,7 +14,7 @@ namespace Halcyon.Output.Sinks.Decorators;
 internal sealed class NonReentrantLineSink : GatedLineSink
 {
     /// <summary>The breach of writing again to a sink that is already writing.</summary>
-    private static readonly Breach Reentered = Breach.Of("The line sink was asked to write while it was already writing a line.");
+    private static readonly Breach Reentered = Breach.WhileBusy("line sink", "to write", "writing a line");
 
     /// <summary>Creates a re-entrancy guard.</summary>
     /// <param name="inner">The sink to guard.</param>

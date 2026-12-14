@@ -15,7 +15,7 @@ namespace Halcyon.Output.Terminals.Streams.Decorators;
 internal sealed class NonReentrantStreamSource : Decorator<IStreamSource>, IStreamSource
 {
     /// <summary>The breach of streams requested from inside a request for streams.</summary>
-    private static readonly Breach Reentered = Breach.Of("The stream source was asked for streams while it was already supplying them.");
+    private static readonly Breach Reentered = Breach.WhileBusy("stream source", "for streams", "supplying them");
 
     /// <summary>Refuses a request made while another is in progress.</summary>
     private readonly ReentryGuard _guard;

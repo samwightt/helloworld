@@ -15,7 +15,7 @@ namespace Halcyon.Output.Sinks.Factories;
 internal sealed class NonReentrantLineSinkFactory : Decorator<ILineSinkFactory>, ILineSinkFactory
 {
     /// <summary>The breach of a sink requested from inside the creation of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The line sink factory was asked to create a sink while it was already creating one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("line sink factory", "to create a sink", "creating one");
 
     /// <summary>Refuses a creation started while another is in progress.</summary>
     private readonly ReentryGuard _guard;

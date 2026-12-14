@@ -16,7 +16,7 @@ namespace Halcyon.Output.Writers.Factories;
 internal sealed class NonReentrantGreetingWriterFactory : Decorator<IGreetingWriterFactory>, IGreetingWriterFactory
 {
     /// <summary>The breach of a writer requested from inside the creation of one.</summary>
-    private static readonly Breach Reentered = Breach.Of("The greeting writer factory was asked to create a writer while it was already creating one.");
+    private static readonly Breach Reentered = Breach.WhileBusy("greeting writer factory", "to create a writer", "creating one");
 
     /// <summary>Refuses a creation started while another is in progress.</summary>
     private readonly ReentryGuard _guard;
