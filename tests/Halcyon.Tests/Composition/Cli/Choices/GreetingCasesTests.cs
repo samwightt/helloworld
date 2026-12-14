@@ -15,6 +15,10 @@ public class GreetingCasesTests
     [InlineData("kebab", "Good Morning", "good-morning")]
     [InlineData("kebab", "Ada", "ada")]
     [InlineData("snake", "  ", "")]
+    [InlineData("camel", "Good  MORNING", "goodMorning")]
+    [InlineData("camel", "Ada", "ada")]
+    [InlineData("pascal", "good morning", "GoodMorning")]
+    [InlineData("pascal", "  ", "")]
     [InlineData("mocking", "hello world", "hElLo WoRlD")]
     [InlineData("mocking", "a-b c", "a-B c")]
     public void EachCase_RewritesText(string name, string text, string expected)
@@ -34,7 +38,7 @@ public class GreetingCasesTests
 
     [Fact]
     public void TryFind_RefusesAnUnknownName() =>
-        Assert.False(GreetingCases.TryFind("camel", out _));
+        Assert.False(GreetingCases.TryFind("bogus", out _));
 
     [Fact]
     public void TryFind_RejectsNull() =>

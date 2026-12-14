@@ -589,7 +589,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownCase_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown case 'camel'. Choose one of: upper, lower, title, swap, mocking, snake, kebab.", ProblemOf("--case", "camel"));
+        Assert.Equal("Unknown case 'bogus'. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal.", ProblemOf("--case", "bogus"));
 
     [Theory]
     [InlineData("english", "Hello")]

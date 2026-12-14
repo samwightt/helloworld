@@ -164,10 +164,11 @@ your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
 `french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
 same when no `--language` is given.
 
-`--case upper|lower|title|swap|mocking|snake|kebab` rewrites the letter case of the greeting's
+`--case upper|lower|title|swap|mocking|snake|kebab|camel|pascal` rewrites the letter case of the greeting's
 words (`HELLO, ADA!`); `swap` flips each letter's case and `mocking` alternates
 lower and upper (`hElLo, aDa!`); `snake` and `kebab` lower-case words and join them
-with `_` or `-` (`good_morning, ada!`).
+with `_` or `-` (`good_morning, ada!`); `camel` and `pascal` run the words together with capital
+letters (`goodMorning` or `GoodMorning`).
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 

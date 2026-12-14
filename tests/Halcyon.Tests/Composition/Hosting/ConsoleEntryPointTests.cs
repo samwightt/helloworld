@@ -228,11 +228,11 @@ public class ConsoleEntryPointTests
     [Fact]
     public void Run_WithAnUnknownCase_ReportsUsage()
     {
-        var (code, output, error) = RunWithArgs("--case", "camel");
+        var (code, output, error) = RunWithArgs("--case", "bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.StartsWith("halcyon: Unknown case 'camel'.", error);
+        Assert.StartsWith("halcyon: Unknown case 'bogus'.", error);
     }
 
     [Fact]

@@ -14,7 +14,9 @@ internal static class GreetingCases
         ("swap", text => string.Concat(text.Select(letter => char.IsUpper(letter) ? char.ToLowerInvariant(letter) : char.ToUpperInvariant(letter)))),
         ("mocking", Mock),
         ("snake", text => Join(text, '_')),
-        ("kebab", text => Join(text, '-')));
+        ("kebab", text => Join(text, '-')),
+        ("camel", text => Capitalised(text, keepFirstLower: true)),
+        ("pascal", text => Capitalised(text, keepFirstLower: false)));
 
     /// <summary>Writes text in alternating case, lower first, counting only letters: <c>hElLo</c>.</summary>
     /// <param name="text">The text to rewrite.</param>
@@ -34,6 +36,17 @@ internal static class GreetingCases
     /// <returns>The words (the pieces between spaces), lower-cased and joined: <c>good_morning</c> for <c>Good morning</c>.</returns>
     private static string Join(string text, char joiner) =>
         string.Join(joiner, text.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+    /// <summary>Lower-cases text, capitalises its words and runs them together: <c>goodMorning</c> or <c>GoodMorning</c>.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <param name="keepFirstLower">Whether the first word stays all lower case (camel) or is capitalised too (Pascal).</param>
+    /// <returns>The words (the pieces between spaces) joined without a separator; empty when there are no words.</returns>
+    private static string Capitalised(string text, bool keepFirstLower)
+    {
+        var words = text.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(words.Select((word, index) =>
+            index == 0 && keepFirstLower ? word : char.ToUpperInvariant(word[0]) + word[1..]));
+    }
 
     /// <summary>The case names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;
