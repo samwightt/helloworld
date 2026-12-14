@@ -4,6 +4,7 @@ using Halcyon.Domain.Patterns;
 
 using Halcyon.Composition.Profiles;
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Text;
 
 using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Composition.Profiles.Steps;
@@ -19,6 +20,9 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
     private static readonly Breach AspectChosenTwice = Breach.Of("A profile may choose each aspect once.");
 
     /// <summary>A sequence with no steps: applying it returns the builder unchanged.</summary>
+    /// <summary>The most steps a profile may have.</summary>
+    public const int MostSteps = 12;
+
     public static StepSequence Empty { get; } = new([]);
 
     /// <summary>Creates a sequence from the given steps.</summary>
@@ -38,21 +42,42 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
     /// <exception cref="InvalidOperationException">Two steps choose the same aspect.</exception>
     private List<string> Collected()
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var chosenBy = new Dictionary<string, string>(StringComparer.Ordinal);
         var ordered = new List<string>();
         var repeated = new Offenders();
         Fold(ordered, (all, step) =>
         {
+            var chooser = TypeNames.Of(step);
             foreach (var aspect in step.Aspects)
             {
-                repeated.Add(!seen.Add(aspect), aspect);
+                var first = chosenBy.GetValueOrDefault(aspect);
+                chosenBy.TryAdd(aspect, chooser);
+                repeated.Add(first is not null, $"{aspect} (chosen by {first} and {chooser})");
                 all.Add(aspect);
             }
 
             return all;
         });
-        repeated.Report(AspectChosenTwice, "Repeated");
+        repeated.Report(AspectChosenTwice, "Repeated", $"Steps: {Describe()}.");
+        if (Fold(0, static (count, _) => count + 1) > MostSteps)
+        {
+            throw Breach.Of($"A profile may have at most {MostSteps} steps. Steps: {Describe()}.").ToException();
+        }
+
         return ordered;
+    }
+
+    /// <summary>Lists the steps in the order they apply, each with the aspects it chooses, for messages.</summary>
+    /// <returns>"DeliveringStep (IGreetingSource) > FailureHandlingStep (FailureHandling)", or "no steps" for an empty sequence.</returns>
+    public string Describe()
+    {
+        var steps = Fold(new List<string>(), (named, step) =>
+        {
+            var aspects = step.Aspects.Count == 0 ? string.Empty : $" ({string.Join(", ", step.Aspects)})";
+            named.Add($"{TypeNames.Of(step)}{aspects}");
+            return named;
+        });
+        return steps.Count == 0 ? "no steps" : string.Join(" > ", steps);
     }
 
     /// <summary>Adds a step after every existing one, so a sequence reads as it will run.</summary>

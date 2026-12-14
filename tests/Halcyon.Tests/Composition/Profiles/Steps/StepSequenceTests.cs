@@ -49,7 +49,7 @@ public class StepSequenceTests
     {
         var error = Assert.Throws<InvalidOperationException>(() => new StepSequence([Delivering("First"), Delivering("Second")]));
 
-        Assert.Equal("A profile may choose each aspect once. Repeated: IGreetingSource.", error.Message);
+        Assert.Equal("A profile may choose each aspect once. Repeated: IGreetingSource (chosen by DeliveringStep and DeliveringStep). Steps: DeliveringStep (IGreetingSource) > DeliveringStep (IGreetingSource).", error.Message);
     }
 
     [Fact]
@@ -58,7 +58,11 @@ public class StepSequenceTests
         var error = Assert.Throws<InvalidOperationException>(() => new StepSequence(
             [Delivering("A"), Delivering("B"), new FailureHandlingStep(FailureHandling.Report), new FailureHandlingStep(FailureHandling.Report)]));
 
-        Assert.Equal("A profile may choose each aspect once. Repeated: IGreetingSource, FailureHandling.", error.Message);
+        Assert.Equal(
+            "A profile may choose each aspect once. Repeated: IGreetingSource (chosen by DeliveringStep and DeliveringStep), " +
+            "FailureHandling (chosen by FailureHandlingStep and FailureHandlingStep). Steps: " +
+            "DeliveringStep (IGreetingSource) > DeliveringStep (IGreetingSource) > FailureHandlingStep (FailureHandling) > FailureHandlingStep (FailureHandling).",
+            error.Message);
     }
 
     [Fact]
@@ -174,4 +178,32 @@ public class StepSequenceTests
     [Fact]
     public void Then_RejectsNullStep() =>
         Assert.Throws<ArgumentNullException>(() => StepSequence.Empty.Then(null!));
+
+    [Fact]
+    public void Describe_ListsTheStepsInOrderWithTheirAspects()
+    {
+        var sequence = new StepSequence([Delivering("A"), new FailureHandlingStep(FailureHandling.Report)]);
+
+        Assert.Equal("DeliveringStep (IGreetingSource) > FailureHandlingStep (FailureHandling)", sequence.Describe());
+    }
+
+    [Fact]
+    public void Describe_OfNoSteps_SaysSo() => Assert.Equal("no steps", StepSequence.Empty.Describe());
+
+    private sealed class PlainStep : IProfileStep
+    {
+        public ApplicationBuilder Apply(ApplicationBuilder builder) => builder;
+    }
+
+    [Fact]
+    public void Constructor_AcceptsTheMostStepsAndRefusesOneMore()
+    {
+        var steps = Enumerable.Range(0, StepSequence.MostSteps).Select(_ => (IProfileStep)new PlainStep()).ToList();
+
+        var full = new StepSequence(steps);
+        var refused = Assert.Throws<InvalidOperationException>(() => full.Then(new PlainStep()));
+
+        Assert.Equal(12, StepSequence.MostSteps);
+        Assert.StartsWith("A profile may have at most 12 steps. Steps: PlainStep > PlainStep", refused.Message);
+    }
 }

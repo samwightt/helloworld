@@ -45,7 +45,7 @@ public class ProfileRequirementsTests
             () => ProfileRequirements.Standard.Verify(StepSequence.Empty.Then(Delivering())));
 
         Assert.Equal(
-            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling.",
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Decided: IGreetingSource. Steps: DeliveringStep (IGreetingSource).",
             error.Message);
     }
 
@@ -79,7 +79,7 @@ public class ProfileRequirementsTests
         var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(builder, "Draft"));
 
         Assert.Equal(
-            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft.",
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft. Decided: IGreetingSource.",
             error.Message);
     }
 
@@ -143,5 +143,21 @@ public class ProfileRequirementsTests
     {
         Assert.Throws<ArgumentException>(() => ProfileRequirements.Of("A", " "));
         Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Of("A", null!));
+    }
+
+    [Fact]
+    public void Verify_OfABuilderThatDecidedNothing_SaysSo()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(NewBuilder(), "Empty"));
+
+        Assert.EndsWith("Profile: Empty. Decided: nothing.", error.Message);
+    }
+
+    [Fact]
+    public void Verify_OfAnEmptySequence_SaysNothingWasDecided()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(StepSequence.Empty));
+
+        Assert.EndsWith("Decided: nothing. Steps: no steps.", error.Message);
     }
 }

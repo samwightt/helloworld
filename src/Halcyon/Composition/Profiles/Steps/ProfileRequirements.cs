@@ -81,7 +81,7 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException">A required aspect is not chosen; the message names the missing aspects.</exception>
     public StepSequence Verify(StepSequence steps)
     {
-        Demand(MissingFrom(steps), string.Empty);
+        Demand(MissingFrom(steps), $"{Decided(steps.Aspects)} Steps: {steps.Describe()}.");
         return steps;
     }
 
@@ -100,7 +100,7 @@ internal sealed class ProfileRequirements
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
-        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}.");
+        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}. {Decided(builder.Decided.Names)}");
         return builder;
     }
 
@@ -108,6 +108,12 @@ internal sealed class ProfileRequirements
     /// <param name="missing">The undecided aspects.</param>
     /// <param name="context">Text appended to the message to say where the gap is; empty for none.</param>
     /// <exception cref="InvalidOperationException"><paramref name="missing"/> is not empty; the message names the aspects.</exception>
+    /// <summary>Lists what has been decided, so a message about what is missing also shows what is there.</summary>
+    /// <param name="aspects">The aspects chosen so far.</param>
+    /// <returns>"Decided: a, b." in the order given, or "Decided: nothing." when there are none.</returns>
+    private static string Decided(IReadOnlyCollection<string> aspects) =>
+        aspects.Count == 0 ? "Decided: nothing." : $"Decided: {string.Join(", ", aspects)}.";
+
     private static void Demand(IReadOnlyList<string> missing, string context)
     {
         var undecided = new Offenders();
