@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Deliverers.Factories;
 using Halcyon.Output;
 using Halcyon.Output.Writers;
@@ -21,8 +22,8 @@ internal sealed record DeliveryTarget
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private DeliveryTarget(IGreetingWriter writer, IDeliveryObserver observer)
     {
-        Writer = Argument.NotNull(writer);
-        Observer = Argument.NotNull(observer);
+        Writer = writer ?? throw new ArgumentNullException(nameof(writer), "A delivery target needs a writer to write the greeting with.");
+        Observer = observer ?? throw new ArgumentNullException(nameof(observer), "A delivery target needs an observer to tell about the delivery.");
     }
 
     /// <summary>Writes each greeting delivered.</summary>
@@ -48,6 +49,13 @@ internal sealed record DeliveryTarget
     /// <param name="deliverers">Makes a deliverer from a writer and an observer.</param>
     /// <returns>The deliverer <paramref name="deliverers"/> creates for this target's writer and observer.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="deliverers"/> is <see langword="null"/>.</exception>
-    public IGreetingDeliverer DelivererFrom(IGreetingDelivererFactory deliverers) =>
-        Argument.NotNull(deliverers).Create(Writer, Observer);
+    public IGreetingDeliverer DelivererFrom(IGreetingDelivererFactory deliverers)
+    {
+        if (deliverers is null)
+        {
+            throw new ArgumentNullException(nameof(deliverers), $"There is no deliverer factory to build a deliverer for the {TypeNames.Of(Writer)} target.");
+        }
+
+        return deliverers.Create(Writer, Observer);
+    }
 }

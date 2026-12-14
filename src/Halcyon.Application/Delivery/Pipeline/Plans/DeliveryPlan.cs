@@ -25,19 +25,33 @@ internal sealed record DeliveryPlan
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliveryPlan(IGreetingSource source, IGreetingWriter writer, IDeliveryObserver observer)
     {
-        Source = Argument.NotNull(source);
-        Writer = Argument.NotNull(writer);
-        Observer = Argument.NotNull(observer);
+        Source = source ?? throw Missing(nameof(source), "a source to draw the greeting from");
+        Writer = writer ?? throw Missing(nameof(writer), "a writer to write the greeting with");
+        Observer = observer ?? throw Missing(nameof(observer), "an observer to tell about the delivery");
     }
+
+    /// <summary>Builds the exception for a part of the plan that was not supplied.</summary>
+    /// <param name="parameter">The constructor parameter that was <see langword="null"/>.</param>
+    /// <param name="needed">What the plan needs it for.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> saying what the delivery plan is missing.</returns>
+    private static ArgumentNullException Missing(string parameter, string needed) =>
+        new(parameter, $"A delivery plan needs {needed}.");
 
     /// <summary>Creates a plan from its source and its target.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <param name="target">Where the greeting is written and who is told.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DeliveryPlan(IGreetingSource source, DeliveryTarget target)
-        : this(source, Argument.NotNull(target).Writer, target.Observer)
+        : this(source, Targeted(target).Writer, target.Observer)
     {
     }
+
+    /// <summary>Insists a delivery target was given.</summary>
+    /// <param name="target">The writer and observer pair.</param>
+    /// <returns><paramref name="target"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>; the message says the plan needs a target to deliver to.</exception>
+    private static DeliveryTarget Targeted(DeliveryTarget? target) =>
+        target ?? throw Missing(nameof(target), "a target (a writer and an observer) to deliver to");
 
     /// <summary>Supplies the greeting to deliver.</summary>
     public IGreetingSource Source { get; }

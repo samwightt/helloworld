@@ -135,4 +135,18 @@ public class DeliveryAssemblerTests
         Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.DelivererFor(null!, new CapturingFactory()));
         Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.DelivererFor(plan, null!));
     }
+
+    [Fact]
+    public void NullArguments_SayWhichAssemblyStepLackedThem()
+    {
+        var source = Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.SourceFor(null!));
+        var deliverer = Assert.Throws<ArgumentNullException>(() => DeliveryAssembler.DelivererFor(null!, StandardGreetingDelivererFactory.Instance));
+        var factory = Assert.Throws<ArgumentNullException>(() =>
+            DeliveryAssembler.DelivererFor(new DeliveryPlan(Greeting.HelloWorld, DeliveryTarget.Of(new RecordingWriter(), new RecordingObserver())), null!));
+
+        Assert.Contains("assemble a greeting source from", source.Message);
+        Assert.Contains("assemble a deliverer from", deliverer.Message);
+        Assert.Equal("deliverers", factory.ParamName);
+        Assert.Contains("to assemble the plan's deliverer with", factory.Message);
+    }
 }

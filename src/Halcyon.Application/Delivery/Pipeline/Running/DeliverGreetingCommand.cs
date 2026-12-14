@@ -45,7 +45,11 @@ internal sealed class DeliverGreetingCommand : ICommand<DeliveryReceipt>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     public DeliverGreetingCommand(DeliveryPlan plan)
     {
-        ArgumentNullException.ThrowIfNull(plan);
+        if (plan is null)
+        {
+            throw new ArgumentNullException(nameof(plan), "A command to deliver a greeting needs a delivery plan to carry out.");
+        }
+
         _pipeline = Assembled<DeliveryPipeline>.By(plan.ToPipeline);
     }
 

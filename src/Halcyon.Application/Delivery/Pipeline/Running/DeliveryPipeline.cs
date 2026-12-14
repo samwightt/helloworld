@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -27,8 +28,8 @@ internal sealed class DeliveryPipeline
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private DeliveryPipeline(IGreetingSource source, IGreetingDeliverer deliverer)
     {
-        _source = Argument.NotNull(source);
-        _deliverer = Argument.NotNull(deliverer);
+        _source = source ?? throw new ArgumentNullException(nameof(source), "A delivery pipeline needs a source to draw greetings from.");
+        _deliverer = deliverer ?? throw new ArgumentNullException(nameof(deliverer), $"A delivery pipeline over {TypeNames.Of(source)} needs a deliverer to hand greetings to.");
     }
 
     /// <summary>Joins a source to a deliverer.</summary>

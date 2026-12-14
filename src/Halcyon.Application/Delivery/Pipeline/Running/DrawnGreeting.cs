@@ -58,7 +58,11 @@ internal sealed class DrawnGreeting
     /// <exception cref="Exception">Whatever the deliverer throws propagates.</exception>
     public DeliveryReceipt? Issue(IGreetingDeliverer deliverer)
     {
-        Argument.NotNull(deliverer);
+        if (deliverer is null)
+        {
+            throw new ArgumentNullException(nameof(deliverer), $"There is no deliverer to hand the drawn greeting ({Describe()}) to.");
+        }
+
         if (!_handedOver.TryRaise())
         {
             throw Breach.Of($"A drawn greeting is delivered once. This one ({Describe()}) was already handed over.").ToException();

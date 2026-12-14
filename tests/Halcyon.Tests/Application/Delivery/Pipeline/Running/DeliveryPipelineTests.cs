@@ -75,4 +75,15 @@ public class DeliveryPipelineTests
         Assert.Equal([Greeting.HelloWorld], writer.Written);
         Assert.Equal(Greeting.HelloWorld, receipt.Greeting);
     }
+
+    [Fact]
+    public void Of_NamesWhatThePipelineNeeds()
+    {
+        var source = Assert.Throws<ArgumentNullException>(() => DeliveryPipeline.Of(null!, new GreetingDeliverer(new RecordingWriter())));
+        var deliverer = Assert.Throws<ArgumentNullException>(() => DeliveryPipeline.Of(Source, null!));
+
+        Assert.Contains("needs a source to draw greetings from", source.Message);
+        Assert.Contains("needs a deliverer to hand greetings to", deliverer.Message);
+        Assert.Contains("A delivery pipeline over ", deliverer.Message);
+    }
 }

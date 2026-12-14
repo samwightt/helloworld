@@ -24,7 +24,11 @@ internal static class DeliveryAssembler
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     public static IGreetingSource SourceFor(DeliveryPlan plan)
     {
-        ArgumentNullException.ThrowIfNull(plan);
+        if (plan is null)
+        {
+            throw new ArgumentNullException(nameof(plan), "There is no delivery plan to assemble a greeting source from.");
+        }
+
         return GreetingSourceStack.Safe(plan.Source);
     }
 
@@ -47,8 +51,16 @@ internal static class DeliveryAssembler
     /// <exception cref="InvalidOperationException">The factory created no deliverer.</exception>
     public static IGreetingDeliverer DelivererFor(DeliveryPlan plan, IGreetingDelivererFactory deliverers)
     {
-        ArgumentNullException.ThrowIfNull(plan);
-        ArgumentNullException.ThrowIfNull(deliverers);
+        if (plan is null)
+        {
+            throw new ArgumentNullException(nameof(plan), "There is no delivery plan to assemble a deliverer from.");
+        }
+
+        if (deliverers is null)
+        {
+            throw new ArgumentNullException(nameof(deliverers), "There is no deliverer factory to assemble the plan's deliverer with.");
+        }
+
         return plan.Target.DelivererFrom(GreetingDelivererFactoryStack.Safe(deliverers));
     }
 

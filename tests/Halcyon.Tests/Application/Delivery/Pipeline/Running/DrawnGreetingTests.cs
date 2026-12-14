@@ -155,4 +155,13 @@ public class DrawnGreetingTests
         drawn.Issue(new Deliverer(DeliveryReceipt.For, []));
         return drawn;
     }
+
+    [Fact]
+    public void Issue_NamesTheDrawnGreetingWhenThereIsNoDeliverer()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => DrawnGreeting.Of(Greeting.HelloWorld).Issue(null!));
+
+        Assert.Equal("deliverer", failure.ParamName);
+        Assert.Contains("no deliverer to hand the drawn greeting (\"Hello World\", waiting) to", failure.Message);
+    }
 }

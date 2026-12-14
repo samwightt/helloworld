@@ -152,4 +152,17 @@ public class DeliveryTargetTests
         Assert.Same(observer, plan.Observer);
         Assert.Same(Greeting.HelloWorld, plan.Source);
     }
+
+    [Fact]
+    public void NullParts_SayWhatTheTargetNeeds()
+    {
+        var writer = Assert.Throws<ArgumentNullException>(() => DeliveryTarget.Of(null!, new Observer([])));
+        var observer = Assert.Throws<ArgumentNullException>(() => DeliveryTarget.Of(new Writer([]), null!));
+        var factory = Assert.Throws<ArgumentNullException>(() => DeliveryTarget.Of(new Writer([]), new Observer([])).DelivererFrom(null!));
+
+        Assert.Contains("needs a writer to write the greeting with", writer.Message);
+        Assert.Contains("needs an observer to tell about the delivery", observer.Message);
+        Assert.Equal("deliverers", factory.ParamName);
+        Assert.Contains("no deliverer factory to build a deliverer for the Writer target", factory.Message);
+    }
 }

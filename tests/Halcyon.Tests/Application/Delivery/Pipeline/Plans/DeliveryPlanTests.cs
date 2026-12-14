@@ -207,4 +207,19 @@ public class DeliveryPlanTests
         Assert.Throws<ArgumentNullException>(() => DeliveryPlan.Silently(null!, new RecordingWriter()));
         Assert.Throws<ArgumentNullException>(() => DeliveryPlan.Silently(Source, null!));
     }
+
+    [Fact]
+    public void NullParts_SayWhatThePlanNeedsThemFor()
+    {
+        var source = Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(null!, new RecordingWriter(), new RecordingObserver()));
+        var writer = Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Source, null!, new RecordingObserver()));
+        var observer = Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Source, new RecordingWriter(), null!));
+        var target = Assert.Throws<ArgumentNullException>(() => new DeliveryPlan(Source, (DeliveryTarget)null!));
+
+        Assert.Contains("needs a source to draw the greeting from", source.Message);
+        Assert.Contains("needs a writer to write the greeting with", writer.Message);
+        Assert.Contains("needs an observer to tell about the delivery", observer.Message);
+        Assert.Equal("target", target.ParamName);
+        Assert.Contains("needs a target (a writer and an observer) to deliver to", target.Message);
+    }
 }

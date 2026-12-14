@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -122,5 +123,14 @@ public class DeliverGreetingCommandTests
 
         Assert.Equal(0, source.Pulls);
         Assert.Empty(writer.Written);
+    }
+
+    [Fact]
+    public void Constructor_SaysACommandNeedsAPlan()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new DeliverGreetingCommand((DeliveryPlan)null!));
+
+        Assert.Equal("plan", failure.ParamName);
+        Assert.Contains("needs a delivery plan to carry out", failure.Message);
     }
 }
