@@ -2,6 +2,7 @@ using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain.Addressing;
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Generation;
+using Halcyon.Domain.Tables;
 using Halcyon.Scripting.Lua;
 
 namespace Halcyon.Composition.Subcommands;
@@ -25,6 +26,7 @@ internal static class LuaApi
         new("madlib", args => MadLib.Parse(Text(args, 0)).Fill(new Random(Seed(args, 1)))),
         new("words", args => TextStatistics.Of(Text(args, 0)).Words),
         new("sentences", args => TextStatistics.Of(Text(args, 0)).Sentences),
+        new("table", args => TextTable.Render(DelimitedText.Parse(Text(args, 0), ','), TableStyle.Plain, true, CellAlignment.Left)),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),

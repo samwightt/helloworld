@@ -97,6 +97,10 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheTableFunctionRendersCsv() =>
+        Assert.Equal("a  b\n-  -\n1  2\n", Run(["-e", "print(halcyon.table('a,b\\n1,2'))"]).Out);
+
+    [Fact]
     public void TheWordsAndSentencesFunctions_CountText() =>
         Assert.Equal("5\n2\n", Run(["-e", "local t = 'One two. Three four five!' print(halcyon.words(t)) print(halcyon.sentences(t))"]).Out);
 
