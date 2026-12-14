@@ -19,7 +19,7 @@ public class CheckedExitCodePolicyTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedExitCodePolicy<string>.Over(new Policy(null)).CodeFor("x"));
 
-        Assert.Contains("answered no exit code", failure.Message);
+        Assert.Contains("The exit code policy Policy answered no exit code for a String result. It answered nothing itself.", failure.Message);
     }
 
     [Fact]

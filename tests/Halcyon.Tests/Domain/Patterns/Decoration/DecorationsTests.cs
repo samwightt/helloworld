@@ -67,7 +67,13 @@ public class DecorationsTests
     [Fact]
     public void Blame_WithSeveralDecoratorsAbove_CountsThemAndNamesTheOutermost() =>
         Assert.Equal(
-            "Either Leaf, the innermost, returned nothing or one of the 3 decorators around it (outermost Wrapper) dropped it.",
+            "Either Leaf, the innermost, returned nothing or one of the 4 decorators around it (outermost Wrapper) dropped it.",
+            Decorations.Blame(Nest(new Leaf(), 4), "returned nothing", "dropped it"));
+
+    [Fact]
+    public void Blame_WithAFewDecoratorsAbove_NamesEachOutermostFirst() =>
+        Assert.Equal(
+            "Either Leaf, the innermost, returned nothing or one of the decorators Wrapper, Wrapper, Wrapper dropped it.",
             Decorations.Blame(Nest(new Leaf(), 3), "returned nothing", "dropped it"));
 
     [Fact]

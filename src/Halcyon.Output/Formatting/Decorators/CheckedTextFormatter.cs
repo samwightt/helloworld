@@ -16,9 +16,6 @@ namespace Halcyon.Output.Formatting.Decorators;
 /// <typeparam name="T">The type of value rendered.</typeparam>
 internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 {
-    /// <summary>The breach of a formatter that renders nothing.</summary>
-    private static readonly Breach NoText = Breach.Of("The formatter returned no text.");
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The formatter to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -38,7 +35,7 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     {
         if (text is null)
         {
-            throw NoText.About(Inner).ToException();
+            throw NoText().ToException();
         }
 
         var problems = LineText.ProblemsWith(text);
@@ -49,6 +46,11 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 
         return text;
     }
+
+    /// <summary>Words the failure of a formatter that renders nothing, naming the formatter chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped formatter's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoText() =>
+        Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}");
 
     /// <summary>Says why a formatter's text is not one printable line.</summary>
     /// <param name="text">The offending text.</param>

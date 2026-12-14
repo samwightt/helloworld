@@ -1,5 +1,6 @@
 using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Terminals.Streams;
@@ -13,7 +14,6 @@ namespace Halcyon.Output.Terminals.Streams;
 internal sealed class CheckedStreamSource : IStreamSource
 {
     /// <summary>The breach of a source that supplies no streams.</summary>
-    private static readonly Breach NoStreams = Breach.Of("The stream source supplied no streams.");
 
     /// <summary>The source whose streams are checked.</summary>
     private readonly IStreamSource _inner;
@@ -34,5 +34,11 @@ internal sealed class CheckedStreamSource : IStreamSource
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source supplied no streams.</exception>
-    public StreamPair Streams() => NoStreams.About(_inner).Unless(_inner.Streams());
+    public StreamPair Streams() =>
+        _inner.Streams() ?? throw NoStreams().ToException();
+
+    /// <summary>Words the failure of a stream source that supplies nothing, naming the source chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped source's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoStreams() =>
+        Breach.Of($"The stream source {Decorations.Describe(_inner)} supplied no streams. {Decorations.Blame(_inner, "supplied nothing", "dropped the streams")}");
 }

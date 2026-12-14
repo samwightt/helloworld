@@ -1,5 +1,6 @@
 using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Terminals.Sources;
@@ -15,7 +16,6 @@ namespace Halcyon.Output.Terminals.Sources;
 internal sealed class CheckedTerminalSource : TerminalSourceDecorator
 {
     /// <summary>The breach of a source that opens nothing.</summary>
-    private static readonly Breach NoTerminal = Breach.Of("The terminal source opened no terminal.");
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The source to check.</param>
@@ -32,5 +32,11 @@ internal sealed class CheckedTerminalSource : TerminalSourceDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source opened no terminal.</exception>
-    protected override Terminal Review(Terminal? terminal) => NoTerminal.About(Inner).Unless(terminal);
+    protected override Terminal Review(Terminal? terminal) =>
+        terminal ?? throw NoTerminal().ToException();
+
+    /// <summary>Words the failure of a source that opens no terminal, naming the source chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped source's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoTerminal() =>
+        Breach.Of($"The terminal source {Decorations.Describe(Inner)} opened no terminal. {Decorations.Blame(Inner, "opened nothing", "dropped the terminal")}");
 }

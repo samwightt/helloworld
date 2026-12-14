@@ -25,7 +25,7 @@ public class CheckedLineSinkFactoryTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedLineSinkFactory.Over(new NullFactory()).Create(new StringWriter()));
 
-        Assert.Contains("no sink", failure.Message);
+        Assert.Contains("created no sink. It created nothing itself.", failure.Message);
     }
 
     [Fact]

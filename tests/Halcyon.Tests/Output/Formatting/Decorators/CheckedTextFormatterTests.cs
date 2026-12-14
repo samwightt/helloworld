@@ -66,6 +66,14 @@ public class CheckedTextFormatterTests
     }
 
     [Fact]
+    public void Format_OfNoText_NamesTheFormatterAndSaysItReturnedNothingItself()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter(null)).Format(1));
+
+        Assert.Contains("The formatter FixedFormatter returned no text. It returned nothing itself.", failure.Message);
+    }
+
+    [Fact]
     public void Format_QuotesHowTheOffendingTextStarts()
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter("Hello\u001b[31m")).Format(1));

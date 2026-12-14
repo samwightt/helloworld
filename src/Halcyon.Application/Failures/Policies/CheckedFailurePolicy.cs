@@ -14,7 +14,6 @@ namespace Halcyon.Application.Failures.Policies;
 internal sealed class CheckedFailurePolicy : Decorator<IFailurePolicy>, IFailurePolicy
 {
     /// <summary>The breach of a policy that answers nothing.</summary>
-    private static readonly Breach NoCode = Breach.Of("The failure policy answered no exit code.");
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to check.</param>
@@ -31,5 +30,11 @@ internal sealed class CheckedFailurePolicy : Decorator<IFailurePolicy>, IFailure
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    public ExitCode Handle(Exception failure) => NoCode.About(Inner).Unless(Inner.Handle(failure));
+    public ExitCode Handle(Exception failure) =>
+        Inner.Handle(failure) ?? throw NoCode().ToException();
+
+    /// <summary>Words the failure of a policy that answers no exit code, naming the policy chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped policy's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoCode() =>
+        Breach.Of($"The failure policy {Decorations.Describe(Inner)} answered no exit code. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}");
 }

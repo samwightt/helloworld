@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Sinks.Factories;
@@ -11,7 +12,6 @@ namespace Halcyon.Output.Sinks.Factories;
 internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
 {
     /// <summary>The breach of a factory that creates nothing.</summary>
-    private static readonly Breach NoSink = Breach.Of("The line sink factory created no sink.");
 
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
@@ -28,5 +28,11 @@ internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
-    protected override ILineSink Review(ILineSink? sink) => NoSink.About(Inner).Unless(sink);
+    protected override ILineSink Review(ILineSink? sink) =>
+        sink ?? throw NoSink().ToException();
+
+    /// <summary>Words the failure of a factory that creates no sink, naming the factory chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoSink() =>
+        Breach.Of($"The line sink factory {Decorations.Describe(Inner)} created no sink. {Decorations.Blame(Inner, "created nothing", "dropped the sink")}");
 }

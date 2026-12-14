@@ -24,7 +24,23 @@ public class CheckedStreamSourceTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedStreamSource.Over(new FixedSource(null)).Streams());
 
-        Assert.Contains("no streams", failure.Message);
+        Assert.Contains("The stream source FixedSource supplied no streams. It supplied nothing itself.", failure.Message);
+    }
+
+    private sealed class DroppingSource(IStreamSource inner) : Halcyon.Domain.Patterns.Decoration.Decorator<IStreamSource>(inner), IStreamSource
+    {
+        public StreamPair Streams() => null!;
+    }
+
+    [Fact]
+    public void Streams_OfAChain_NamesTheChainAndBlamesTheInnermostOrTheDecoratorAboveIt()
+    {
+        var chain = CheckedStreamSource.Over(new DroppingSource(new FixedSource(new StreamPair(new StringWriter(), new StringWriter()))));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.Streams());
+
+        Assert.Contains("The stream source DroppingSource > FixedSource supplied no streams.", failure.Message);
+        Assert.Contains("Either FixedSource, the innermost, supplied nothing or the decorator DroppingSource dropped the streams.", failure.Message);
     }
 
     [Fact]

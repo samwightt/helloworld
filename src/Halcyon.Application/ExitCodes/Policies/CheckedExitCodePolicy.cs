@@ -1,5 +1,6 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
@@ -16,7 +17,6 @@ namespace Halcyon.Application.ExitCodes.Policies;
 internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<TResult>
 {
     /// <summary>The breach of a policy that answers nothing.</summary>
-    private static readonly Breach NoCode = Breach.Of("The exit code policy answered no exit code.");
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The policy to check.</param>
@@ -33,5 +33,11 @@ internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<T
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    protected override ExitCode Review(ExitCode? code) => NoCode.About(Inner).Unless(code);
+    protected override ExitCode Review(ExitCode? code) =>
+        code ?? throw NoCode().ToException();
+
+    /// <summary>Words the failure of a policy that answers no exit code, naming the policy chain, the kind of result it judges and where to look.</summary>
+    /// <returns>The breach naming the wrapped policy's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoCode() =>
+        Breach.Of($"The exit code policy {Decorations.Describe(Inner)} answered no exit code for a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}");
 }

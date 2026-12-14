@@ -1,6 +1,8 @@
 using Halcyon.Composition.Factories;
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Decoration.Decorators;
@@ -15,7 +17,6 @@ namespace Halcyon.Composition.Decoration.Decorators;
 internal sealed class CheckedFactoryDecorator : IApplicationFactoryDecorator
 {
     /// <summary>The breach of a stage that returns nothing.</summary>
-    private static readonly Breach NoFactory = Breach.Of("The factory decorator returned no factory.");
 
     /// <summary>The stage whose results are checked.</summary>
     private readonly IApplicationFactoryDecorator _stage;
@@ -36,5 +37,12 @@ internal sealed class CheckedFactoryDecorator : IApplicationFactoryDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped stage returned no factory.</exception>
-    public IApplicationFactory Decorate(IApplicationFactory inner) => NoFactory.Unless(_stage.Decorate(inner));
+    public IApplicationFactory Decorate(IApplicationFactory inner) =>
+        _stage.Decorate(inner) ?? throw NoFactory(inner).ToException();
+
+    /// <summary>Words the failure of a decorator that returns no factory, naming the decorator and the factory it was given.</summary>
+    /// <param name="inner">The factory the decorator was asked to decorate.</param>
+    /// <returns>The breach naming the type of the decorator and the whole chain of <paramref name="inner"/>.</returns>
+    private Breach NoFactory(IApplicationFactory inner) =>
+        Breach.Of($"The factory decorator {TypeNames.Of(_stage)} returned no factory when decorating {Decorations.Describe(inner)}.");
 }

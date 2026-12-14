@@ -34,7 +34,7 @@ public class CheckedTerminalSourceTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedTerminalSource.Over(new OpensNothing()).Open());
 
-        Assert.StartsWith("The terminal source opened no terminal. [OpensNothing]", failure.Message);
+        Assert.StartsWith("The terminal source OpensNothing opened no terminal. It opened nothing itself.", failure.Message);
     }
 
     [Fact]

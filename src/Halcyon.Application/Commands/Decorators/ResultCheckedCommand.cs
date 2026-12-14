@@ -29,11 +29,15 @@ internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped command returned no result.</exception>
-    protected override TResult Review(TResult result) => NoResultFrom(Inner).Unmet(result);
+    protected override TResult Review(TResult result) =>
+        result ?? throw NoResultFrom(Inner).ToException();
 
-    /// <summary>Words the failure of a command that completes without a result, naming the command.</summary>
+    /// <summary>Words the failure of a command that completes without a result, naming the command chain and where to look.</summary>
     /// <param name="command">The command that produced no result.</param>
-    /// <returns>The breach naming the type of <paramref name="command"/>, so a stack of commands says which one.</returns>
+    /// <returns>
+    /// The breach naming the whole chain of <paramref name="command"/> and the kind of result promised, followed by who to
+    /// suspect (<see cref="Decorations.Blame"/>), so a stack of commands says which one.
+    /// </returns>
     private static Breach NoResultFrom(ICommand<TResult> command) =>
-        Breach.Of($"The command {TypeNames.Of(command)} completed without producing a result.");
+        Breach.Of($"The command {Decorations.Describe(command)} completed without producing a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(command, "produced nothing", "dropped the result")}");
 }

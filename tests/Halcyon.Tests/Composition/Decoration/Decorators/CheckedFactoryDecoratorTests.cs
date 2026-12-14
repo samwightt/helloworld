@@ -41,7 +41,7 @@ public class CheckedFactoryDecoratorTests
 
         var error = Assert.Throws<InvalidOperationException>(() => checkedStage.Decorate(new FixedFactory()));
 
-        Assert.Equal("The factory decorator returned no factory.", error.Message);
+        Assert.Equal("The factory decorator ReturningDecorator returned no factory when decorating FixedFactory.", error.Message);
     }
 
     [Fact]

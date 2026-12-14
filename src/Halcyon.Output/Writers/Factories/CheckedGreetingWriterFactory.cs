@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Writers.Factories;
@@ -13,7 +14,6 @@ namespace Halcyon.Output.Writers.Factories;
 internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecorator
 {
     /// <summary>The breach of a factory that creates nothing.</summary>
-    private static readonly Breach NoWriter = Breach.Of("The greeting writer factory created no writer.");
 
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
@@ -30,5 +30,11 @@ internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecora
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no writer.</exception>
-    protected override IGreetingWriter Review(IGreetingWriter? writer) => NoWriter.About(Inner).Unless(writer);
+    protected override IGreetingWriter Review(IGreetingWriter? writer) =>
+        writer ?? throw NoWriter().ToException();
+
+    /// <summary>Words the failure of a factory that creates no writer, naming the factory chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoWriter() =>
+        Breach.Of($"The greeting writer factory {Decorations.Describe(Inner)} created no writer. {Decorations.Blame(Inner, "created nothing", "dropped the writer")}");
 }

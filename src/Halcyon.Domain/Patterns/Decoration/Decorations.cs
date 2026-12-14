@@ -71,6 +71,9 @@ internal static class Decorations
         return layers.Count == MostNesting && layers[^1] is IWrapping ? $"{text} > …" : text;
     }
 
+    /// <summary>The most decorators <see cref="Blame"/> names one by one; more are counted instead, to keep the message short.</summary>
+    private const int MostNamedSuspects = 3;
+
     /// <summary>
     /// Says who to suspect when something at the bottom of a decorator stack went missing: the innermost object itself, or
     /// a decorator that sits above it. One place words that for every checking decorator, so each reads the same way.
@@ -80,7 +83,8 @@ internal static class Decorations
     /// <param name="theyDid">What a decorator above it may have done wrong, as a past-tense phrase ("dropped the code").</param>
     /// <returns>
     /// "It returned nothing itself." for a lone object; otherwise "Either X, the innermost, returned nothing or the decorator Y
-    /// dropped the code." (one decorator above) or "...or one of the N decorators around it (outermost Y) dropped the code."
+    /// dropped the code." (one decorator above), "...or one of the decorators Y, Z dropped the code." (up to <see cref="MostNamedSuspects"/>,
+    /// outermost first) or "...or one of the N decorators around it (outermost Y) dropped the code."
     /// </returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public static string Blame(object subject, string itDid, string theyDid)
@@ -94,9 +98,12 @@ internal static class Decorations
         }
 
         var around = layers.Count - 1;
-        var suspects = around == 1
-            ? $"the decorator {TypeNames.Of(layers[0])}"
-            : $"one of the {around} decorators around it (outermost {TypeNames.Of(layers[0])})";
+        var suspects = around switch
+        {
+            1 => $"the decorator {TypeNames.Of(layers[0])}",
+            <= MostNamedSuspects => $"one of the decorators {string.Join(", ", layers.Take(around).Select(TypeNames.Of))}",
+            _ => $"one of the {around} decorators around it (outermost {TypeNames.Of(layers[0])})",
+        };
         return $"Either {TypeNames.Of(layers[^1])}, the innermost, {itDid} or {suspects} {theyDid}.";
     }
 

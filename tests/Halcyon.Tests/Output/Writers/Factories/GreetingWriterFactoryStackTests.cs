@@ -25,7 +25,7 @@ public class GreetingWriterFactoryStackTests
         var error = Assert.Throws<InvalidOperationException>(
             () => GreetingWriterFactoryStack.Safe(new NullFactory()).Create(sink, GreetingLayout.Classic));
 
-        Assert.Equal("The greeting writer factory created no writer. [NullFactory]", error.Message);
+        Assert.Equal("The greeting writer factory NullFactory created no writer. It created nothing itself.", error.Message);
     }
 
     [Fact]

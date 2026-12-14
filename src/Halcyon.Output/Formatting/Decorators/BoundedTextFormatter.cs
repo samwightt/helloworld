@@ -40,7 +40,7 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
     {
         if (text is null)
         {
-            throw Breach.Of("The formatter returned no text.").About(Inner).ToException();
+            throw Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}").ToException();
         }
 
         // Most lines are far shorter than the limit, so the measuring (and the message) is only paid for when the cheap length check cannot clear the line.

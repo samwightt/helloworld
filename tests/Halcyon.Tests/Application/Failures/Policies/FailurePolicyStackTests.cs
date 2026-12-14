@@ -39,7 +39,7 @@ public class FailurePolicyStackTests
 
         var error = Assert.Throws<InvalidOperationException>(() => policy.Handle(new Exception()));
 
-        Assert.Equal("The failure policy answered no exit code. [RecordingPolicy]", error.Message);
+        Assert.Equal("The failure policy RecordingPolicy answered no exit code. It answered nothing itself.", error.Message);
     }
 
     [Fact]

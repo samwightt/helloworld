@@ -45,7 +45,7 @@ public class BoundedTextFormatterTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => Over(null).Format("x"));
 
-        Assert.Contains("returned no text", failure.Message);
+        Assert.Contains("returned no text. It returned nothing itself.", failure.Message);
         Assert.Contains("Formatter", failure.Message);
     }
 

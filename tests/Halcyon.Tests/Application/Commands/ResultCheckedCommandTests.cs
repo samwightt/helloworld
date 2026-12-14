@@ -21,6 +21,22 @@ public class ResultCheckedCommandTests
     public void Execute_ReturnsTheWrappedCommandsResult() =>
         Assert.Equal("done", ResultCheckedCommand<string>.Over(new ReturningCommand<string>("done")).Execute());
 
+    private sealed class DroppingCommand(ICommand<string> inner) : CommandDecorator<string>(inner)
+    {
+        protected override string Review(string result) => null!;
+    }
+
+    [Fact]
+    public void Execute_OfAChain_NamesTheChainAndBlamesTheInnermostOrTheDecoratorAboveIt()
+    {
+        var chain = ResultCheckedCommand<string>.Over(new DroppingCommand(new ReturningCommand<string>("done")));
+
+        var error = Assert.Throws<InvalidOperationException>(() => chain.Execute());
+
+        Assert.Contains("The command DroppingCommand > ReturningCommand<String> completed without producing a String result.", error.Message);
+        Assert.Contains("Either ReturningCommand<String>, the innermost, produced nothing or the decorator DroppingCommand dropped the result.", error.Message);
+    }
+
     [Fact]
     public void Execute_AcceptsValueTypeResults() =>
         Assert.Equal(0, ResultCheckedCommand<int>.Over(new ReturningCommand<int>(0)).Execute());
@@ -31,7 +47,7 @@ public class ResultCheckedCommandTests
         var error = Assert.Throws<InvalidOperationException>(
             () => ResultCheckedCommand<string>.Over(new ReturningCommand<string>(null!)).Execute());
 
-        Assert.Contains("without producing a result", error.Message);
+        Assert.Contains("The command ReturningCommand<String> completed without producing a String result. It produced nothing itself.", error.Message);
     }
 
     [Fact]
