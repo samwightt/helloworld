@@ -63,4 +63,14 @@ public class GuardedTextFormatterTests
         Assert.Throws<ArgumentNullException>(() => TextFormatterLayers.Guarded.Wrap<string>(null!));
         Assert.Throws<ArgumentNullException>(() => TextFormatterLayers.Checked.Wrap<string>(null!));
     }
+
+    [Fact]
+    public void Format_NamesTheFormatterChainAndTheMissingValueType()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() =>
+            GuardedTextFormatter<string>.Over(GuardedTextFormatter<string>.Over(new RecordingFormatter())).Format(null!));
+
+        Assert.Equal("value", failure.ParamName);
+        Assert.Contains("was asked to format a missing String.", failure.Message);
+    }
 }

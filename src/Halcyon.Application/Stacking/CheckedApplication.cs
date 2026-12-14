@@ -19,6 +19,9 @@ internal sealed class CheckedApplication : ApplicationDecorator
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The application to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedApplication(IApplication inner) : base(inner)
     {
     }
@@ -33,8 +36,9 @@ internal sealed class CheckedApplication : ApplicationDecorator
     /// <exception cref="InvalidOperationException">The wrapped application returned no exit code.</exception>
     public override ExitCode Run()
     {
+        var request = _ledger.Begin();
         var code = Inner.Run();
-        return code ?? throw NoExitCodeFrom(Inner).ToException();
+        return code ?? throw NoExitCodeFrom(Inner, _ledger.Failed(request)).ToException();
     }
 
     /// <summary>Words the failure of an application that finishes without an exit code, naming the application and where to look.</summary>
@@ -43,8 +47,9 @@ internal sealed class CheckedApplication : ApplicationDecorator
     /// The breach naming the whole chain of <paramref name="application"/>, then who is to blame: a lone application returned
     /// nothing itself; in a chain, either the innermost application returned nothing or one of the decorators above it dropped the code.
     /// </returns>
-    private static Breach NoExitCodeFrom(IApplication application)
+    /// <param name="history">Where the run fell among the runs of this layer (<see cref="RequestLedger.Failed"/>).</param>
+    private static Breach NoExitCodeFrom(IApplication application, string history)
     {
-        return Breach.Of($"The application {Decorations.Describe(application)} finished without an exit code. {Decorations.Blame(application, "returned nothing", "dropped the code")}");
+        return Breach.Of($"The application {Decorations.Describe(application)} finished without an exit code. {Decorations.Blame(application, "returned nothing", "dropped the code")}{history}");
     }
 }

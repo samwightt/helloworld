@@ -80,4 +80,19 @@ public class BoundedTextFormatterTests
         Assert.Throws<InvalidOperationException>(() =>
             FormatterStack.Safe<string>(new Formatter(new string('b', 500))).Format("x"));
     }
+
+    [Fact]
+    public void Format_SaysWhichRequestWasRejected()
+    {
+        var empty = BoundedTextFormatter<string>.Over(new Formatter(null));
+        var tooLong = BoundedTextFormatter<string>.Over(new Formatter(new string('x', BoundedTextFormatter<string>.LongestLine + 1)));
+
+        Assert.Throws<InvalidOperationException>(() => empty.Format("a"));
+        var second = Assert.Throws<InvalidOperationException>(() => empty.Format("a"));
+        Assert.Throws<InvalidOperationException>(() => tooLong.Format("a"));
+        var again = Assert.Throws<InvalidOperationException>(() => tooLong.Format("a"));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+        Assert.EndsWith("(request 2, after 1 earlier failure)", again.Message);
+    }
 }

@@ -92,4 +92,15 @@ public class ApplicationStackTests
 
         Assert.Same(safe, ApplicationStack.Safe(safe));
     }
+
+    [Fact]
+    public void Checked_SaysWhichRunFinishedWithoutACode()
+    {
+        var app = CheckedApplication.Over(new FixedApplication(null));
+
+        Assert.Throws<InvalidOperationException>(() => app.Run());
+        var second = Assert.Throws<InvalidOperationException>(() => app.Run());
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

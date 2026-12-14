@@ -22,6 +22,9 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
 
     /// <summary>Creates the decorator; use <see cref="Over"/>.</summary>
     /// <param name="inner">The formatter whose text is measured.</param>
+    /// <summary>Counts the requests and the rejected results, to say which request was rejected.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private BoundedTextFormatter(ITextFormatter<T> inner) : base(inner)
     {
     }
@@ -38,9 +41,10 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
     /// <exception cref="InvalidOperationException">The text is longer than <see cref="LongestLine"/> visible characters, or there is none.</exception>
     protected override string Review(string? text)
     {
+        var request = _ledger.Begin();
         if (text is null)
         {
-            throw Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}").ToException();
+            throw Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}{_ledger.Failed(request)}").ToException();
         }
 
         // Most lines are far shorter than the limit, so the measuring (and the message) is only paid for when the cheap length check cannot clear the line.
@@ -52,7 +56,7 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
         var length = TextRules.Measure(text);
         if (length > LongestLine)
         {
-            throw Breach.Of(TooLong(text, length)).ToException();
+            throw Breach.Of(TooLong(text, length) + _ledger.Failed(request)).ToException();
         }
 
         return text;

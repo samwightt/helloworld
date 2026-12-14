@@ -78,4 +78,15 @@ public class ResultCheckedCommandTests
     [Fact]
     public void CommandApplication_StillRejectsANullCommand() =>
         Assert.Throws<ArgumentNullException>(() => new CommandApplication<string>(null!, ExitCode.Success));
+
+    [Fact]
+    public void Execute_SaysWhichRunProducedNothing()
+    {
+        var command = ResultCheckedCommand<string>.Over(new ReturningCommand<string>(null!));
+
+        Assert.Throws<InvalidOperationException>(() => command.Execute());
+        var second = Assert.Throws<InvalidOperationException>(() => command.Execute());
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

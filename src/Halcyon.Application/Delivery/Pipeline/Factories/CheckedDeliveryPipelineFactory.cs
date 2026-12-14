@@ -18,6 +18,9 @@ internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDe
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedDeliveryPipelineFactory(IDeliveryPipelineFactory inner) : base(inner)
     {
     }
@@ -30,11 +33,15 @@ internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDe
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory assembled no pipeline.</exception>
-    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline) =>
-        pipeline ?? throw NoPipeline().ToException();
+    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline)
+    {
+        var request = _ledger.Begin();
+        return pipeline ?? throw NoPipeline(request).ToException();
+    }
 
     /// <summary>Words the failure of a factory that assembles no pipeline, naming the chain and where to look.</summary>
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoPipeline() =>
-        Breach.Of($"The pipeline factory {Decorations.Describe(Inner)} assembled no pipeline. {Decorations.Blame(Inner, "assembled nothing", "dropped the pipeline")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoPipeline(long request) =>
+        Breach.Of($"The pipeline factory {Decorations.Describe(Inner)} assembled no pipeline. {Decorations.Blame(Inner, "assembled nothing", "dropped the pipeline")}{_ledger.Failed(request)}");
 }

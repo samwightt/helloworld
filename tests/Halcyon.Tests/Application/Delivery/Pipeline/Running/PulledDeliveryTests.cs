@@ -87,4 +87,16 @@ public class PulledDeliveryTests
 
         Assert.Empty(log);
     }
+
+    [Fact]
+    public void Draw_SaysWhichDrawCameBackEmpty()
+    {
+        var pulled = PulledDelivery.From(new NullSource());
+
+        var first = Assert.Throws<InvalidOperationException>(() => pulled.Draw());
+        var second = Assert.Throws<InvalidOperationException>(() => pulled.Draw());
+
+        Assert.DoesNotContain("(request", first.Message);
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

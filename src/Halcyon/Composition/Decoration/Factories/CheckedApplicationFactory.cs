@@ -18,6 +18,9 @@ internal sealed class CheckedApplicationFactory : WrappingApplicationFactory
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedApplicationFactory(IApplicationFactory inner) : base(inner)
     {
     }
@@ -30,16 +33,20 @@ internal sealed class CheckedApplicationFactory : WrappingApplicationFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no application.</exception>
-    protected override IApplication Wrap(IApplication application) =>
-        application ?? throw NoApplication().ToException();
+    protected override IApplication Wrap(IApplication application)
+    {
+        var request = _ledger.Begin();
+        return application ?? throw NoApplication(request).ToException();
+    }
 
     /// <summary>Words the failure of a factory that creates nothing, naming the factory and where to look.</summary>
     /// <returns>
     /// The breach naming the whole chain of the wrapped factory; in a chain, either the innermost factory created nothing or
     /// one of the factories wrapped around it replaced the application with nothing.
     /// </returns>
-    private Breach NoApplication()
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoApplication(long request)
     {
-        return Breach.Of($"The application factory {Decorations.Describe(Inner)} created no application. {Decorations.Blame(Inner, "created nothing", "dropped the application")}");
+        return Breach.Of($"The application factory {Decorations.Describe(Inner)} created no application. {Decorations.Blame(Inner, "created nothing", "dropped the application")}{_ledger.Failed(request)}");
     }
 }

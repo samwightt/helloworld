@@ -65,4 +65,15 @@ public class CheckedDeliveryPipelineFactoryTests
     [Fact]
     public void ToPipeline_RejectsANullFactory() =>
         Assert.Throws<ArgumentNullException>(() => Plan().ToPipeline(null!));
+
+    [Fact]
+    public void Create_SaysWhichRequestAssembledNothing()
+    {
+        var factory = CheckedDeliveryPipelineFactory.Over(new Factory(null));
+
+        Assert.Throws<InvalidOperationException>(() => factory.Create(Plan()));
+        var second = Assert.Throws<InvalidOperationException>(() => factory.Create(Plan()));
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

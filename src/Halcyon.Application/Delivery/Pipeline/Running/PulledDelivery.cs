@@ -20,6 +20,9 @@ internal sealed class PulledDelivery
     /// <summary>Supplies the greeting to deliver.</summary>
     private readonly IGreetingSource _source;
 
+    /// <summary>Counts the draws and the empty ones, to say which draw came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     /// <summary>Creates a delivery that pulls from a source.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
@@ -54,12 +57,14 @@ internal sealed class PulledDelivery
     /// <exception cref="Exception">Whatever the source throws propagates.</exception>
     public DrawnGreeting Draw()
     {
+        var draw = _ledger.Begin();
         var greeting = _source.Next();
-        return DrawnGreeting.Of(greeting ?? throw NothingDrawn().ToException());
+        return DrawnGreeting.Of(greeting ?? throw NothingDrawn(draw).ToException());
     }
 
     /// <summary>Words the failure of a source that supplies no greeting to deliver, naming the source chain and where to look.</summary>
     /// <returns>The breach naming the whole chain of the source, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NothingDrawn() =>
-        Breach.Of($"The source {Decorations.Describe(_source)} supplied no greeting to deliver. {Decorations.Blame(_source, "supplied nothing", "dropped the greeting")}");
+    /// <param name="draw">Which draw this was, counting from 1.</param>
+    private Breach NothingDrawn(long draw) =>
+        Breach.Of($"The source {Decorations.Describe(_source)} supplied no greeting to deliver. {Decorations.Blame(_source, "supplied nothing", "dropped the greeting")}{_ledger.Failed(draw)}");
 }

@@ -99,4 +99,15 @@ public class CheckedApplicationFactoryTests
 
         Assert.Throws<InvalidOperationException>(host.Run);
     }
+
+    [Fact]
+    public void Create_SaysWhichRequestCreatedNothing()
+    {
+        var factory = CheckedApplicationFactory.Over(new NullReturningFactory());
+
+        Assert.Throws<InvalidOperationException>(() => factory.Create());
+        var second = Assert.Throws<InvalidOperationException>(() => factory.Create());
+
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

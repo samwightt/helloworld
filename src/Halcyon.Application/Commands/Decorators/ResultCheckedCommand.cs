@@ -17,6 +17,9 @@ internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The command to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private ResultCheckedCommand(ICommand<TResult> inner) : base(inner)
     {
     }
@@ -29,8 +32,11 @@ internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped command returned no result.</exception>
-    protected override TResult Review(TResult result) =>
-        result ?? throw NoResultFrom(Inner).ToException();
+    protected override TResult Review(TResult result)
+    {
+        var request = _ledger.Begin();
+        return result ?? throw NoResultFrom(Inner, _ledger.Failed(request)).ToException();
+    }
 
     /// <summary>Words the failure of a command that completes without a result, naming the command chain and where to look.</summary>
     /// <param name="command">The command that produced no result.</param>
@@ -38,6 +44,7 @@ internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
     /// The breach naming the whole chain of <paramref name="command"/> and the kind of result promised, followed by who to
     /// suspect (<see cref="Decorations.Blame"/>), so a stack of commands says which one.
     /// </returns>
-    private static Breach NoResultFrom(ICommand<TResult> command) =>
-        Breach.Of($"The command {Decorations.Describe(command)} completed without producing a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(command, "produced nothing", "dropped the result")}");
+    /// <param name="history">Where the run fell among the runs of this layer (<see cref="RequestLedger.Failed"/>).</param>
+    private static Breach NoResultFrom(ICommand<TResult> command, string history) =>
+        Breach.Of($"The command {Decorations.Describe(command)} completed without producing a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(command, "produced nothing", "dropped the result")}{history}");
 }
