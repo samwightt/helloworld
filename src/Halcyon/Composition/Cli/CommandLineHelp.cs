@@ -127,7 +127,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.TimestampOption} <kind>      Put the current time before every line: {string.Join(", ", GreetingTimestamps.Names)}; replaces --prefix.",
         $"  {CommandLine.DryRunOption}               Show what would be printed on the screen, without writing to --output; a flag with no value.",
         $"  {CommandLine.UniqueOption}                Greet each name once, ignoring case and keeping the first spelling; a flag with no value.",
-        $"  {CommandLine.SummaryOption}              Say on standard error how many lines were printed; a flag with no value.",
+        $"  {CommandLine.SummaryOption}              Say on standard error how many lines were printed, for how many people and rounds; a flag with no value.",
         $"  {CommandLine.OxfordCommaOption}        Put a comma before the conjunction of three or more names (Ada, Grace, and Linus); a flag with no value.",
         $"  {CommandLine.CheckOption}               Only check the arguments, config file and environment: print and write nothing, exit 0 when they are valid; a flag with no value.",
         $"  {CommandLine.FirstNamesOption}        Greet each name by its first word only (Ada Lovelace becomes Ada), before --initials; a flag with no value.",

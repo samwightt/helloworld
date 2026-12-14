@@ -570,7 +570,7 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ExitCode.Success, code);
         Assert.Equal("Hello, Ada!\nHello, Grace!\nHello, Ada!\nHello, Grace!\n", output);
-        Assert.Equal("halcyon: printed 4 lines.\n", error);
+        Assert.Equal("halcyon: printed 4 lines (2 people, 2 rounds).\n", error);
     }
 
     [Fact]

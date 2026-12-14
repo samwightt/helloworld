@@ -218,8 +218,9 @@ it cannot be combined with `--first-names`.
 becomes `A.L.`), before `--truncate` is applied.
 
 `--summary` is a flag: after a successful run it says on standard error how many
-lines were printed (`halcyon: printed 4 lines.`), whether they went to the
-screen or a file.
+lines were printed, for how many different people and, when `--repeat` is used, how many rounds
+(`halcyon: printed 4 lines (2 people, 2 rounds).`; a single line is just `printed 1 line.`), whether they went
+to the screen or a file.
 
 `--name -` reads the names from standard input, one per line, so
 `printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints

@@ -135,8 +135,7 @@ internal static class ConsoleEntryPoint
 
         if (request.Summary && outcome == ExitCode.Success)
         {
-            var lines = request.LineCount;
-            Console.Error.WriteLine($"halcyon: printed {lines} {(lines == 1 ? "line" : "lines")}.");
+            Console.Error.WriteLine($"halcyon: {RunSummary.Describe(request)}");
         }
 
         return outcome;
