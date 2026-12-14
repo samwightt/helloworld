@@ -1,16 +1,18 @@
 using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Charts;
 
 namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
 /// <summary><c>halcyon fit</c>: fits a least-squares line or polynomial to the <c>x y</c> points of a file or standard input.</summary>
-internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digits, IReadOnlyList<double> At, bool Residuals)>
+internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digits, IReadOnlyList<double> At, bool Residuals, bool Plot)>
 {
     private const string Degree = "--degree";
     private const string Digits = "--digits";
     private const string At = "--at";
     private const string Residuals = "--residuals";
+    private const string Plot = "--plot";
 
     /// <inheritdoc />
     public override string Name => "fit";
@@ -19,19 +21,19 @@ internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digit
     public override string Summary => "Fit a least-squares line or polynomial to x,y points, with R-squared and predictions.";
 
     /// <inheritdoc />
-    public override string Usage => $"Usage: halcyon fit [<file> | -] [{Degree} <1-{PolynomialFit.MostDegree}>] [{Digits} <n>] [{At} <x>]... [{Residuals}]   (one 'x y' pair per line)";
+    public override string Usage => $"Usage: halcyon fit [<file> | -] [{Degree} <1-{PolynomialFit.MostDegree}>] [{Digits} <n>] [{At} <x>]... [{Residuals}] [{Plot}]   (one 'x y' pair per line)";
 
     /// <inheritdoc />
     protected override IReadOnlyList<string> ValueOptions => [Degree, Digits];
 
     /// <inheritdoc />
-    protected override IReadOnlyList<string> FlagOptions => [Residuals];
+    protected override IReadOnlyList<string> FlagOptions => [Residuals, Plot];
 
     /// <inheritdoc />
     protected override IReadOnlyList<string> RepeatableOptions => [At];
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Degree, int Digits, IReadOnlyList<double> At, bool Residuals) options, out string? problem)
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Degree, int Digits, IReadOnlyList<double> At, bool Residuals, bool Plot) options, out string? problem)
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Degree, 1, PolynomialFit.MostDegree, 1, out var degree, out problem)
@@ -52,12 +54,12 @@ internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digit
             at.Add(x);
         }
 
-        options = (degree, digits, at, parsed.Has(Residuals));
+        options = (degree, digits, at, parsed.Has(Residuals), parsed.Has(Plot));
         return true;
     }
 
     /// <inheritdoc />
-    protected override ExitCode Execute((int Degree, int Digits, IReadOnlyList<double> At, bool Residuals) options, string text, SubcommandIo io)
+    protected override ExitCode Execute((int Degree, int Digits, IReadOnlyList<double> At, bool Residuals, bool Plot) options, string text, SubcommandIo io)
     {
         try
         {
@@ -76,6 +78,15 @@ internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digit
                 foreach (var (x, y) in points)
                 {
                     io.Out.WriteLine($"{Show(x)} {Show(y)} residual {Show(y - fit.Predict(x))}");
+                }
+            }
+
+            if (options.Plot)
+            {
+                io.Out.WriteLine();
+                foreach (var line in ScatterPlot.Render(points, fit.Predict, 61, 21))
+                {
+                    io.Out.WriteLine(line);
                 }
             }
 

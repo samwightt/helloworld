@@ -54,46 +54,23 @@ internal static class FunctionPlot
             (bottom, top) = low is null && high is null ? (bottom - 1, top + 1) : throw new ArgumentException("The y range must run from a smaller to a larger number.", nameof(high));
         }
 
-        var grid = Enumerable.Range(0, height).Select(_ => Enumerable.Repeat(' ', width).ToArray()).ToArray();
-        var axisRow = RowOf(0, bottom, top, height);
-        var axisColumn = (int)Math.Round(-from / (to - from) * (width - 1));
-        for (var column = 0; column < width; column++)
-        {
-            if (axisRow is { } row)
-            {
-                grid[row][column] = '-';
-            }
-        }
-
-        for (var row = 0; row < height; row++)
-        {
-            if (axisColumn >= 0 && axisColumn < width)
-            {
-                grid[row][axisColumn] = grid[row][axisColumn] == '-' ? '+' : '|';
-            }
-        }
-
+        var canvas = new PlotCanvas(width, height, from, to, bottom, top);
+        canvas.DrawAxes();
         for (var index = 0; index < series.Count; index++)
         {
             for (var column = 0; column < width; column++)
             {
-                if (series[index][column] is { } y && RowOf(y, bottom, top, height) is { } row)
+                if (series[index][column] is { } y)
                 {
-                    grid[row][column] = Marks[index];
+                    canvas.PutInColumn(column, y, Marks[index]);
                 }
             }
         }
 
-        var lines = grid.Select(row => new string(row).TrimEnd()).ToList();
+        var lines = canvas.Lines().ToList();
         lines.Add(string.Create(CultureInfo.InvariantCulture, $"x from {from:0.###} to {to:0.###}, y from {bottom:0.###} to {top:0.###}"));
         lines.AddRange(expressions.Select((expression, index) => $"{Marks[index]} {expression}"));
         return lines;
-    }
-
-    private static int? RowOf(double y, double bottom, double top, int height)
-    {
-        var row = (int)Math.Round((top - y) / (top - bottom) * (height - 1));
-        return row >= 0 && row < height ? row : null;
     }
 
     private static double?[] Sample(string expression, double from, double to, int width)

@@ -30,6 +30,16 @@ public class FitSubcommandTests
     }
 
     [Fact]
+    public void PlotDrawsThePointsAndTheFittedCurve()
+    {
+        var (code, output, _) = Run(Points, "--plot");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Contains("(o data, * fit)", output);
+        Assert.Contains("*", output);
+    }
+
+    [Fact]
     public void DegreeAndDigitsChangeTheFit()
     {
         var (_, output, _) = Run("0 1\n1 0\n2 3\n3 10\n4 21\n", "--degree", "2", "--digits", "4");
