@@ -40,6 +40,7 @@ internal static class GeneratorSubcommands
         new TruthSubcommand(),
         new PlotSubcommand(),
         new NumericSubcommand(),
+        new OdeSubcommand(),
         new RpnSubcommand(),
         new TerrainSubcommand(),
         new VoronoiSubcommand(),
