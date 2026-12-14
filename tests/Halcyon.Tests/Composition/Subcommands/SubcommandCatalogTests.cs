@@ -3,7 +3,6 @@ using Halcyon.Composition.Subcommands.Generators;
 using Halcyon.Composition.Subcommands.Generators.Prose;
 using Halcyon.Composition.Subcommands.Generators.Games;
 using Halcyon.Composition.Subcommands.Generators.Simulations;
-using Halcyon.Composition.Subcommands.Generators.Utilities;
 using Halcyon.Composition.Subcommands.Scripting;
 using Halcyon.Composition.Subcommands.Transforms;
 using Halcyon.Composition.Subcommands.Transforms.Layout;
@@ -60,7 +59,7 @@ public class SubcommandCatalogTests
     public void EveryGenerator_LivesInAThematicSubfolderNamespace() =>
         Assert.All(
             GeneratorSubcommands.All,
-            c => Assert.Contains(c.GetType().Namespace!.Split('.')[^1], new[] { "Prose", "Games", "Simulations", "Utilities" }));
+            c => Assert.Contains(c.GetType().Namespace!.Split('.')[^1], new[] { "Prose", "Games", "Simulations", "Mathematics", "Utilities" }));
 
     [Fact]
     public void All_IsTheGroupsInOrder() =>

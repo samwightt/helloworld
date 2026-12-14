@@ -2,7 +2,7 @@ using System.Numerics;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon base</c>: converts whole numbers between bases 2 to 36 and can draw their bits.</summary>
 internal sealed class BaseSubcommand : OperandsSubcommand<BaseSubcommand.BaseOptions, BigInteger>

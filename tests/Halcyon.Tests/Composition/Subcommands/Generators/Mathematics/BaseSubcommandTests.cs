@@ -1,8 +1,8 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Subcommands;
-using Halcyon.Composition.Subcommands.Generators.Utilities;
+using Halcyon.Composition.Subcommands.Generators.Mathematics;
 
-namespace Halcyon.Tests.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Tests.Composition.Subcommands.Generators.Mathematics;
 
 public class BaseSubcommandTests
 {

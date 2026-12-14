@@ -1,5 +1,5 @@
 using Halcyon.Composition.Subcommands;
-using Halcyon.Composition.Subcommands.Generators.Utilities;
+using Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 

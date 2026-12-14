@@ -2,7 +2,7 @@ using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon factor</c>: splits whole numbers into prime factors, optionally listing their divisors and totient.</summary>
 internal sealed class FactorSubcommand : OperandsSubcommand<SubcommandArguments, long>

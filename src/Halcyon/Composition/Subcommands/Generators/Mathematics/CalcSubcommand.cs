@@ -3,7 +3,7 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Lines;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary>
 /// <c>halcyon calc</c>: evaluates an arithmetic expression given with <c>--eval</c>, or one expression per line of a file or standard input.

@@ -2,7 +2,7 @@ using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon subset</c>: finds the selections of numbers that add up to a target, and counts them.</summary>
 internal sealed class SubsetSubcommand : OperandsSubcommand<SubsetSubcommand.SubsetOptions, int>

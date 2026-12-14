@@ -3,7 +3,7 @@ using System.Numerics;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon gcd</c>: the greatest common divisor and least common multiple of numbers, with the Euclidean steps and Bézout's identity for two.</summary>
 internal sealed class GcdSubcommand : OperandsSubcommand<bool, BigInteger>

@@ -2,7 +2,7 @@ using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon coins</c>: makes change with the fewest coins, shows where the greedy method goes wrong, and counts the ways to pay.</summary>
 internal sealed class CoinsSubcommand : OperandsSubcommand<CoinsSubcommand.CoinOptions, int>

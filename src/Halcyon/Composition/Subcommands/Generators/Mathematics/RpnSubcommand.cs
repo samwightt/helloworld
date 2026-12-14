@@ -2,7 +2,7 @@ using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon rpn</c>: converts an ordinary arithmetic expression to reverse Polish notation, or evaluates postfix, optionally showing the stack at each step.</summary>
 internal sealed class RpnSubcommand : ISubcommand

@@ -2,6 +2,7 @@ using Halcyon.Composition.Subcommands.Generators.Prose;
 using Halcyon.Composition.Subcommands.Generators.Games;
 using Halcyon.Composition.Subcommands.Generators.Simulations;
 using Halcyon.Composition.Subcommands.Generators.Utilities;
+using Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 namespace Halcyon.Composition.Subcommands.Generators;
 

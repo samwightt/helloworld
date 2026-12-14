@@ -4,7 +4,6 @@ using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Subcommands.Generators.Prose;
 using Halcyon.Composition.Subcommands.Generators.Games;
 using Halcyon.Composition.Subcommands.Generators.Simulations;
-using Halcyon.Composition.Subcommands.Generators.Utilities;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 

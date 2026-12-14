@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon sequence</c>: lists the terms of a well-known integer sequence, such as the Fibonacci numbers, primes or a Collatz chain.</summary>
 internal sealed class SequenceSubcommand : ISubcommand

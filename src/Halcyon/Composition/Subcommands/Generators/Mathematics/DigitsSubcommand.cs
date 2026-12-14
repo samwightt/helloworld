@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon digits</c>: prints the decimals of pi, e, the square root of two or the golden ratio, and finds digit strings in them.</summary>
 internal sealed class DigitsSubcommand : ISubcommand

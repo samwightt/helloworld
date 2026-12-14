@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
-namespace Halcyon.Composition.Subcommands.Generators.Utilities;
+namespace Halcyon.Composition.Subcommands.Generators.Mathematics;
 
 /// <summary><c>halcyon permute</c>: lists the orderings or the selections of the words given, with their total count.</summary>
 internal sealed class PermuteSubcommand : OperandsSubcommand<PermuteSubcommand.PermuteOptions, string>
