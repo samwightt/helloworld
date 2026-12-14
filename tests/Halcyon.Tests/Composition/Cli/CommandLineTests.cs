@@ -711,6 +711,7 @@ public class CommandLineTests
     [InlineData("shout", ", ", "!!")]
     [InlineData("surprised", ", ", "?!")]
     [InlineData("cheerful", ", ", "! :)")]
+    [InlineData("wavy", ", ", "~")]
     [InlineData("FORMAL", ", ", ".")]
     public void Parse_WithAStyle_UsesThatLayout(string style, string separator, string terminator)
     {
@@ -722,7 +723,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownStyle_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown style 'loud'. Choose one of: classic, formal, excited, casual, question, dramatic, dash, colon, shout, surprised, cheerful.", ProblemOf("--style", "loud"));
+        Assert.Equal("Unknown style 'loud'. Choose one of: classic, formal, excited, casual, question, dramatic, dash, colon, shout, surprised, cheerful, wavy.", ProblemOf("--style", "loud"));
 
     [Fact]
     public void Parse_StyleDoesNotChangeTheGreeting() =>

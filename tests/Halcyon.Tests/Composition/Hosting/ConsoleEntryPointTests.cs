@@ -261,7 +261,7 @@ public class ConsoleEntryPointTests
         var (code, output, error) = RunWithArgs("--list", "styles");
 
         Assert.Equal(ExitCode.Success, code);
-        Assert.Equal("classic\nformal\nexcited\ncasual\nquestion\ndramatic\ndash\ncolon\nshout\nsurprised\ncheerful\n", output.Replace("\r\n", "\n"));
+        Assert.Equal("classic\nformal\nexcited\ncasual\nquestion\ndramatic\ndash\ncolon\nshout\nsurprised\ncheerful\nwavy\n", output.Replace("\r\n", "\n"));
         Assert.Equal("", error);
     }
 
