@@ -24,6 +24,7 @@ internal static class Weekdays
         ["croatian"] = ["Sretan ponedjeljak", "Sretan utorak", "Sretna srijeda", "Sretan \u010detvrtak", "Sretan petak", "Sretna subota", "Sretna nedjelja"],
         ["czech"] = ["Hezk\u00e9 pond\u011bl\u00ed", "Hezk\u00e9 \u00fater\u00fd", "Hezkou st\u0159edu", "Hezk\u00fd \u010dtvrtek", "Hezk\u00fd p\u00e1tek", "Hezkou sobotu", "Hezkou ned\u011bli"],
         ["norwegian"] = ["God mandag", "God tirsdag", "God onsdag", "God torsdag", "God fredag", "God l\u00f8rdag", "God s\u00f8ndag"],
+        ["slovenian"] = ["Lep ponedeljek", "Lep torek", "Lepa sreda", "Lep \u010detrtek", "Lep petek", "Lepa sobota", "Lepa nedelja"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     };
 
