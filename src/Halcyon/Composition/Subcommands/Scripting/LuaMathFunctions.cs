@@ -74,6 +74,7 @@ internal static class LuaMathFunctions
             ? TTestPower.Power(Count(args, 3), Real(args, 0), RealOr(args, 1, 0.05), !Flag(args, 4))
             : (double)TTestPower.Plan(Real(args, 0), RealOr(args, 1, 0.05), RealOr(args, 2, 0.8), !Flag(args, 4)).PerGroup)),
         new("kruskal", args => Guard(() => KruskalStatistic(args))),
+        new("pairwise", args => Guard(() => string.Join('\n', PairwiseComparisons.Compare(GroupComparison.ParseGroups(Text(args, 0)), Choice(args, 1, CorrectionMethod.Holm)).Select(c => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{c.First + 1} {c.Second + 1} {c.Difference:0.######} {c.Adjusted:0.######}"))))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
