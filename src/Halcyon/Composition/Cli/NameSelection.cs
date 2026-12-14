@@ -118,16 +118,15 @@ internal static class NameSelection
     /// <returns>The names with every name equal (ignoring case) to an <c>old</c> replaced by its <c>new</c>; a problem when a pair is not <c>old=new</c> with text on both sides.</returns>
     private static Selected Rename(string pairs, IReadOnlyList<string> names)
     {
-        var swaps = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var pair in pairs.Split(NameList.Separator))
+        if (!PairList.TryRead(pairs, CommandLine.RenameOption, "old=new", out var read, out var problem))
         {
-            var parts = pair.Split('=');
-            if (parts.Length != 2 || parts[0].Trim().Length == 0 || parts[1].Trim().Length == 0)
-            {
-                return Failed(names, $"{CommandLine.RenameOption} needs comma-separated old=new pairs, not '{pair.Trim()}'.");
-            }
+            return Failed(names, problem!);
+        }
 
-            swaps[parts[0].Trim()] = parts[1].Trim();
+        var swaps = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (old, replacement) in read)
+        {
+            swaps[old] = replacement;
         }
 
         return new Selected(names.Select(name => swaps.TryGetValue(name, out var swapped) ? swapped : name).ToArray(), null);

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
@@ -133,6 +134,9 @@ internal abstract class CommandLine
     /// <summary>The option that picks the opening word by language.</summary>
     public const string LanguageOption = "--language";
 
+    /// <summary>The option that greets particular people in a language of their own.</summary>
+    public const string LanguageForOption = "--language-for";
+
     /// <summary>The option that lists the choices of another option.</summary>
     public const string ListOption = "--list";
 
@@ -197,7 +201,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -398,49 +402,9 @@ internal abstract class CommandLine
             }
         }
 
-        var alignment = LineAlignment.None;
-        var aligned = values.TryGetValue(AlignOption, out var alignName);
-        if (aligned && !GreetingAlignments.TryFind(alignName!, out var kind))
+        if (!AlignmentOptions.TryRead(values, out var alignment, out var alignmentProblem))
         {
-            return Rejected($"Unknown alignment '{alignName}'. Choose one of: {string.Join(", ", GreetingAlignments.Names)}.");
-        }
-
-        var fill = ' ';
-        if (values.TryGetValue(FillOption, out var typedFill))
-        {
-            if (!aligned)
-            {
-                return Rejected($"{FillOption} needs {AlignOption}, to say which padding to fill.");
-            }
-
-            if (typedFill.Length != 1 || !TryUse(typedFill, out _))
-            {
-                return Rejected($"{FillOption} needs a single printable character, not '{typedFill}'.");
-            }
-
-            fill = typedFill[0];
-        }
-
-        if (values.TryGetValue(WidthOption, out var typedWidth))
-        {
-            if (!aligned)
-            {
-                return Rejected($"{WidthOption} needs {AlignOption}, to say where in that width the line goes.");
-            }
-
-            if (!int.TryParse(typedWidth, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var width)
-                || width is < 1 or > LineAlignment.MostWidth)
-            {
-                return Rejected($"{WidthOption} needs a whole number from 1 to {LineAlignment.MostWidth}, not '{typedWidth}'.");
-            }
-
-            GreetingAlignments.TryFind(alignName!, out var chosen);
-            alignment = new LineAlignment(chosen, width, fill);
-        }
-        else if (aligned)
-        {
-            GreetingAlignments.TryFind(alignName!, out var chosen);
-            alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth, fill);
+            return Rejected(alignmentProblem!);
         }
 
         var indent = 0;
@@ -562,9 +526,31 @@ internal abstract class CommandLine
             return Rejected($"{ConjunctionOption} cannot be used: {unusable}");
         }
 
-        var recipients = each ? names : [NameList.Phrase(names, conjunction ?? NameList.Conjunction, values.ContainsKey(OxfordCommaOption))];
+        var recipients = (each ? names : [NameList.Phrase(names, conjunction ?? NameList.Conjunction, values.ContainsKey(OxfordCommaOption))])
+            .Select(name => new Recipient(recase(name))).ToArray();
+        IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
+        if (values.TryGetValue(LanguageForOption, out var languageFor))
+        {
+            if (!each)
+            {
+                return Rejected($"{LanguageForOption} needs {GroupOption} each, to greet each person in their own language.");
+            }
+
+            if (!LanguageOverrides.TryRead(languageFor, recase, out own, out var languageProblem))
+            {
+                return Rejected(languageProblem!);
+            }
+        }
+
+        var plan = new SalutationPlan(opener, own);
+        var absent = plan.Unmatched(recipients);
+        if (absent.Count > 0)
+        {
+            return Rejected($"{LanguageForOption} names '{absent[0]}', who is not being greeted.");
+        }
+
         return new Accepted(new GreetingRequest(
-            recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
+            plan.Greet(recipients),
             new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent),
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
@@ -622,6 +608,11 @@ internal abstract class CommandLine
             return false;
         }
     }
+
+    /// <summary>Tells whether text can be printed as part of a line.</summary>
+    /// <param name="text">The text to check.</param>
+    /// <returns><see langword="true"/> when the text can be used as punctuation.</returns>
+    internal static bool CanPrint(string text) => TryUse(text, out _);
 
     /// <summary>Adds words to the problem of a refused command line.</summary>
     /// <param name="suffix">What to add after the problem.</param>

@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--language-for")]
     [InlineData("--tail")]
     [InlineData("--shuffle")]
     [InlineData("--title")]
@@ -123,6 +124,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--language-for")]
     [InlineData("--tail")]
     [InlineData("--shuffle")]
     [InlineData("--title")]
@@ -268,6 +270,34 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithTail_GreetsTheLastNames() =>
         Assert.Equal(GreetingOf("--name", "Grace,Zed"), GreetingOf("--name", "Ada,Grace,Zed", "--tail", "2"));
+
+    [Fact]
+    public void Parse_WithLanguageFor_GreetsThosePeopleInTheirLanguage()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--language", "spanish", "--language-for", "ada=french,GRACE=german")!;
+
+        Assert.Equal(["Bonjour", "Hallo", "Hola"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithLanguageFor_BeatsAnExplicitSalutation() =>
+        Assert.Equal(["Yo", "Bonjour"], RequestOf("--name", "Ada,Grace", "--group", "each", "--salutation", "Yo", "--language-for", "Grace=french")!.Greetings.Select(greeting => greeting.Salutation.ToString()));
+
+    [Fact]
+    public void Parse_WithLanguageForAndTheCase_WritesTheSalutationInThatCase() =>
+        Assert.Equal(["BONJOUR"], RequestOf("--name", "Ada", "--group", "each", "--case", "upper", "--language-for", "Ada=french")!.Greetings.Select(greeting => greeting.Salutation.ToString()));
+
+    [Fact]
+    public void Parse_WithLanguageForButNotEach_SaysItNeedsGroupEach() =>
+        Assert.Equal("--language-for needs --group each, to greet each person in their own language.", ProblemOf("--name", "Ada,Grace", "--language-for", "Ada=french"));
+
+    [Fact]
+    public void Parse_WithLanguageForNamingSomeoneNotGreeted_SaysSo() =>
+        Assert.Equal("--language-for names 'Zed', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--language-for", "Zed=french"));
+
+    [Fact]
+    public void Parse_WithLanguageForAnUnknownLanguage_ListsTheChoices() =>
+        Assert.StartsWith("Unknown language 'klingon'. Choose one of:", ProblemOf("--name", "Ada", "--group", "each", "--language-for", "Ada=klingon"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>
