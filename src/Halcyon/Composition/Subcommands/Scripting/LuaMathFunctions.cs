@@ -152,13 +152,8 @@ internal static class LuaMathFunctions
 
     private static object? RankTestStatistic(IReadOnlyList<object?> args)
     {
-        var samples = TTest.Parse(Text(args, 0));
-        if (samples.Count != 2)
-        {
-            throw new ArgumentException($"Give 2 lines of numbers, not {samples.Count}.");
-        }
-
-        var result = MannWhitney.Test(samples[0], samples[1]);
+        var samples = SamplePair.Parse(Text(args, 0));
+        var result = MannWhitney.Test(samples.First, samples.Second);
         return TextOr(args, 1, "p").ToLowerInvariant() switch
         {
             "p" => result.PValue,
@@ -172,13 +167,8 @@ internal static class LuaMathFunctions
 
     private static object? PermutationStatistic(IReadOnlyList<object?> args)
     {
-        var samples = TTest.Parse(Text(args, 0));
-        if (samples.Count != 2)
-        {
-            throw new ArgumentException($"Give 2 lines of numbers, not {samples.Count}.");
-        }
-
-        var result = PermutationTest.Run(samples[0], samples[1], CountOr(args, 1, 10_000), new Random(Seed(args, 2)));
+        var samples = SamplePair.Parse(Text(args, 0));
+        var result = PermutationTest.Run(samples.First, samples.Second, CountOr(args, 1, 10_000), new Random(Seed(args, 2)));
         return TextOr(args, 3, "p").ToLowerInvariant() switch
         {
             "p" => result.PValue,

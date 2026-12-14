@@ -30,13 +30,8 @@ internal sealed class RanktestSubcommand : TextInputSubcommand<double>
     {
         try
         {
-            var samples = TTest.Parse(text);
-            if (samples.Count != 2)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"Give 2 lines of numbers, not {samples.Count}.");
-            }
-
-            var r = MannWhitney.Test(samples[0], samples[1]);
+            var samples = SamplePair.Parse(text);
+            var r = MannWhitney.Test(samples.First, samples.Second);
             io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"medians {r.FirstMedian:0.###} and {r.SecondMedian:0.###}"));
             io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"U = {r.U:0.###}, z = {r.Z:0.###}, p = {r.PValue:0.####}"));
             io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"a value from the first sample beats one from the second {r.ProbabilityOfSuperiority * 100:0.##}% of the time (rank-biserial {r.RankBiserial:0.###})"));
