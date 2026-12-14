@@ -76,7 +76,8 @@ says on standard error that nothing was written to that file.
 
 `--group each` greets every name on a line of its own instead of together:
 `--name :user` (alone or in a list, `--name :user,Ada`) greets the person running
-the program, from `USER` (or `USERNAME`); it is a usage error when neither is set.
+the program, from `USER` (or `USERNAME`), and `:host` greets the computer, from
+`HOSTNAME` (or `COMPUTERNAME`); it is a usage error when none of those is set.
 
 `--name @guests.txt` reads the names from a file, one per line (like `--name -`
 for standard input); a file that cannot be read is a usage error.
