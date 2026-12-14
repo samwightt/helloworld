@@ -25,6 +25,8 @@ internal static class LuaGameFunctions
         new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("bingo", BingoCards),
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
+        new("knapsack", args => string.Join('\n', Knapsack.Pack(
+            [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
         new("subset", args => Subset(args)),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
