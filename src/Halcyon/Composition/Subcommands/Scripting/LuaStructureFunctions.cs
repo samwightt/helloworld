@@ -22,6 +22,8 @@ internal static class LuaStructureFunctions
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("graph", args => Guard(() => Graph(args))),
+        new("chain", args => Guard(() => ChainShares(args))),
+        new("chain_walk", args => Guard(() => string.Join(" ", TransitionModel.From(TextGraph.Parse(Text(args, 0))).Walk(Text(args, 1), CountOr(args, 2, 10), new Random(Seed(args, 3)))))),
         new("elect", args => Guard(() => Elect(args))),
         new("matrix", args => Guard(() => Matrix(args))),
         new("huffman", args => Guard(() => Huffman(args))),
@@ -59,6 +61,13 @@ internal static class LuaStructureFunctions
             case var other:
                 throw new ArgumentException($"unknown mode '{other}'. Choose one of: sort, path, components, color, rank, mst, flow.");
         }
+    }
+
+    private static object? ChainShares(IReadOnlyList<object?> args)
+    {
+        var chain = TransitionModel.From(TextGraph.Parse(Text(args, 0)));
+        var shares = args.Count > 1 && args[1] is not null ? chain.After(Text(args, 1), CountOr(args, 2, 1)) : chain.Stationary();
+        return string.Join('\n', chain.Nodes.Select((node, i) => string.Create(CultureInfo.InvariantCulture, $"{node} {shares[i]:0.####}")));
     }
 
     private static object? Elect(IReadOnlyList<object?> args)
