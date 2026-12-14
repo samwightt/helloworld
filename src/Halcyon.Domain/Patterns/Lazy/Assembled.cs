@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Patterns.Lazy;
 
 /// <summary>
@@ -13,13 +14,13 @@ namespace Halcyon.Domain.Patterns.Lazy;
 internal sealed class Assembled<T>
     where T : class
 {
-    /// <summary>The breach of an assembly that yields nothing.</summary>
-    private static readonly Breach NothingAssembled = Breach.Of("The assembly produced nothing.");
+    /// <summary>What the assembled value is, for messages.</summary>
+    private static readonly string Name = TypeNames.Of(typeof(T));
 
     /// <summary>The breach of an assembly that asks for its own value.</summary>
-    private static readonly Breach SelfReferential = Breach.Of("The assembly asked for the value it was assembling.");
+    private static readonly Breach SelfReferential = Breach.Of($"The assembly of a {Name} asked for the value it was assembling.");
 
-    /// <summary>Puts the value together; called at most once.</summary>
+    /// <summary>Puts the value together; called again only after an attempt that failed.</summary>
     private readonly Func<T?> _assembly;
 
     /// <summary>Guards the single run of the assembly.</summary>
@@ -27,6 +28,12 @@ internal sealed class Assembled<T>
 
     /// <summary>Refuses an assembly that asks for the very value it is assembling, which would otherwise recurse forever.</summary>
     private readonly ReentryGuard _assembling = ReentryGuard.Reporting(SelfReferential);
+
+    /// <summary>How many assemblies have been started, so a repeated failure is reported as such.</summary>
+    private int _attempts;
+
+    /// <summary>Why the latest failed attempt failed, so the next report can say what went wrong before; <see langword="null"/> when none has.</summary>
+    private string? _lastFailure;
 
     /// <summary>The assembled value; <see langword="null"/> until first use.</summary>
     private T? _value;
@@ -55,5 +62,27 @@ internal sealed class Assembled<T>
     /// <summary>Runs the assembly once, refusing a re-entrant request for the value being assembled.</summary>
     /// <returns>The assembled value.</returns>
     /// <exception cref="InvalidOperationException">The assembly produced nothing, or asked for its own value.</exception>
-    private T Assemble() => NothingAssembled.Unless(_assembling.Compute(_assembly, static assembly => assembly()));
+    private T Assemble()
+    {
+        _attempts++;
+        try
+        {
+            return Breach.Of($"The assembly of a {Name} produced nothing{Retried()}.")
+                .Unless(_assembling.Compute(_assembly, static assembly => assembly()));
+        }
+        catch (Exception failure)
+        {
+            _lastFailure = failure.Message;
+            throw;
+        }
+    }
+
+    /// <summary>Says when an assembly is a repeat of one that already failed.</summary>
+    /// <returns>An empty string for the first attempt, otherwise a note giving the attempt number and, if known, why the one before failed.</returns>
+    private string Retried() => _attempts switch
+    {
+        1 => string.Empty,
+        _ when _lastFailure is null => $" (attempt {_attempts})",
+        _ => $" (attempt {_attempts}; the one before failed: {_lastFailure.TrimEnd('.')})",
+    };
 }

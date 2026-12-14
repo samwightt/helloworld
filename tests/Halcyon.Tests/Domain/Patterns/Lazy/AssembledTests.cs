@@ -92,4 +92,48 @@ public class AssembledTests
         _ = assembled.Value;
         Assert.True(assembled.IsAssembled);
     }
+
+    [Fact]
+    public void Value_NamesTheTypeItWasAssembling()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Assembled<string>.By(() => null).Value);
+
+        Assert.Equal("The assembly of a String produced nothing.", failure.Message);
+    }
+
+    [Fact]
+    public void Value_SaysWhenAFailedAssemblyIsTriedAgainAndFailsAgain()
+    {
+        var assembled = Assembled<string>.By(() => null);
+
+        Assert.Throws<InvalidOperationException>(() => assembled.Value);
+        var second = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+        var third = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+
+        Assert.Equal("The assembly of a String produced nothing (attempt 2; the one before failed: The assembly of a String produced nothing).", second.Message);
+        Assert.Contains("(attempt 3; the one before failed:", third.Message);
+    }
+
+    [Fact]
+    public void Value_CountsAnAssemblyThatThrewAsAnAttempt()
+    {
+        var calls = 0;
+        var assembled = Assembled<string>.By(() => ++calls == 1 ? throw new IOException("boom") : null);
+
+        Assert.Throws<IOException>(() => assembled.Value);
+        var failure = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+
+        Assert.Contains("(attempt 2; the one before failed: boom)", failure.Message);
+    }
+
+    [Fact]
+    public void Value_NamesTheTypeWhenAnAssemblyAsksForItself()
+    {
+        Assembled<string>? assembled = null;
+        assembled = Assembled<string>.By(() => assembled!.Value);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+
+        Assert.Contains("assembly of a String asked for the value", failure.Message);
+    }
 }

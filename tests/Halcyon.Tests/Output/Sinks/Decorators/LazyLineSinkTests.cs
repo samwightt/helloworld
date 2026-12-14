@@ -66,7 +66,7 @@ public class LazyLineSinkTests
 
         var error = Assert.Throws<InvalidOperationException>(() => lazy.WriteLine("x"));
 
-        Assert.Equal("The assembly produced nothing.", error.Message);
+        Assert.Equal("The assembly of a ILineSink produced nothing.", error.Message);
     }
 
     [Fact]
