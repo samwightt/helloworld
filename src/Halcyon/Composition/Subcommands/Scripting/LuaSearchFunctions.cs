@@ -15,6 +15,8 @@ internal static class LuaSearchFunctions
     [
         new("digest", args => string.Join(' ', TextDigester.Digest(Text(args, 0), Optional(args, 1, 3)))),
         new("fuzzy", Fuzzy),
+        new("simhash", args => Guard(() => SimHash.Of(Text(args, 0), CountOr(args, 1, 2)).ToString("x16", System.Globalization.CultureInfo.InvariantCulture))),
+        new("simhash_distance", args => Guard(() => (double)SimHash.Distance(SimHash.Of(Text(args, 0), CountOr(args, 2, 2)), SimHash.Of(Text(args, 1), CountOr(args, 2, 2))))),
         new("ladder", Ladder),
         new("markdown", Markdown),
     ];
