@@ -47,6 +47,7 @@ internal static class TransformSubcommands
         new TrieSubcommand(),
         new SoundexSubcommand(),
         new TfidfSubcommand(),
+        new FitSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),
