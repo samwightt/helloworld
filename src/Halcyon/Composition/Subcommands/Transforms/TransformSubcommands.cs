@@ -61,6 +61,7 @@ internal static class TransformSubcommands
         new CorrelateSubcommand(),
         new ForecastSubcommand(),
         new TrendSubcommand(),
+        new TtestSubcommand(),
         new OutliersSubcommand(),
         new BootstrapSubcommand(),
         new HistogramSubcommand(),
