@@ -64,6 +64,10 @@ public class ExpansionPipelineTests
         Assert.Equal(["--footer", "Run 2026-12-14 09:00"], ExpansionPipeline.Standard.Run(["--footer", "Run {date} {time}"], Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0))).Args);
 
     [Fact]
+    public void Standard_ResolvesAutoInPerPersonDayAndTimeLists() =>
+        Assert.Equal(["--on-for", "Ada=monday", "--time-cycle", "morning,night"], ExpansionPipeline.Standard.Run(["--on-for", "Ada=auto", "--time-cycle", "auto,night"], Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0))).Args);
+
+    [Fact]
     public void Standard_ResolvesOnAutoToTodaysDay() =>
         Assert.Equal(["--on", "monday"], ExpansionPipeline.Standard.Run(["--on", "auto"], Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0))).Args);
 

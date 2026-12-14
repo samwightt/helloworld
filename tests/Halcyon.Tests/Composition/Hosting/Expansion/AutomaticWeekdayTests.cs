@@ -40,4 +40,11 @@ public class AutomaticWeekdayTests
         Assert.Equal("args", Assert.Throws<ArgumentNullException>(() => AutomaticWeekday.Expand(null!, () => Day(0))).ParamName);
         Assert.Equal("now", Assert.Throws<ArgumentNullException>(() => AutomaticWeekday.Expand([], null!)).ParamName);
     }
+
+    [Fact]
+    public void Expand_ReplacesAutoInsideOnForAndOnCycleLists()
+    {
+        Assert.Equal(["--on-for", "Ada=friday,Grace=monday"], AutomaticWeekday.Expand(["--on-for", "Ada=friday,Grace=auto"], () => Day(0)));
+        Assert.Equal(["--on-cycle", "friday,monday"], AutomaticWeekday.Expand(["--on-cycle", "friday,AUTO"], () => Day(0)));
+    }
 }

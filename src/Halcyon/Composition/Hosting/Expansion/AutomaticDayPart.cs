@@ -5,7 +5,7 @@ using Halcyon.Composition.Cli.Choices;
 namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
-/// Lets <c>--time-of-day auto</c> mean "the part of the day it is now". The clock is read here, before
+/// Lets <c>--time-of-day auto</c> mean "the part of the day it is now" (and <c>auto</c> inside <c>--time-for</c> and <c>--time-cycle</c> lists, see <see cref="AutoInLists"/>). The clock is read here, before
 /// parsing, and the word <c>auto</c> is swapped for the matching part's name, so the parser stays a pure
 /// function of its arguments and tests can supply any time they like.
 /// </summary>
@@ -31,17 +31,19 @@ internal static class AutomaticDayPart
             throw new ArgumentNullException(nameof(now), "There is no clock to tell the time of day.");
         }
 
-        var at = Enumerable.Range(0, Math.Max(args.Count - 1, 0))
+        var part = new Lazy<string>(() => DayParts.At(now().Hour));
+        var listed = AutoInLists.Replace(args, [CommandLine.TimeForOption, CommandLine.TimeCycleOption], Marker, () => part.Value);
+        var at = Enumerable.Range(0, Math.Max(listed.Count - 1, 0))
             .Cast<int?>()
-            .FirstOrDefault(i => args[i!.Value] == CommandLine.TimeOfDayOption
-                && string.Equals(args[i.Value + 1], Marker, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(i => listed[i!.Value] == CommandLine.TimeOfDayOption
+                && string.Equals(listed[i.Value + 1], Marker, StringComparison.OrdinalIgnoreCase));
         if (at is null)
         {
-            return args;
+            return listed;
         }
 
-        var expanded = args.ToList();
-        expanded[at.Value + 1] = DayParts.At(now().Hour);
+        var expanded = listed.ToList();
+        expanded[at.Value + 1] = part.Value;
         return expanded;
     }
 }

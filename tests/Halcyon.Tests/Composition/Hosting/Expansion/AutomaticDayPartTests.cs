@@ -41,4 +41,11 @@ public class AutomaticDayPartTests
         Assert.Equal("args", Assert.Throws<ArgumentNullException>(() => AutomaticDayPart.Expand(null!, () => At(1))).ParamName);
         Assert.Equal("now", Assert.Throws<ArgumentNullException>(() => AutomaticDayPart.Expand([], null!)).ParamName);
     }
+
+    [Fact]
+    public void Expand_ReplacesAutoInsideTimeForAndTimeCycleLists()
+    {
+        Assert.Equal(["--time-for", "Ada=evening,Grace=night"], AutomaticDayPart.Expand(["--time-for", "Ada=auto,Grace=night"], () => At(19)));
+        Assert.Equal(["--time-cycle", "night,morning"], AutomaticDayPart.Expand(["--time-cycle", "night,auto"], () => At(8)));
+    }
 }

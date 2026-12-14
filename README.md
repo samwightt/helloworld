@@ -253,6 +253,9 @@ given as a date, whatever `--on` says for everyone else; it needs `--group each`
 `--time-for`, and `--salutation-for` beats it.
 
 `--salutation-cycle Hi,Yo,Hey` does the same with opening words of your own (`Hi, Ada!`, `Yo, Grace!`, `Hey, Linus!`);
+`auto` works inside the per-person day and time options too (`--on-for Ada=auto`, `--on-cycle monday,auto`,
+`--time-for Ada=auto,Grace=night`, `--time-cycle auto,night`): it means today, or the part of the day it is now.
+
 `--on-cycle monday,friday,2026-12-25` hands out days of the week (or dates) the same way (`Happy Monday, Ada!`,
 `Happy Friday, Grace!`, ...). `--time-cycle morning,2pm,night` hands out parts of the day (or hours) the same way. Only one of the four cycle
 options may be used at a time.

@@ -3,7 +3,7 @@ using Halcyon.Composition.Cli;
 namespace Halcyon.Composition.Hosting.Expansion;
 
 /// <summary>
-/// Lets <c>--on auto</c> mean "today's day of the week". Like <see cref="AutomaticDayPart"/> the clock is read here,
+/// Lets <c>--on auto</c> mean "today's day of the week" (and <c>auto</c> inside <c>--on-for</c> and <c>--on-cycle</c> lists, see <see cref="AutoInLists"/>). Like <see cref="AutomaticDayPart"/> the clock is read here,
 /// before parsing, and the word <c>auto</c> is swapped for the day's name, so the parser stays a pure function of
 /// its arguments and tests can supply any date they like.
 /// </summary>
@@ -22,17 +22,19 @@ internal static class AutomaticWeekday
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(now);
 
-        var at = Enumerable.Range(0, Math.Max(args.Count - 1, 0))
+        var today = new Lazy<string>(() => now().DayOfWeek.ToString().ToLowerInvariant());
+        var listed = AutoInLists.Replace(args, [CommandLine.OnForOption, CommandLine.OnCycleOption], Marker, () => today.Value);
+        var at = Enumerable.Range(0, Math.Max(listed.Count - 1, 0))
             .Cast<int?>()
-            .FirstOrDefault(i => args[i!.Value] == CommandLine.OnOption
-                && string.Equals(args[i.Value + 1], Marker, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(i => listed[i!.Value] == CommandLine.OnOption
+                && string.Equals(listed[i.Value + 1], Marker, StringComparison.OrdinalIgnoreCase));
         if (at is null)
         {
-            return args;
+            return listed;
         }
 
-        var expanded = args.ToList();
-        expanded[at.Value + 1] = now().DayOfWeek.ToString().ToLowerInvariant();
+        var expanded = listed.ToList();
+        expanded[at.Value + 1] = today.Value;
         return expanded;
     }
 }
