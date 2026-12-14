@@ -23,6 +23,7 @@ internal static class LuaGeneratorFunctions
         new("maze", args => Maze.Create(Count(args, 0), Count(args, 1), new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("wordsearch", args => WordSearch.Create(Text(args, 0).Split(' ', StringSplitOptions.RemoveEmptyEntries), Count(args, 1), new Random(Seed(args, 2))).Render(false)),
         new("grammar", Grammar),
+        new("automaton", args => ElementaryAutomaton.Render(ElementaryAutomaton.Run(Count(args, 0), Count(args, 1), Count(args, 2), args.Count > 3 && args[3] is not null ? new Random(Seed(args, 3)) : null), '#', ' ')),
         new("terrain", args => Terrain.Create(Count(args, 0), Count(args, 1), 12, 35, Seed(args, 2)).Render()),
         new("dice", args => DiceExpression.Parse(Text(args, 0)).Roll(new Random(Seed(args, 1))).Total),
         new("calendar", args => MonthCalendar.Render(Count(args, 0), Count(args, 1), DayOfWeek.Monday)),
