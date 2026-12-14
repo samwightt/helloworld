@@ -947,6 +947,21 @@ public class CommandLineTests
         Assert.Equal("--salutation-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Z*=Yo"));
 
     [Fact]
+    public void Parse_WithAnEcho_SaysEachGreetingThatManyTimesInARow()
+    {
+        var request = RequestOf("--name", "A,B", "--group", "each", "--echo", "3", "--repeat", "2")!;
+        Assert.Equal(["A", "A", "A", "B", "B", "B"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+        Assert.Equal(2, request.Times);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("11")]
+    [InlineData("twice")]
+    public void Parse_WithABadEcho_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--echo needs a whole number from 1 to 10, not '{value}'.", ProblemOf("--echo", value));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

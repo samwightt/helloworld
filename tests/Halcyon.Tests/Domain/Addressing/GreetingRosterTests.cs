@@ -63,4 +63,16 @@ public class GreetingRosterTests
         Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(["a"], NameGrouping.Each, "and", false, casing, null!));
         Assert.Throws<ArgumentNullException>(() => Roster(NameGrouping.Each, null, null, "a").Greet(null!));
     }
+
+    [Fact]
+    public void Greet_WithAnEcho_SaysEachGreetingThatManyTimesInARow()
+    {
+        var roster = Roster(NameGrouping.Each, null, null, "Ada", "Grace");
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, []), 2);
+        Assert.Equal(["Ada", "Ada", "Grace", "Grace"], greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Greet_RefusesAnEchoBelowOne() =>
+        Assert.Equal("echo", Assert.Throws<ArgumentOutOfRangeException>(() => Roster(NameGrouping.Each, null, null, "Ada").Greet(new SalutationPlan(Salutation.Hello, []), 0)).ParamName);
 }

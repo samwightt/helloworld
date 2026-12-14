@@ -62,8 +62,18 @@ internal sealed class GreetingRoster
 
     /// <summary>Greets everyone.</summary>
     /// <param name="plan">Which salutation each person gets.</param>
-    /// <returns>One greeting per recipient, in order.</returns>
+    /// <param name="echo">How many times in a row each person's greeting is said; 1 says it once.</param>
+    /// <returns>One greeting per recipient, in order, each repeated <paramref name="echo"/> times where it stands.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-    public IReadOnlyList<Greeting> Greet(SalutationPlan plan) =>
-        Argument.NotNull(plan, typeof(GreetingRoster)).Greet(Recipients);
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="echo"/> is less than 1.</exception>
+    public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1)
+    {
+        Argument.NotNull(plan, typeof(GreetingRoster));
+        if (echo < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(echo), echo, "A greeting is said at least once.");
+        }
+
+        return plan.Greet(Recipients).SelectMany(greeting => Enumerable.Repeat(greeting, echo)).ToArray();
+    }
 }

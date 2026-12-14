@@ -46,7 +46,12 @@ internal static class GreetingAssembly
             return false;
         }
 
-        greetings = roster.Greet(new SalutationPlan(opener, own, cycle));
+        if (!WholeNumberOption.TryRead(values, CommandLine.EchoOption, 1, CommandLine.MostEcho, out var echo, out problem))
+        {
+            return false;
+        }
+
+        greetings = roster.Greet(new SalutationPlan(opener, own, cycle), echo ?? 1);
         return true;
     }
 
