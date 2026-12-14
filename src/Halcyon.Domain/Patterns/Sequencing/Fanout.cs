@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
@@ -24,7 +25,7 @@ internal sealed class Fanout<T>
     /// <param name="members">The members; may be empty.</param>
     /// <returns>A fanout over a copy of <paramref name="members"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="members"/> or one of its elements is <see langword="null"/>.</exception>
-    public static Fanout<T> Of(params T[] members) => new(CheckedSequence<T>.Of(members));
+    public static Fanout<T> Of(params T[] members) => Distinct(new(CheckedSequence<T>.Of(members)));
 
     /// <summary>Copies the fanout with one more member at the end.</summary>
     /// <param name="member">The member to add.</param>
@@ -32,7 +33,7 @@ internal sealed class Fanout<T>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is <see langword="null"/>.</exception>
     public Fanout<T> Then(T member)
     {
-        return new Fanout<T>(_members.Then(member));
+        return Distinct(new Fanout<T>(_members.Then(member)));
     }
 
     /// <summary>Applies an action to every member, in order.</summary>
@@ -59,5 +60,43 @@ internal sealed class Fanout<T>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
         _members.Each(state, action);
+    }
+
+    /// <summary>Checks that no member appears twice, since each is told once for every place it holds.</summary>
+    /// <param name="fanout">The fanout to check.</param>
+    /// <returns><paramref name="fanout"/>, now known to hold each member once.</returns>
+    /// <exception cref="ArgumentException">The same member (the same instance) is held at two positions; the message names both.</exception>
+    private static Fanout<T> Distinct(Fanout<T> fanout)
+    {
+        var members = fanout._members.Items;
+        for (var later = 1; later < members.Count; later++)
+        {
+            var earlier = FirstPositionOf(members, members[later]);
+            if (earlier < later)
+            {
+                throw new ArgumentException(
+                    $"A {TypeNames.Of(typeof(T))} may be a member only once, or it would be told twice. {TypeNames.Of(members[later])} is at positions {earlier + 1} and {later + 1}.",
+                    "members");
+            }
+        }
+
+        return fanout;
+    }
+
+    /// <summary>Finds where an instance first appears in a list.</summary>
+    /// <param name="members">The members, in order.</param>
+    /// <param name="member">The instance to look for (by reference, not by equality).</param>
+    /// <returns>The zero-based position of the first occurrence, or the list's length when it does not appear.</returns>
+    private static int FirstPositionOf(IReadOnlyList<T> members, T member)
+    {
+        for (var position = 0; position < members.Count; position++)
+        {
+            if (ReferenceEquals(members[position], member))
+            {
+                return position;
+            }
+        }
+
+        return members.Count;
     }
 }

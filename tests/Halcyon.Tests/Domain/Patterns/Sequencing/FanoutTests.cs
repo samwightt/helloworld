@@ -132,4 +132,38 @@ public class FanoutTests
         Assert.Equal(["a", "b", "c"], seenGrown);
         Assert.Equal(["a"], seenOriginal);
     }
+
+    private sealed class Member;
+
+    [Fact]
+    public void Of_RefusesTheSameInstanceTwiceNamingBothPositions()
+    {
+        var once = new Member();
+
+        var failure = Assert.Throws<ArgumentException>(() => Fanout<Member>.Of(once, new Member(), once));
+
+        Assert.Contains("only once", failure.Message);
+        Assert.Contains("Member is at positions 1 and 3", failure.Message);
+    }
+
+    [Fact]
+    public void Then_RefusesAMemberAlreadyHeld()
+    {
+        var once = new Member();
+        var fanout = Fanout<Member>.Of(new Member(), once);
+
+        var failure = Assert.Throws<ArgumentException>(() => fanout.Then(once));
+
+        Assert.Contains("positions 2 and 3", failure.Message);
+    }
+
+    [Fact]
+    public void Then_AcceptsDifferentInstancesAndEqualStrings()
+    {
+        var seen = new List<string>();
+
+        Fanout<string>.Of("a").Then(new string('a', 1)).Each(seen.Add);
+
+        Assert.Equal(2, seen.Count);
+    }
 }
