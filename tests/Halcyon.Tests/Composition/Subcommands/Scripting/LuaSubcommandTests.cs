@@ -37,6 +37,17 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.paint('', 'fire'))", "\n")]
     [InlineData("print(halcyon.calc('2 * (3 + 4)'))", "14\n")]
     [InlineData("print(halcyon.calc('sqrt(16)') + 1)", "5\n")]
+    [InlineData("print(halcyon.digest('Cats chase mice. Mice fear cats and cats love mice hunts. The sky was blue.', 1))", "Cats chase mice.\n")]
+    [InlineData("print(halcyon.fuzzy('kitten\\nsitting\\nzebra', 'kiten', 1))", "kitten\n")]
+    [InlineData("print(halcyon.fuzzy('CAT\\ndog', 'cat', 0, true))", "CAT\n")]
+    [InlineData("print(halcyon.ladder('cot cog', 'cat', 'cog'))", "cat -> cot -> cog\n")]
+    [InlineData("print(halcyon.markdown('# Hi'))", "<h1>Hi</h1>\n")]
+    [InlineData("print(halcyon.markdown('# Hi', 'text'))", "Hi\n==\n")]
+    [InlineData("print(halcyon.cards(1, 5, 3, true) == halcyon.cards(1, 5, 3, true))", "true\n")]
+    [InlineData("print(#halcyon.cards(2, 3, 1, true))", "17\n")]
+    [InlineData("print(halcyon.sandpile(3, 4))", " .\n. .\n .\n")]
+    [InlineData("print(select(2, halcyon.nonogram(4, 3, 1):gsub('\\n', '\\n')))", "5\n")]
+    [InlineData("print(halcyon.bracket('A\\nB'))", "A ──┐\n    ├───\nB ──┘\n")]
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
 
     [Theory]
@@ -298,6 +309,12 @@ public class LuaSubcommandTests
     [InlineData("halcyon.terrain('a', 9)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.calc('1 / 0')", "division by zero")]
     [InlineData("halcyon.calc(1)", "halcyon.calc: argument 1 must be a string.")]
+    [InlineData("halcyon.ladder('a', 'cat', 'dog')", "no ladder")]
+    [InlineData("halcyon.markdown('x', 'pdf')", "unknown format 'pdf'")]
+    [InlineData("halcyon.digest('x', 0)", "count")]
+    [InlineData("halcyon.cards(11, 5)", "need 55 cards")]
+    [InlineData("halcyon.sandpile(4, 1)", "odd number")]
+    [InlineData("halcyon.bracket('only')", "2 to 64 entrants")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
     {
