@@ -32,17 +32,12 @@ internal sealed class LinePipeline
     /// <exception cref="ArgumentOutOfRangeException"><see cref="Take" /> is negative.</exception>
     public IReadOnlyList<string> Apply(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
         if (Take is < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(Take), Take, "Take cannot be negative.");
         }
 
-        var lines = text.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        if (lines.Count > 0 && lines[^1].Length == 0)
-        {
-            lines.RemoveAt(lines.Count - 1);
-        }
+        var lines = LineSplitter.Split(text);
 
         if (Unique)
         {
