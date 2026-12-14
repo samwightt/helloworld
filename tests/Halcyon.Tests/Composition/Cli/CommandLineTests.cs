@@ -767,6 +767,21 @@ public class CommandLineTests
         Assert.Equal("world", GreetingOf("--case", "lower")!.Recipient.ToString());
     }
 
+    [Theory]
+    [InlineData("upper", "ADA")]
+    [InlineData("lower", "ada")]
+    [InlineData("reverse", "adA")]
+    public void Parse_WithANameCase_RewritesOnlyTheName(string rule, string expected) =>
+        Assert.Equal(expected, GreetingOf("--name", "Ada", "--name-case", rule)!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithANameCaseAndACase_AppliesTheNameCaseFirst() =>
+        Assert.Equal(("hELLO", "ADA"), (GreetingOf("--name", "Ada", "--name-case", "lower", "--case", "swap")!.Salutation.ToString(), GreetingOf("--name", "Ada", "--name-case", "lower", "--case", "swap")!.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithAnUnknownNameCase_SaysSo() =>
+        Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
+
     [Fact]
     public void Parse_WithNoCase_KeepsTheWordsAsTyped() =>
         Assert.Equal("hOwDy", GreetingOf("--salutation", "hOwDy")!.Salutation.ToString());

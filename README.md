@@ -188,6 +188,10 @@ your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
 `french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
 same when no `--language` is given.
 
+`--name-case <case>` takes the same names but rewrites only the people's names, leaving the
+opening words alone (`--name-case upper --name Ada` prints `Hello, ADA!`); with `--case` too, the name
+case is applied first.
+
 `--case upper|lower|title|swap|mocking|snake|kebab|camel|pascal|reverse|sentence|train` rewrites the letter case of the greeting's
 words (`HELLO, ADA!`); `swap` flips each letter's case and `mocking` alternates
 lower and upper (`hElLo, aDa!`); `snake` and `kebab` lower-case words and join them

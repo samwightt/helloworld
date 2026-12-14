@@ -138,6 +138,9 @@ internal abstract class CommandLine
     /// <summary>The option that chooses the letter case of the greeting's words.</summary>
     public const string CaseOption = "--case";
 
+    /// <summary>The name of the option that sets the letter case of the names alone.</summary>
+    public const string NameCaseOption = "--name-case";
+
     /// <summary>The option that picks the opening word by language.</summary>
     public const string LanguageOption = "--language";
 
@@ -217,7 +220,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -390,6 +393,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
         }
 
+        Func<string, string> nameCase = text => text;
+        if (values.TryGetValue(NameCaseOption, out var nameCaseName) && !GreetingCases.TryFind(nameCaseName, out nameCase!))
+        {
+            return Rejected($"Unknown case '{nameCaseName}' for {NameCaseOption}. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
+        }
+
         IReadOnlyList<string> names = [Recipient.World.ToString()];
         if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TrySplit(typedNames, out names))
         {
@@ -502,7 +511,7 @@ internal abstract class CommandLine
             values.ContainsKey(PerLineOption) ? NameGrouping.PerLine(perLine) : nameGrouping,
             conjunction ?? NamePhrasing.DefaultConjunction,
             values.ContainsKey(OxfordCommaOption));
-        var recipients = phrases.Select(name => new Recipient(recase(name))).ToArray();
+        var recipients = phrases.Select(name => new Recipient(recase(nameCase(name)))).ToArray();
         IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
         if (values.TryGetValue(LanguageForOption, out var languageFor))
         {
