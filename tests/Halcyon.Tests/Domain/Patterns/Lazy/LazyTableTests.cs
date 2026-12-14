@@ -70,6 +70,38 @@ public class LazyTableTests
         var failure = Assert.Throws<InvalidOperationException>(() => LazyTable<string>.Of(2, _ => null).Get(0));
 
         Assert.Contains("created nothing", failure.Message);
+        Assert.Contains("Position 0 of 2.", failure.Message);
+    }
+
+    [Fact]
+    public void Get_RefusesAFactoryThatAsksForItsOwnEntry()
+    {
+        LazyTable<string>? table = null;
+        table = LazyTable<string>.Of(3, i => table!.Get(i));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => table.Get(1));
+
+        Assert.Contains("asked for the entry it was creating", failure.Message);
+        Assert.Contains("Position 1 of 3.", failure.Message);
+    }
+
+    [Fact]
+    public void Get_AllowsAFactoryToAskForAnotherEntry()
+    {
+        LazyTable<string>? table = null;
+        table = LazyTable<string>.Of(3, i => i == 0 ? "zero" : table!.Get(0) + i);
+
+        Assert.Equal("zero2", table.Get(2));
+    }
+
+    [Fact]
+    public void Get_ForgetsAFailedCreationSoTheEntryCanBeAskedForAgain()
+    {
+        var attempts = 0;
+        var table = LazyTable<string>.Of(1, _ => ++attempts == 1 ? throw new InvalidOperationException("boom") : "ok");
+
+        Assert.Throws<InvalidOperationException>(() => table.Get(0));
+        Assert.Equal("ok", table.Get(0));
     }
 
     [Fact]

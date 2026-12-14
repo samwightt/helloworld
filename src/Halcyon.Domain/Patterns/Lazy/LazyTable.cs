@@ -11,8 +11,14 @@ namespace Halcyon.Domain.Patterns.Lazy;
 internal sealed class LazyTable<T>
     where T : class
 {
-    /// <summary>The breach of an entry factory that creates nothing.</summary>
-    private static readonly Breach NothingCreated = Breach.Of("The table's entry factory created nothing.");
+    /// <summary>The message of the breach of an entry factory that creates nothing.</summary>
+    private const string NothingCreated = "The table's entry factory created nothing.";
+
+    /// <summary>The message of the breach of an entry factory that asks for the very entry it is creating, which would otherwise recurse forever.</summary>
+    private const string AskedForItself = "The table's entry factory asked for the entry it was creating.";
+
+    /// <summary>The positions this thread is creating right now; each thread has its own, so racing threads never block one another.</summary>
+    private readonly ThreadLocal<HashSet<int>> _creating = new(static () => []);
 
     /// <summary>The entries; a slot stays empty until its entry is first asked for.</summary>
     private readonly T?[] _slots;
@@ -56,7 +62,25 @@ internal sealed class LazyTable<T>
             return existing;
         }
 
-        var created = NothingCreated.Unless(_create(index));
+        var created = Create(index);
         return Interlocked.CompareExchange(ref _slots[index], created, null) ?? created;
+    }
+
+    /// <summary>Runs the entry factory for a position, refusing a factory that asks for its own entry.</summary>
+    /// <param name="index">The position to create; already checked to be inside the table.</param>
+    /// <returns>The newly created entry.</returns>
+    /// <exception cref="InvalidOperationException">The factory created nothing, or asked this table for the entry it was creating.</exception>
+    private T Create(int index)
+    {
+        var inProgress = _creating.Value!;
+        Breach.Of($"{AskedForItself} Position {index} of {_slots.Length}.").UnlessHolds(inProgress.Add(index));
+        try
+        {
+            return Breach.Of($"{NothingCreated} Position {index} of {_slots.Length}.").Unless(_create(index));
+        }
+        finally
+        {
+            inProgress.Remove(index);
+        }
     }
 }

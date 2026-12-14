@@ -58,4 +58,41 @@ public class ExitCodePoolTests
 
         Assert.Equal(1, seen);
     }
+
+    [Fact]
+    public void Get_RefusesAMakerThatMakesTheWrongCode()
+    {
+        var pool = new ExitCodePool(ExitCodeRange.Process, value => new ExitCode(value + 1 > 255 ? 0 : value + 1));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => pool.Get(7));
+
+        Assert.Contains("asked for 7 but made 8", failure.Message);
+    }
+
+    [Fact]
+    public void Get_RefusesAMakerThatMakesNothing()
+    {
+        var pool = new ExitCodePool(ExitCodeRange.Process, _ => null!);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => pool.Get(7));
+
+        Assert.Contains("made nothing", failure.Message);
+    }
+
+    [Fact]
+    public void Get_UsesTheGivenMakerOncePerValue()
+    {
+        var calls = 0;
+        var pool = new ExitCodePool(ExitCodeRange.Process, value => { calls++; return new ExitCode(value); });
+
+        Assert.Same(pool.Get(9), pool.Get(9));
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void Constructor_RefusesNullArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => new ExitCodePool(null!, v => new ExitCode(v)));
+        Assert.Throws<ArgumentNullException>(() => new ExitCodePool(ExitCodeRange.Process, null!));
+    }
 }

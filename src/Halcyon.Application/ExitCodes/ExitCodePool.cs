@@ -16,6 +16,9 @@ internal sealed class ExitCodePool
     /// <summary>The one pool, built on first use.</summary>
     public static ExitCodePool Shared { get; } = new(ExitCodeRange.Process);
 
+    /// <summary>Makes the exit code for a value the first time it is asked for.</summary>
+    private readonly Func<int, ExitCode> _make;
+
     /// <summary>One instance per value in the range, indexed by value minus the range's lowest value.</summary>
     private readonly LazyTable<ExitCode> _codes;
 
@@ -26,9 +29,32 @@ internal sealed class ExitCodePool
     /// <param name="range">The values to pool.</param>
     /// <exception cref="ArgumentNullException"><paramref name="range"/> is <see langword="null"/>.</exception>
     private ExitCodePool(ExitCodeRange range)
+        : this(range, static value => new ExitCode(value))
+    {
+    }
+
+    /// <summary>Builds a pool whose codes come from a given maker, which the pool checks every time it is used.</summary>
+    /// <param name="range">The values to pool.</param>
+    /// <param name="make">Makes the exit code for a value; it must make a code carrying exactly that value.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="range"/> or <paramref name="make"/> is <see langword="null"/>.</exception>
+    internal ExitCodePool(ExitCodeRange range, Func<int, ExitCode> make)
     {
         _range = Argument.NotNull(range);
-        _codes = LazyTable<ExitCode>.Of(_range.Count, offset => new ExitCode(_range.Min + offset));
+        _make = Argument.NotNull(make);
+        _codes = LazyTable<ExitCode>.Of(_range.Count, Create);
+    }
+
+    /// <summary>Makes the exit code at a position in the table, and checks it is the one the position stands for.</summary>
+    /// <param name="offset">The position, counted from the range's lowest value.</param>
+    /// <returns>The new exit code.</returns>
+    /// <exception cref="InvalidOperationException">The maker produced a code with a different value, which would hand callers the wrong exit status.</exception>
+    private ExitCode Create(int offset)
+    {
+        var wanted = _range.Min + offset;
+        var made = _make(wanted);
+        Breach.Of($"The exit code maker was asked for {wanted} but made {made?.Value.ToString() ?? "nothing"}.")
+            .UnlessHolds(made is not null && made.Value == wanted);
+        return made!;
     }
 
     /// <summary>Hands out the shared exit code for a value.</summary>
