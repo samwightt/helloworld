@@ -14,20 +14,33 @@ internal sealed class ExpressionEvaluator
     private const int MaxDepth = 100;
 
     private readonly string _text;
+    private readonly IReadOnlyDictionary<string, double>? _variables;
     private int _position;
     private int _depth;
 
-    private ExpressionEvaluator(string text) => _text = text;
+    private ExpressionEvaluator(string text, IReadOnlyDictionary<string, double>? variables)
+    {
+        _text = text;
+        _variables = variables;
+    }
 
     /// <summary>Evaluates <paramref name="expression" />.</summary>
     /// <param name="expression">The expression to evaluate.</param>
     /// <returns>Its value; always finite.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="expression" /> is <see langword="null" />.</exception>
     /// <exception cref="FormatException">The expression is empty or malformed, nests deeper than 100 levels, divides by zero, or has a result that is not a finite number; the message says where.</exception>
-    public static double Evaluate(string expression)
+    public static double Evaluate(string expression) => Evaluate(expression, null);
+
+    /// <summary>Evaluates <paramref name="expression" /> with some named variables (such as <c>x</c>) in scope.</summary>
+    /// <param name="expression">The expression to evaluate.</param>
+    /// <param name="variables">The variables' values, keyed by lower-case letter-only names; they take precedence over the constants <c>pi</c> and <c>e</c>. May be <see langword="null" />.</param>
+    /// <returns>Its value; always finite.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expression" /> is <see langword="null" />.</exception>
+    /// <exception cref="FormatException">The expression is empty or malformed, nests deeper than 100 levels, divides by zero, or has a result that is not a finite number; the message says where.</exception>
+    public static double Evaluate(string expression, IReadOnlyDictionary<string, double>? variables)
     {
         ArgumentNullException.ThrowIfNull(expression);
-        var evaluator = new ExpressionEvaluator(expression);
+        var evaluator = new ExpressionEvaluator(expression, variables);
         var value = evaluator.Sum();
         evaluator.SkipSpaces();
         if (evaluator._position < expression.Length)
@@ -191,6 +204,11 @@ internal sealed class ExpressionEvaluator
         SkipSpaces();
         if (!Accept('('))
         {
+            if (_variables is not null && _variables.TryGetValue(name, out var variable))
+            {
+                return variable;
+            }
+
             return name switch
             {
                 "pi" => Math.PI,

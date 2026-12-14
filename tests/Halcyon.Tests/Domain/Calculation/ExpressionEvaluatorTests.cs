@@ -81,4 +81,18 @@ public class ExpressionEvaluatorTests
 
     [Fact]
     public void NullIsRejected() => Assert.Throws<ArgumentNullException>(() => ExpressionEvaluator.Evaluate(null!));
+
+    [Fact]
+    public void VariablesAreSubstitutedAndTakePrecedenceOverConstants()
+    {
+        var variables = new Dictionary<string, double> { ["x"] = 3, ["e"] = 10 };
+
+        Assert.Equal(11, ExpressionEvaluator.Evaluate("x^2 + 2", variables));
+        Assert.Equal(10, ExpressionEvaluator.Evaluate("e", variables));
+        Assert.Equal(Math.PI, ExpressionEvaluator.Evaluate("pi", variables));
+    }
+
+    [Fact]
+    public void AnUnsuppliedVariableIsStillAnUnknownName() =>
+        Assert.Throws<FormatException>(() => ExpressionEvaluator.Evaluate("x + 1", new Dictionary<string, double> { ["y"] = 1 }));
 }
