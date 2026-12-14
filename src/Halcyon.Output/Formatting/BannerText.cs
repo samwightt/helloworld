@@ -5,7 +5,7 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// The text of a header or footer, which may count what was printed: <c>{count}</c> is the number of
 /// greetings in a round, <c>{rounds}</c> how many rounds are printed and <c>{total}</c> the number of
-/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted <c>{names}</c> lists everyone greeted, separated by commas, <c>{sorted}</c> lists everyone greeted alphabetically whatever order they were greeted in, <c>{initials}</c> is their first letters run together in upper case, <c>{letters}</c> counts the characters in all the names, and <c>{longest}</c> and <c>{shortest}</c> are the longest and shortest names (the first of equal length), <c>{reversed}</c> lists everyone greeted from last to first, <c>{vowels}</c> counts the vowels (a, e, i, o, u) in all the names, <c>{average}</c> is the average name length to one decimal place.
+/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted <c>{names}</c> lists everyone greeted, separated by commas, <c>{sorted}</c> lists everyone greeted alphabetically whatever order they were greeted in, <c>{initials}</c> is their first letters run together in upper case, <c>{letters}</c> counts the characters in all the names, and <c>{longest}</c> and <c>{shortest}</c> are the longest and shortest names (the first of equal length), <c>{reversed}</c> lists everyone greeted from last to first, <c>{vowels}</c> counts the vowels (a, e, i, o, u) in all the names, <c>{consonants}</c> counts the other letters, <c>{average}</c> is the average name length to one decimal place.
 /// <c>{{</c> and <c>}}</c> write a brace.
 /// </summary>
 internal static class BannerText
@@ -34,6 +34,7 @@ internal static class BannerText
         ("{shortest}", facts => facts.Names.Count == 0 ? "" : facts.Names.MinBy(name => name.Length)!),
         ("{reversed}", facts => string.Join(", ", facts.Names.Reverse())),
         ("{vowels}", facts => facts.Names.Sum(name => name.Count(letter => "aeiouAEIOU".Contains(letter))).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{consonants}", facts => facts.Names.Sum(name => name.Count(letter => char.IsLetter(letter) && !"aeiouAEIOU".Contains(letter))).ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("{average}", facts => (facts.Names.Count == 0 ? 0 : facts.Names.Average(name => (double)name.Length)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)),
     ];
 

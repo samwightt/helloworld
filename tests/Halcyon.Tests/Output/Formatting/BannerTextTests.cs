@@ -23,6 +23,7 @@ public class BannerTextTests
     [InlineData("{shortest}", "Ada")]
     [InlineData("{reversed}", "Linus, Grace, Ada")]
     [InlineData("{vowels}", "6")]
+    [InlineData("{consonants}", "7")]
     [InlineData("{average}", "4.3")]
     [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
     [InlineData("{{count}}", "{count}")]
@@ -102,5 +103,5 @@ public class BannerTextTests
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{reversed}", "{vowels}", "{average}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
 }
