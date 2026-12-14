@@ -124,6 +124,13 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheGrammarFunction_ExpandsRules()
+    {
+        Assert.Equal("a b\n", Run(["-e", "print(halcyon.grammar('top: {x} b\\nx: a'))"]).Out);
+        Assert.Equal("a\n", Run(["-e", "print(halcyon.grammar('top: b\\nx: a', 'x', 1))"]).Out);
+    }
+
+    [Fact]
     public void TheDiffFunction_MarksTheLines() =>
         Assert.Equal("  a\n- b\n+ c\n", Run(["-e", "print(halcyon.diff('a\\nb', 'a\\nc'))"]).Out);
 
@@ -151,6 +158,8 @@ public class LuaSubcommandTests
     [InlineData("halcyon.maze(1, 5)", "must be greater than or equal to '2'.")]
     [InlineData("halcyon.maze('a', 5)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.wordsearch('', 5)", "Give between 1 and 50 words.")]
+    [InlineData("halcyon.grammar('top: {nope}')", "there is no rule named 'nope'.")]
+    [InlineData("halcyon.grammar('a: b', 'zzz')", "There is no rule named 'zzz'.")]
     [InlineData("halcyon.diff('a')", "argument 2 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]

@@ -31,6 +31,7 @@ internal static class LuaApi
         new("maze", args => Maze.Create(Count(args, 0), Count(args, 1), new Random(Seed(args, 2))).Render(args.Count > 3 && args[3] is true)),
         new("wordsearch", args => WordSearch.Create(Text(args, 0).Split(' ', StringSplitOptions.RemoveEmptyEntries), Count(args, 1), new Random(Seed(args, 2))).Render(false)),
         new("diff", Diff),
+        new("grammar", args => { var grammar = Grammar.Parse(Text(args, 0)); return grammar.Generate(args.Count > 1 && args[1] is not null ? Text(args, 1) : grammar.Rules[0], new Random(Seed(args, 2))); }),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),
