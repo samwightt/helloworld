@@ -35,6 +35,8 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.anagram('listen silent cat'))", "listen silent\n")]
     [InlineData("print(halcyon.anagram('listen silent cat act', 'tinsel'))", "listen\nsilent\n")]
     [InlineData("print(halcyon.paint('', 'fire'))", "\n")]
+    [InlineData("print(halcyon.calc('2 * (3 + 4)'))", "14\n")]
+    [InlineData("print(halcyon.calc('sqrt(16)') + 1)", "5\n")]
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
 
     [Fact]
@@ -268,6 +270,8 @@ public class LuaSubcommandTests
     [InlineData("halcyon.freq('a', 'syllables')", "unknown FrequencyUnit 'syllables'.")]
     [InlineData("halcyon.inspect(5)", "halcyon.inspect: argument 1 must be a string.")]
     [InlineData("halcyon.anagram('a', 5)", "argument 2 must be a string.")]
+    [InlineData("halcyon.calc('1 / 0')", "division by zero")]
+    [InlineData("halcyon.calc(1)", "halcyon.calc: argument 1 must be a string.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
     {

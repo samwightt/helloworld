@@ -1,4 +1,5 @@
 using Halcyon.Domain.Analysis;
+using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Lines;
 using Halcyon.Domain.Text.Anagrams;
 using Halcyon.Domain.Text.Hashing;
@@ -9,7 +10,7 @@ using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions that search or measure a text a script already has: the Lua counterparts of <c>grep</c>, <c>hash</c>, <c>freq</c>, <c>inspect</c> and <c>anagram</c>.</summary>
+/// <summary>The <c>halcyon.*</c> functions that search or measure a text a script already has: the Lua counterparts of <c>grep</c>, <c>hash</c>, <c>freq</c>, <c>inspect</c>, <c>anagram</c> and <c>calc</c>.</summary>
 internal static class LuaAnalysisFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
@@ -20,6 +21,7 @@ internal static class LuaAnalysisFunctions
         new("freq", Freq),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
+        new("calc", Calc),
     ];
 
     private static object? Grep(IReadOnlyList<object?> args)
@@ -41,6 +43,18 @@ internal static class LuaAnalysisFunctions
     {
         var top = args.Count > 2 && args[2] is not null ? Count(args, 2) : 10;
         return string.Join('\n', FrequencyCounter.Count(Text(args, 0), Choice(args, 1, FrequencyUnit.Words), Flag(args, 3)).Take(Math.Max(0, top)).Select(entry => $"{entry.Item} {entry.Count}"));
+    }
+
+    private static object? Calc(IReadOnlyList<object?> args)
+    {
+        try
+        {
+            return ExpressionEvaluator.Evaluate(Text(args, 0));
+        }
+        catch (FormatException failure)
+        {
+            throw new ArgumentException(failure.Message);
+        }
     }
 
     private static object? Anagram(IReadOnlyList<object?> args)
