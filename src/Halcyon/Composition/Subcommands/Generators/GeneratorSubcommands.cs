@@ -59,6 +59,7 @@ internal static class GeneratorSubcommands
         new PercolateSubcommand(),
         new WalkSubcommand(),
         new HeatSubcommand(),
+        new MorphogenSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
