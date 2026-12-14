@@ -107,4 +107,86 @@ public class ExclusiveGateTests
 
         Assert.False(overlapped);
     }
+
+    [Fact]
+    public async Task Run_RefusesACallerKeptWaitingNamingTheHolder()
+    {
+        var gate = new ExclusiveGate(TimeSpan.FromMilliseconds(50));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = Task.Run(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        }));
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.Contains("could not be entered within 0.05 seconds", failure.Message);
+        Assert.Contains("held by thread", failure.Message);
+        Assert.Contains("deadlock", failure.Message);
+        release.Set();
+        await holder;
+    }
+
+    [Fact]
+    public void Run_CanBeEnteredAgainOnceTheHolderLeaves()
+    {
+        var gate = new ExclusiveGate(TimeSpan.FromMilliseconds(50));
+        gate.Run(0, _ => { });
+
+        var ran = false;
+        gate.Run(0, _ => ran = true);
+
+        Assert.True(ran);
+    }
+
+    private static T OnAnotherThread<T>(Func<T> work)
+    {
+        T result = default!;
+        var thread = new Thread(() => result = work());
+        thread.Start();
+        thread.Join();
+        return result;
+    }
+
+    [Fact]
+    public void Run_StaysHeldWhileANestedRunLeaves()
+    {
+        var gate = new ExclusiveGate(TimeSpan.FromMilliseconds(50));
+        var other = false;
+        gate.Run(0, _ =>
+        {
+            gate.Run(0, _ => { });
+            var failure = OnAnotherThread(() => Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => other = true)));
+            Assert.Contains("held by thread", failure.Message);
+        });
+
+        Assert.False(other);
+    }
+
+    [Fact]
+    public void Run_ReleasesTheGateWhenTheActionFails()
+    {
+        var gate = new ExclusiveGate(TimeSpan.FromMilliseconds(50));
+        Assert.Throws<IOException>(() => gate.Run(0, _ => throw new IOException()));
+
+        var ran = OnAnotherThread(() =>
+        {
+            var done = false;
+            gate.Run(0, _ => done = true);
+            return done;
+        });
+
+        Assert.True(ran);
+    }
+
+    [Fact]
+    public void Constructor_RefusesAPatienceThatIsNotPositive() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ExclusiveGate(TimeSpan.Zero));
+
+    [Fact]
+    public void DefaultPatience_IsThirtySeconds() =>
+        Assert.Equal(TimeSpan.FromSeconds(30), ExclusiveGate.DefaultPatience);
 }
