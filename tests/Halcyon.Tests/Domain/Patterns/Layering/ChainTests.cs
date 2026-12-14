@@ -359,4 +359,74 @@ public class ChainTests
     [InlineData(1, 1, "Layer 1 of 1 (L)")]
     public void LayerFailure_MarksTheEndsOfTheStack(int position, int layers, string expected) =>
         Assert.StartsWith(expected, new LayerFailure(position, layers, "L", "S", new Exception("x")).Message);
+
+    private interface INode;
+
+    private sealed class Leaf : INode;
+
+    private sealed class Wrapper(INode inner) : Decorator<INode>(inner), INode
+    {
+        public INode Under => Inner;
+    }
+
+    private static INode Apply(INode seed, Func<INode, string, INode> wrap) =>
+        Chain<string>.Of(["a"]).Wrapped(seed, (subject, link) => wrap(subject, link));
+
+    [Fact]
+    public void Wrapped_AcceptsALayerThatWrapsWhatItWasGiven()
+    {
+        var seed = new Leaf();
+
+        var result = (Wrapper)Apply(seed, (subject, _) => new Wrapper(subject));
+
+        Assert.Same(seed, result.Under);
+    }
+
+    [Fact]
+    public void Wrapped_AcceptsLayersThatAddSeveralDecoratorsOverTheSubject()
+    {
+        var seed = new Leaf();
+
+        var result = Apply(seed, (subject, _) => new Wrapper(new Wrapper(subject)));
+
+        Assert.IsType<Wrapper>(result);
+    }
+
+    [Fact]
+    public void Wrapped_AcceptsALayerThatReturnsTheSubjectOrAnUnrelatedNonDecorator()
+    {
+        var seed = new Leaf();
+
+        Assert.Same(seed, Apply(seed, (subject, _) => subject));
+        Assert.IsType<Leaf>(Apply(seed, (_, _) => new Leaf()));
+    }
+
+    [Fact]
+    public void Wrapped_RefusesADecoratorThatWrapsSomethingElse()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Apply(new Leaf(), (_, _) => new Wrapper(new Leaf())));
+
+        Assert.Contains("Layer 1 of 1 (String) returned a Wrapper that does not wrap what it was given, a Leaf.", failure.Message);
+    }
+
+    [Fact]
+    public void Wrapped_RefusesADecoratorWhoseChainNeverReachesTheSubject()
+    {
+        Assert.Throws<InvalidOperationException>(() => Apply(new Leaf(), (_, _) => new Wrapper(new Wrapper(new Leaf()))));
+    }
+
+    [Fact]
+    public void Wrapped_RefusesAnImplausiblyDeepNestingOfTheSubject()
+    {
+        Assert.Throws<InvalidOperationException>(() => Apply(new Leaf(), (subject, _) =>
+        {
+            INode nested = subject;
+            for (var i = 0; i < 20; i++)
+            {
+                nested = new Wrapper(nested);
+            }
+
+            return nested;
+        }));
+    }
 }

@@ -7,7 +7,7 @@ namespace Halcyon.Domain.Patterns;
 /// wrapped object themselves; here it is written once, and each base only adds what its role needs.
 /// </summary>
 /// <typeparam name="TInner">The role being decorated, which the decorator also plays.</typeparam>
-internal abstract class Decorator<TInner>
+internal abstract class Decorator<TInner> : IWrapping
     where TInner : class
 {
     /// <summary>Stores the wrapped object.</summary>
@@ -20,4 +20,7 @@ internal abstract class Decorator<TInner>
 
     /// <summary>The object being decorated.</summary>
     protected TInner Inner { get; }
+
+    /// <inheritdoc />
+    object IWrapping.Wrapped => Inner;
 }

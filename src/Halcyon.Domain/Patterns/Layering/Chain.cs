@@ -238,8 +238,11 @@ internal sealed class Chain<TLink>
         foreach (var link in Links)
         {
             position++;
-            subject = WrapOne(subject, link, context, wrap, position)
+            var wrapped = WrapOne(subject, link, context, wrap, position)
                 ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
+            Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned a {TypeNames.Of(wrapped)} that does not wrap what it was given, a {TypeNames.Of(subject)}. Stack: {Describe()}.")
+                .UnlessHolds(Keeps(wrapped, subject));
+            subject = wrapped;
         }
 
         return subject;
@@ -266,6 +269,42 @@ internal sealed class Chain<TLink>
         {
             throw new LayerFailure(position, Links.Count, TypeNames.Of(link), Describe(), failure);
         }
+    }
+
+    /// <summary>The most decorators <see cref="Keeps"/> looks through, so a loop of wrappers cannot hang it.</summary>
+    private const int MostNesting = 16;
+
+    /// <summary>
+    /// Says whether what a layer returned still contains what it was given: it is the same object, or a decorator
+    /// (possibly under further decorators the layer added) that wraps it. Anything else means the layer replaced the
+    /// subject, silently dropping every layer applied before it.
+    /// </summary>
+    /// <param name="made">What the layer returned.</param>
+    /// <param name="given">What the layer was handed.</param>
+    /// <returns>
+    /// <see langword="false"/> only when <paramref name="made"/> is a decorator whose chain of wrapped objects,
+    /// followed up to <see cref="MostNesting"/> deep, never reaches <paramref name="given"/>; a result that is not a
+    /// decorator at all is not judged, since a layer may legitimately produce a different kind of object.
+    /// </returns>
+    private static bool Keeps(object made, object given)
+    {
+        var current = made;
+        for (var depth = 0; depth < MostNesting; depth++)
+        {
+            if (ReferenceEquals(current, given))
+            {
+                return true;
+            }
+
+            if (current is not IWrapping wrapping)
+            {
+                return depth == 0;
+            }
+
+            current = wrapping.Wrapped;
+        }
+
+        return false;
     }
 
     /// <summary>Says where in the chain a repeated link stands.</summary>
