@@ -1,3 +1,4 @@
+using System.Globalization;
 using Halcyon.Domain.Charts;
 
 namespace Halcyon.Domain.Generation.Simulations;
@@ -110,5 +111,18 @@ internal sealed class EpidemicModel
         }
 
         return [.. canvas.Lines(), $"day 0 to {Days.Count - 1}, share of population 0 to 1  (S susceptible, I infected, R recovered)"];
+    }
+
+    /// <summary>Summarises the epidemic in three lines.</summary>
+    /// <returns>The reproduction number and herd-immunity threshold, the peak, and the overall share infected.</returns>
+    public IReadOnlyList<string> Report()
+    {
+        static string Percent(double fraction) => (fraction * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+        return
+        [
+            $"R0 {BasicReproduction.ToString("0.##", CultureInfo.InvariantCulture)}; herd immunity at {Percent(HerdImmunity)}",
+            $"peak: {Percent(PeakInfected)} infected on day {PeakDay}",
+            $"infected overall by day {Days.Count - 1}: {Percent(AttackRate)}",
+        ];
     }
 }

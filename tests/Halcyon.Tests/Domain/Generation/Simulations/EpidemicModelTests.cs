@@ -91,6 +91,11 @@ public class EpidemicModelTests
     }
 
     [Fact]
+    public void TheReportHasThreeLines() => Assert.Equal(
+        ["R0 4; herd immunity at 75%", "peak: 40.4% infected on day 27", "infected overall by day 200: 98%"],
+        Classic().Report());
+
+    [Fact]
     public void BadArgumentsAreRefused()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => EpidemicModel.Run(0, 0.1, 0.01, 0, 10));

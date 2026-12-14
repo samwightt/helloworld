@@ -1,4 +1,3 @@
-using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Simulations;
 
@@ -68,10 +67,11 @@ internal sealed class EpidemicSubcommand : OptionsSubcommand<(double Beta, doubl
             }
         }
 
-        string Percent(double fraction) => (fraction * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
-        io.Out.WriteLine($"R0 {model.BasicReproduction.ToString("0.##", CultureInfo.InvariantCulture)}; herd immunity at {Percent(model.HerdImmunity)}");
-        io.Out.WriteLine($"peak: {Percent(model.PeakInfected)} infected on day {model.PeakDay}");
-        io.Out.WriteLine($"infected overall by day {options.Days}: {Percent(model.AttackRate)}");
+        foreach (var line in model.Report())
+        {
+            io.Out.WriteLine(line);
+        }
+
         return ExitCode.Success;
     }
 }
