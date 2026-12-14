@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary>
 /// <c>halcyon maze</c>: draws a seeded text maze, optionally with its solution marked.

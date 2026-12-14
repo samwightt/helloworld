@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon lightsout</c>: makes or reads a Lights Out puzzle and solves it with the fewest presses.</summary>
 internal sealed class LightsoutSubcommand : OptionsSubcommand<(int Size, int Seed, string? Board, bool Solve)>

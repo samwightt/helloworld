@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon minesweeper</c>: lays out a Minesweeper board and shows its opening move, or the whole solution.</summary>
 internal sealed class MinesweeperSubcommand : OptionsSubcommand<(int Width, int Height, int Mines, int Seed, bool Reveal)>

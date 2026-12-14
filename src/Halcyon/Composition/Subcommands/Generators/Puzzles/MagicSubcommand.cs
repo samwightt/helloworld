@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon magic</c>: builds a magic square of any order from 3 to 31.</summary>
 internal sealed class MagicSubcommand : OptionsSubcommand<int>

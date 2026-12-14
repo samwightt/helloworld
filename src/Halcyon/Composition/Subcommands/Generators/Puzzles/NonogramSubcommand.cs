@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon nonogram</c>: makes a picture-cross puzzle (run-length clues for a hidden picture), optionally with its solution.</summary>
 internal sealed class NonogramSubcommand : OptionsSubcommand<(int Width, int Height, int Density, int Seed, bool Solution)>

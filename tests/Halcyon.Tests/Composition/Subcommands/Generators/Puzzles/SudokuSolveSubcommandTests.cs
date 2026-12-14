@@ -1,9 +1,9 @@
 using Halcyon.Application.ExitCodes;
-using Halcyon.Composition.Subcommands.Generators.Games;
+using Halcyon.Composition.Subcommands.Generators.Puzzles;
 using Halcyon.Composition.Subcommands;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Tests.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Tests.Composition.Subcommands.Generators.Puzzles;
 
 public class SudokuSolveSubcommandTests
 {

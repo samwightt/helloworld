@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon maze-solve</c>: finds the shortest way through a text maze, such as one drawn by <c>halcyon maze</c>, and marks it.</summary>
 internal sealed class MazeSolveSubcommand : PlainTextSubcommand

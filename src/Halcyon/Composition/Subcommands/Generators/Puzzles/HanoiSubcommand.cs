@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon hanoi</c>: solves the Towers of Hanoi, listing the moves or drawing the position after any number of them.</summary>
 internal sealed class HanoiSubcommand : OptionsSubcommand<(int Disks, long? Step, bool Moves)>

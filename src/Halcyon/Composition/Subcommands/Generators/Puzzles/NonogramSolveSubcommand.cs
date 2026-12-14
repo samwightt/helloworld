@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon nonogram-solve</c>: solves a nonogram printed by <c>halcyon nonogram</c>, filling in the picture.</summary>
 internal sealed class NonogramSolveSubcommand : FlagTextSubcommand

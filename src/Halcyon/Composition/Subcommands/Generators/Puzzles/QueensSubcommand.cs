@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon queens</c>: solves the n-queens puzzle, drawing a solution (the first, or a chosen one) or counting them all.</summary>
 internal sealed class QueensSubcommand : OptionsSubcommand<(int Size, int Solution, bool Count)>

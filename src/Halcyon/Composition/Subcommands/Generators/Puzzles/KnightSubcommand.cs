@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon knight</c>: finds a knight's tour, a route that visits every square of a chess board once, and numbers the squares in order.</summary>
 internal sealed class KnightSubcommand : OptionsSubcommand<(int Size, int Row, int Column)>

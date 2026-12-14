@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary>
 /// <c>halcyon wordsearch</c>: hides the given words in a seeded letter grid and prints the puzzle, its word list and optionally the answer key.

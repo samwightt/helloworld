@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon sudoku-solve</c>: solves a Sudoku read from a file or standard input, such as one printed by <c>halcyon sudoku</c>.</summary>
 internal sealed class SudokuSolveSubcommand : FlagTextSubcommand

@@ -59,7 +59,7 @@ public class SubcommandCatalogTests
     public void EveryGenerator_LivesInAThematicSubfolderNamespace() =>
         Assert.All(
             GeneratorSubcommands.All,
-            c => Assert.Contains(c.GetType().Namespace!.Split('.')[^1], new[] { "Prose", "Games", "Simulations", "Mathematics", "NumberTheory", "Combinatorics", "Utilities" }));
+            c => Assert.Contains(c.GetType().Namespace!.Split('.')[^1], new[] { "Prose", "Games", "Puzzles", "Simulations", "Mathematics", "NumberTheory", "Combinatorics", "Utilities" }));
 
     [Fact]
     public void All_IsTheGroupsInOrder() =>

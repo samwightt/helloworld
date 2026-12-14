@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon peg</c>: draws a peg-solitaire board and solves it down to a single peg.</summary>
 internal sealed class PegSubcommand : OptionsSubcommand<(PegBoardKind Board, string? Hole, bool Solve, bool Steps)>

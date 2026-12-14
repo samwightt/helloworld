@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary><c>halcyon slide</c>: scrambles or reads a sliding-tile puzzle and solves it optimally.</summary>
 internal sealed class SlideSubcommand : OptionsSubcommand<(int Size, int Shuffle, int Seed, string? Board, bool Solve, bool Steps)>

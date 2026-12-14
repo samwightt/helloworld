@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Generation.Puzzles;
 
-namespace Halcyon.Composition.Subcommands.Generators.Games;
+namespace Halcyon.Composition.Subcommands.Generators.Puzzles;
 
 /// <summary>
 /// <c>halcyon sudoku</c>: prints a Sudoku puzzle with exactly one solution, and with <c>--solution</c> the solved grid too.
