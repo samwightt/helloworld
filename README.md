@@ -244,7 +244,8 @@ given as a date, whatever `--on` says for everyone else; it needs `--group each`
 `--time-for`, and `--salutation-for` beats it.
 
 `--salutation-cycle Hi,Yo,Hey` does the same with opening words of your own (`Hi, Ada!`, `Yo, Grace!`, `Hey, Linus!`);
-it cannot be combined with `--language-cycle`.
+`--on-cycle monday,friday,2026-12-25` hands out days of the week (or dates) the same way (`Happy Monday, Ada!`,
+`Happy Friday, Grace!`, ...). Only one of the three cycle options may be used at a time.
 
 `--language-cycle french,german,spanish` hands the languages out to the people greeted in turn,
 starting over after the last (Ada in French, Grace in German, Linus in Spanish, Ken in French); it needs

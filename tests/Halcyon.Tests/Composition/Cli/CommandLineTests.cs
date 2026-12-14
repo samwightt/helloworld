@@ -897,6 +897,25 @@ public class CommandLineTests
         Assert.Equal("--language-cycle and --salutation-cycle cannot be used together; choose one list to hand out.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french", "--salutation-cycle", "Hi"));
 
     [Fact]
+    public void Parse_WithAnOnCycle_GreetsPeopleForDaysInTurn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--on-cycle", "monday,2026-12-25")!;
+        Assert.Equal(["Happy Monday", "Happy Friday", "Happy Monday"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownDayInTheOnCycle_SaysSo() =>
+        Assert.Equal("Unknown day 'funday'. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday, or a date such as 2026-12-25.", ProblemOf("--name", "A", "--group", "each", "--on-cycle", "funday"));
+
+    [Fact]
+    public void Parse_WithAnOnCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--on-cycle needs --group each, to greet each person in the next day.", ProblemOf("--name", "A", "--on-cycle", "monday"));
+
+    [Fact]
+    public void Parse_WithThreeCycles_NamesThemAll() =>
+        Assert.Equal("--language-cycle, --salutation-cycle, and --on-cycle cannot be used together; choose one list to hand out.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french", "--salutation-cycle", "Hi", "--on-cycle", "monday"));
+
+    [Fact]
     public void Parse_WithAnEmptySalutationInTheCycle_SaysSo() =>
         Assert.Equal("--salutation-cycle has an empty entry in its list.", ProblemOf("--name", "A", "--group", "each", "--salutation-cycle", "Hi,"));
 

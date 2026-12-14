@@ -128,35 +128,46 @@ internal static class PerPersonAssembly
         return true;
     }
 
-    /// <summary>Reads <c>--language-cycle</c> or <c>--salutation-cycle</c>, the opening words handed out in turn.</summary>
+    /// <summary>A delegate that reads one kind of cycle list.</summary>
+    private delegate bool CycleReader(string text, Func<string, string> recase, out IReadOnlyList<Salutation> cycle, out string? problem);
+
+    /// <summary>The options that hand out opening words in turn, with what each hands out and how its list is read; at most one may be used.</summary>
+    private static readonly (string Option, string Kind, CycleReader Read)[] Cycles =
+    [
+        (CommandLine.LanguageCycleOption, "language", LanguageCycle.TryRead),
+        (CommandLine.SalutationCycleOption, "opening", SalutationCycle.TryRead),
+        (CommandLine.OnCycleOption, "day", WeekdayCycle.TryRead),
+    ];
+
+    /// <summary>Reads <c>--language-cycle</c>, <c>--salutation-cycle</c> or <c>--on-cycle</c>, the opening words handed out in turn.</summary>
     public static bool TryReadCycle(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out IReadOnlyList<Salutation> cycle, out string? problem)
     {
         problem = null;
         cycle = [];
-        var hasLanguages = values.TryGetValue(CommandLine.LanguageCycleOption, out var languages);
-        var hasWords = values.TryGetValue(CommandLine.SalutationCycleOption, out var words);
-        if (!hasLanguages && !hasWords)
+        var given = Cycles.Where(entry => values.ContainsKey(entry.Option)).ToArray();
+        if (given.Length == 0)
         {
             return true;
         }
 
-        if (hasLanguages && hasWords)
+        if (given.Length > 1)
         {
-            problem = $"{CommandLine.LanguageCycleOption} and {CommandLine.SalutationCycleOption} cannot be used together; choose one list to hand out.";
+            problem = $"{JoinWithAnd(given.Select(entry => entry.Option).ToArray())} cannot be used together; choose one list to hand out.";
             return false;
         }
 
-        var option = hasLanguages ? CommandLine.LanguageCycleOption : CommandLine.SalutationCycleOption;
+        var (option, kind, read) = given[0];
         if (!grouping.EachPerson)
         {
-            problem = $"{option} needs {CommandLine.GroupOption} each, to greet each person in the next {(hasLanguages ? "language" : "opening")}.";
+            problem = $"{option} needs {CommandLine.GroupOption} each, to greet each person in the next {kind}.";
             return false;
         }
 
-        return hasLanguages
-            ? LanguageCycle.TryRead(languages!, cases.Opening, out cycle, out problem)
-            : SalutationCycle.TryRead(words!, cases.Opening, out cycle, out problem);
+        return read(values[option], cases.Opening, out cycle, out problem);
     }
+
+    private static string JoinWithAnd(string[] items) =>
+        items.Length == 2 ? $"{items[0]} and {items[1]}" : string.Join(", ", items[..^1]) + ", and " + items[^1];
 
     /// <summary>Reads the pairs of one per-person option and checks each person is being greeted.</summary>
     private static bool TryReadOverrides(string option, string purpose, string typed, NameGrouping grouping, GreetingRoster roster, Salutation opener, Reader read, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
