@@ -12,7 +12,9 @@ internal static class GreetingCases
         ("lower", text => text.ToLowerInvariant()),
         ("title", text => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant())),
         ("swap", text => string.Concat(text.Select(letter => char.IsUpper(letter) ? char.ToLowerInvariant(letter) : char.ToUpperInvariant(letter)))),
-        ("mocking", Mock));
+        ("mocking", Mock),
+        ("snake", text => Join(text, '_')),
+        ("kebab", text => Join(text, '-')));
 
     /// <summary>Writes text in alternating case, lower first, counting only letters: <c>hElLo</c>.</summary>
     /// <param name="text">The text to rewrite.</param>
@@ -25,6 +27,13 @@ internal static class GreetingCases
                 ? (letters++ % 2 == 0 ? char.ToLowerInvariant(character) : char.ToUpperInvariant(character))
                 : character));
     }
+
+    /// <summary>Lower-cases text and joins its words with a character.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <param name="joiner">What goes between the words.</param>
+    /// <returns>The words (the pieces between spaces), lower-cased and joined: <c>good_morning</c> for <c>Good morning</c>.</returns>
+    private static string Join(string text, char joiner) =>
+        string.Join(joiner, text.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>The case names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

@@ -11,6 +11,10 @@ public class GreetingCasesTests
     [InlineData("lower", "mixed CASE words", "mixed case words")]
     [InlineData("title", "mixed CASE words", "Mixed Case Words")]
     [InlineData("swap", "mixed CASE words", "MIXED case WORDS")]
+    [InlineData("snake", "Good  Morning", "good_morning")]
+    [InlineData("kebab", "Good Morning", "good-morning")]
+    [InlineData("kebab", "Ada", "ada")]
+    [InlineData("snake", "  ", "")]
     [InlineData("mocking", "hello world", "hElLo WoRlD")]
     [InlineData("mocking", "a-b c", "a-B c")]
     public void EachCase_RewritesText(string name, string text, string expected)
