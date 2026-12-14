@@ -37,6 +37,7 @@ internal static class GeneratorSubcommands
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new CardsSubcommand(),
+        new BingoSubcommand(),
         new SandpileSubcommand(),
         new NonogramSubcommand(),
         new NonogramSolveSubcommand(),
