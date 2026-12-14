@@ -37,4 +37,13 @@ public class CrcModelTests
 
     [Fact]
     public void ShortValuesKeepLeadingZeros() => Assert.Equal("0000004f", CrcModel.Crc32.Format(0x4F, false));
+
+    [Fact]
+    public void PresetsAreFoundByNameInAnyCase() => Assert.Same(CrcModel.Crc16Modbus, CrcModel.Named("CRC16-Modbus"));
+
+    [Fact]
+    public void EveryPresetCanBeFoundByItsOwnName() => Assert.All(CrcModel.Presets, model => Assert.Same(model, CrcModel.Named(model.Name)));
+
+    [Fact]
+    public void UnknownNamesAreRefusedWithTheChoices() => Assert.Contains("crc32", Assert.Throws<ArgumentException>(() => CrcModel.Named("crc64")).Message);
 }

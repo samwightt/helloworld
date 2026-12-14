@@ -13,13 +13,7 @@ internal sealed class CrcSubcommand : TextInputSubcommand<(CrcModel Model, bool 
     private const string PerLine = "--per-line";
     private const string Upper = "--upper";
 
-    private static readonly NamedChoices<CrcModel> Algorithms = new(
-        "algorithm",
-        ("crc32", CrcModel.Crc32),
-        ("crc32c", CrcModel.Crc32C),
-        ("crc16-modbus", CrcModel.Crc16Modbus),
-        ("crc16-xmodem", CrcModel.Crc16Xmodem),
-        ("crc8", CrcModel.Crc8));
+    private static readonly NamedChoices<CrcModel> Algorithms = new("algorithm", [.. CrcModel.Presets.Select(model => (model.Name, model))]);
 
     /// <inheritdoc />
     public override string Name => "crc";

@@ -27,6 +27,17 @@ internal sealed record CrcModel(string Name, int Width, uint Polynomial, uint In
     /// <summary>CRC-32C (Castagnoli), used by iSCSI and ext4.</summary>
     public static CrcModel Crc32C { get; } = new("crc32c", 32, 0x1EDC6F41, 0xFFFFFFFF, true, true, 0xFFFFFFFF);
 
+    /// <summary>Gets every built-in model, in the order they are offered to users.</summary>
+    public static IReadOnlyList<CrcModel> Presets { get; } = [Crc32, Crc32C, Crc16Modbus, Crc16Xmodem, Crc8];
+
+    /// <summary>Finds a built-in model by name.</summary>
+    /// <param name="name">A name such as <c>crc32</c>, in any letter case.</param>
+    /// <returns>The model.</returns>
+    /// <exception cref="ArgumentException">There is no model of that name.</exception>
+    public static CrcModel Named(string name) =>
+        Presets.FirstOrDefault(model => string.Equals(model.Name, name, StringComparison.OrdinalIgnoreCase))
+        ?? throw new ArgumentException($"Unknown CRC '{name}'; choose {string.Join(", ", Presets.Select(model => model.Name))}.", nameof(name));
+
     /// <summary>Computes the check value of some bytes.</summary>
     /// <param name="data">Any bytes.</param>
     /// <returns>The check value, using only the low <see cref="Width" /> bits.</returns>

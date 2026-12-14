@@ -17,6 +17,7 @@ internal static class LuaAnalysisFunctions
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("grep", Grep),
+        new("crc", args => Guard(() => CrcModel.Named(TextOr(args, 1, "crc32")) is var model ? model.Format(model.Compute(System.Text.Encoding.UTF8.GetBytes(Text(args, 0))), Flag(args, 2)) : null)),
         new("hash", args => TextHasher.Hash(Text(args, 0), Choice(args, 1, HashKind.Sha256))),
         new("freq", Freq),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),

@@ -37,6 +37,8 @@ internal static class LuaMathFunctions
         new("bell", args => Guard(() => StirlingNumbers.Bell(Count(args, 0)).ToString())),
         new("dyck", args => Guard(() => Dyck(args))),
         new("dyck_at", args => Guard(() => DyckPaths.At(Count(args, 0), ParseBig(args, 1)))),
+        new("checkdigit", args => Guard(() => CheckDigits.Compute(Choice(args, 1, CheckScheme.Luhn), Text(args, 0)).ToString())),
+        new("check_valid", args => Guard(() => CheckDigits.IsValid(Choice(args, 1, CheckScheme.Luhn), Text(args, 0)))),
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
