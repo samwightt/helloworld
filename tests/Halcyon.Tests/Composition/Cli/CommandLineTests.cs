@@ -1020,6 +1020,13 @@ public class CommandLineTests
         Assert.Equal("--unaccent was given more than once.", ProblemOf("--unaccent", "--unaccent"));
 
     [Fact]
+    public void Parse_WithPatternsInOnlyExcludeAndRename_MatchesSeveralNames()
+    {
+        var request = RequestOf("--name", "Ada,Al,Bo,Robert,Lisa", "--group", "each", "--only", "A*,Rob*,L*", "--exclude", "*sa", "--rename", "Rob*=Bob")!;
+        Assert.Equal(["Ada", "Al", "Bob"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

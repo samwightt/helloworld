@@ -18,6 +18,17 @@ public class NameStepsTests
     }
 
     [Fact]
+    public void Only_AndExclude_AcceptPatterns()
+    {
+        Assert.Equal(["Ada", "Al"], Apply(NameSteps.Only("o", ["A*"]), "Ada", "Bo", "Al"));
+        Assert.Equal(["Bo"], Apply(NameSteps.Exclude("e", ["a*", "*z"]), "Ada", "Bo", "Al", "Liz"));
+    }
+
+    [Fact]
+    public void Rename_AcceptsPatternsAndTheLastMatchingPairWins() =>
+        Assert.Equal(["Robin", "Robert", "Ada"], Apply(NameSteps.Rename("r", [("Rob*", "Robin"), ("Robert", "Robert")]), "Rob", "Robert", "Ada"));
+
+    [Fact]
     public void Rename_SwapsNamesIgnoringCaseAndTheLastPairWins() =>
         Assert.Equal(["Robert", "Ada"], Apply(NameSteps.Rename("r", [("bob", "Rob"), ("BOB", "Robert")]), "Bob", "Ada"));
 

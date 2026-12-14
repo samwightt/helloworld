@@ -10,6 +10,12 @@ Existing options are never removed; they may only be extended.
 
 ## Behaviour changes
 
+### `*` and `?` in names are patterns
+
+In `--only`, `--exclude` and the old names of `--rename` (and in the names of the per-person options such as
+`--language-for`), `*` and `?` now stand for any run of characters and for one character. A name that really
+contains one of those characters is no longer matched literally.
+
 ### `--header` and `--footer` treat braces specially
 
 `{count}`, `{rounds}` and `{total}` are now filled in with numbers, and `{{`/`}}` write braces. Any

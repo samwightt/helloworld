@@ -150,6 +150,8 @@ shaped it (`--title Dr --name Ada,Grace` greets `Dr Ada and Dr Grace`).
 `--tail <n>` keeps only the last n names (after `--limit`), so `--order ascending
 --tail 1` greets the name that sorts last. `--shuffle <seed>` mixes up the names; the same seed (0 up to 2147483647) and names
 always give the same order, so a run can be repeated (it runs after `--order`).
+`--only`, `--exclude` and the old names of `--rename` may be patterns, with `*` for any run of characters and `?` for
+one (`--only 'A*'`, `--exclude '*son'`, `--rename 'Rob*=Bob'`), the same patterns the per-person options use.
 `--rename <pairs>` swaps names for others: comma-separated `old=new` pairs matched
 ignoring case (`--rename Bob=Robert,Liz=Elizabeth`), applied after `--only` and
 `--exclude`. `--min-length <n>` leaves out names shorter than n characters (after `--exclude`;

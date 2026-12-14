@@ -15,33 +15,35 @@ internal static class NameSteps
     public static INameStep Unique(string label) =>
         NameStep.Reshaping(label, names => names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray());
 
-    /// <summary>Keeps only the listed people, ignoring case.</summary>
+    /// <summary>Keeps only the listed people, ignoring case; an entry may be a <see cref="NamePattern"/> such as <c>A*</c>.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="wanted">The people to keep.</param>
     /// <returns>The step.</returns>
     public static INameStep Only(string label, IReadOnlyList<string> wanted) =>
-        NameStep.Filtering(label, Specification<string>.Where("listed", name => wanted.Contains(name, StringComparer.OrdinalIgnoreCase)));
+        NameStep.Filtering(label, Specification<string>.Where("listed", Matching(wanted)));
 
-    /// <summary>Leaves out the listed people, ignoring case.</summary>
+    /// <summary>Leaves out the listed people, ignoring case; an entry may be a <see cref="NamePattern"/> such as <c>*son</c>.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="left">The people to leave out.</param>
     /// <returns>The step.</returns>
     public static INameStep Exclude(string label, IReadOnlyList<string> left) =>
-        NameStep.Filtering(label, Specification<string>.Where("not listed", name => !left.Contains(name, StringComparer.OrdinalIgnoreCase)));
+        NameStep.Filtering(label, Specification<string>.Where("not listed", name => !Matching(left)(name)));
 
-    /// <summary>Swaps people for other names, matching ignoring case.</summary>
+    /// <summary>Swaps people for other names, matching ignoring case; an old name may be a <see cref="NamePattern"/> such as <c>Rob*</c>.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
-    /// <param name="swaps">Each old name with its new one; a later pair for the same old name wins.</param>
+    /// <param name="swaps">Each old name (or pattern) with its new one; when several pairs match a name the later one wins.</param>
     /// <returns>The step.</returns>
     public static INameStep Rename(string label, IEnumerable<(string Old, string New)> swaps)
     {
-        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (old, replacement) in Argument.NotNull(swaps, typeof(NameSteps)))
-        {
-            map[old] = replacement;
-        }
+        var rules = new PersonalRules<string>(Argument.NotNull(swaps, typeof(NameSteps)).Select(swap => KeyValuePair.Create(swap.Old, swap.New)));
+        return NameStep.Rewriting(label, name => rules.TryFind(name, out var replacement) ? replacement : name);
+    }
 
-        return NameStep.Rewriting(label, name => map.GetValueOrDefault(name, name));
+    /// <summary>Tests whether a name is picked out by any of a list of names or patterns.</summary>
+    private static Func<string, bool> Matching(IReadOnlyList<string> listed)
+    {
+        var patterns = listed.Select(entry => new NamePattern(entry)).ToArray();
+        return name => patterns.Any(pattern => pattern.IsMatch(name));
     }
 
     /// <summary>Leaves out names with fewer visible characters than a minimum.</summary>
