@@ -32,11 +32,16 @@ internal static class LuaStructureFunctions
         new("base", args => Guard(() => NumberBases.Format(NumberBases.Parse(Text(args, 0), args.Count > 2 && args[2] is not null ? Count(args, 2) : null), CountOr(args, 1, 10)))),
         new("digits", args => Guard(() => Digits(args))),
         new("digit_find", args => Guard(() => ConstantDigits.Find(ConstantDigits.Decimals(Text(args, 0), CountOr(args, 2, 1000)), Text(args, 1))?.ToString(CultureInfo.InvariantCulture))),
+        new("gcd", args => Guard(() => Euclid.Bezout(Count(args, 0), Count(args, 1)) is var found ? FormatBezout(Count(args, 0), Count(args, 1), found) : null)),
+        new("lcm", args => Guard(() => (double)Euclid.Lcm(Count(args, 0), Count(args, 1)))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
         new("readability", args => Guard(() => string.Join('\n', ReadabilityReport.Measure(Text(args, 0)).Describe()))),
         new("life_fate", args => Guard(() => LifeFateFinder.Find(Life.Parse(Text(args, 0)), CountOr(args, 1, 500)).Describe())),
     ];
+
+    private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
+        $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
 
     private static IReadOnlyList<int> CoinValues(IReadOnlyList<object?> args, int index) =>
         CoinChange.Normalise(TextOr(args, index, "1,5,10,25").Split(',', StringSplitOptions.TrimEntries)
