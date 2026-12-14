@@ -6,6 +6,7 @@ using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.Failures;
 using Halcyon.Composition.Decoration;
+using Halcyon.Domain.Patterns.Decoration;
 
 namespace Halcyon.Tests.Composition.Decoration;
 
@@ -65,5 +66,54 @@ public class WrappingApplicationFactoryTests
     private sealed class NoPolicy : IFailurePolicy
     {
         public ExitCode Handle(Exception failure) => ExitCode.Failure;
+    }
+
+    private sealed class Wrapper(IApplication inner) : ApplicationWrapperBase(inner)
+    {
+    }
+
+    private abstract class ApplicationWrapperBase(IApplication inner) : Decorator<IApplication>(inner), IApplication
+    {
+        public ExitCode Run() => Inner.Run();
+    }
+
+    private sealed class Keeping(IApplicationFactory inner) : WrappingApplicationFactory(inner)
+    {
+        protected override IApplication Wrap(IApplication application) => new Wrapper(application);
+    }
+
+    private sealed class Dropping(IApplicationFactory inner) : WrappingApplicationFactory(inner)
+    {
+        protected override IApplication Wrap(IApplication application) => new Wrapper(new App(ExitCode.Success));
+    }
+
+    private sealed class Replacing(IApplicationFactory inner) : WrappingApplicationFactory(inner)
+    {
+        protected override IApplication Wrap(IApplication application) => new App(ExitCode.Failure);
+    }
+
+    [Fact]
+    public void Create_AcceptsAWrapperThatContainsTheApplication() =>
+        Assert.Equal(new ExitCode(1), new Keeping(new CountingFactory()).Create().Run());
+
+    [Fact]
+    public void Create_RefusesAWrapperThatDropsTheApplicationItWasGiven()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => new Dropping(new CountingFactory()).Create());
+
+        Assert.Equal("Dropping returned a Wrapper > App that does not wrap what it was given, a App.", failure.Message);
+    }
+
+    [Fact]
+    public void Create_DoesNotJudgeAWrapperThatIsNotADecorator() =>
+        Assert.Equal(ExitCode.Failure, new Replacing(new CountingFactory()).Create().Run());
+
+    [Fact]
+    public void TheFactoryIsAlsoADecoratorOfItsInnerFactory()
+    {
+        var inner = new CountingFactory();
+
+        Assert.Same(inner, ((IWrapping)new Keeping(inner)).Wrapped);
+        Assert.Throws<ArgumentNullException>(() => new Keeping(null!));
     }
 }

@@ -83,4 +83,29 @@ public class DecorationsTests
         Assert.Throws<ArgumentNullException>(() => Decorations.Reaches(new Leaf(), null!));
         Assert.Throws<ArgumentNullException>(() => Decorations.Describe(null!));
     }
+
+    [Fact]
+    public void Keeps_JudgesOnlyDecorators()
+    {
+        var leaf = new Leaf();
+
+        Assert.True(Decorations.Keeps(Nest(leaf, 3), leaf));
+        Assert.True(Decorations.Keeps(leaf, new Leaf()));
+        Assert.False(Decorations.Keeps(Nest(new Leaf(), 1), leaf));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Keeps(null!, leaf));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Keeps(leaf, null!));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Lost(null!, leaf, leaf, ""));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Lost("m", null!, leaf, ""));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Lost("m", leaf, null!, ""));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Lost("m", leaf, leaf, null!));
+    }
+
+    [Fact]
+    public void Lost_SaysWhoMadeWhatFromWhatAndAddsTheContext()
+    {
+        var failure = Decorations.Lost("Maker", Nest(new Leaf(), 2), new Leaf(), "Extra.");
+
+        Assert.Equal("Maker returned a Wrapper ×2 > Leaf that does not wrap what it was given, a Leaf. Extra.", failure.Message);
+        Assert.Equal("Maker returned a Leaf that does not wrap what it was given, a Leaf.", Decorations.Lost("Maker", new Leaf(), new Leaf(), string.Empty).Message);
+    }
 }

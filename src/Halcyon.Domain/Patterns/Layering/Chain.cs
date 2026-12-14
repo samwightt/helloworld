@@ -241,8 +241,11 @@ internal sealed class Chain<TLink>
             position++;
             var wrapped = WrapOne(subject, link, context, wrap, position)
                 ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
-            Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned a {Decorations.Describe(wrapped)} that does not wrap what it was given, a {Decorations.Describe(subject)}. Stack: {Describe()}.")
-                .UnlessHolds(Keeps(wrapped, subject));
+            if (!Decorations.Keeps(wrapped, subject))
+            {
+                throw Decorations.Lost($"Layer {position} of {Links.Count} ({TypeNames.Of(link)})", wrapped, subject, $"Stack: {Describe()}.");
+            }
+
             subject = wrapped;
         }
 
@@ -271,20 +274,6 @@ internal sealed class Chain<TLink>
             throw new LayerFailure(position, Links.Count, TypeNames.Of(link), Describe(), Decorations.Describe(subject), failure);
         }
     }
-
-    /// <summary>
-    /// Says whether what a layer returned still contains what it was given: it is the same object, or a decorator
-    /// (possibly under further decorators the layer added) that wraps it. Anything else means the layer replaced the
-    /// subject, silently dropping every layer applied before it.
-    /// </summary>
-    /// <param name="made">What the layer returned.</param>
-    /// <param name="given">What the layer was handed.</param>
-    /// <returns>
-    /// <see langword="false"/> only when <paramref name="made"/> is a decorator whose wrapped objects never reach
-    /// <paramref name="given"/>; a result that is not a decorator at all is not judged, since a layer may
-    /// legitimately produce a different kind of object.
-    /// </returns>
-    private static bool Keeps(object made, object given) => made is not IWrapping || Decorations.Reaches(made, given);
 
     /// <summary>Says where in the chain a repeated link stands.</summary>
     /// <param name="repeated">A link that occurs more than once.</param>

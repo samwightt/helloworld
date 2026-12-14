@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Domain.Patterns.Decoration;
@@ -68,5 +69,42 @@ internal static class Decorations
 
         var text = string.Join(" > ", runs.Select(run => run.Count == 1 ? run.Name : $"{run.Name} ×{run.Count}"));
         return layers.Count == MostNesting && layers[^1] is IWrapping ? $"{text} > …" : text;
+    }
+
+    /// <summary>
+    /// Says whether what a layer or factory returned still contains what it was given: it is the same object, or a
+    /// decorator (possibly under further decorators it added) that wraps it. Anything else means the maker replaced the
+    /// subject, silently dropping every decorator applied before it.
+    /// </summary>
+    /// <param name="made">What was returned.</param>
+    /// <param name="given">What was handed over.</param>
+    /// <returns>
+    /// <see langword="false"/> only when <paramref name="made"/> is a decorator whose wrapped objects never reach
+    /// <paramref name="given"/>; a result that is not a decorator at all is not judged, since a maker may legitimately
+    /// produce a different kind of object.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static bool Keeps(object made, object given)
+    {
+        ArgumentNullException.ThrowIfNull(made);
+        ArgumentNullException.ThrowIfNull(given);
+        return made is not IWrapping || Reaches(made, given);
+    }
+
+    /// <summary>Builds the failure for a maker that did not keep what it was given.</summary>
+    /// <param name="maker">Who made the result, such as "Layer 2 of 4 (Name)".</param>
+    /// <param name="made">What was returned.</param>
+    /// <param name="given">What was handed over.</param>
+    /// <param name="context">Anything to add after the sentence, such as the stack; may be empty.</param>
+    /// <returns>An exception saying what the maker returned, what it was given, and the context.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static InvalidOperationException Lost(string maker, object made, object given, string context)
+    {
+        ArgumentNullException.ThrowIfNull(maker);
+        ArgumentNullException.ThrowIfNull(made);
+        ArgumentNullException.ThrowIfNull(given);
+        ArgumentNullException.ThrowIfNull(context);
+        var tail = context.Length == 0 ? string.Empty : $" {context}";
+        return Breach.Of($"{maker} returned a {Describe(made)} that does not wrap what it was given, a {Describe(given)}.{tail}").ToException();
     }
 }
