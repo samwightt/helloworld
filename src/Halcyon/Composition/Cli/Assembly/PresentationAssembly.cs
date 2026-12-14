@@ -30,7 +30,8 @@ internal static class PresentationAssembly
             || !AlignmentOptions.TryRead(values, out var alignment, out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.IndentOption, 0, CommandLine.MostIndent, out var indent, out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.ClipOption, CommandLine.MostClip.Least, CommandLine.MostClip.Most, out var clip, out problem)
-            || !LineFormatOptions.TryRead(values, out var format, out var template, out problem))
+            || !LineFormatOptions.TryRead(values, out var format, out var template, out problem)
+            || !TryReadPersonalTemplates(values, out var personal, out problem))
         {
             return false;
         }
@@ -39,7 +40,27 @@ internal static class PresentationAssembly
             values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
             values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
         var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
-        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip };
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal };
         return true;
+    }
+
+    /// <summary>Reads <c>--template-for</c>, which needs <c>--group each</c> so every person has a line of their own.</summary>
+    private static bool TryReadPersonalTemplates(IReadOnlyDictionary<string, string> values, out IReadOnlyList<KeyValuePair<string, TemplateGreetingFormatter>> personal, out string? problem)
+    {
+        problem = null;
+        personal = [];
+        if (!values.TryGetValue(CommandLine.TemplateForOption, out var typed))
+        {
+            return true;
+        }
+
+        var eachPerson = values.TryGetValue(CommandLine.GroupOption, out var group) && GreetingGroupings.TryFind(group, out var grouping) && grouping.EachPerson;
+        if (!eachPerson)
+        {
+            problem = $"{CommandLine.TemplateForOption} needs {CommandLine.GroupOption} each, to write each person's line from their own template.";
+            return false;
+        }
+
+        return TemplateOverrides.TryRead(typed, out personal, out problem);
     }
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Output.Formatting;
 
 namespace Halcyon.Composition.Cli.Assembly;
@@ -20,6 +21,14 @@ internal static class RequestAssembly
             || !GreetingAssembly.TryRead(values, out var greetings, out problem)
             || !Delivery.TryRead(values, out var delivery, out problem))
         {
+            return false;
+        }
+
+        var absent = new PersonalRules<bool>(presentation.PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, true)))
+            .Unmatched(greetings.Select(greeting => greeting.Recipient.ToString())).FirstOrDefault();
+        if (absent is not null)
+        {
+            problem = $"{CommandLine.TemplateForOption} names '{absent}', who is not being greeted.";
             return false;
         }
 

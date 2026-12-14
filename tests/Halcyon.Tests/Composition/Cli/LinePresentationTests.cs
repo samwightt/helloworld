@@ -90,4 +90,14 @@ public class LinePresentationTests
     [Fact]
     public void WithLeadingText_KeepsTheClip() =>
         Assert.Equal(7, new LinePresentation(GreetingLayout.Classic) { Clip = 7 }.WithLeadingText("1. ").Clip);
+
+    [Fact]
+    public void Formatter_WithPersonalTemplates_WritesThosePeoplesLinesFromThem()
+    {
+        Assert.True(Halcyon.Output.Formatting.TemplateGreetingFormatter.TryParse("Yo {name}", out var template, out _));
+        var presentation = new LinePresentation(GreetingLayout.Classic) { PersonalTemplates = [KeyValuePair.Create("Ada", template!)] };
+        Assert.Equal("Yo Ada", presentation.Formatter.Format(Greeting.Of(Salutation.Hello, new Recipient("Ada"))));
+        Assert.Equal("Hello, Bo!", presentation.Formatter.Format(Greeting.Of(Salutation.Hello, new Recipient("Bo"))));
+        Assert.Single(presentation.WithLeadingText("1. ").PersonalTemplates);
+    }
 }

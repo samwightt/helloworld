@@ -44,6 +44,9 @@ internal sealed record LinePresentation
     /// <summary>A template that writes the line itself, in place of the layout; <see langword="null"/> to use the layout.</summary>
     public TemplateGreetingFormatter? Template { get; init; }
 
+    /// <summary>Templates of particular people, by name or pattern, that write their lines in place of the usual one; empty for none.</summary>
+    public IReadOnlyList<KeyValuePair<string, TemplateGreetingFormatter>> PersonalTemplates { get; init; } = [];
+
     /// <summary>The most visible characters a finished line may have; <see langword="null"/> to leave lines whole.</summary>
     public int? Clip { get; init; }
 
@@ -63,7 +66,10 @@ internal sealed record LinePresentation
         Indent == 0 ? formatter : new IndentedGreetingFormatter(formatter, Indent);
 
     /// <summary>The formatter that writes the line itself: a template when one was given, JSON, CSV, XML or YAML for those formats, otherwise the layout.</summary>
-    private IGreetingFormatter Own => Template is not null ? Template : Format switch
+    private IGreetingFormatter Own => PersonalTemplates.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual, PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value)));
+
+    /// <summary>The formatter for everyone without a template of their own.</summary>
+    private IGreetingFormatter Usual => Template is not null ? Template : Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
@@ -83,6 +89,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates };
     }
 }

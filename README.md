@@ -72,6 +72,11 @@ runs after `--rename` and before the length filters, so `--max-length` sees the 
 `--surname-first` writes each name surname first (`Ada Lovelace` becomes `Lovelace, Ada`), after
 `--order` and before `--first-names`, `--last-names` and `--initials`.
 
+`--template-for 'Ada={name}, welcome back!;G*=Dear {name}'` (pairs are separated by semicolons, since templates use commas) writes particular people's lines from templates of their own (the
+same placeholders as `--template`; names may be patterns, the later entry wins; it needs `--group each`),
+while everyone else keeps the usual line. Names are matched as they are greeted, so after `--title-for` a
+title is part of the name.
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by

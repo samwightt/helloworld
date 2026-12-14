@@ -1042,6 +1042,29 @@ public class CommandLineTests
         Assert.Equal("--surname-first was given more than once.", ProblemOf("--surname-first", "--surname-first"));
 
     [Fact]
+    public void Parse_WithTemplateFor_WritesThosePeoplesLinesFromTheirTemplates()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--template-for", "Ada=Welcome back, {name}!;G*=Dear {name}", "--prefix", "> ")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["> Welcome back, Ada!", "> Dear Grace"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateForAndTemplate_UsesTheTemplateForEveryoneElse()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--template", "{name}?", "--template-for", "Ada=!{name}")!;
+        Assert.Equal(["!Ada", "Grace?"], request.Greetings.Select(greeting => request.Presentation.Formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--template-for needs --group each, to write each person's line from their own template.", ProblemOf("--name", "Ada", "--template-for", "Ada={name}"));
+
+    [Fact]
+    public void Parse_WithTemplateForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--template-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--template-for", "Z*={name}"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 
@@ -1581,7 +1604,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--language-for", "--time-for", "--salutation-for", "--echo-for", "--title-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--language-for", "--time-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

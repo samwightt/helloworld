@@ -54,6 +54,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.SalutationOption} <word>   The opening word (default: Hello).",
         $"  {CommandLine.StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {CommandLine.TemplateOption} <text>     Write each line from a template: {{salutation}} and {{name}} are filled in (add :upper, :title... from --case, as in {{name:upper}}), {{{{ and }}}} write braces ('{{salutation}}, dear {{name}}!'); not with --style, --separator, --terminator or --format.",
+        $"  {CommandLine.TemplateForOption} <pairs>  Write chosen people's lines from templates of their own, e.g. 'Ada={{name}}, welcome back!;G*=Dear {{name}}' (pairs end at semicolons); needs --group each; the same placeholders as --template.",
         $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CommandLine.RoundGapOption} <n>        Blank lines between the rounds of --repeat, 0 to {GreetingRequest.MostRoundGap} (default: 0).",
         $"  {CommandLine.EchoOption} <n>            Say each greeting n times in a row, 1 to {CommandLine.MostEcho} (default: 1); unlike --repeat, which repeats the whole set.",
