@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
@@ -29,17 +30,51 @@ internal abstract class RunAttempt
     public static RunAttempt Of(IApplication application)
     {
         ArgumentNullException.ThrowIfNull(application);
+        var started = Stopwatch.GetTimestamp();
         try
         {
             var code = application.Run();
-            Breach.Of($"{TypeNames.Of(application)} finished without an exit code.").UnlessHolds(code is not null);
-            return new CompletedAttempt(code!);
+            if (code is null)
+            {
+                throw Breach.Of($"{TypeNames.Of(application)} finished without an exit code. It ran for {Elapsed(started)}.").ToException();
+            }
+
+            return new CompletedAttempt(code) { _took = Stopwatch.GetElapsedTime(started) };
         }
         catch (Exception exception) when (!FatalFailures.Includes(exception))
         {
-            return new FailedAttempt(exception);
+            return new FailedAttempt(exception) { _took = Stopwatch.GetElapsedTime(started) };
         }
     }
+
+    /// <summary>How long the application ran, recorded when it ended; <see cref="TimeSpan.Zero"/> only for an attempt that is still being built.</summary>
+    private TimeSpan _took;
+
+    /// <summary>What <see cref="Resolve"/> returned the first time, once it has; used to say what a second resolution would have duplicated.</summary>
+    private ExitCode? _resolvedTo;
+
+    /// <summary>The readable type of the policy <see cref="Resolve"/> was first called with.</summary>
+    private string? _resolvedBy;
+
+    /// <summary>Words the first resolution for the message that refuses a second one.</summary>
+    /// <returns>A sentence saying what the first resolution chose and with which policy, or that it did not finish.</returns>
+    private string FirstResolution() => _resolvedTo is { } first
+        ? $" It was resolved to {first.Describe()} using {_resolvedBy}."
+        : $" Its first resolution, using {_resolvedBy}, is still in progress or failed.";
+
+    /// <summary>Words how long a run took, in the unit that keeps the number short.</summary>
+    /// <param name="started">The <see cref="Stopwatch.GetTimestamp"/> reading from when the run began.</param>
+    /// <returns>"850 microseconds", "12 ms" or "2.5 s" or "3 min 5 s".</returns>
+    private static string Elapsed(long started) => Say(Stopwatch.GetElapsedTime(started));
+
+    /// <summary>Words a duration in the unit that keeps the number short.</summary>
+    /// <param name="took">The duration to word.</param>
+    /// <returns>"850 microseconds" under a millisecond, "12 ms" under a second, "2.5 s" under a minute, otherwise "3 min 5 s".</returns>
+    internal static string Say(TimeSpan took) =>
+        took.TotalMilliseconds < 1 ? $"{(long)(took.TotalMicroseconds)} microseconds"
+        : took.TotalSeconds < 1 ? $"{(long)took.TotalMilliseconds} ms"
+        : took.TotalMinutes < 1 ? $"{took.TotalSeconds:0.#} s"
+        : $"{(long)took.TotalMinutes} min {took.Seconds} s";
 
     /// <summary>Turns the attempt into the exit code the process reports.</summary>
     /// <param name="policy">Decides what a failure ends with; not consulted when the application completed.</param>
@@ -50,10 +85,16 @@ internal abstract class RunAttempt
     public ExitCode Resolve(IFailurePolicy policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
-        var again = IsFailure ? " Resolving it again would report the failure twice." : string.Empty;
-        Breach.Of($"A run attempt is resolved once. This attempt ({Describe()}) was already resolved.{again}")
-            .UnlessHolds(_resolved.TryRaise());
-        return ResolveCore(policy);
+        if (!_resolved.TryRaise())
+        {
+            var again = IsFailure ? " Resolving it again would report the failure twice." : string.Empty;
+            var before = FirstResolution();
+            throw Breach.Of($"A run attempt is resolved once. This attempt ({Describe()} after {Say(_took)}) was already resolved.{before}{again}").ToException();
+        }
+
+        _resolvedBy = TypeNames.Of(policy);
+        _resolvedTo = ResolveCore(policy);
+        return _resolvedTo;
     }
 
     /// <summary>Whether <see cref="Resolve"/> has been called, successfully or not.</summary>
@@ -127,8 +168,7 @@ internal abstract class RunAttempt
             try
             {
                 var chosen = policy.Handle(_failure);
-                Breach.Of($"{TypeNames.Of(policy)} chose no exit code for an attempt that {Describe()}.").UnlessHolds(chosen is not null);
-                return chosen!;
+                return chosen ?? throw Breach.Of($"{TypeNames.Of(policy)} chose no exit code for an attempt that {Describe()}.").ToException();
             }
             catch (Exception handling) when (!ReferenceEquals(handling, _failure) && !FatalFailures.Includes(handling))
             {

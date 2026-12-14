@@ -79,7 +79,8 @@ public class RunAttemptTests
 
         var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Success)));
 
-        Assert.Contains("This attempt (completed with 1 (failure)) was already resolved.", refused.Message);
+        Assert.Contains("This attempt (completed with 1 (failure) after ", refused.Message);
+        Assert.Contains(") was already resolved. It was resolved to 1 (failure) using RecordingPolicy.", refused.Message);
         Assert.DoesNotContain("twice", refused.Message);
     }
 
@@ -92,7 +93,7 @@ public class RunAttemptTests
 
         var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(policy));
 
-        Assert.Contains("(failed with ArgumentException: bad)", refused.Message);
+        Assert.Contains("(failed with ArgumentException: bad after ", refused.Message);
         Assert.EndsWith("Resolving it again would report the failure twice.", refused.Message);
         Assert.Single(policy.Handled);
     }
@@ -183,7 +184,7 @@ public class RunAttemptTests
         var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
 
         Assert.Contains("failed with InvalidOperationException: line one line two xxx", refused.Message);
-        Assert.Contains("…)", refused.Message);
+        Assert.Contains("…", refused.Message);
     }
 
     [Fact]
@@ -192,7 +193,7 @@ public class RunAttemptTests
         var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException(" ")));
         attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
 
-        Assert.Contains("(failed with InvalidOperationException)", Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure))).Message);
+        Assert.Contains("(failed with InvalidOperationException after ", Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure))).Message);
     }
 
     [Fact]
@@ -204,6 +205,49 @@ public class RunAttemptTests
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Contains("StubApp finished without an exit code.", Assert.Single(policy.Handled).Message);
+    }
+
+    [Fact]
+    public void Of_AnApplicationThatReturnsNoExitCode_SaysHowLongItRan()
+    {
+        var policy = new RecordingPolicy(ExitCode.Failure);
+
+        RunAttempt.Of(new StubApp(() => null!)).Resolve(policy);
+
+        Assert.Matches(@"It ran for \d+(\.\d)? (microseconds|ms|s)\.", Assert.Single(policy.Handled).Message);
+    }
+
+    [Fact]
+    public void Resolve_Twice_SaysWhatTheFirstResolutionChose()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => new ExitCode(3)));
+        attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
+
+        Assert.Contains("It was resolved to 3", refused.Message);
+        Assert.Contains("using RecordingPolicy", refused.Message);
+    }
+
+    [Fact]
+    public void Resolve_Twice_AfterAPolicyThatFailed_SaysTheFirstResolutionDidNotFinish()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException("boom")));
+        Assert.ThrowsAny<Exception>(() => attempt.Resolve(new NullPolicy()));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
+
+        Assert.Contains("Its first resolution, using NullPolicy, is still in progress or failed.", refused.Message);
+    }
+
+    [Theory]
+    [InlineData(0.5, "500 microseconds")]
+    [InlineData(12, "12 ms")]
+    [InlineData(2500, "2.5 s")]
+    [InlineData(185000, "3 min 5 s")]
+    public void Say_WordsADurationInTheUnitThatKeepsItShort(double milliseconds, string expected)
+    {
+        Assert.Equal(expected, RunAttempt.Say(TimeSpan.FromMilliseconds(milliseconds)));
     }
 
     private sealed class NullPolicy : IFailurePolicy
