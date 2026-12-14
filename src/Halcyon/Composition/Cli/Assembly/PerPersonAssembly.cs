@@ -24,7 +24,7 @@ internal static class PerPersonAssembly
         if (!grouping.EachPerson)
         {
             var option = hasOwn ? CommandLine.CaseForOption : CommandLine.CaseCycleOption;
-            problem = $"{option} needs {CommandLine.GroupOption} each, to write each person's name in their own case.";
+            problem = EachPersonOption.NeedsEachPerson(option, "to write each person's name in their own case");
             return false;
         }
 
@@ -89,61 +89,16 @@ internal static class PerPersonAssembly
     }
 
     /// <summary>Reads <c>--title-for</c>, the titles that go before particular people's names.</summary>
-    public static bool TryReadTitles(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<KeyValuePair<string, string>> titles, out string? problem)
-    {
-        problem = null;
-        titles = [];
-        if (!values.TryGetValue(CommandLine.TitleForOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.TitleForOption} needs {CommandLine.GroupOption} each, to put a title before each person's name.";
-            return false;
-        }
-
-        return TitleOverrides.TryRead(typed, out titles, out problem);
-    }
+    public static bool TryReadTitles(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<KeyValuePair<string, string>> titles, out string? problem) =>
+        EachPersonOption.TryRead(values, CommandLine.TitleForOption, "to put a title before each person's name", grouping.EachPerson, TitleOverrides.TryRead, [], out titles, out problem);
 
     /// <summary>Reads <c>--title-cycle</c>, the titles handed out in turn.</summary>
-    public static bool TryReadTitleCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<string> cycle, out string? problem)
-    {
-        problem = null;
-        cycle = [];
-        if (!values.TryGetValue(CommandLine.TitleCycleOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.TitleCycleOption} needs {CommandLine.GroupOption} each, to put a title before each person's name.";
-            return false;
-        }
-
-        return TitleCycle.TryRead(typed, out cycle, out problem);
-    }
+    public static bool TryReadTitleCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<string> cycle, out string? problem) =>
+        EachPersonOption.TryRead(values, CommandLine.TitleCycleOption, "to put a title before each person's name", grouping.EachPerson, TitleCycle.TryRead, [], out cycle, out problem);
 
     /// <summary>Reads <c>--echo-cycle</c>, the counts handed out in turn.</summary>
-    public static bool TryReadEchoCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<int> cycle, out string? problem)
-    {
-        problem = null;
-        cycle = [];
-        if (!values.TryGetValue(CommandLine.EchoCycleOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.EchoCycleOption} needs {CommandLine.GroupOption} each, to say each person's greeting a number of times in turn.";
-            return false;
-        }
-
-        return EchoCycle.TryRead(typed, out cycle, out problem);
-    }
+    public static bool TryReadEchoCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<int> cycle, out string? problem) =>
+        EachPersonOption.TryRead(values, CommandLine.EchoCycleOption, "to say each person's greeting a number of times in turn", grouping.EachPerson, EchoCycle.TryRead, [], out cycle, out problem);
 
     /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
     public static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
@@ -157,7 +112,7 @@ internal static class PerPersonAssembly
 
         if (!grouping.EachPerson)
         {
-            problem = $"{CommandLine.EchoForOption} needs {CommandLine.GroupOption} each, to say each person's greeting a number of times of their own.";
+            problem = EachPersonOption.NeedsEachPerson(CommandLine.EchoForOption, "to say each person's greeting a number of times of their own");
             return false;
         }
 
@@ -207,7 +162,7 @@ internal static class PerPersonAssembly
         var (option, kind, read) = given[0];
         if (!grouping.EachPerson)
         {
-            problem = $"{option} needs {CommandLine.GroupOption} each, to greet each person in the next {kind}.";
+            problem = EachPersonOption.NeedsEachPerson(option, $"to greet each person in the next {kind}");
             return false;
         }
 
@@ -223,7 +178,7 @@ internal static class PerPersonAssembly
         own = [];
         if (!grouping.EachPerson)
         {
-            problem = $"{option} needs {CommandLine.GroupOption} each, {purpose}.";
+            problem = EachPersonOption.NeedsEachPerson(option, purpose);
             return false;
         }
 

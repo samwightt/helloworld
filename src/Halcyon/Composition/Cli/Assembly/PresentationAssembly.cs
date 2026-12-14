@@ -48,47 +48,22 @@ internal static class PresentationAssembly
     /// <summary>Reads <c>--template-cycle</c>, which needs <c>--group each</c> and has no use beside the options that set the line's own look.</summary>
     private static bool TryReadTemplateCycle(IReadOnlyDictionary<string, string> values, out IReadOnlyList<TemplateGreetingFormatter> cycle, out string? problem)
     {
-        problem = null;
-        cycle = [];
-        if (!values.TryGetValue(CommandLine.TemplateCycleOption, out var typed))
+        if (!EachPersonOption.TryRead(values, CommandLine.TemplateCycleOption, "to write each person's line from the next template", EachPersonOption.IsEachPerson(values), TemplateCycle.TryRead, [], out cycle, out problem))
         {
-            return true;
-        }
-
-        var eachPerson = values.TryGetValue(CommandLine.GroupOption, out var group) && GreetingGroupings.TryFind(group, out var grouping) && grouping.EachPerson;
-        if (!eachPerson)
-        {
-            problem = $"{CommandLine.TemplateCycleOption} needs {CommandLine.GroupOption} each, to write each person's line from the next template.";
             return false;
         }
 
-        var clash = new[] { CommandLine.StyleOption, CommandLine.SeparatorOption, CommandLine.TerminatorOption, CommandLine.FormatOption }.FirstOrDefault(values.ContainsKey);
+        var clash = cycle.Count == 0 ? null : new[] { CommandLine.StyleOption, CommandLine.SeparatorOption, CommandLine.TerminatorOption, CommandLine.FormatOption }.FirstOrDefault(values.ContainsKey);
         if (clash is not null)
         {
             problem = $"{clash} has no effect with {CommandLine.TemplateCycleOption}, which writes its own lines; leave one out.";
             return false;
         }
 
-        return TemplateCycle.TryRead(typed, out cycle, out problem);
+        return true;
     }
 
     /// <summary>Reads <c>--template-for</c>, which needs <c>--group each</c> so every person has a line of their own.</summary>
-    private static bool TryReadPersonalTemplates(IReadOnlyDictionary<string, string> values, out IReadOnlyList<KeyValuePair<string, TemplateGreetingFormatter>> personal, out string? problem)
-    {
-        problem = null;
-        personal = [];
-        if (!values.TryGetValue(CommandLine.TemplateForOption, out var typed))
-        {
-            return true;
-        }
-
-        var eachPerson = values.TryGetValue(CommandLine.GroupOption, out var group) && GreetingGroupings.TryFind(group, out var grouping) && grouping.EachPerson;
-        if (!eachPerson)
-        {
-            problem = $"{CommandLine.TemplateForOption} needs {CommandLine.GroupOption} each, to write each person's line from their own template.";
-            return false;
-        }
-
-        return TemplateOverrides.TryRead(typed, out personal, out problem);
-    }
+    private static bool TryReadPersonalTemplates(IReadOnlyDictionary<string, string> values, out IReadOnlyList<KeyValuePair<string, TemplateGreetingFormatter>> personal, out string? problem) =>
+        EachPersonOption.TryRead(values, CommandLine.TemplateForOption, "to write each person's line from their own template", EachPersonOption.IsEachPerson(values), TemplateOverrides.TryRead, [], out personal, out problem);
 }
