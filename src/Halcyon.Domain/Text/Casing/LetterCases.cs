@@ -1,0 +1,118 @@
+using System.Globalization;
+
+namespace Halcyon.Domain.Text.Casing;
+
+/// <summary>The ways text can be rewritten in another letter case; each is a function from text to text, so callers choose one and apply it.</summary>
+internal static class LetterCases
+{
+    /// <summary>Writes every letter in capitals.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text in upper case: <c>HELLO</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Upper(string text) => Argument.NotNull(text, typeof(LetterCases)).ToUpperInvariant();
+
+    /// <summary>Writes every letter in small letters.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text in lower case: <c>hello</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Lower(string text) => Argument.NotNull(text, typeof(LetterCases)).ToLowerInvariant();
+
+    /// <summary>Capitalises each word and lower-cases the rest.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text in title case: <c>Good Morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Title(string text) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Lower(text));
+
+    /// <summary>Flips the case of every letter.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text with capitals made small and small letters capitals: <c>hELLO</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Swap(string text) =>
+        string.Concat(Argument.NotNull(text, typeof(LetterCases)).Select(letter => char.IsUpper(letter) ? char.ToLowerInvariant(letter) : char.ToUpperInvariant(letter)));
+
+    /// <summary>Writes text in alternating case, lower first, counting only letters: <c>hElLo</c>.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text with its letters alternately lower and upper case; other characters are kept and not counted.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Mocking(string text)
+    {
+        var letters = 0;
+        return string.Concat(Argument.NotNull(text, typeof(LetterCases)).Select(character =>
+            char.IsLetter(character)
+                ? (letters++ % 2 == 0 ? char.ToLowerInvariant(character) : char.ToUpperInvariant(character))
+                : character));
+    }
+
+    /// <summary>Lower-cases the words and joins them with underscores.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>good_morning</c> for <c>Good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Snake(string text) => Join(text, '_');
+
+    /// <summary>Lower-cases the words and joins them with hyphens.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>good-morning</c> for <c>Good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Kebab(string text) => Join(text, '-');
+
+    /// <summary>Capitalises the words after the first and runs them together.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>goodMorning</c> for <c>Good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Camel(string text) => Capitalised(text, keepFirstLower: true);
+
+    /// <summary>Capitalises every word and runs them together.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>GoodMorning</c> for <c>Good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Pascal(string text) => Capitalised(text, keepFirstLower: false);
+
+    /// <summary>Capitalises every word and joins them with hyphens.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>Good-Morning</c> for <c>good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Train(string text) =>
+        string.Join('-', Words(text).Select(Capital));
+
+    /// <summary>Writes text back to front, keeping each visible character (with its accents) whole.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text's text elements in reverse order: <c>olleH</c> for <c>Hello</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Reverse(string text)
+    {
+        var elements = new List<string>();
+        var enumerator = StringInfo.GetTextElementEnumerator(Argument.NotNull(text, typeof(LetterCases)));
+        while (enumerator.MoveNext())
+        {
+            elements.Add((string)enumerator.Current);
+        }
+
+        elements.Reverse();
+        return string.Concat(elements);
+    }
+
+    /// <summary>Writes text in sentence case: everything lower case except the first letter.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text lower-cased with its first letter upper-cased: <c>Good morning</c> for <c>GOOD MORNING</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Sentence(string text)
+    {
+        var lower = Lower(text);
+        var first = lower.IndexOf(lower.FirstOrDefault(char.IsLetter));
+        return first < 0 || !char.IsLetter(lower[first]) ? lower : lower[..first] + char.ToUpperInvariant(lower[first]) + lower[(first + 1)..];
+    }
+
+    /// <summary>Splits text into its words, the pieces between spaces.</summary>
+    private static string[] Words(string text) =>
+        Lower(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Upper-cases the first letter of a word.</summary>
+    private static string Capital(string word) => char.ToUpperInvariant(word[0]) + word[1..];
+
+    /// <summary>Lower-cases text and joins its words with a character.</summary>
+    private static string Join(string text, char joiner) => string.Join(joiner, Words(text));
+
+    /// <summary>Capitalises words and runs them together, optionally leaving the first all lower case.</summary>
+    private static string Capitalised(string text, bool keepFirstLower) =>
+        string.Concat(Words(text).Select((word, index) => index == 0 && keepFirstLower ? word : Capital(word)));
+}
