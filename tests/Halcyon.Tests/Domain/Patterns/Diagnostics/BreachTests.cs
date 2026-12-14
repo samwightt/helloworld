@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Tests.Domain.Patterns;
+namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
 
 public class BreachTests
 {
@@ -91,6 +92,26 @@ public class BreachTests
     [Fact]
     public void UnlessNone_ReturnsQuietlyWhenThereAreNoOffenders() =>
         Breach.Of("Broken.").UnlessNone([], "Missing");
+
+    [Fact]
+    public void UnlessNone_NamesEightOffendersInFull()
+    {
+        var names = Enumerable.Range(1, 8).Select(i => $"n{i}").ToList();
+
+        var thrown = Assert.Throws<InvalidOperationException>(() => Breach.Of("Broken.").UnlessNone(names, "Missing"));
+
+        Assert.Equal("Broken. Missing: n1, n2, n3, n4, n5, n6, n7, n8.", thrown.Message);
+    }
+
+    [Fact]
+    public void UnlessNone_CountsTheOffendersBeyondTheFirstEight()
+    {
+        var names = Enumerable.Range(1, 11).Select(i => $"n{i}").ToList();
+
+        var thrown = Assert.Throws<InvalidOperationException>(() => Breach.Of("Broken.").UnlessNone(names, "Missing", "Profile x."));
+
+        Assert.Equal("Broken. Missing: n1, n2, n3, n4, n5, n6, n7, n8 and 3 more. Profile x.", thrown.Message);
+    }
 
     [Fact]
     public void UnlessNone_NamesTheOffendersAfterTheMessage()

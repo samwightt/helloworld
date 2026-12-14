@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals;
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>

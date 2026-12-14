@@ -1,6 +1,7 @@
 using Halcyon.Domain.Sources.Decorators;
 using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Sources.Decorators;
 

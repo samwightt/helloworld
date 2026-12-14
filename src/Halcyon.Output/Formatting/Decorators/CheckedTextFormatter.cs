@@ -2,6 +2,7 @@ using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Formatting.Decorators;
 

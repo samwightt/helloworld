@@ -2,6 +2,7 @@ using Halcyon.Domain.Construction;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Writers.Assembly;
 

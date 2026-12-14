@@ -1,6 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.ExitCodes.Policies;
 

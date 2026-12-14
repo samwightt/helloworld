@@ -1,6 +1,7 @@
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Decoration.Factories;
 

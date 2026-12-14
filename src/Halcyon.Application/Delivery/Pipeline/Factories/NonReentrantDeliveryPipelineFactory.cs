@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Pipeline.Factories;
 

@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Observation;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Writers;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Deliverers.Factories;
 

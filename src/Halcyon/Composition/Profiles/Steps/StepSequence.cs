@@ -3,6 +3,7 @@ using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Composition.Profiles;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Profiles.Steps;
 

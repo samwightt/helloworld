@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Commands.Decorators;
 

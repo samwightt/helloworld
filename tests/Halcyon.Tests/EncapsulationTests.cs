@@ -26,6 +26,7 @@ using Halcyon.Output.Terminals;
 using Halcyon.Output.Writers;
 using Halcyon.Composition.Decoration;
 using Halcyon.Output.Writers.Assembly;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Tests;
 

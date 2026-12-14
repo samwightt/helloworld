@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns.Lazy;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.ExitCodes;
 

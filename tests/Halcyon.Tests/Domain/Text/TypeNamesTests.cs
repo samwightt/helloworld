@@ -40,4 +40,31 @@ public class TypeNamesTests
         Assert.Throws<ArgumentNullException>(() => TypeNames.Of((object)null!));
         Assert.Throws<ArgumentNullException>(() => TypeNames.Of((Type)null!));
     }
+
+    [Fact]
+    public void Of_GivesTheSameNameOnRepeatedAsks() =>
+        Assert.Equal(TypeNames.Of(typeof(Pair<string, Box<int>>)), TypeNames.Of(typeof(Pair<string, Box<int>>)));
+
+    [Fact]
+    public void Of_NamesTheSameTypeConsistentlyFromManyThreads()
+    {
+        var names = Enumerable.Range(0, 64).AsParallel().Select(_ => TypeNames.Of(typeof(Pair<int?, Box<string>[]>))).Distinct().ToList();
+
+        Assert.Equal(["Pair<Int32?, Box<String>[]>"], names);
+    }
+
+    [Fact]
+    public void Of_NamesMoreTypesThanTheMemoHoldsWithoutLosingAccuracy()
+    {
+        var types = new[] { typeof(Box<int>), typeof(Box<long>), typeof(Box<short>), typeof(Box<byte>) };
+        for (var round = 0; round < 80; round++)
+        {
+            foreach (var type in types.Concat(types.Select(inner => typeof(Pair<,>).MakeGenericType(typeof(int), inner))))
+            {
+                Assert.DoesNotContain('`', TypeNames.Of(type));
+            }
+        }
+
+        Assert.Equal("Box<Int64>", TypeNames.Of(typeof(Box<long>)));
+    }
 }

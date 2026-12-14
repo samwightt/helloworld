@@ -1,5 +1,5 @@
 using Halcyon.Domain.Text;
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
 /// A named way a collaborator can break its contract (a value object): "the greeting source
@@ -71,7 +71,24 @@ internal sealed record Breach
         }
 
         var suffix = note.Length == 0 ? string.Empty : $" {note}";
-        throw new InvalidOperationException($"{Message} {label}: {string.Join(", ", offenders)}.{suffix}");
+        throw new InvalidOperationException($"{Message} {label}: {Summarize(offenders)}.{suffix}");
+    }
+
+    /// <summary>The most offenders a message names one by one; a longer list is cut short so a failure stays readable.</summary>
+    private const int NamedOffenders = 8;
+
+    /// <summary>Lists offenders for a message, naming the first few and counting the rest.</summary>
+    /// <param name="offenders">The offenders, in the order they were found; not empty.</param>
+    /// <returns>Every name joined by commas, or the first few followed by "and N more" when there are many.</returns>
+    private static string Summarize(IReadOnlyCollection<string> offenders)
+    {
+        if (offenders.Count <= NamedOffenders)
+        {
+            return string.Join(", ", offenders);
+        }
+
+        var shown = string.Join(", ", offenders.Take(NamedOffenders));
+        return $"{shown} and {offenders.Count - NamedOffenders} more";
     }
 
     /// <summary>

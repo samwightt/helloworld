@@ -1,6 +1,6 @@
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
 /// Implemented by a collaborator that can say in a phrase what it does, so a failure listing the

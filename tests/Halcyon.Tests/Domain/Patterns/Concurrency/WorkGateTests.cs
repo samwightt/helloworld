@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Tests.Domain.Patterns.Concurrency;
 
@@ -63,7 +64,7 @@ public class WorkGateTests
     public void GatesShareTheBase()
     {
         Assert.IsAssignableFrom<WorkGate>(new ExclusiveGate());
-        Assert.IsAssignableFrom<WorkGate>(ReentryGuard.Reporting(Halcyon.Domain.Patterns.Breach.Of("again")));
+        Assert.IsAssignableFrom<WorkGate>(ReentryGuard.Reporting(Halcyon.Domain.Patterns.Diagnostics.Breach.Of("again")));
     }
 
     [Fact]
@@ -122,7 +123,7 @@ public class WorkGateTests
     [Fact]
     public void Compute_OnAReentryGuard_RefusesANestedComputation()
     {
-        var guard = ReentryGuard.Reporting(Halcyon.Domain.Patterns.Breach.Of("nested"));
+        var guard = ReentryGuard.Reporting(Halcyon.Domain.Patterns.Diagnostics.Breach.Of("nested"));
 
         var error = Assert.Throws<InvalidOperationException>(
             () => guard.Compute(guard, outer => outer.Compute(1, n => n)));

@@ -1,6 +1,7 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Construction;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Tests.Domain.Construction;
 

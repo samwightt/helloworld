@@ -7,6 +7,7 @@ using Halcyon.Domain.Sources;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Terminals;
 using Halcyon.Composition.Decoration;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Profiles;
 

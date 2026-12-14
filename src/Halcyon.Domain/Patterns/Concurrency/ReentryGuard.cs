@@ -1,5 +1,6 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Patterns.Concurrency;
 

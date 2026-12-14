@@ -1,6 +1,7 @@
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Deliverers.Factories;
 

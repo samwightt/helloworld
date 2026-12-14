@@ -1,4 +1,5 @@
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Patterns.Sequencing;
 

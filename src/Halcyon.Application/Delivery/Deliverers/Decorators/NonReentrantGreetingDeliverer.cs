@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Deliverers.Decorators;
 

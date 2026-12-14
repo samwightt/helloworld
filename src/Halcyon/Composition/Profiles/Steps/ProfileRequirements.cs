@@ -5,6 +5,7 @@ using Halcyon.Domain.Patterns.Rules;
 using Halcyon.Output.Formatting;
 
 using Halcyon.Composition.Profiles;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Profiles.Steps;
 

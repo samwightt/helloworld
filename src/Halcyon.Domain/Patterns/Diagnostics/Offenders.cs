@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
 /// Collects the things that broke a promise while a check is still running, so the check can report

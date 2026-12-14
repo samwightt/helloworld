@@ -2,6 +2,7 @@ using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Observation;
 

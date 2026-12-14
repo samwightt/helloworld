@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Tests.Domain.Patterns;
+namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
 
 public class OffendersTests
 {
