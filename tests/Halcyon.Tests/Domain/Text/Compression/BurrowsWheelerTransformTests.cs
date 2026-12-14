@@ -1,6 +1,6 @@
-using Halcyon.Domain.Text.BurrowsWheeler;
+using Halcyon.Domain.Text.Compression;
 
-namespace Halcyon.Tests.Domain.Text.BurrowsWheeler;
+namespace Halcyon.Tests.Domain.Text.Compression;
 
 public class BurrowsWheelerTransformTests
 {

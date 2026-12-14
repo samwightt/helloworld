@@ -1,6 +1,6 @@
 using System.Globalization;
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Text.BurrowsWheeler;
+using Halcyon.Domain.Text.Compression;
 
 namespace Halcyon.Composition.Subcommands.Transforms.Encoding;
 

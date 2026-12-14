@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Text.BurrowsWheeler;
+namespace Halcyon.Domain.Text.Compression;
 
 /// <summary>The Burrows–Wheeler transform: sorts every rotation of a text and keeps the last column, which clusters equal letters together.</summary>
 internal static class BurrowsWheelerTransform
