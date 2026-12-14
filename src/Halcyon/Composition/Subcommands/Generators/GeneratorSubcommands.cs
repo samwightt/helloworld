@@ -52,5 +52,6 @@ internal static class GeneratorSubcommands
         new FactorSubcommand(),
         new DigitsSubcommand(),
         new CoinsSubcommand(),
+        new GcdSubcommand(),
     ];
 }
