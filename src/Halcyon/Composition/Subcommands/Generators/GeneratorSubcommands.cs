@@ -59,6 +59,7 @@ internal static class GeneratorSubcommands
         new GcdSubcommand(),
         new CrtSubcommand(),
         new ModpowSubcommand(),
+        new RsaSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
