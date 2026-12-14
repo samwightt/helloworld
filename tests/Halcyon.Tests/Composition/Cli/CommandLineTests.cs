@@ -63,6 +63,8 @@ public class CommandLineTests
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
+    [InlineData("--align")]
+    [InlineData("--width")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -87,6 +89,8 @@ public class CommandLineTests
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
+    [InlineData("--align")]
+    [InlineData("--width")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -328,6 +332,45 @@ public class CommandLineTests
         Assert.StartsWith($"{option} cannot be used: ", ProblemOf(option, new string('x', 33)));
 
     [Fact]
+    public void Parse_WithNoAlign_PlacesNothing() =>
+        Assert.Equal(LineAlignment.None, RequestOf()!.Alignment);
+
+    [Theory]
+    [InlineData("left", GreetingAlignment.Left)]
+    [InlineData("center", GreetingAlignment.Center)]
+    [InlineData("right", GreetingAlignment.Right)]
+    public void Parse_WithAnAlignment_UsesTheDefaultWidth(string name, GreetingAlignment kind) =>
+        Assert.Equal(new LineAlignment(kind, 80), RequestOf("--align", name)!.Alignment);
+
+    [Fact]
+    public void Parse_WithAnAlignmentAndAWidth_UsesBoth() =>
+        Assert.Equal(new LineAlignment(GreetingAlignment.Right, 40), RequestOf("--align", "right", "--width", "40")!.Alignment);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("201")]
+    [InlineData("wide")]
+    [InlineData("-5")]
+    public void Parse_WithABadWidth_SaysWhatIsNeeded(string width) =>
+        Assert.Equal($"--width needs a whole number from 1 to 200, not '{width}'.", ProblemOf("--align", "right", "--width", width));
+
+    [Fact]
+    public void Parse_WithAWidthButNoAlignment_SaysAlignIsNeeded() =>
+        Assert.Equal("--width needs --align, to say where in that width the line goes.", ProblemOf("--width", "40"));
+
+    [Fact]
+    public void Parse_WithAnUnknownAlignment_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown alignment 'middle'. Choose one of: left, center, right.", ProblemOf("--align", "middle"));
+
+    [Fact]
+    public void Parse_WithListAlignments_ListsThem() =>
+        Assert.Contains("center", InformationOf("--list", "alignments")!.Split(Environment.NewLine));
+
+    [Fact]
+    public void Parse_WithAnAlignment_SplitsIntoSinglesThatKeepIt() =>
+        Assert.All(RequestOf("--name", "A,B", "--group", "each", "--align", "right")!.Singles(), single => Assert.Equal(GreetingAlignment.Right, single.Alignment.Kind));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -371,7 +414,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }
@@ -450,7 +493,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

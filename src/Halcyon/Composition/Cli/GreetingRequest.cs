@@ -19,9 +19,10 @@ internal sealed record GreetingRequest
     /// <param name="greetings">What is said, in the order it is printed; at least one.</param>
     /// <param name="layout">How each greeting is written as a line.</param>
     /// <param name="times">How many times the greetings are printed, from 1 to <see cref="MostTimes"/>.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <param name="alignment">Where each line sits; <see langword="null"/> for <see cref="LineAlignment.None"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="greetings"/> or <paramref name="layout"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="greetings"/> is empty.</exception>
-    public GreetingRequest(IReadOnlyList<Greeting> greetings, GreetingLayout layout, int times = 1)
+    public GreetingRequest(IReadOnlyList<Greeting> greetings, GreetingLayout layout, int times = 1, LineAlignment? alignment = null)
     {
         if (greetings is null)
         {
@@ -36,15 +37,17 @@ internal sealed record GreetingRequest
         Greetings = greetings;
         Layout = layout ?? throw new ArgumentNullException(nameof(layout), "A greeting request needs a layout.");
         Times = times;
+        Alignment = alignment ?? LineAlignment.None;
     }
 
     /// <summary>Creates a request for one greeting.</summary>
     /// <param name="greeting">What is said.</param>
     /// <param name="layout">How it is written as a line.</param>
     /// <param name="times">How many times it is printed, from 1 to <see cref="MostTimes"/>.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public GreetingRequest(Greeting greeting, GreetingLayout layout, int times = 1)
-        : this([greeting ?? throw new ArgumentNullException(nameof(greeting), "A greeting request needs a greeting.")], layout, times)
+    /// <param name="alignment">Where the line sits; <see langword="null"/> for <see cref="LineAlignment.None"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> or <paramref name="layout"/> is <see langword="null"/>.</exception>
+    public GreetingRequest(Greeting greeting, GreetingLayout layout, int times = 1, LineAlignment? alignment = null)
+        : this([greeting ?? throw new ArgumentNullException(nameof(greeting), "A greeting request needs a greeting.")], layout, times, alignment)
     {
     }
 
@@ -60,19 +63,25 @@ internal sealed record GreetingRequest
     /// <summary>How each greeting is written as a line.</summary>
     public GreetingLayout Layout { get; }
 
+    /// <summary>Where each line sits within a width.</summary>
+    public LineAlignment Alignment { get; }
+
+    /// <summary>The formatter the application writes lines with: the layout, placed by the alignment.</summary>
+    public IGreetingFormatter Formatter => Alignment.Apply(Layout);
+
     /// <summary>How many times the greetings are printed.</summary>
     public int Times { get; }
 
     /// <summary>Splits the request into one request per greeting, each printed once, in order.</summary>
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
-        Greetings.Select(greeting => new GreetingRequest(greeting, Layout)).ToArray();
+        Greetings.Select(greeting => new GreetingRequest(greeting, Layout, 1, Alignment)).ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, laid out and repeated the same way.</summary>
     /// <param name="other">The request to compare with.</param>
     /// <returns><see langword="true"/> when everything matches.</returns>
     public bool Equals(GreetingRequest? other) =>
-        other is not null && Layout.Equals(other.Layout) && Times == other.Times && Greetings.SequenceEqual(other.Greetings);
+        other is not null && Layout.Equals(other.Layout) && Times == other.Times && Alignment.Equals(other.Alignment) && Greetings.SequenceEqual(other.Greetings);
 
     /// <summary>Hashes the greetings, layout and count, consistent with <see cref="Equals(GreetingRequest?)"/>.</summary>
     /// <returns>The hash code.</returns>
@@ -81,6 +90,7 @@ internal sealed record GreetingRequest
         var hash = new HashCode();
         hash.Add(Layout);
         hash.Add(Times);
+        hash.Add(Alignment);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

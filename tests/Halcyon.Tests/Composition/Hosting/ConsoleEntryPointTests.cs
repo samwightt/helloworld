@@ -453,12 +453,39 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithAlignRightAndAWidth_PadsTheLine()
+    {
+        var (code, output, _) = RunWithArgs("--align", "right", "--width", "20", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("         Hello, Ada!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAlignCenter_PadsEveryLineOfAGroup()
+    {
+        var (_, output, _) = RunWithArgs("--align", "center", "--width", "21", "--name", "Ada,Grace", "--group", "each");
+
+        Assert.Equal("     Hello, Ada!\n    Hello, Grace!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAWidthButNoAlign_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--width", "20");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --width needs --align", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

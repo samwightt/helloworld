@@ -37,6 +37,12 @@ internal abstract class CommandLine
     /// <summary>The options whose value may be blank, because an empty or all-space separator or terminator is meaningful.</summary>
     private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption];
 
+    /// <summary>The option that places each line at the left, centre or right of a width.</summary>
+    public const string AlignOption = "--align";
+
+    /// <summary>The option that sets the width <c>--align</c> places lines in.</summary>
+    public const string WidthOption = "--width";
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -55,7 +61,8 @@ internal abstract class CommandLine
         ("cases", GreetingCases.Names),
         ("languages", GreetingLanguages.Names),
         ("times", GreetingDayParts.Names),
-        ("groups", GreetingGroupings.Names));
+        ("groups", GreetingGroupings.Names),
+        ("alignments", GreetingAlignments.Names));
 
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
@@ -64,7 +71,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -238,6 +245,35 @@ internal abstract class CommandLine
             return Rejected($"Unknown group '{grouping}'. Choose one of: {string.Join(", ", GreetingGroupings.Names)}.");
         }
 
+        var alignment = LineAlignment.None;
+        var aligned = values.TryGetValue(AlignOption, out var alignName);
+        if (aligned && !GreetingAlignments.TryFind(alignName!, out var kind))
+        {
+            return Rejected($"Unknown alignment '{alignName}'. Choose one of: {string.Join(", ", GreetingAlignments.Names)}.");
+        }
+
+        if (values.TryGetValue(WidthOption, out var typedWidth))
+        {
+            if (!aligned)
+            {
+                return Rejected($"{WidthOption} needs {AlignOption}, to say where in that width the line goes.");
+            }
+
+            if (!int.TryParse(typedWidth, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var width)
+                || width is < 1 or > LineAlignment.MostWidth)
+            {
+                return Rejected($"{WidthOption} needs a whole number from 1 to {LineAlignment.MostWidth}, not '{typedWidth}'.");
+            }
+
+            GreetingAlignments.TryFind(alignName!, out var chosen);
+            alignment = new LineAlignment(chosen, width);
+        }
+        else if (aligned)
+        {
+            GreetingAlignments.TryFind(alignName!, out var chosen);
+            alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth);
+        }
+
         var opening = Salutation.Hello.ToString();
         if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
         {
@@ -267,7 +303,8 @@ internal abstract class CommandLine
         return new Accepted(new GreetingRequest(
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
             layout,
-            times));
+            times,
+            alignment));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

@@ -37,6 +37,24 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesTheAlignment()
+    {
+        var left = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var right = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 40));
+
+        Assert.NotEqual(left, right);
+        Assert.Equal(right, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 40)));
+    }
+
+    [Fact]
+    public void Formatter_IsTheLayoutWhenUnaligned() =>
+        Assert.Same(GreetingLayout.Classic, new GreetingRequest(To("Ada"), GreetingLayout.Classic).Formatter);
+
+    [Fact]
+    public void Formatter_PlacesTheLayoutsLineWhenAligned() =>
+        Assert.Equal("   Hello, Ada!", new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 14)).Formatter.Format(To("Ada")));
+
+    [Fact]
     public void Constructors_RejectMissingParts()
     {
         Assert.Equal("greetings", Assert.Throws<ArgumentNullException>(() => new GreetingRequest((IReadOnlyList<Greeting>)null!, GreetingLayout.Classic)).ParamName);

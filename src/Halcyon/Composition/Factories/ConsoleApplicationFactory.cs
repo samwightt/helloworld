@@ -30,7 +30,7 @@ internal sealed class ConsoleApplicationFactory : DelegatingApplicationFactory
     public ConsoleApplicationFactory(Terminal terminal, GreetingRequest request)
         : base(ApplicationProfile.Production.BuilderOn(Require.NotNull(terminal))
             .Delivering(Require.NotNull(request).Greeting.ToSource())
-            .LayingOut(request.Layout)
+            .LayingOut(request.Formatter)
             .AsFactory())
     {
     }

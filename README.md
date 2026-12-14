@@ -36,6 +36,10 @@ explicit `--salutation` beats it.
 supplies (`--separator " - " --terminator "?"` prints `Hello - World?`); either
 may be empty.
 
+`--align left|center|right` places each line within a width (`--width <n>`, 1 to
+200, default 80) by padding on the left, so no line ends in trailing spaces:
+`--align right --width 20 --name Ada` prints `         Hello, Ada!`.
+
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 
@@ -52,7 +56,7 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages|times|groups` prints the valid choices for an option, one
+`--list styles|cases|languages|times|groups|alignments` prints the valid choices for an option, one
 per line.
 
 Every option except `--list` can also be set with an environment variable named
