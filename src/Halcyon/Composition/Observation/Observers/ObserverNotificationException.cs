@@ -52,7 +52,7 @@ internal sealed class ObserverNotificationException : InvalidOperationException
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is not positive.</exception>
     private static int Positive(int sequence)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sequence);
+        Bounds.Positive(sequence, "An application observer notification's sequence number");
         return sequence;
     }
 

@@ -15,8 +15,8 @@ internal static class RequestHistory
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is below 1 or <paramref name="earlierFailures"/> is negative.</exception>
     public static string Say(long sequence, long earlierFailures)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(sequence, 1);
-        ArgumentOutOfRangeException.ThrowIfNegative(earlierFailures);
+        Bounds.AtLeast(sequence, 1L, "A request's sequence number");
+        Bounds.NotNegative(earlierFailures, "The count of earlier failures");
         if (sequence == 1 && earlierFailures == 0)
         {
             return string.Empty;

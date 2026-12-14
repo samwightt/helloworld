@@ -18,4 +18,11 @@ public class RequestHistoryTests
         Assert.Throws<ArgumentOutOfRangeException>(() => RequestHistory.Say(0, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => RequestHistory.Say(1, -1));
     }
+
+    [Fact]
+    public void Say_NamesWhichNumberWasOutOfRange()
+    {
+        Assert.Contains("A request's sequence number must be at least 1, but was 0.", Assert.Throws<ArgumentOutOfRangeException>(() => RequestHistory.Say(0, 0)).Message);
+        Assert.Contains("The count of earlier failures must not be negative, but was -2.", Assert.Throws<ArgumentOutOfRangeException>(() => RequestHistory.Say(1, -2)).Message);
+    }
 }

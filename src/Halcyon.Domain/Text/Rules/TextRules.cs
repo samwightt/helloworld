@@ -55,7 +55,7 @@ internal static class TextRules
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="limit"/> is not positive.</exception>
     public static ITextRule AtMost(int limit)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        Bounds.Positive(limit, "The limit of a bounded text rule");
         return new BoundedRule(limit);
     }
 

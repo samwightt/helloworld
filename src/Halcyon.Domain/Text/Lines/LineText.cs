@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Text.Lines;
 
@@ -61,7 +62,7 @@ internal static class LineText
     /// <exception cref="ArgumentException"><paramref name="text"/> is not a printable line, or is too long; the message lists every fault, and says by how much a long text is over.</exception>
     public static string Require(string? text, int longest, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        Bounds.Positive(longest, "The longest allowed line");
         var line = Require(text, parameterName);
         return line.Length <= longest || Rules.TextRules.Measure(line) <= longest
             ? line
@@ -84,7 +85,7 @@ internal static class LineText
         {
             throw new ArgumentNullException(nameof(text), "Squeezing a line needs the text, and 'text' was null.");
         }
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        Bounds.Positive(longest, "The most characters to squeeze a line to");
         var squeezed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         var visible = new System.Globalization.StringInfo(squeezed);
         return visible.LengthInTextElements <= longest
@@ -115,7 +116,7 @@ internal static class LineText
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
     public static string Verbatim(string text, int longest = int.MaxValue)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        Bounds.Positive(longest, "The most characters to show of a line");
         var shown = Hidden(text).Replace('\n', '·').Replace('\r', '·');
         var visible = new System.Globalization.StringInfo(shown);
         return visible.LengthInTextElements <= longest ? shown : $"{visible.SubstringByTextElements(0, longest - 1)}…";

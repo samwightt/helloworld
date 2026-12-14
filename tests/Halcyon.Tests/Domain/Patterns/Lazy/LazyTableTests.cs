@@ -165,4 +165,13 @@ public class LazyTableTests
 
     [Fact]
     public void Constructor_RefusesANullCause() => Assert.Throws<ArgumentNullException>(() => new LazyTableException(0, 1, null!));
+
+    [Fact]
+    public void Get_NamesTheTableAndItsValidPositions()
+    {
+        var table = LazyTable<string>.Of(2, i => $"entry {i}");
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => table.Get(2));
+        Assert.Contains("A lazy table has no position 2: positions run from 0 to 1.", failure.Message);
+        Assert.Contains("A lazy table's size must not be negative, but was -1.", Assert.Throws<ArgumentOutOfRangeException>(() => LazyTable<string>.Of(-1, i => "x")).Message);
+    }
 }

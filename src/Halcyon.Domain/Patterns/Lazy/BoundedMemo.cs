@@ -44,7 +44,7 @@ internal sealed class BoundedMemo<TKey, TValue>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="capacity"/> is not positive.</exception>
     private BoundedMemo(int capacity)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
+        Bounds.Positive(capacity, "A bounded memo's capacity");
         _capacity = capacity;
     }
 

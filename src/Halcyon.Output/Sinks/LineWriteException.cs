@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Output.Sinks;
@@ -59,7 +60,7 @@ internal sealed class LineWriteException : IOException
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="earlierFailures"/> is negative.</exception>
     private static string Repeats(long earlierFailures)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(earlierFailures);
+        Bounds.NotNegative(earlierFailures, "The count of earlier failed line writes");
         return earlierFailures == 0 ? string.Empty : $" [failure {earlierFailures + 1} of this sink]";
     }
 
@@ -75,7 +76,7 @@ internal sealed class LineWriteException : IOException
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="earlierLines"/> is negative.</exception>
     private static string History(long earlierLines)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(earlierLines);
+        Bounds.NotNegative(earlierLines, "The count of lines written before the failure");
         return earlierLines == 0 ? string.Empty : $" (it had written {earlierLines} line{(earlierLines == 1 ? string.Empty : "s")} without trouble)";
     }
 

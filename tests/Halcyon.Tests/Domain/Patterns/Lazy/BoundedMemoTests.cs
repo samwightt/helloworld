@@ -117,4 +117,8 @@ public class BoundedMemoTests
         Assert.Contains("missing String key", key.Message);
         Assert.Contains("cannot make a Box without a function to make it with", create.Message);
     }
+
+    [Fact]
+    public void Holding_NamesTheCapacityItRefused() =>
+        Assert.Contains("A bounded memo's capacity must be positive, but was 0.", Assert.Throws<ArgumentOutOfRangeException>(() => BoundedMemo<int, Box>.Holding(0)).Message);
 }

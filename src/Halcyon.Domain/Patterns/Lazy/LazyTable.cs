@@ -44,7 +44,7 @@ internal sealed class LazyTable<T>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> is negative.</exception>
     public static LazyTable<T> Of(int size, Func<int, T?> create)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(size);
+        Bounds.NotNegative(size, "A lazy table's size");
         return new LazyTable<T>(size, Argument.NotNull(create));
     }
 
@@ -55,8 +55,7 @@ internal sealed class LazyTable<T>
     /// <exception cref="InvalidOperationException">The entry factory created nothing.</exception>
     public T Get(int index)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _slots.Length);
+        Bounds.Within(index, _slots.Length, "A lazy table");
         var existing = Volatile.Read(ref _slots[index]);
         if (existing is not null)
         {
