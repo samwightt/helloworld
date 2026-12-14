@@ -67,6 +67,7 @@ internal static class GeneratorSubcommands
         new AliquotSubcommand(),
         new PellSubcommand(),
         new PartitionSubcommand(),
+        new GraySubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
