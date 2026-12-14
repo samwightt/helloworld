@@ -48,6 +48,7 @@ internal static class RequestAssembly
             Check = values.ContainsKey(CommandLine.CheckOption),
             RoundGap = delivery.RoundGap,
             NumberFrom = delivery.NumberFrom,
+            NumberStep = delivery.NumberStep,
             ToStandardError = delivery.ToStandardError,
             Header = header,
             Footer = footer,

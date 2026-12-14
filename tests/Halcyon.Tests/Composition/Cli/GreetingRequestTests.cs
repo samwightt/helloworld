@@ -119,6 +119,24 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Singles_CountInStepsOfNumberStep()
+    {
+        var request = new GreetingRequest([To("Ada"), To("Grace"), To("Linus")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 5, NumberStep = 5 };
+
+        Assert.Equal(["5. ", "10. ", "15. "], request.Singles().Select(single => single.Frame.Prefix));
+    }
+
+    [Fact]
+    public void Equality_ComparesNumberStep()
+    {
+        var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var two = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberStep = 2 };
+
+        Assert.NotEqual(one, two);
+        Assert.NotEqual(one.GetHashCode(), two.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesNumberFrom()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

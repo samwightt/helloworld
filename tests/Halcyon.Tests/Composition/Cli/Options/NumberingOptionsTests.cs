@@ -40,6 +40,41 @@ public class NumberingOptionsTests
     public void TryRead_WithABadStart_IsRefused(string start) =>
         Assert.Equal($"--number-from needs a whole number from 1 to {GreetingRequest.MostNumberFrom}, not '{start}'.", Read("--number", "dot", "--number-from", start).Problem);
 
+    private static (bool Ok, int Step, string? Problem) ReadStep(LineNumbering numbering, params string[] pairs)
+    {
+        var values = new Dictionary<string, string>();
+        for (var i = 0; i < pairs.Length; i += 2)
+        {
+            values[pairs[i]] = pairs[i + 1];
+        }
+
+        var ok = NumberingOptions.TryReadStep(values, numbering, out var step, out var problem);
+        return (ok, step, problem);
+    }
+
+    [Fact]
+    public void TryReadStep_WithoutTheOption_StepsByOne() =>
+        Assert.Equal((true, 1, (string?)null), ReadStep(LineNumbering.Dot));
+
+    [Fact]
+    public void TryReadStep_WithAStep_UsesIt() =>
+        Assert.Equal((true, 10, (string?)null), ReadStep(LineNumbering.Dot, "--number-step", "10"));
+
+    [Fact]
+    public void TryReadStep_WithoutNumbering_IsRefused() =>
+        Assert.Equal("--number-step needs --number, to say how the lines are numbered.", ReadStep(LineNumbering.None, "--number-step", "2").Problem);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("101")]
+    [InlineData("x")]
+    public void TryReadStep_WithABadStep_IsRefused(string step) =>
+        Assert.Equal($"--number-step needs a whole number from 1 to {GreetingRequest.MostNumberStep}, not '{step}'.", ReadStep(LineNumbering.Dot, "--number-step", step).Problem);
+
+    [Fact]
+    public void TryReadStep_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadStep(null!, LineNumbering.Dot, out _, out _));
+
     [Fact]
     public void TryRead_WithAnUnknownNumbering_ListsTheChoices() =>
         Assert.StartsWith("Unknown numbering 'hex'. Choose one of: none, dot,", Read("--number", "hex").Problem);

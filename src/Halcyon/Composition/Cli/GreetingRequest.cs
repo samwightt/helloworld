@@ -106,6 +106,12 @@ internal sealed record GreetingRequest
     /// <summary>The number the first line of each round gets when lines are numbered (1 by default).</summary>
     public int NumberFrom { get; init; } = 1;
 
+    /// <summary>The gap between the numbers of neighbouring lines when lines are numbered (1 by default).</summary>
+    public int NumberStep { get; init; } = 1;
+
+    /// <summary>The largest gap <c>--number-step</c> may give.</summary>
+    public const int MostNumberStep = 100;
+
     /// <summary>The largest number <c>--number-from</c> may start at.</summary>
     public const int MostNumberFrom = 1000;
 
@@ -156,12 +162,12 @@ internal sealed record GreetingRequest
 
     /// <summary>
     /// Splits the request into one request per greeting, each printed once, in order. Each carries
-    /// its number in front of its line (when lines are numbered), counting from 1 within a round.
+    /// its number in front of its line (when lines are numbered), counting from <see cref="NumberFrom"/> in steps of <see cref="NumberStep"/> within a round.
     /// </summary>
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + index)), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (index * NumberStep))), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -176,6 +182,7 @@ internal sealed record GreetingRequest
         && Check == other.Check
         && RoundGap == other.RoundGap
         && NumberFrom == other.NumberFrom
+        && NumberStep == other.NumberStep
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -197,6 +204,7 @@ internal sealed record GreetingRequest
         hash.Add(Check);
         hash.Add(RoundGap);
         hash.Add(NumberFrom);
+        hash.Add(NumberStep);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
