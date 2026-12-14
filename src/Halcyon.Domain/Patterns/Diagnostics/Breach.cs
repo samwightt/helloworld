@@ -48,6 +48,45 @@ internal sealed record Breach
         return Of($"The {who} was asked {request} while it was already {busy}.");
     }
 
+    /// <summary>Builds the breach for a maker that was asked for something and gave nothing back: "Maker produced no X for \"Y\"."</summary>
+    /// <param name="maker">The component that gave nothing; it is named by its type.</param>
+    /// <param name="product">What it should have given, without an article or "no", as in "greeting" or "factory".</param>
+    /// <param name="forWhom">What it was asked about, quoted in the sentence; blank or null when there is none.</param>
+    /// <returns>The breach, ready to throw.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="maker"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="product"/> is blank or starts with an article or "no".</exception>
+    public static Breach Produced(object maker, string product, string? forWhom = null)
+    {
+        if (maker is null)
+        {
+            throw Absence.Without("A breach about a maker giving nothing cannot be raised", "the maker", nameof(maker));
+        }
+
+        var what = Presence.NotBlank(product, "What a maker was supposed to give").Trim().TrimEnd('.');
+        foreach (var lead in ProductLeads)
+        {
+            if (what.StartsWith(lead, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException($"What a maker was supposed to give is written without \"{lead.Trim()}\", since the sentence says \"no\", but was \"{what}\".", nameof(product));
+            }
+        }
+
+        var about = string.IsNullOrWhiteSpace(forWhom) ? string.Empty : $" for \"{Shortened(forWhom.Trim())}\"";
+        return Of($"{TypeNames.Of(maker)} produced no {what}{about}.");
+    }
+
+    /// <summary>The longest subject a breach quotes in full; a longer one is cut so the sentence stays readable.</summary>
+    private const int LongestQuoted = 40;
+
+    /// <summary>Cuts a quoted subject down to <see cref="LongestQuoted"/> characters, marking the cut.</summary>
+    /// <param name="subject">The text to quote.</param>
+    /// <returns>The subject as it was, or its start followed by an ellipsis.</returns>
+    private static string Shortened(string subject) =>
+        subject.Length <= LongestQuoted ? subject : string.Concat(subject.AsSpan(0, LongestQuoted - 1), "…");
+
+    /// <summary>The words a product must not start with, since the sentence already says "no".</summary>
+    private static readonly string[] ProductLeads = ["no ", "a ", "an ", "the "];
+
     /// <summary>Checks the subject of a re-entry breach.</summary>
     /// <param name="subject">What was re-entered.</param>
     /// <returns><paramref name="subject"/> trimmed.</returns>

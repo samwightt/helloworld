@@ -34,6 +34,6 @@ public sealed record Recipient : NonBlankValue
         }
 
         var greeting = greeter.Greet(this);
-        return greeting ?? throw new InvalidOperationException($"{Halcyon.Domain.Text.TypeNames.Of(greeter)} produced no greeting for \"{this}\".");
+        return greeting ?? throw Patterns.Diagnostics.Breach.Produced(greeter, "greeting", ToString()).ToException();
     }
 }
