@@ -28,46 +28,11 @@ internal static class LuaStructureFunctions
         new("kwic", args => Guard(() => string.Join('\n', KeywordInContext.Find(Text(args, 0), Text(args, 1), CountOr(args, 2, 30), Flag(args, 3))))),
         new("lcs", args => Guard(() => LongestCommonSubsequence.Find(Text(args, 0), Text(args, 1), Flag(args, 2)).Text)),
         new("align", args => Guard(() => Align(args))),
-        new("factor", args => Guard(() => Factor(args))),
         new("palindrome", args => Guard(() => string.Join('\n', PalindromeFinder.Find(Text(args, 0), CountOr(args, 1, 5), CountOr(args, 2, 5)).Select(found => $"{found.Letters} {found.Text.ReplaceLineEndings(" ")}")))),
         new("odds", args => Guard(() => string.Join('\n', DiceExpression.Parse(Text(args, 0)).Distribution().Render(CountOr(args, 1, 40), Flag(args, 2))))),
-        new("base", args => Guard(() => NumberBases.Format(NumberBases.Parse(Text(args, 0), args.Count > 2 && args[2] is not null ? Count(args, 2) : null), CountOr(args, 1, 10)))),
-        new("digits", args => Guard(() => Digits(args))),
-        new("digit_find", args => Guard(() => ConstantDigits.Find(ConstantDigits.Decimals(Text(args, 0), CountOr(args, 2, 1000)), Text(args, 1))?.ToString(CultureInfo.InvariantCulture))),
-        new("gcd", args => Guard(() => Euclid.Bezout(Count(args, 0), Count(args, 1)) is var found ? FormatBezout(Count(args, 0), Count(args, 1), found) : null)),
-        new("lcm", args => Guard(() => (double)Euclid.Lcm(Count(args, 0), Count(args, 1)))),
-        new("permute", args => Guard(() => Permute(args))),
-        new("coins", args => Guard(() => Coins(args))),
-        new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
         new("readability", args => Guard(() => string.Join('\n', ReadabilityReport.Measure(Text(args, 0)).Describe()))),
         new("life_fate", args => Guard(() => LifeFateFinder.Find(Life.Parse(Text(args, 0)), CountOr(args, 1, 500)).Describe())),
     ];
-
-    private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
-        $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
-
-    private static object? Permute(IReadOnlyList<object?> args)
-    {
-        var words = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        var size = CountOr(args, 1, words.Length);
-        var limit = CountOr(args, 3, 100);
-        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
-        var lines = Flag(args, 2) ? Arrangements.Combinations(words, size) : Arrangements.Permutations(words, size);
-        return string.Join('\n', lines.Take(limit).Select(line => string.Join(' ', line)));
-    }
-
-    private static IReadOnlyList<int> CoinValues(IReadOnlyList<object?> args, int index) =>
-        CoinChange.Normalise(TextOr(args, index, "1,5,10,25").Split(',', StringSplitOptions.TrimEntries)
-            .Select(part => int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{part}' is not a coin value.")));
-
-    private static object? Coins(IReadOnlyList<object?> args) =>
-        CoinChange.Fewest(Count(args, 0), CoinValues(args, 1)) is { } coins ? string.Join(' ', coins) : null;
-
-    private static object? Digits(IReadOnlyList<object?> args)
-    {
-        var name = Text(args, 0);
-        return $"{ConstantDigits.IntegerPart(name)}.{ConstantDigits.Decimals(name, CountOr(args, 1, 50))}";
-    }
 
     private static object? Graph(IReadOnlyList<object?> args)
     {
@@ -125,29 +90,5 @@ internal static class LuaStructureFunctions
     {
         var result = SequenceAligner.Align(Text(args, 0), Text(args, 1), CountOr(args, 2, 1), CountOr(args, 3, -1), CountOr(args, 4, -1), Flag(args, 5));
         return $"{result.Top}\n{result.Marks.TrimEnd()}\n{result.Bottom}\nscore {result.Score}";
-    }
-
-    private static object? Factor(IReadOnlyList<object?> args)
-    {
-        if (args.Count == 0 || args[0] is not double number || number != Math.Floor(number))
-        {
-            throw new ArgumentException("argument 1 must be a whole number.");
-        }
-
-        var factors = Factorization.Factor((long)number);
-        var product = factors is [{ Exponent: 1 }] ? "prime" : Factorization.Format(factors, ascii: true);
-        return Flag(args, 1) ? $"{product}\ndivisors: {string.Join(' ', Factorization.Divisors(factors))}" : product;
-    }
-
-    private static object? Guard(Func<object?> action)
-    {
-        try
-        {
-            return action();
-        }
-        catch (Exception failure) when (failure is FormatException or InvalidOperationException or DivideByZeroException)
-        {
-            throw new ArgumentException(failure.Message);
-        }
     }
 }

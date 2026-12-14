@@ -1,0 +1,103 @@
+using System.Globalization;
+using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Generation.Puzzles;
+using Halcyon.Scripting.Lua;
+using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
+
+namespace Halcyon.Composition.Subcommands.Scripting;
+
+/// <summary>The <c>halcyon.*</c> functions for numbers and combinatorics (bases, factors, digits, coins, tours, sorting and the like): the Lua counterparts of the <c>Generators/Mathematics</c> subcommands and their puzzle-flavoured neighbours.</summary>
+internal static class LuaMathFunctions
+{
+    /// <summary>Gets the functions, in the order they are documented.</summary>
+    public static IReadOnlyList<LuaFunction> All { get; } =
+    [
+        new("factor", args => Guard(() => Factor(args))),
+        new("base", args => Guard(() => NumberBases.Format(NumberBases.Parse(Text(args, 0), args.Count > 2 && args[2] is not null ? Count(args, 2) : null), CountOr(args, 1, 10)))),
+        new("digits", args => Guard(() => Digits(args))),
+        new("digit_find", args => Guard(() => ConstantDigits.Find(ConstantDigits.Decimals(Text(args, 0), CountOr(args, 2, 1000)), Text(args, 1))?.ToString(CultureInfo.InvariantCulture))),
+        new("gcd", args => Guard(() => Euclid.Bezout(Count(args, 0), Count(args, 1)) is var found ? FormatBezout(Count(args, 0), Count(args, 1), found) : null)),
+        new("lcm", args => Guard(() => (double)Euclid.Lcm(Count(args, 0), Count(args, 1)))),
+        new("permute", args => Guard(() => Permute(args))),
+        new("coins", args => Guard(() => Coins(args))),
+        new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
+        new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), CountOr(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
+        new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
+        new("knapsack", args => string.Join('\n', Knapsack.Pack(
+            [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("tsp", args => Tsp(args)),
+        new("sorting", args => Sorting(args)),
+        new("subset", args => Subset(args)),
+    ];
+
+    private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
+        $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
+
+    private static object? Permute(IReadOnlyList<object?> args)
+    {
+        var words = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var size = CountOr(args, 1, words.Length);
+        var limit = CountOr(args, 3, 100);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        var lines = Flag(args, 2) ? Arrangements.Combinations(words, size) : Arrangements.Permutations(words, size);
+        return string.Join('\n', lines.Take(limit).Select(line => string.Join(' ', line)));
+    }
+
+    private static IReadOnlyList<int> CoinValues(IReadOnlyList<object?> args, int index) =>
+        CoinChange.Normalise(TextOr(args, index, "1,5,10,25").Split(',', StringSplitOptions.TrimEntries)
+            .Select(part => int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{part}' is not a coin value.")));
+
+    private static object? Coins(IReadOnlyList<object?> args) =>
+        CoinChange.Fewest(Count(args, 0), CoinValues(args, 1)) is { } coins ? string.Join(' ', coins) : null;
+
+    private static object? Digits(IReadOnlyList<object?> args)
+    {
+        var name = Text(args, 0);
+        return $"{ConstantDigits.IntegerPart(name)}.{ConstantDigits.Decimals(name, CountOr(args, 1, 50))}";
+    }
+
+    private static object? Factor(IReadOnlyList<object?> args)
+    {
+        if (args.Count == 0 || args[0] is not double number || number != Math.Floor(number))
+        {
+            throw new ArgumentException("argument 1 must be a whole number.");
+        }
+
+        var factors = Factorization.Factor((long)number);
+        var product = factors is [{ Exponent: 1 }] ? "prime" : Factorization.Format(factors, ascii: true);
+        return Flag(args, 1) ? $"{product}\ndivisors: {string.Join(' ', Factorization.Divisors(factors))}" : product;
+    }
+
+    private static string Subset(IReadOnlyList<object?> args)
+    {
+        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a positive whole number."))
+            .ToList();
+        var limit = CountOr(args, 2, 20);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        return string.Join('\n', SubsetSum.Find(numbers, Count(args, 1)).Take(limit).Select(found => string.Join(" + ", found)));
+    }
+
+    private static string Tsp(IReadOnlyList<object?> args)
+    {
+        var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TravellingSalesman.Parse).ToList();
+        var tour = TravellingSalesman.Solve(points, !Flag(args, 1));
+        return $"{string.Join(" -> ", tour.Order.Select(point => point.Name))}\n{tour.Length.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}";
+    }
+
+    private static string Sorting(IReadOnlyList<object?> args)
+    {
+        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a whole number."))
+            .ToList();
+        var algorithm = TextOr(args, 1, "bubble").ToLowerInvariant() switch
+        {
+            "bubble" => SortTrace.Algorithm.Bubble,
+            "insertion" => SortTrace.Algorithm.Insertion,
+            "selection" => SortTrace.Algorithm.Selection,
+            var other => throw new ArgumentException($"unknown algorithm '{other}'. Choose one of: bubble, insertion, selection."),
+        };
+        var result = SortTrace.Sort(algorithm, numbers);
+        return string.Join('\n', result.Passes.Select(pass => string.Join(' ', pass.State)).Append($"{result.Comparisons} comparisons, {result.Swaps} swaps"));
+    }
+}

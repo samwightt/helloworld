@@ -75,4 +75,20 @@ internal static class LuaArguments
     /// <param name="index">The zero-based position.</param>
     /// <returns><see langword="true" /> only when the script passed <c>true</c>.</returns>
     public static bool Flag(IReadOnlyList<object?> args, int index) => args.Count > index && args[index] is true;
+
+    /// <summary>Runs a host function, turning the domain's own parse and state failures into the argument errors a script sees.</summary>
+    /// <param name="action">The function body.</param>
+    /// <returns>What <paramref name="action" /> returns.</returns>
+    /// <exception cref="ArgumentException">The body failed with a format, invalid-operation or divide-by-zero error; its message is kept.</exception>
+    public static object? Guard(Func<object?> action)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception failure) when (failure is FormatException or InvalidOperationException or DivideByZeroException)
+        {
+            throw new ArgumentException(failure.Message);
+        }
+    }
 }
