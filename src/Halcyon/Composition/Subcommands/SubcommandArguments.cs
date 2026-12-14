@@ -82,6 +82,39 @@ internal sealed class SubcommandArguments
         return false;
     }
 
+    /// <summary>Reads a decimal-number option that must lie in a range, with a default for when it is not given.</summary>
+    /// <param name="option">The option, with its dashes.</param>
+    /// <param name="least">The smallest accepted value.</param>
+    /// <param name="most">The largest accepted value.</param>
+    /// <param name="fallback">The value when the option is not given.</param>
+    /// <param name="number">The value, or <paramref name="fallback"/>.</param>
+    /// <param name="problem">What is wrong when it is not a finite number (written with a dot, such as <c>-0.75</c>) or is out of range.</param>
+    /// <returns><see langword="true"/> when the option is absent or valid.</returns>
+    public bool TryGetBoundedDouble(string option, double least, double most, double fallback, out double number, out string? problem)
+    {
+        number = fallback;
+        problem = null;
+        if (!_values.TryGetValue(option, out var text))
+        {
+            return true;
+        }
+
+        if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed) || !double.IsFinite(parsed))
+        {
+            problem = $"{option} needs a number, not '{text}'.";
+            return false;
+        }
+
+        if (parsed < least || parsed > most)
+        {
+            problem = $"{option} must be between {least.ToString(System.Globalization.CultureInfo.InvariantCulture)} and {most.ToString(System.Globalization.CultureInfo.InvariantCulture)}.";
+            return false;
+        }
+
+        number = parsed;
+        return true;
+    }
+
     /// <summary>Reads a whole-number option that must lie in a range, with a default for when it is not given.</summary>
     /// <param name="option">The option, with its dashes.</param>
     /// <param name="least">The smallest accepted value.</param>

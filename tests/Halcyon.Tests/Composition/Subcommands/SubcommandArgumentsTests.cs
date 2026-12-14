@@ -118,4 +118,40 @@ public class SubcommandArgumentsTests
         Assert.False(parsed.TryGetAssignments("--set", "name=value", out _, out var problem));
         Assert.Equal($"--set needs name=value, not '{pair}'.", problem);
     }
+
+    [Theory]
+    [InlineData("-0.75", -0.75)]
+    [InlineData("2", 2)]
+    [InlineData("1e3", 1000)]
+    public void TryGetBoundedDouble_ReadsDecimals(string text, double expected)
+    {
+        SubcommandArguments.TryParse(["--x", text], ["--x"], [], out var parsed, out _);
+
+        Assert.True(parsed.TryGetBoundedDouble("--x", -5, 5000, 9, out var number, out var problem));
+        Assert.Null(problem);
+        Assert.Equal(expected, number);
+    }
+
+    [Fact]
+    public void TryGetBoundedDouble_UsesTheFallbackWhenAbsent()
+    {
+        SubcommandArguments.TryParse([], ["--x"], [], out var parsed, out _);
+
+        Assert.True(parsed.TryGetBoundedDouble("--x", 0, 1, 0.25, out var number, out _));
+        Assert.Equal(0.25, number);
+    }
+
+    [Theory]
+    [InlineData("abc", "--x needs a number, not 'abc'.")]
+    [InlineData("NaN", "--x needs a number, not 'NaN'.")]
+    [InlineData("Infinity", "--x needs a number, not 'Infinity'.")]
+    [InlineData("11", "--x must be between 0 and 10.")]
+    [InlineData("-1", "--x must be between 0 and 10.")]
+    public void TryGetBoundedDouble_RefusesBadValues(string text, string message)
+    {
+        SubcommandArguments.TryParse(["--x", text], ["--x"], [], out var parsed, out _);
+
+        Assert.False(parsed.TryGetBoundedDouble("--x", 0, 10, 1, out _, out var problem));
+        Assert.Equal(message, problem);
+    }
 }
