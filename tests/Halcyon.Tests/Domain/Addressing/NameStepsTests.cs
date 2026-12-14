@@ -33,6 +33,10 @@ public class NameStepsTests
         Assert.Equal(["Robert", "Ada"], Apply(NameSteps.Rename("r", [("bob", "Rob"), ("BOB", "Robert")]), "Bob", "Ada"));
 
     [Fact]
+    public void NotContaining_DropsNamesWithTheTextIgnoringCase() =>
+        Assert.Equal(["Bo"], Apply(NameSteps.NotContaining("n", "AN"), "Ana", "Bo", "Grant"));
+
+    [Fact]
     public void InitialIn_MatchesTheFirstLetterIgnoringCase() =>
         Assert.Equal(["Ada", "eve"], Apply(NameSteps.InitialIn("i", "AE"), "Ada", "Bob", "eve", "Dae"));
 

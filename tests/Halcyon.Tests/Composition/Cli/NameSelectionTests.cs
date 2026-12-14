@@ -111,6 +111,14 @@ public class NameSelectionTests
         Assert.Equal(["Ana", "Grant"], Run(["Ana", "Bo", "Grant"], "--contains", "AN").Names);
 
     [Fact]
+    public void Apply_WithNotContains_DropsMatchingNamesIgnoringCase() =>
+        Assert.Equal(["Bo"], Run(["Ana", "Bo", "Grant"], "--not-contains", "AN").Names);
+
+    [Fact]
+    public void Apply_WithNotContainsThatMatchesEveryone_IsAProblem() =>
+        Assert.Equal("--not-contains leaves no one to greet.", Run(["Ada"], "--not-contains", "a").Problem);
+
+    [Fact]
     public void Apply_WithContainsThatMatchesNoOne_IsAProblem() =>
         Assert.Equal("--contains leaves no one to greet.", Run(["Ada"], "--contains", "zz").Problem);
 

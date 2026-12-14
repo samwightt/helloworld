@@ -178,7 +178,7 @@ ignoring case (`--rename Bob=Robert,Liz=Elizabeth`), applied after `--only` and
 leaving out everyone is a usage error). `--max-length <n>` is the mirror image and leaves out names longer than n, so
 `--min-length 3 --max-length 6` keeps names of 3 to 6 characters. `--min-words <n>` and `--max-words <n>` do the same for
 the number of words, so `--max-words 1` keeps only single-word names and `--min-words 2` only full names. `--contains <text>` keeps only names containing the text, ignoring case
-(`--contains an` keeps `Ana` and `Grant`). `--starts-with <text>` keeps only names that begin with the text, ignoring case
+(`--contains an` keeps `Ana` and `Grant`); `--not-contains <text>` is the opposite and leaves them out (`--not-contains an` keeps `Bo`). `--starts-with <text>` keeps only names that begin with the text, ignoring case
 (`--starts-with g` keeps `Grace`). `--initial-in <letters>` keeps only names whose first letter is one of the letters (`--initial-in AEIOU`
 keeps `Ada` and `Ola`). `--ends-with <text>` keeps only names that end with the text (`--ends-with ce`
 keeps `Grace`). `--every <n>` keeps every nth name, starting

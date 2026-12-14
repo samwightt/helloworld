@@ -83,6 +83,13 @@ internal static class NameSteps
     public static INameStep Containing(string label, string part) =>
         NameStep.Filtering(label, Specification<string>.Where("containing", name => name.Contains(part, StringComparison.OrdinalIgnoreCase)));
 
+    /// <summary>Leaves out names containing some text, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="part">The text a name must not contain.</param>
+    /// <returns>The step.</returns>
+    public static INameStep NotContaining(string label, string part) =>
+        NameStep.Filtering(label, Specification<string>.Where("not containing", name => !name.Contains(part, StringComparison.OrdinalIgnoreCase)));
+
     /// <summary>Keeps names that begin with some text, ignoring case.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="prefix">The text a name must begin with.</param>

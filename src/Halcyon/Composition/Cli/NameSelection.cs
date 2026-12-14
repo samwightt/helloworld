@@ -56,6 +56,7 @@ internal static class NameSelection
         Count(CommandLine.MinWordsOption, NameSteps.MinWords),
         Count(CommandLine.MaxWordsOption, NameSteps.MaxWords),
         Text(CommandLine.ContainsOption, NameSteps.Containing),
+        Text(CommandLine.NotContainsOption, NameSteps.NotContaining),
         Text(CommandLine.StartsWithOption, NameSteps.StartingWith),
         Text(CommandLine.InitialInOption, NameSteps.InitialIn),
         Text(CommandLine.EndsWithOption, NameSteps.EndingWith),

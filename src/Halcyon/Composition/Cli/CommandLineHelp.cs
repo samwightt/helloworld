@@ -90,6 +90,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.MinWordsOption} <n>       Leave out names with fewer than n words, 1 to {CommandLine.MostNames}.",
         $"  {CommandLine.MaxWordsOption} <n>       Leave out names with more than n words, 1 to {CommandLine.MostNames} (1 keeps single-word names).",
         $"  {CommandLine.ContainsOption} <text>   Keep only names containing the text, ignoring case, after --max-length; leaving out everyone is an error.",
+        $"  {CommandLine.NotContainsOption} <text> Leave out names containing the text, ignoring case, after --contains; leaving out everyone is an error.",
         $"  {CommandLine.StartsWithOption} <text> Keep only names starting with the text, ignoring case, after --contains; leaving out everyone is an error.",
         $"  {CommandLine.InitialInOption} <letters> Keep only names whose first letter is one of these, ignoring case (e.g. AEIOU), after --starts-with; leaving out everyone is an error.",
         $"  {CommandLine.EndsWithOption} <text>   Keep only names ending with the text, ignoring case, after --starts-with; leaving out everyone is an error.",
