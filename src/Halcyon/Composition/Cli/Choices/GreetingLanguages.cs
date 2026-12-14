@@ -25,14 +25,17 @@ internal static class GreetingLanguages
         ("turkish", "Merhaba"),
         ("swahili", "Jambo"),
         ("greek", "\u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5"),
-        ("arabic", "\u0645\u0631\u062d\u0628\u0627"));
+        ("arabic", "\u0645\u0631\u062d\u0628\u0627"),
+        ("thai", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35"),
+        ("hebrew", "\u05e9\u05dc\u05d5\u05dd"),
+        ("indonesian", "Halo"));
 
     /// <summary>The two-letter locale codes (ISO 639-1) of the languages, by language name.</summary>
     private static readonly Dictionary<string, string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
