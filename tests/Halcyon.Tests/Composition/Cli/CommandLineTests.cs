@@ -64,6 +64,7 @@ public class CommandLineTests
     [InlineData("--order")]
     [InlineData("--limit")]
     [InlineData("--exclude")]
+    [InlineData("--only")]
     [InlineData("--skip")]
     [InlineData("--truncate")]
     [InlineData("--conjunction")]
@@ -105,6 +106,7 @@ public class CommandLineTests
     [InlineData("--order")]
     [InlineData("--limit")]
     [InlineData("--exclude")]
+    [InlineData("--only")]
     [InlineData("--skip")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
@@ -337,6 +339,22 @@ public class CommandLineTests
     [InlineData("some")]
     public void Parse_WithABadRoundGap_SaysWhatIsAllowed(string value) =>
         Assert.Equal($"--round-gap needs a whole number from 0 to 10, not '{value}'.", ProblemOf("--round-gap", value));
+
+    [Fact]
+    public void Parse_WithOnly_KeepsOnlyThoseNamesIgnoringCaseInTheTypedOrder() =>
+        Assert.Equal(GreetingOf("--name", "Zed,Ada"), GreetingOf("--name", "Zed,Grace,Ada", "--only", "ada, ZED"));
+
+    [Fact]
+    public void Parse_WithOnlyAndExclude_AppliesBoth() =>
+        Assert.Equal(GreetingOf("--name", "Ada"), GreetingOf("--name", "Ada,Grace,Zed", "--only", "Ada,Grace", "--exclude", "Grace"));
+
+    [Fact]
+    public void Parse_WithOnlyOfNobodyListed_IsRefused() =>
+        Assert.Equal("--only leaves no one to greet.", ProblemOf("--name", "Ada", "--only", "Bob"));
+
+    [Fact]
+    public void Parse_WithAnEmptyOnlyName_IsRefused() =>
+        Assert.Equal("--only has an empty name in its list.", ProblemOf("--only", "Ada,,Bob"));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

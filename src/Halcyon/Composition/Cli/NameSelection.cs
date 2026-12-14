@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--limit</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--limit</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -28,6 +28,20 @@ internal static class NameSelection
         if (values.ContainsKey(CommandLine.UniqueOption))
         {
             names = names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        if (values.TryGetValue(CommandLine.OnlyOption, out var kept))
+        {
+            if (!NameList.TrySplit(kept, out var wanted))
+            {
+                return Failed(names, $"{CommandLine.OnlyOption} has an empty name in its list.");
+            }
+
+            names = names.Where(name => wanted.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
+            if (names.Count == 0)
+            {
+                return Failed(names, $"{CommandLine.OnlyOption} leaves no one to greet.");
+            }
         }
 
         if (values.TryGetValue(CommandLine.ExcludeOption, out var excluded))

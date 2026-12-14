@@ -62,6 +62,13 @@ public class NameFileTests
     }
 
     [Fact]
+    public void Expand_ReplacesAnOnlyFileAndLeavesAnEmptyOneBlank()
+    {
+        Assert.Equal(["--only", "Ada,Bob"], NameFile.Expand(["--only", "@allowed"], Files("Ada\n\nBob")).Args);
+        Assert.Equal(["--only", ""], NameFile.Expand(["--only", "@allowed"], Files("")).Args);
+    }
+
+    [Fact]
     public void Expand_WithAnEmptyExcludeFile_ExcludesNobodyByDroppingTheOption() =>
         Assert.Equal(["--name", "Ada", "--style", "formal"], NameFile.Expand(["--name", "Ada", "--exclude", "@none", "--style", "formal"], Files("\n \n")).Args);
 

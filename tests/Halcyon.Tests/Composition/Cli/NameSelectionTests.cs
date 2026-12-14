@@ -34,10 +34,16 @@ public class NameSelectionTests
     [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending, reversed, shortest, longest.", "--order", "zigzag")]
     [InlineData("--exclude has an empty name in its list.", "--exclude", "a,")]
     [InlineData("--exclude leaves no one to greet.", "--exclude", "a,b")]
+    [InlineData("--only leaves no one to greet.", "--only", "z")]
+    [InlineData("--only has an empty name in its list.", "--only", "a,")]
     [InlineData("--skip leaves no one to greet.", "--skip", "2")]
     [InlineData("--limit needs a whole number from 1 to 1000, not '0'.", "--limit", "0")]
     public void Apply_ReportsTheProblem(string problem, params string[] options) =>
         Assert.Equal(problem, Run(["a", "b"], options).Problem);
+
+    [Fact]
+    public void Apply_RunsOnlyBeforeExclude() =>
+        Assert.Equal(["b"], Run(["a", "b", "c"], "--exclude", "a", "--only", "a,b").Names);
 
     [Fact]
     public void Apply_Truncates_LastAfterTheOtherSteps() =>

@@ -1,7 +1,7 @@
 namespace Halcyon.Composition.Cli;
 
 /// <summary>
-/// Lets <c>--name @people.txt</c> (and <c>--exclude @blocked.txt</c>) mean "read the names from that file, one per line", so a long guest list
+/// Lets <c>--name @people.txt</c> (and <c>--exclude @blocked.txt</c> and <c>--only @allowed.txt</c>) mean "read the names from that file, one per line", so a long guest list
 /// need not be typed on the command line. Like <see cref="StandardInputNames"/> and <see cref="ConfigFile"/>,
 /// the file is read before parsing and handed to the parser as an ordinary comma list, so the parser stays a
 /// pure function of its arguments.
@@ -30,7 +30,7 @@ internal static class NameFile
         ArgumentNullException.ThrowIfNull(open);
 
         var current = args;
-        foreach (var option in new[] { CommandLine.NameOption, CommandLine.ExcludeOption })
+        foreach (var option in new[] { CommandLine.NameOption, CommandLine.ExcludeOption, CommandLine.OnlyOption })
         {
             var result = ExpandOption(current, option, open);
             if (result.Problem is not null)
