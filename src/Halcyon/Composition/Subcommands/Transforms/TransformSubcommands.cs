@@ -55,6 +55,7 @@ internal static class TransformSubcommands
         new MultitestSubcommand(),
         new NormtestSubcommand(),
         new QqSubcommand(),
+        new PercentileSubcommand(),
         new BoxcoxSubcommand(),
         new InterpolateSubcommand(),
         new SpectrumSubcommand(),
