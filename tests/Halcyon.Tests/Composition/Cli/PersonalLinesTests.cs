@@ -31,13 +31,14 @@ public class PersonalLinesTests
             Templates = [KeyValuePair.Create("Ada", Template("Yo {name}"))],
             Marks = [KeyValuePair.Create("Bo", "*")],
             Tags = [KeyValuePair.Create("Bo", "(b)")],
+            TagCycle = ["#"],
         };
 
         var formatter = personal.Apply(GreetingLayout.Classic);
 
-        Assert.Equal("Yo Ada", formatter.Format(Of("Ada")));
+        Assert.Equal("Yo Ada #", formatter.Format(Of("Ada")));
         Assert.Equal("* Hello, Bo? (b)", formatter.Format(Of("Bo")));
-        Assert.Equal("Hello, Cy!", formatter.Format(Of("Cy")));
+        Assert.Equal("Hello, Cy! #", formatter.Format(Of("Cy")));
     }
 
     [Fact]

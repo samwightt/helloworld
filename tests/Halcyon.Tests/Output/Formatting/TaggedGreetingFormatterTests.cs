@@ -23,6 +23,14 @@ public class TaggedGreetingFormatterTests
         Assert.Equal("Hello, Grace! b", Tagging(("G*", "a"), ("Gr*", "b")).Format(Of("Grace")));
 
     [Fact]
+    public void Format_HandsTheCycleOutInTurnToPeopleWithoutATagOfTheirOwn()
+    {
+        var formatter = new TaggedGreetingFormatter(GreetingLayout.Classic, [KeyValuePair.Create("Ada", "!")], ["a", "b"]);
+
+        Assert.Equal(["Hello, Bob! a", "Hello, Ada! !", "Hello, Cy! b", "Hello, Di! a"], new[] { "Bob", "Ada", "Cy", "Di" }.Select(name => formatter.Format(Of(name))));
+    }
+
+    [Fact]
     public void Constructor_WithNulls_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => new TaggedGreetingFormatter(null!, []));

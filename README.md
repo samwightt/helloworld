@@ -112,6 +112,9 @@ entry wins), for example `* Hello, Ada!`. The mark goes inside any `--prefix` or
 entry wins), for example `Hello, Ada! (vip)`. The tag goes inside any `--suffix` and combines with `--mark-for`; it needs
 `--group each`.
 
+`--tag-cycle '(a),(b)'` hands tags out after the lines of the people greeted in turn (`Hello, Ada! (a)`, `Hello, Grace! (b)`, ...),
+starting over after the last; it needs `--group each`, and `--tag-for` beats it for the people it names (who use up no turn).
+
 `--mark-cycle '*,+,-'` hands marks out to the people greeted in turn (`* Hello, Ada!`, `+ Hello, Grace!`, ...), starting
 over after the last; it needs `--group each`, and `--mark-for` beats it for the people it names (who use up no turn).
 

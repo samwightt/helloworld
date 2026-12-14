@@ -64,6 +64,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.StyleForOption} <pairs>   Punctuate chosen people's lines in styles of their own, e.g. Ada=shout,G*=question; needs --group each; not with --format; --template-for beats it.",
         $"  {CommandLine.MarkForOption} <pairs>    Put a mark and a space before chosen people's lines, e.g. Ada=*,G*=>>; needs --group each; the mark goes inside any --prefix, --number or alignment.",
         $"  {CommandLine.TagForOption} <pairs>     Put a space and a tag after chosen people's lines, e.g. Ada=(vip),G*=<-; needs --group each; the tag goes inside any --suffix or alignment.",
+        $"  {CommandLine.TagCycleOption} <list>    Put a space and these tags after lines in turn, e.g. (a),(b); needs --group each; --tag-for beats it and uses up no turn.",
         $"  {CommandLine.MarkCycleOption} <list>   Put these marks and a space before lines in turn, e.g. *,+,-; needs --group each; --mark-for beats it and uses up no turn.",
         $"  {CommandLine.StyleCycleOption} <list>    Punctuate lines in these styles in turn, e.g. classic,shout,question; needs --group each; not with --style, --separator, --terminator, --format or a template.",
         $"  {CommandLine.TemplateCycleOption} <list> Write lines from these templates in turn, e.g. 'Hi {{name}};Dear {{name}}' (entries end at semicolons); needs --group each; --template-for beats it, and it beats --template.",

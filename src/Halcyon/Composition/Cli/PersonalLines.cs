@@ -36,6 +36,9 @@ internal sealed record PersonalLines
     /// <summary>Tags put after particular people's lines.</summary>
     public IReadOnlyList<KeyValuePair<string, string>> Tags { get; init; } = [];
 
+    /// <summary>Tags handed out in turn to people without a tag of their own.</summary>
+    public IReadOnlyList<string> TagCycle { get; init; } = [];
+
     /// <summary>The per-person options with the names or patterns each one uses, so a name that nobody greeted can be reported against the option that mentioned it.</summary>
     /// <returns>Each option name with the names or patterns it was given, in the order the options are checked.</returns>
     public IEnumerable<(string Option, IEnumerable<string> Names)> Named() =>
@@ -68,6 +71,6 @@ internal sealed record PersonalLines
                 Styles.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value))
                     .Concat(Templates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value))));
         var marked = Marks.Count + MarkCycle.Count == 0 ? line : new MarkedGreetingFormatter(line, Marks, MarkCycle);
-        return Tags.Count == 0 ? marked : new TaggedGreetingFormatter(marked, Tags);
+        return Tags.Count + TagCycle.Count == 0 ? marked : new TaggedGreetingFormatter(marked, Tags, TagCycle);
     }
 }

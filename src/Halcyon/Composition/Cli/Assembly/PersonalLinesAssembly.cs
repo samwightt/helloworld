@@ -24,7 +24,8 @@ internal static class PersonalLinesAssembly
             || !TryReadPersonalStyles(values, out var styles, out problem)
             || !EachPersonOption.TryRead<IReadOnlyList<KeyValuePair<string, string>>>(values, CommandLine.MarkForOption, "to put a mark before each person's line", eachPerson, MarkOverrides.TryRead, [], out var marks, out problem)
             || !EachPersonOption.TryRead<IReadOnlyList<string>>(values, CommandLine.MarkCycleOption, "to put the next mark before each person's line", eachPerson, MarkCycle.TryRead, [], out var markCycle, out problem)
-            || !EachPersonOption.TryRead<IReadOnlyList<KeyValuePair<string, string>>>(values, CommandLine.TagForOption, "to put a tag after each person's line", eachPerson, (string text, out IReadOnlyList<KeyValuePair<string, string>> read, out string? failure) => MarkOverrides.TryRead(text, CommandLine.TagForOption, "tag", out read, out failure), [], out var tags, out problem))
+            || !EachPersonOption.TryRead<IReadOnlyList<KeyValuePair<string, string>>>(values, CommandLine.TagForOption, "to put a tag after each person's line", eachPerson, (string text, out IReadOnlyList<KeyValuePair<string, string>> read, out string? failure) => MarkOverrides.TryRead(text, CommandLine.TagForOption, "tag", out read, out failure), [], out var tags, out problem)
+            || !EachPersonOption.TryRead<IReadOnlyList<string>>(values, CommandLine.TagCycleOption, "to put the next tag after each person's line", eachPerson, TagCycle.TryRead, [], out var tagCycle, out problem))
         {
             return false;
         }
@@ -38,6 +39,7 @@ internal static class PersonalLinesAssembly
             Marks = marks,
             MarkCycle = markCycle,
             Tags = tags,
+            TagCycle = tagCycle,
         };
         return true;
     }

@@ -1390,6 +1390,18 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithTagCycle_HandsTagsOutInTurnAndTagForUsesNoTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--tag-cycle", "(a),(b)", "--tag-for", "Ada=(vip)")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["Hello, Ada! (vip)", "Hello, Grace! (a)", "Hello, Linus! (b)"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTagCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--tag-cycle needs --group each, to put the next tag after each person's line.", ProblemOf("--name", "Ada", "--tag-cycle", "(a)"));
+
+    [Fact]
     public void Parse_WithTagForWithoutGroupEach_SaysSo() =>
         Assert.Equal("--tag-for needs --group each, to put a tag after each person's line.", ProblemOf("--name", "Ada", "--tag-for", "Ada=x"));
 
@@ -2089,7 +2101,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for", "--mark-cycle", "--tag-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for", "--mark-cycle", "--tag-for", "--tag-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
