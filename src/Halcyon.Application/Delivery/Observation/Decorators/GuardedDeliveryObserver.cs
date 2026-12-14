@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
@@ -40,7 +41,7 @@ internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, ID
     {
         if (receipt is null)
         {
-            throw new ArgumentNullException(nameof(receipt), $"{TypeNames.Of(Inner)} cannot be told about a missing receipt.");
+            throw Absence.Cannot(TypeNames.Of(Inner), "be told about", "receipt", nameof(receipt));
         }
 
         var sequence = Interlocked.Increment(ref _told);

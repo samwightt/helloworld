@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
 
@@ -41,7 +42,7 @@ internal sealed record FailureMessage
     {
         if (failure is null)
         {
-            throw new ArgumentNullException(nameof(failure), "A failure message cannot be made from a missing failure.");
+            throw Absence.Cannot("A failure message", "be made from", "failure", nameof(failure));
         }
 
         var text = failure is DoubleFailureException doubled ? Describe(doubled) : Say(failure);

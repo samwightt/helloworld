@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Output.Failures;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -40,7 +41,7 @@ internal sealed class GuardedGreetingWriter : GreetingWriterDecorator
     {
         if (greeting is null)
         {
-            throw new ArgumentNullException(nameof(greeting), "A greeting writer cannot write a missing greeting.");
+            throw Absence.Cannot("A greeting writer", "write", "greeting", nameof(greeting));
         }
 
         var sequence = Interlocked.Increment(ref _offered);

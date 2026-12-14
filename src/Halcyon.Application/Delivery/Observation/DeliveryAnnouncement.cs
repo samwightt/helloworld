@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Application.Delivery.Receipts;
 namespace Halcyon.Application.Delivery.Observation;
 
@@ -37,7 +38,7 @@ internal sealed class DeliveryAnnouncement
     {
         if (observer is null)
         {
-            throw new ArgumentNullException(nameof(observer), $"The {_receipt.Describe()} cannot be announced to a missing observer.");
+            throw Absence.Cannot($"The {_receipt.Describe()}", "be announced to", "observer", nameof(observer));
         }
 
         observer.Delivered(_receipt);

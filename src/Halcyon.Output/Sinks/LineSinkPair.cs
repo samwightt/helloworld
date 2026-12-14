@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Output.Failures;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -38,7 +39,7 @@ internal sealed record LineSinkPair
     {
         if (sinks is null)
         {
-            throw new ArgumentNullException(nameof(sinks), "A pair of line sinks cannot be made from a missing pair of halves.");
+            throw Absence.Cannot("A pair of line sinks", "be made from", "pair of halves", nameof(sinks));
         }
 
         return new LineSinkPair(sinks);

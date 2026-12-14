@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Rendering.Templates;
@@ -40,7 +41,7 @@ internal abstract record PunctuationMark
     /// <returns><paramref name="text"/>, unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>; the message names the mark, its text and its duty.</exception>
     protected string Applied(string? text, string duty, string parameter) =>
-        text ?? throw new ArgumentNullException(parameter, $"A {GetType().Name.ToLowerInvariant()} (\"{Text}\") cannot {duty} a missing {parameter}.");
+        text ?? throw Absence.Cannot($"A {GetType().Name.ToLowerInvariant()} (\"{Text}\")", duty, parameter, parameter);
 
     /// <summary>The template token that prints this mark.</summary>
     /// <returns>A literal token for <see cref="Text"/>.</returns>

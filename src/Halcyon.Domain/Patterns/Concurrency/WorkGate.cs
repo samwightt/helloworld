@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Patterns.Concurrency;
 
 /// <summary>
@@ -82,7 +83,7 @@ internal abstract class WorkGate
     {
         if (value is null)
         {
-            throw new ArgumentNullException(nameof(value), "A gate cannot admit a missing value.");
+            throw Absence.Cannot("A gate", "admit", "value", nameof(value));
         }
 
         Run(value, work);

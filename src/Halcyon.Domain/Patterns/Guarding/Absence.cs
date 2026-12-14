@@ -115,4 +115,35 @@ internal static class Absence
 
         return new ArgumentNullException(name, $"{what} without {lacking}, and '{name}' was null.");
     }
+
+    /// <summary>Makes the failure of a component that cannot act on something that was not given: "A gate cannot admit a missing value."</summary>
+    /// <param name="subject">The component, with its article ("A gate").</param>
+    /// <param name="verb">What it cannot do, as the bare verb ("admit").</param>
+    /// <param name="what">What was missing, without the word "missing" ("value").</param>
+    /// <param name="parameterName">The name of the parameter that was <see langword="null"/>.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> naming the parameter, with the sentence as its message.</returns>
+    /// <exception cref="ArgumentException">Any argument is blank, the subject is not capitalized, the verb starts with "cannot", or <paramref name="what"/> starts with "missing".</exception>
+    public static ArgumentNullException Cannot(string subject, string verb, string what, string parameterName)
+    {
+        var who = Presence.NotBlank(subject, "The component that cannot act").Trim();
+        var action = Presence.NotBlank(verb, "What the component cannot do").Trim();
+        var lacking = Presence.NotBlank(what, "What was missing").Trim().TrimEnd('.');
+        var name = Presence.NotBlank(parameterName, "The name of the missing argument").Trim();
+        if (!char.IsUpper(who[0]))
+        {
+            throw new ArgumentException($"The component that cannot act starts the sentence, so it is capitalized, but was \"{who}\".", nameof(subject));
+        }
+
+        if (action.StartsWith("cannot ", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"What the component cannot do is a bare verb, since the sentence adds \"cannot\", but was \"{action}\".", nameof(verb));
+        }
+
+        if (lacking.StartsWith("missing ", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"What was missing is named without the word \"missing\", since the sentence adds it, but was \"{lacking}\".", nameof(what));
+        }
+
+        return new ArgumentNullException(name, $"{who} cannot {action} a missing {lacking}.");
+    }
 }

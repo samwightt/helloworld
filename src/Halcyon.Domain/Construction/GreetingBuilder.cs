@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Construction;
 
 /// <summary>
@@ -33,7 +34,7 @@ internal sealed class GreetingBuilder
     {
         if (salutation is null)
         {
-            throw new ArgumentNullException(nameof(salutation), "A greeting builder cannot say a missing salutation.");
+            throw Absence.Cannot("A greeting builder", "say", "salutation", nameof(salutation));
         }
 
         return new GreetingBuilder(_choices.Saying(salutation));
@@ -47,7 +48,7 @@ internal sealed class GreetingBuilder
     {
         if (recipient is null)
         {
-            throw new ArgumentNullException(nameof(recipient), "A greeting builder cannot address a missing recipient.");
+            throw Absence.Cannot("A greeting builder", "address", "recipient", nameof(recipient));
         }
 
         return new GreetingBuilder(_choices.To(recipient));

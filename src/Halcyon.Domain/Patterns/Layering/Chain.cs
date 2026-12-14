@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
@@ -266,7 +267,7 @@ internal sealed class Chain<TLink>
     {
         if (seed is null)
         {
-            throw new ArgumentNullException(nameof(seed), "A chain cannot wrap a missing subject.");
+            throw Absence.Cannot("A chain", "wrap", "subject", nameof(seed));
         }
 
         if (wrap is null)
