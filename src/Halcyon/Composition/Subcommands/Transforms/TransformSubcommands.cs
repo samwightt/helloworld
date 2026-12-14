@@ -48,6 +48,7 @@ internal static class TransformSubcommands
         new SoundexSubcommand(),
         new TfidfSubcommand(),
         new FitSubcommand(),
+        new SpectrumSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),
