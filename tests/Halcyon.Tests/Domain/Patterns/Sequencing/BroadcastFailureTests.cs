@@ -66,4 +66,12 @@ public class BroadcastFailureTests
         Assert.Equal(9, failure.Positions.Count);
         Assert.Equal(9, failure.InnerExceptions.Count);
     }
+
+    [Fact]
+    public void Of_NamesTheBroadcastWhoseFailuresAreMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => BroadcastFailure.Of(3, null!));
+        Assert.Equal("failed", failure.ParamName);
+        Assert.Contains("broadcast of 3 members", failure.Message);
+    }
 }

@@ -129,4 +129,12 @@ public class NonNullElementsTests
         Assert.Equal("item", failure.ParamName);
         Assert.Contains("Null at position: 3.", failure.Message);
     }
+
+    [Fact]
+    public void Append_NamesTheMissingCheckedArray()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullElements.Append<string>(null!, "x"));
+        Assert.Equal("checkedItems", failure.ParamName);
+        Assert.Contains("already checked", failure.Message);
+    }
 }

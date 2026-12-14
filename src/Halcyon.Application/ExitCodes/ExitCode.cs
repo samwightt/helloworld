@@ -41,7 +41,10 @@ public sealed record ExitCode
     /// <exception cref="ArgumentNullException"><paramref name="code"/> is <see langword="null"/>.</exception>
     public static implicit operator int(ExitCode code)
     {
-        ArgumentNullException.ThrowIfNull(code);
+        if (code is null)
+        {
+            throw new ArgumentNullException(nameof(code), "A missing exit code has no process exit value to convert to, and 'code' was null.");
+        }
         return code.Value;
     }
 

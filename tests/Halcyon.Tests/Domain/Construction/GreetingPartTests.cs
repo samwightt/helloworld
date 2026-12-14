@@ -34,4 +34,12 @@ public class GreetingPartTests
         Assert.Throws<ArgumentOutOfRangeException>(() => GreetingPart.RequirementOf([]));
         Assert.Throws<ArgumentNullException>(() => GreetingPart.RequirementOf(null!));
     }
+
+    [Fact]
+    public void RequirementOf_NamesTheMissingPartList()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GreetingPart.RequirementOf(null!));
+        Assert.Equal("parts", failure.ParamName);
+        Assert.Contains("greeting requirement", failure.Message);
+    }
 }

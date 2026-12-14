@@ -67,4 +67,13 @@ public class ExitCodeTests
     [Fact]
     public void Of_RefusesCodesOutsideTheRange() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => ExitCode.Of(1000));
+
+    [Fact]
+    public void ConvertingANullExitCode_SaysThereIsNoValueToConvert()
+    {
+        ExitCode? missing = null;
+        var failure = Assert.Throws<ArgumentNullException>(() => (int)missing!);
+        Assert.Equal("code", failure.ParamName);
+        Assert.Contains("no process exit value", failure.Message);
+    }
 }

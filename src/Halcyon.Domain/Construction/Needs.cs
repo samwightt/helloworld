@@ -26,7 +26,10 @@ internal static class Needs
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="phrases"/> is empty.</exception>
     public static string Listed(IReadOnlyList<string> phrases)
     {
-        ArgumentNullException.ThrowIfNull(phrases);
+        if (phrases is null)
+        {
+            throw new ArgumentNullException(nameof(phrases), "A requirement cannot be worded without the phrases to list, and 'phrases' was null.");
+        }
         ArgumentOutOfRangeException.ThrowIfZero(phrases.Count);
         return phrases.Count == 1
             ? phrases[0]
@@ -43,7 +46,10 @@ internal static class Needs
     public static string Of(string subject, IReadOnlyList<string> nouns)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
-        ArgumentNullException.ThrowIfNull(nouns);
+        if (nouns is null)
+        {
+            throw new ArgumentNullException(nameof(nouns), $"Wording what {WithArticle(subject)} needs requires its nouns, and 'nouns' was null.");
+        }
         return $"{WithArticle(subject).Capitalized()} needs {Listed([.. nouns.Select(WithArticle)])}.";
     }
 

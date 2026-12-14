@@ -91,7 +91,10 @@ internal static class NonNullElements
     public static T[] Append<T>(T[] checkedItems, T item)
         where T : class?
     {
-        ArgumentNullException.ThrowIfNull(checkedItems);
+        if (checkedItems is null)
+        {
+            throw new ArgumentNullException(nameof(checkedItems), "Appending to a checked array needs the array already checked, and 'checkedItems' was null.");
+        }
         var missing = new Offenders();
         missing.Add(item is null, (checkedItems.Length + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
         Reject(missing, nameof(item));

@@ -91,7 +91,10 @@ internal sealed class LineWriteException : IOException
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static bool Explains(Exception failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), "Deciding whether a line write explains a failure needs the failure, and 'failure' was null.");
+        }
         return failure is not LineWriteException && failure is IOException or ObjectDisposedException or NotSupportedException;
     }
 

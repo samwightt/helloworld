@@ -31,7 +31,10 @@ internal sealed record GreetingPart
     /// <exception cref="ArgumentException"><paramref name="parts"/> is empty.</exception>
     public static string RequirementOf(IReadOnlyList<GreetingPart> parts)
     {
-        ArgumentNullException.ThrowIfNull(parts);
+        if (parts is null)
+        {
+            throw new ArgumentNullException(nameof(parts), "A greeting requirement is worded from the parts it lists, and 'parts' was null.");
+        }
         ArgumentOutOfRangeException.ThrowIfZero(parts.Count);
         return Needs.Of("greeting", [.. parts.Select(part => part.Name)]);
     }

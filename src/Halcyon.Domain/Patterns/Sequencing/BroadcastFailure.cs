@@ -41,7 +41,10 @@ internal sealed class BroadcastFailure : AggregateException
     /// <exception cref="ArgumentException"><paramref name="failed"/> is empty or has more entries than <paramref name="members"/>.</exception>
     public static BroadcastFailure Of(int members, IReadOnlyList<(int Position, string Member, Exception Failure)> failed)
     {
-        ArgumentNullException.ThrowIfNull(failed);
+        if (failed is null)
+        {
+            throw new ArgumentNullException(nameof(failed), $"A broadcast of {members} members needs the list of members that failed, and 'failed' was null.");
+        }
         if (failed.Count == 0 || failed.Count > members)
         {
             throw new ArgumentException($"A broadcast of {members} members cannot have {failed.Count} failures.", nameof(failed));

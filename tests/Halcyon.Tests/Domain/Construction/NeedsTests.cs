@@ -50,4 +50,20 @@ public class NeedsTests
         Assert.Throws<ArgumentNullException>(() => Needs.Of("x", null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => Needs.Of("x", []));
     }
+
+    [Fact]
+    public void Listed_NamesTheMissingPhrases()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Needs.Listed(null!));
+        Assert.Equal("phrases", failure.ParamName);
+        Assert.Contains("without the phrases to list", failure.Message);
+    }
+
+    [Fact]
+    public void Of_NamesTheSubjectWhoseNounsAreMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Needs.Of("output", null!));
+        Assert.Equal("nouns", failure.ParamName);
+        Assert.Contains("what an output needs", failure.Message);
+    }
 }

@@ -93,4 +93,12 @@ public class LineWriteHintTests
     [Fact]
     public void IoFailure_HasNoHint() =>
         Assert.DoesNotContain("probably", Message(new IOException("full")));
+
+    [Fact]
+    public void Explains_NamesTheMissingFailure()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => LineWriteException.Explains(null!));
+        Assert.Equal("failure", failure.ParamName);
+        Assert.Contains("needs the failure", failure.Message);
+    }
 }

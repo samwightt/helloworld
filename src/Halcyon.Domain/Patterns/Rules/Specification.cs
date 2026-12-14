@@ -30,7 +30,10 @@ internal abstract class Specification<T>
     /// <exception cref="ArgumentNullException"><paramref name="requirements"/> or one of its elements is <see langword="null"/>.</exception>
     public static Specification<T> AllOf(IEnumerable<Specification<T>> requirements)
     {
-        ArgumentNullException.ThrowIfNull(requirements);
+        if (requirements is null)
+        {
+            throw new ArgumentNullException(nameof(requirements), "A combined specification needs the requirements to combine, and 'requirements' was null.");
+        }
         return requirements.Aggregate(Where("anything", static _ => true), (all, next) => all.And(Argument.NotNull(next)));
     }
 

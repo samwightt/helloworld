@@ -129,4 +129,12 @@ public class SpecificationTests
         Assert.Equal("a and b", Specification<int>.Where("a", n => true).And(Specification<int>.Where("b", n => true)).Name);
         Assert.Equal("anything", Specification<int>.AllOf([]).Name);
     }
+
+    [Fact]
+    public void AllOf_NamesTheMissingRequirements()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Specification<string>.AllOf(null!));
+        Assert.Equal("requirements", failure.ParamName);
+        Assert.Contains("combined specification", failure.Message);
+    }
 }
