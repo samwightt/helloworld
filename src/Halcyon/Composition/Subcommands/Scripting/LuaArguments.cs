@@ -23,6 +23,15 @@ internal static class LuaArguments
             ? (int)number
             : throw new ArgumentException($"argument {index + 1} must be a whole number.");
 
+    /// <summary>Reads an optional whole-number argument.</summary>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <param name="fallback">What to use when the script passed nothing (or nil).</param>
+    /// <returns>The number, or <paramref name="fallback" />.</returns>
+    /// <exception cref="ArgumentException">The argument is given but not a whole number.</exception>
+    public static int CountOr(IReadOnlyList<object?> args, int index, int fallback) =>
+        args.Count > index && args[index] is not null ? Count(args, index) : fallback;
+
     /// <summary>Reads an optional seed argument.</summary>
     /// <param name="args">The arguments the script passed.</param>
     /// <param name="index">The zero-based position.</param>

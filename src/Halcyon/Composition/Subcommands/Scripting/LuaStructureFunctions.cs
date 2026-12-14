@@ -2,6 +2,8 @@ using System.Globalization;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Elections;
 using Halcyon.Domain.Graphs;
+using Halcyon.Domain.Text.Alignment;
+using Halcyon.Domain.Text.Concordance;
 using Halcyon.Domain.Text.Huffman;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
@@ -18,6 +20,9 @@ internal static class LuaStructureFunctions
         new("elect", args => Guard(() => Elect(args))),
         new("matrix", args => Guard(() => Matrix(args))),
         new("huffman", args => Guard(() => Huffman(args))),
+        new("kwic", args => Guard(() => string.Join('\n', KeywordInContext.Find(Text(args, 0), Text(args, 1), CountOr(args, 2, 30), Flag(args, 3))))),
+        new("align", args => Guard(() => Align(args))),
+        new("factor", args => Guard(() => Factor(args))),
     ];
 
     private static object? Graph(IReadOnlyList<object?> args)
@@ -71,6 +76,24 @@ internal static class LuaStructureFunctions
 
     private static object? Huffman(IReadOnlyList<object?> args) =>
         string.Join('\n', HuffmanCode.For(Text(args, 0)).Table.Select(entry => $"{entry.Symbol} {entry.Count} {entry.Bits}"));
+
+    private static object? Align(IReadOnlyList<object?> args)
+    {
+        var result = SequenceAligner.Align(Text(args, 0), Text(args, 1), CountOr(args, 2, 1), CountOr(args, 3, -1), CountOr(args, 4, -1), Flag(args, 5));
+        return $"{result.Top}\n{result.Marks.TrimEnd()}\n{result.Bottom}\nscore {result.Score}";
+    }
+
+    private static object? Factor(IReadOnlyList<object?> args)
+    {
+        if (args.Count == 0 || args[0] is not double number || number != Math.Floor(number))
+        {
+            throw new ArgumentException("argument 1 must be a whole number.");
+        }
+
+        var factors = Factorization.Factor((long)number);
+        var product = factors is [{ Exponent: 1 }] ? "prime" : Factorization.Format(factors, ascii: true);
+        return Flag(args, 1) ? $"{product}\ndivisors: {string.Join(' ', Factorization.Divisors(factors))}" : product;
+    }
 
     private static object? Guard(Func<object?> action)
     {

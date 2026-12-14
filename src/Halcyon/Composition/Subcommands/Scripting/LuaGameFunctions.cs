@@ -18,15 +18,14 @@ internal static class LuaGameFunctions
         new("sandpile", args => Sandpile.Render(Sandpile.Settle(Count(args, 0), Count(args, 1)), " .*#")),
         new("nonogram", args => Nonogram.Random(Count(args, 0), Count(args, 1), 0.55, new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("bracket", Bracket),
-        new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), Optional(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
-        new("queens", args => NQueens.Solution(Count(args, 0), Optional(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
+        new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), CountOr(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
+        new("queens", args => NQueens.Solution(Count(args, 0), CountOr(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
         new("roundrobin", RoundRobinFixtures),
+        new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
+        new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
         new("brainfuck", Brainfuck),
         new("brainfuck_emit", args => BrainfuckEmitter.Emit(Text(args, 0))),
     ];
-
-    private static int Optional(IReadOnlyList<object?> args, int index, int fallback) =>
-        args.Count > index && args[index] is not null ? Count(args, index) : fallback;
 
     private static object? RoundRobinFixtures(IReadOnlyList<object?> args)
     {
@@ -40,7 +39,7 @@ internal static class LuaGameFunctions
     {
         try
         {
-            return BrainfuckInterpreter.Run(Text(args, 0), TextOr(args, 1, string.Empty), Optional(args, 2, 10_000_000));
+            return BrainfuckInterpreter.Run(Text(args, 0), TextOr(args, 1, string.Empty), CountOr(args, 2, 10_000_000));
         }
         catch (Exception failure) when (failure is FormatException or InvalidOperationException)
         {
@@ -51,7 +50,7 @@ internal static class LuaGameFunctions
     private static object? Cards(IReadOnlyList<object?> args)
     {
         var ascii = Flag(args, 3);
-        var hands = Deck.Deal(new Random(Seed(args, 2)), Optional(args, 0, 1), Optional(args, 1, 5));
+        var hands = Deck.Deal(new Random(Seed(args, 2)), CountOr(args, 0, 1), CountOr(args, 1, 5));
         return string.Join('\n', hands.Select(hand => string.Join(' ', hand.Select(card => card.Show(ascii)))));
     }
 
