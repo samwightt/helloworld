@@ -47,7 +47,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.PrefixOption} <text>       Text before every line, such as a bullet; may be empty.",
         $"  {CommandLine.SuffixOption} <text>       Text after every line; may be empty.",
         $"  {CommandLine.NumberOption} <style>      Number the lines of each round: {string.Join(", ", GreetingNumberings.Names)} (default: none).",
-        $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json writes one JSON object per greeting (default: text).",
+        $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json writes one JSON object and csv one CSV record per greeting (default: text).",
         $"  {CommandLine.ConfigOption} <file>       Read options from a file of name=value lines (# starts a comment); arguments override it.",
         $"  {CommandLine.DryRunOption}               Show what would be printed on the screen, without writing to --output; a flag with no value.",
         $"  {CommandLine.UniqueOption}                Greet each name once, ignoring case and keeping the first spelling; a flag with no value.",

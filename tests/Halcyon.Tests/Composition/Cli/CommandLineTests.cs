@@ -696,12 +696,13 @@ public class CommandLineTests
     [InlineData("text", LineFormat.Text)]
     [InlineData("json", LineFormat.Json)]
     [InlineData("JSON", LineFormat.Json)]
+    [InlineData("csv", LineFormat.Csv)]
     public void Parse_WithAFormat_UsesIt(string name, LineFormat expected) =>
         Assert.Equal(expected, RequestOf("--format", name)!.Presentation.Format);
 
     [Fact]
     public void Parse_WithAnUnknownFormat_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown format 'xml'. Choose one of: text, json.", ProblemOf("--format", "xml"));
+        Assert.Equal("Unknown format 'xml'. Choose one of: text, json, csv.", ProblemOf("--format", "xml"));
 
     [Theory]
     [InlineData("--style", "formal")]
@@ -709,6 +710,10 @@ public class CommandLineTests
     [InlineData("--terminator", "?")]
     public void Parse_WithJsonAndPunctuation_SaysThePunctuationHasNoEffect(string option, string value) =>
         Assert.Equal($"{option} has no effect on --format json, which writes its own line; leave {option} out.", ProblemOf("--format", "json", option, value));
+
+    [Fact]
+    public void Parse_WithCsvAndPunctuation_SaysThePunctuationHasNoEffect() =>
+        Assert.Equal("--style has no effect on --format csv, which writes its own line; leave --style out.", ProblemOf("--format", "CSV", "--style", "formal"));
 
     [Fact]
     public void Parse_WithTextAndPunctuation_IsFine() =>
@@ -720,7 +725,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListFormats_ListsThem() =>
-        Assert.Equal(["text", "json"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
+        Assert.Equal(["text", "json", "csv"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
 
     [Fact]
     public void WithProblemSuffix_AddsToARefusedCommandLinesProblem() =>

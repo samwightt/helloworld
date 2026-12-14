@@ -384,9 +384,9 @@ internal abstract class CommandLine
             }
 
             var clash = new[] { StyleOption, SeparatorOption, TerminatorOption }.FirstOrDefault(values.ContainsKey);
-            if (format == LineFormat.Json && clash is not null)
+            if (format != LineFormat.Text && clash is not null)
             {
-                return Rejected($"{clash} has no effect on --format json, which writes its own line; leave {clash} out.");
+                return Rejected($"{clash} has no effect on --format {formatName.ToLowerInvariant()}, which writes its own line; leave {clash} out.");
             }
         }
 

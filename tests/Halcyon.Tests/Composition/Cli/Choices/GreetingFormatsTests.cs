@@ -8,6 +8,7 @@ public class GreetingFormatsTests
     [Theory]
     [InlineData("text", LineFormat.Text)]
     [InlineData("JSON", LineFormat.Json)]
+    [InlineData("Csv", LineFormat.Csv)]
     public void TryFind_FindsAFormatInAnyCase(string name, LineFormat expected)
     {
         Assert.True(GreetingFormats.TryFind(name, out var found));
@@ -20,5 +21,5 @@ public class GreetingFormatsTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["text", "json"], GreetingFormats.Names);
+        Assert.Equal(["text", "json", "csv"], GreetingFormats.Names);
 }

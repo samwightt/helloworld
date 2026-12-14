@@ -48,7 +48,8 @@ bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.
 
-`--format json` writes each greeting as one line of JSON for other programs to
+`--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;
+quoted as RFC 4180 says). `--format json` writes each greeting as one line of JSON for other programs to
 read: `{"salutation":"Hello","recipient":"Ada","text":"Hello, Ada!"}` (non-ASCII
 text is escaped, so the line is plain ASCII). `--style`, `--separator` and
 `--terminator` do nothing to it and are refused alongside it; `--prefix`,

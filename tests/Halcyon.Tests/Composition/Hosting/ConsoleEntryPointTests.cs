@@ -552,6 +552,16 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithCsvFormat_WritesOneRecordPerGreeting()
+    {
+        var (code, output, error) = RunWithArgs("--format", "csv", "--name", "Ada,Grace", "--group", "each", "--salutation", "Hi");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hi,Ada,\"Hi, Ada!\"\nHi,Grace,\"Hi, Grace!\"\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");

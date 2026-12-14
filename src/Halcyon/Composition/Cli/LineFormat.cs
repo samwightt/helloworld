@@ -8,4 +8,7 @@ public enum LineFormat
 
     /// <summary>One line of JSON describing the greeting.</summary>
     Json,
+
+    /// <summary>Each greeting is one line of CSV: salutation, recipient, text.</summary>
+    Csv,
 }

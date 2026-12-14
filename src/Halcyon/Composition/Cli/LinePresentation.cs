@@ -35,8 +35,16 @@ internal sealed record LinePresentation
     /// <summary>Where the framed line sits within a width.</summary>
     public LineAlignment Alignment { get; }
 
-    /// <summary>The formatter that writes a line this way: the layout (or JSON), framed, then placed.</summary>
-    public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Format == LineFormat.Json ? JsonGreetingFormatter.Instance : Layout));
+    /// <summary>The formatter that writes a line this way: the layout (or JSON or CSV), framed, then placed.</summary>
+    public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Own));
+
+    /// <summary>The formatter that writes the line itself: JSON or CSV for those formats, otherwise the layout.</summary>
+    private IGreetingFormatter Own => Format switch
+    {
+        LineFormat.Json => JsonGreetingFormatter.Instance,
+        LineFormat.Csv => CsvGreetingFormatter.Instance,
+        _ => Layout,
+    };
 
     /// <summary>Copies the presentation with text added in front of the frame's prefix.</summary>
     /// <param name="text">What to put before everything the frame already puts before the line, such as a number.</param>
