@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon pascal`, `halcyon uuid`, `halcyon scramble`, `halcyon wrap`, `halcyon codec`, `halcyon frame`, `halcyon spiral`, `halcyon rotate`, `halcyon typo`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon pascal`, `halcyon uuid`, `halcyon scramble`, `halcyon wrap`, `halcyon codec`, `halcyon frame`, `halcyon spiral`, `halcyon rotate`, `halcyon typo`, `halcyon rle`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -185,6 +185,11 @@ subcommand's usage on standard error and exits with code 2.
   wrong with the given chance (0-100, default 5) by being swapped with the letter after it, dropped, doubled, or replaced
   by a neighbouring key on a QWERTY keyboard (keeping its case). Everything else is left as typed. The same `--seed`
   gives the same mistakes, which makes it handy for testing spell-checkers: `halcyon pipe "lorem --sentences 2 --seed 1" "typo --rate 15 --seed 9"`.
+- `halcyon rle [<file> | -] [--decode]` run-length encodes text: a run of two or more equal characters becomes its length
+  and the character (`aaabcc` is `3ab2c`), and `--decode` reverses it. Digits, backslashes and line breaks are written as
+  `\1`, `\\`, `\n` and `\r`, so the encoded text is unambiguous and always one line. Malformed input (a count with no
+  character, a zero count, a dangling backslash, or more than ten million decoded characters) exits with code 2.
+  Great for pixel-art-like text such as `halcyon pipe "life --seed 3" "rle"`.
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
   `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.cipher(method, text [, shift-or-key [, decode]])`, `halcyon.madlib(story [, seed])`, `halcyon.words(text)`, `halcyon.sentences(text)`, `halcyon.table(csv)`, `halcyon.maze(width, height [, seed [, solve]])`, `halcyon.wordsearch(words, size [, seed])` (words separated by spaces), `halcyon.diff(before, after)`, `halcyon.grammar(grammar [, start [, seed]])`, `halcyon.dice(expression [, seed])` (the total), `halcyon.calendar(year, month)`, `halcyon.tree(outline [, ascii])`, `halcyon.json(json [, path])` (the value as text), `halcyon.replace(text, regex, replacement)`, `halcyon.wrap(text, width)`,
@@ -579,7 +584,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`, `pascal`, `uuid`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`, `scramble`, `wrap`, `codec`, `frame`, `spiral`, `rotate`, `typo`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`, `pascal`, `uuid`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`, `scramble`, `wrap`, `codec`, `frame`, `spiral`, `rotate`, `typo`, `rle`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
