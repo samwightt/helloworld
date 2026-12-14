@@ -7,13 +7,13 @@ namespace Halcyon.Tests.Composition.Hosting;
 public class CommandLineTests
 {
     private static string? ProblemOf(params string[] args) =>
-        CommandLine.Parse(args).Match<string?>(_ => null, problem => problem);
+        CommandLine.Parse(args).Match<string?>(_ => null, problem => problem, () => null);
 
     private static Greeting? GreetingOf(params string[] args) =>
         RequestOf(args)?.Greeting;
 
     private static GreetingRequest? RequestOf(params string[] args) =>
-        CommandLine.Parse(args).Match<GreetingRequest?>(request => request, _ => null);
+        CommandLine.Parse(args).Match<GreetingRequest?>(request => request, _ => null, () => null);
 
     [Fact]
     public void Parse_WithNoArguments_IsHelloWorld()
@@ -111,8 +111,46 @@ public class CommandLineTests
         var accepted = CommandLine.Parse([]);
         var refused = CommandLine.Parse(["--bogus"]);
 
-        Assert.Equal("accepted", Assert.Throws<ArgumentNullException>(() => accepted.Match<int>(null!, _ => 0)).ParamName);
-        Assert.Equal("rejected", Assert.Throws<ArgumentNullException>(() => refused.Match<int>(_ => 0, null!)).ParamName);
+        Assert.Equal("accepted", Assert.Throws<ArgumentNullException>(() => accepted.Match<int>(null!, _ => 0, () => 0)).ParamName);
+        Assert.Equal("rejected", Assert.Throws<ArgumentNullException>(() => refused.Match<int>(_ => 0, null!, () => 0)).ParamName);
+    }
+
+    private static bool AsksForHelp(params string[] args) =>
+        CommandLine.Parse(args).Match(_ => false, _ => false, () => true);
+
+    [Theory]
+    [InlineData("--help")]
+    [InlineData("-h")]
+    public void Parse_WithAHelpOption_AsksForHelp(string option) =>
+        Assert.True(AsksForHelp(option));
+
+    [Fact]
+    public void Parse_WithHelpAmongOtherArguments_StillAsksForHelp()
+    {
+        Assert.True(AsksForHelp("--name", "Ada", "--help"));
+        Assert.True(AsksForHelp("--bogus", "-h"));
+    }
+
+    [Fact]
+    public void Parse_WithoutHelp_DoesNotAskForIt() =>
+        Assert.False(AsksForHelp("--name", "Ada"));
+
+    [Fact]
+    public void Match_RejectsAMissingHelpPath() =>
+        Assert.Equal("helpRequested", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse(["-h"]).Match<int>(_ => 0, _ => 0, null!)).ParamName);
+
+    [Fact]
+    public void HelpText_ListsEveryOptionAndStyle()
+    {
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--help" })
+        {
+            Assert.Contains(option, CommandLine.HelpText);
+        }
+
+        foreach (var style in GreetingStyles.Names)
+        {
+            Assert.Contains(style, CommandLine.HelpText);
+        }
     }
 
     [Fact]

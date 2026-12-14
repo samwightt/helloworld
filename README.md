@@ -23,6 +23,8 @@ dotnet run --project src/Halcyon -- --salutation Howdy --name Ada   # Howdy, Ada
 dotnet run --project src/Halcyon -- --style excited                 # Hello, World!!!
 ```
 
+`--help` (or `-h`) lists the options and exits successfully.
+
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
 `formal` (`Hello, World.`), `excited` (`Hello, World!!!`) or `casual`
 (`Hello World`).

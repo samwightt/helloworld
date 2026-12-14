@@ -20,8 +20,24 @@ internal abstract class CommandLine
     /// <summary>The option that chooses the layout by name.</summary>
     public const string StyleOption = "--style";
 
+    /// <summary>The long and short options that ask for the help text.</summary>
+    private static readonly string[] HelpOptions = ["--help", "-h"];
+
+    /// <summary>The full help text: the usage line and what each option does.</summary>
+    public static string HelpText { get; } = string.Join(
+        Environment.NewLine,
+        Usage,
+        "",
+        "Prints a greeting. With no options it prints \"Hello, World!\".",
+        "",
+        "Options:",
+        $"  {NameOption} <name>         Whom to greet (default: World).",
+        $"  {SalutationOption} <word>   The opening word (default: Hello).",
+        $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
+        "  -h, --help               Show this help and exit.");
+
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--help]";
 
     /// <summary>The options the command line understands.</summary>
     private static readonly string[] Options = [NameOption, SalutationOption, StyleOption];
@@ -32,25 +48,31 @@ internal abstract class CommandLine
     }
 
     /// <summary>
-    /// Takes one of two paths depending on what the arguments turned out to be, so a caller handles
-    /// both outcomes in one expression and can never read a request from a command line that has none.
+    /// Takes one of three paths depending on what the arguments turned out to be, so a caller handles
+    /// every outcome in one expression and can never read a request from a command line that has none.
     /// </summary>
     /// <typeparam name="TResult">What each path produces.</typeparam>
     /// <param name="accepted">Called with what to print, and how, when the arguments were understood.</param>
     /// <param name="rejected">Called with a sentence saying what was wrong when they were not.</param>
+    /// <param name="helpRequested">Called when the user asked for the help text instead of a greeting.</param>
     /// <returns>Whatever the chosen path returned.</returns>
-    /// <exception cref="ArgumentNullException">Either path is <see langword="null"/>.</exception>
-    public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected);
+    /// <exception cref="ArgumentNullException">Any path is <see langword="null"/>.</exception>
+    public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested);
 
     /// <summary>Reads the arguments the process was started with.</summary>
     /// <param name="args">The arguments, as the runtime hands them over.</param>
-    /// <returns>An accepted command line holding the request, or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
+    /// <returns>An accepted command line holding the request, a help-asked one when <c>--help</c> or <c>-h</c> appears anywhere (help wins over any other problem), or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
     public static CommandLine Parse(IReadOnlyList<string> args)
     {
         if (args is null)
         {
             throw new ArgumentNullException(nameof(args), "There are no command-line arguments to read.");
+        }
+
+        if (args.Any(arg => HelpOptions.Contains(arg)))
+        {
+            return new HelpAsked();
         }
 
         var values = new Dictionary<string, string>();
@@ -104,7 +126,7 @@ internal abstract class CommandLine
     private sealed class Accepted(GreetingRequest request) : CommandLine
     {
         /// <inheritdoc />
-        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected) =>
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
             Required(accepted)(request);
     }
 
@@ -113,8 +135,16 @@ internal abstract class CommandLine
     private sealed class Refused(string problem) : CommandLine
     {
         /// <inheritdoc />
-        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected) =>
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
             Required(rejected)(problem);
+    }
+
+    /// <summary>A command line that asked for the help text.</summary>
+    private sealed class HelpAsked : CommandLine
+    {
+        /// <inheritdoc />
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
+            Required(helpRequested)();
     }
 
     /// <summary>Insists a path was given.</summary>
