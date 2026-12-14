@@ -3,6 +3,7 @@ using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Layering;
 namespace Halcyon.Output.Terminals.Sources;
@@ -29,4 +30,22 @@ internal static class TerminalSourceStack
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static ITerminalSource Safe(ITerminalSource source) =>
         Layers.WrappedOnce<ITerminalSource, NonReentrantTerminalSource>(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+
+    /// <summary>Opens a terminal from a source made safe, naming the source if that fails.</summary>
+    /// <param name="source">The source the caller chose, before any layers.</param>
+    /// <returns>The terminal the safe source opens.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="TerminalOpenException">The source or one of its layers failed, other than fatally.</exception>
+    public static Terminal Open(ITerminalSource source)
+    {
+        var safe = Safe(source);
+        try
+        {
+            return safe.Open();
+        }
+        catch (Exception failure) when (failure is not TerminalOpenException && !FatalFailures.Includes(failure))
+        {
+            throw new TerminalOpenException(source, failure);
+        }
+    }
 }

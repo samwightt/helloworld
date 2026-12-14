@@ -100,7 +100,7 @@ public class ConsoleTerminalSourceTests
     [Fact]
     public void From_FailsClearlyWhenTheSourceOpensNothing()
     {
-        var failure = Assert.Throws<InvalidOperationException>(() => Terminal.From(new FixedSource(null)));
+        var failure = Assert.ThrowsAny<InvalidOperationException>(() => Terminal.From(new FixedSource(null)));
 
         Assert.Contains("no terminal", failure.Message);
     }

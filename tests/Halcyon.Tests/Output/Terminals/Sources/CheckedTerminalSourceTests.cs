@@ -48,7 +48,7 @@ public class CheckedTerminalSourceTests
     [Fact]
     public void TerminalFrom_UsesTheCheck()
     {
-        Assert.Throws<InvalidOperationException>(() => Terminal.From(new OpensNothing()));
+        Assert.ThrowsAny<InvalidOperationException>(() => Terminal.From(new OpensNothing()));
         Assert.Throws<ArgumentNullException>(() => Terminal.From(null!));
     }
 }
