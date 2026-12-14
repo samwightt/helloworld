@@ -43,6 +43,9 @@ internal static class LuaAnalysisFunctions
         new("viterbi", args => Guard(() => Viterbi(args).States.Aggregate((a, b) => $"{a} {b}"))),
         new("viterbi_probability", args => Guard(() => Math.Exp(Viterbi(args).LogProbability))),
         new("viterbi_likelihood", args => Guard(() => Math.Exp(Viterbi(args).LogLikelihood))),
+        new("separate", args => Guard(() => string.Join('\n', LinearClassifier.Learn(Text(args, 0), Choice(args, 1, LinearLearner.Logistic)).Render(60, 20)))),
+        new("separate_accuracy", args => Guard(() => LinearClassifier.Learn(Text(args, 0), Choice(args, 1, LinearLearner.Logistic)).Accuracy)),
+        new("separate_side", args => Guard(() => SeparateSide(args))),
         new("entropy_report", args => Guard(() => string.Join('\n', TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Report(CountOr(args, 2, 2))))),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
@@ -117,4 +120,10 @@ internal static class LuaAnalysisFunctions
 
     private static HiddenMarkovDecoding Viterbi(IReadOnlyList<object?> args) =>
         HiddenMarkovModel.Parse(Text(args, 0)).Model.Decode(Text(args, 1).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    private static object? SeparateSide(IReadOnlyList<object?> args)
+    {
+        var classifier = LinearClassifier.Learn(Text(args, 0), Choice(args, 3, LinearLearner.Logistic));
+        return classifier.Labels[classifier.Side(Real(args, 1), Real(args, 2))];
+    }
 }
