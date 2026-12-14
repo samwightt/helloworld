@@ -60,8 +60,8 @@ internal static class CommandLineHelp
         "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run, --unique, --summary and --oxford-comma are not settings.",
         "Precedence, highest first: arguments, the config file, environment variables, the defaults.",
         "",
-        "Environment: HALCYON_NAME, HALCYON_SALUTATION, HALCYON_STYLE, HALCYON_REPEAT, HALCYON_CASE and",
-        "HALCYON_LANGUAGE set the default for the matching option; an argument overrides them.");
+        $"Environment: {string.Join(", ", CommandLine.EnvironmentVariables)}",
+        "set the default for the matching option; an argument overrides them.");
 
     /// <summary>Words the program's name and version the way <c>--version</c> prints them.</summary>
     /// <param name="version">The assembly's version, or <see langword="null"/> when it has none.</param>

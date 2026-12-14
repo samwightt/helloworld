@@ -109,9 +109,10 @@ lower and upper (`hElLo, aDa!`).
 `--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options` prints the valid choices for an option (`options` lists every option), one
 per line.
 
-Every option except `--list` can also be set with an environment variable named
-after it (`HALCYON_NAME`, `HALCYON_SALUTATION`, `HALCYON_STYLE`, `HALCYON_REPEAT`,
-`HALCYON_CASE`, `HALCYON_LANGUAGE`); an argument on the command line overrides
+These options can also be set with an environment variable named
+after them (`HALCYON_NAME`, `HALCYON_SALUTATION`, `HALCYON_STYLE`, `HALCYON_REPEAT`,
+`HALCYON_CASE`, `HALCYON_LANGUAGE`, `HALCYON_GROUP`, `HALCYON_ORDER`,
+`HALCYON_NUMBER`, `HALCYON_FORMAT`); an argument on the command line overrides
 the variable, and a blank variable is ignored.
 
 `--help` (or `-h`) lists the options and `--version` prints the version

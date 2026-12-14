@@ -162,7 +162,10 @@ internal abstract class CommandLine
     public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption && !FlagOptions.Contains(option)).ToArray();
 
     /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
-    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
+    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, OrderOption, NumberOption, FormatOption];
+
+    /// <summary>The environment variables that supply defaults, in the order the options are listed.</summary>
+    public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();
 
     /// <summary>Names the environment variable that supplies an option's default.</summary>
     /// <param name="option">The option, such as <c>--name</c>.</param>

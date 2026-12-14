@@ -88,15 +88,37 @@ public class CommandLineEnvironmentTests
             CommandLine.Parse(["--help"], Env(("HALCYON_STYLE", "loud"))).Match<string?>(_ => null, _ => null, text => text));
 
     [Fact]
+    public void Variables_SupplyGroupOrderNumberAndFormat()
+    {
+        var request = RequestOf(Env(
+            ("HALCYON_NAME", "Zed,Ada"), ("HALCYON_GROUP", "each"), ("HALCYON_ORDER", "ascending"),
+            ("HALCYON_NUMBER", "dot"), ("HALCYON_FORMAT", "text")))!;
+
+        Assert.Equal(["Ada", "Zed"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+        Assert.Equal(LineNumbering.Dot, request.Numbering);
+    }
+
+    [Fact]
+    public void Variables_ForGroupAreOverriddenByArguments() =>
+        Assert.Single(RequestOf(Env(("HALCYON_NAME", "Ada,Grace"), ("HALCYON_GROUP", "each")), "--group", "together")!.Greetings);
+
+    [Fact]
+    public void Variables_ForFormatAreBlamedOnTheEnvironmentWhenBad() =>
+        Assert.Equal(
+            "Unknown format 'xml'. Choose one of: text, json. (Check the environment: HALCYON_FORMAT.)",
+            ProblemOf(Env(("HALCYON_FORMAT", "xml"))));
+
+    [Fact]
     public void Parse_RejectsANullEnvironment() =>
         Assert.Equal("environment", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse([], null!)).ParamName);
 
     [Fact]
     public void HelpText_NamesTheEnvironmentVariables()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language" })
+        Assert.Equal(10, CommandLine.EnvironmentVariables.Count);
+        foreach (var variable in CommandLine.EnvironmentVariables)
         {
-            Assert.Contains(CommandLine.VariableFor(option), CommandLineHelp.HelpText);
+            Assert.Contains(variable, CommandLineHelp.HelpText);
         }
     }
 }
