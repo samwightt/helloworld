@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
 
     /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
     public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
@@ -69,6 +69,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.AlignOption} <where>       Place each line: {string.Join(", ", GreetingAlignments.Names)} (default: left).",
         $"  {CommandLine.WidthOption} <n>           Width for --align, 1 to {LineAlignment.MostWidth}, or auto for your terminal's COLUMNS (default: {LineAlignment.DefaultWidth}).",
         $"  {CommandLine.FillOption} <char>         The one character that pads an aligned line, for --align (default: a space).",
+        $"  {CommandLine.IndentOption} <n>          Spaces before every line, 0 to {CommandLine.MostIndent}, outside --number, --prefix and --align (default: 0).",
         $"  {CommandLine.OutputOption} <file>       Write the greetings to a file (replacing it) instead of the screen; - is the screen.",
         $"  {CommandLine.OutputModeOption} <mode>   With --output: {string.Join(", ", GreetingOutputModes.Names)} the file (default: replace).",
         $"  {CommandLine.PrefixOption} <text>       Text before every line, such as a bullet; may be empty.",

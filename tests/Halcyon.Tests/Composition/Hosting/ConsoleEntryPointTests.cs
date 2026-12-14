@@ -677,6 +677,15 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithAnIndentAndNumbers_IndentsBeforeTheNumber()
+    {
+        var (code, output, _) = RunWithArgs("--indent", "3", "--number", "dot", "--name", "Ada,Grace", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("   1. Hello, Ada!\n   2. Hello, Grace!\n", output);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");
@@ -975,6 +984,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]\n", error);
     }
 }

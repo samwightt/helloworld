@@ -49,6 +49,12 @@ internal abstract class CommandLine
     /// <summary>The option that picks the character used to pad an aligned line.</summary>
     public const string FillOption = "--fill";
 
+    /// <summary>The option that puts spaces before every line.</summary>
+    public const string IndentOption = "--indent";
+
+    /// <summary>The most spaces <c>--indent</c> may ask for.</summary>
+    public const int MostIndent = 40;
+
     /// <summary>The option that writes the greetings to a file instead of the standard output.</summary>
     public const string OutputOption = "--output";
 
@@ -143,7 +149,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -389,6 +395,14 @@ internal abstract class CommandLine
             alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth, fill);
         }
 
+        var indent = 0;
+        if (values.TryGetValue(IndentOption, out var indentText)
+            && (!int.TryParse(indentText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out indent)
+                || indent > MostIndent))
+        {
+            return Rejected($"{IndentOption} needs a whole number from 0 to {MostIndent}, not '{indentText}'.");
+        }
+
         var append = false;
         if (values.TryGetValue(OutputModeOption, out var outputMode))
         {
@@ -466,7 +480,7 @@ internal abstract class CommandLine
         var recipients = each ? names : [NameList.Phrase(names, conjunction ?? NameList.Conjunction, values.ContainsKey(OxfordCommaOption))];
         return new Accepted(new GreetingRequest(
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
-            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format),
+            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent),
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
             numbering,

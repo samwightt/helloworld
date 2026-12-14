@@ -52,6 +52,9 @@ given together.
 `--width auto` uses the number in the `COLUMNS` variable (kept between 1 and 200),
 or 80 when it is missing or not a number.
 
+`--indent <n>` (0 to 40) puts that many spaces before every line, outside the
+number, prefix and alignment (`   1. Hello, Ada!`).
+
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 

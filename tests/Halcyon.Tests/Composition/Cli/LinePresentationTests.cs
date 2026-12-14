@@ -23,6 +23,21 @@ public class LinePresentationTests
         Assert.Equal("    > Hello, Ada! <", new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", " <"), new LineAlignment(GreetingAlignment.Right, 19)).Formatter.Format(Ada));
 
     [Fact]
+    public void Formatter_WithAnIndent_PutsTheSpacesFirst() =>
+        Assert.Equal("   1. > Hello, Ada! <", new LinePresentation(GreetingLayout.Classic, new LineFrame("1. > ", " <"), null, LineFormat.Text, 3).Formatter.Format(Ada));
+
+    [Fact]
+    public void WithLeadingText_KeepsTheIndent() =>
+        Assert.Equal(2, new LinePresentation(GreetingLayout.Classic, null, null, LineFormat.Text, 2).WithLeadingText("1. ").Indent);
+
+    [Fact]
+    public void Indent_DefaultsToNothingAndCannotBeNegative()
+    {
+        Assert.Equal(0, new LinePresentation(GreetingLayout.Classic).Indent);
+        Assert.Equal("indent", Assert.Throws<ArgumentOutOfRangeException>(() => new LinePresentation(GreetingLayout.Classic, null, null, LineFormat.Text, -1)).ParamName);
+    }
+
+    [Fact]
     public void WithLeadingText_GoesBeforeTheFramesPrefixAndKeepsTheRest()
     {
         var changed = new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", " <"), new LineAlignment(GreetingAlignment.Right, 30)).WithLeadingText("1. ");

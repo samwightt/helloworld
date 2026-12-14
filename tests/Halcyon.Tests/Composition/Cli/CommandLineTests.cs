@@ -74,6 +74,7 @@ public class CommandLineTests
     [InlineData("--align")]
     [InlineData("--width")]
     [InlineData("--fill")]
+    [InlineData("--indent")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
@@ -114,6 +115,7 @@ public class CommandLineTests
     [InlineData("--align")]
     [InlineData("--width")]
     [InlineData("--fill")]
+    [InlineData("--indent")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
@@ -355,6 +357,20 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnEmptyOnlyName_IsRefused() =>
         Assert.Equal("--only has an empty name in its list.", ProblemOf("--only", "Ada,,Bob"));
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("4", 4)]
+    [InlineData("40", 40)]
+    public void Parse_WithAnIndent_AsksForThatManySpaces(string value, int expected) =>
+        Assert.Equal(expected, RequestOf("--indent", value)!.Presentation.Indent);
+
+    [Theory]
+    [InlineData("41")]
+    [InlineData("-2")]
+    [InlineData("deep")]
+    public void Parse_WithABadIndent_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--indent needs a whole number from 0 to 40, not '{value}'.", ProblemOf("--indent", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
