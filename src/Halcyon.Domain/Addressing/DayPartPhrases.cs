@@ -32,6 +32,7 @@ internal static class DayPartPhrases
         ["slovenian"] = ["Dobro jutro", "Dober dan", "Dober ve\u010der", "Lahko no\u010d"],
         ["serbian"] = ["Dobro jutro", "Dobar dan", "Dobro ve\u010de", "Laku no\u0107"],
         ["afrikaans"] = ["Goeie m\u00f4re", "Goeie middag", "Goeie aand", "Goeie nag"],
+        ["welsh"] = ["Bore da", "Prynhawn da", "Noswaith dda", "Nos da"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     });
 }
