@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--rename")]
     [InlineData("--ends-with")]
     [InlineData("--starts-with")]
     [InlineData("--contains")]
@@ -119,6 +120,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--rename")]
     [InlineData("--ends-with")]
     [InlineData("--starts-with")]
     [InlineData("--contains")]
@@ -244,6 +246,10 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithEndsWith_KeepsMatchingNames() =>
         Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Ada,Grace", "--ends-with", "CE"));
+
+    [Fact]
+    public void Parse_WithRename_GreetsTheNewName() =>
+        Assert.Equal(GreetingOf("--name", "Robert,Ada"), GreetingOf("--name", "Bob,Ada", "--rename", "bob=Robert"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

@@ -146,6 +146,23 @@ public class NameSelectionTests
         Assert.Equal("--only leaves no one to greet.", Run(["Ada"], "--only", "Zed", "--skip", "x").Problem);
 
     [Fact]
+    public void Apply_WithRename_SwapsMatchingNamesIgnoringCase() =>
+        Assert.Equal(["Robert", "Ada", "Elizabeth"], Run(["bob", "Ada", "LIZ"], "--rename", "Bob=Robert, Liz = Elizabeth").Names);
+
+    [Fact]
+    public void Apply_WithRename_RunsAfterTheFilters() =>
+        Assert.Equal(["Robert"], Run(["Bob", "Ada"], "--exclude", "Ada", "--rename", "Bob=Robert").Names);
+
+    [Theory]
+    [InlineData("Bob", "Bob")]
+    [InlineData("Bob=", "Bob=")]
+    [InlineData("=Robert", "=Robert")]
+    [InlineData("a=b=c", "a=b=c")]
+    [InlineData("a=b,,c=d", "")]
+    public void Apply_WithABadRename_IsAProblem(string value, string shown) =>
+        Assert.Equal($"--rename needs comma-separated old=new pairs, not '{shown}'.", Run(["a"], "--rename", value).Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

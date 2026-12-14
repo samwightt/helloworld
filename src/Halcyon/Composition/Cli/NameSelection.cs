@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--rename</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>
 /// Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.
@@ -56,6 +56,7 @@ internal static class NameSelection
         Reshaping(CommandLine.UniqueOption, (_, names) => names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
         Listing(CommandLine.OnlyOption, (listed, name) => listed.Contains(name, StringComparer.OrdinalIgnoreCase)),
         Listing(CommandLine.ExcludeOption, (listed, name) => !listed.Contains(name, StringComparer.OrdinalIgnoreCase)),
+        new(CommandLine.RenameOption, Rename),
         Counting(CommandLine.MinLengthOption, (shortest, names) => KeepMatching(names, CommandLine.MinLengthOption, name => name.Length >= shortest)),
         Counting(CommandLine.MaxLengthOption, (longest, names) => KeepMatching(names, CommandLine.MaxLengthOption, name => name.Length <= longest)),
         new(CommandLine.ContainsOption, (part, names) => KeepMatching(names, CommandLine.ContainsOption, name => name.Contains(part, StringComparison.OrdinalIgnoreCase))),
@@ -106,6 +107,27 @@ internal static class NameSelection
         }
 
         return new Selected(names, null);
+    }
+
+    /// <summary>Swaps names for others according to <c>old=new</c> pairs.</summary>
+    /// <param name="pairs">The option's value: comma-separated <c>old=new</c> pairs.</param>
+    /// <param name="names">The names so far.</param>
+    /// <returns>The names with every name equal (ignoring case) to an <c>old</c> replaced by its <c>new</c>; a problem when a pair is not <c>old=new</c> with text on both sides.</returns>
+    private static Selected Rename(string pairs, IReadOnlyList<string> names)
+    {
+        var swaps = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in pairs.Split(NameList.Separator))
+        {
+            var parts = pair.Split('=');
+            if (parts.Length != 2 || parts[0].Trim().Length == 0 || parts[1].Trim().Length == 0)
+            {
+                return Failed(names, $"{CommandLine.RenameOption} needs comma-separated old=new pairs, not '{pair.Trim()}'.");
+            }
+
+            swaps[parts[0].Trim()] = parts[1].Trim();
+        }
+
+        return new Selected(names.Select(name => swaps.TryGetValue(name, out var swapped) ? swapped : name).ToArray(), null);
     }
 
     /// <summary>Keeps the names a text test accepts.</summary>
