@@ -73,7 +73,7 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void ABadVariable_IsBlamedOnTheEnvironment() =>
         Assert.Equal(
-            "Unknown style 'loud'. Choose one of: classic, formal, excited, casual, question, dramatic, dash, colon, shout, surprised. (Check the environment: HALCYON_STYLE.)",
+            "Unknown style 'loud'. Choose one of: classic, formal, excited, casual, question, dramatic, dash, colon, shout, surprised, cheerful. (Check the environment: HALCYON_STYLE.)",
             ProblemOf(Env(("HALCYON_STYLE", "loud"))));
 
     [Fact]
