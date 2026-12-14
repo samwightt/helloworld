@@ -50,5 +50,6 @@ internal static class GeneratorSubcommands
         new SequenceSubcommand(),
         new BaseSubcommand(),
         new FactorSubcommand(),
+        new DigitsSubcommand(),
     ];
 }
