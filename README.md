@@ -42,7 +42,8 @@ may be empty.
 
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
-on standard error and exits with code 1.
+on standard error and exits with code 1. `--output-mode append` adds to the
+file instead of replacing it (`replace` is the default).
 
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
@@ -60,7 +61,7 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages|times|groups|alignments` prints the valid choices for an option, one
+`--list styles|cases|languages|times|groups|alignments|output-modes` prints the valid choices for an option, one
 per line.
 
 Every option except `--list` can also be set with an environment variable named

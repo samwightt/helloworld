@@ -46,6 +46,9 @@ internal abstract class CommandLine
     /// <summary>The option that writes the greetings to a file instead of the standard output.</summary>
     public const string OutputOption = "--output";
 
+    /// <summary>The option that says whether <c>--output</c> replaces the file or adds to it.</summary>
+    public const string OutputModeOption = "--output-mode";
+
     /// <summary>The value of <c>--output</c> that means the standard output, the default.</summary>
     public const string StandardOutputMarker = "-";
 
@@ -68,7 +71,8 @@ internal abstract class CommandLine
         ("languages", GreetingLanguages.Names),
         ("times", GreetingDayParts.Names),
         ("groups", GreetingGroupings.Names),
-        ("alignments", GreetingAlignments.Names));
+        ("alignments", GreetingAlignments.Names),
+        ("output-modes", GreetingOutputModes.Names));
 
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
@@ -77,7 +81,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -280,6 +284,20 @@ internal abstract class CommandLine
             alignment = new LineAlignment(chosen, LineAlignment.DefaultWidth);
         }
 
+        var append = false;
+        if (values.TryGetValue(OutputModeOption, out var outputMode))
+        {
+            if (!GreetingOutputModes.TryFind(outputMode, out append))
+            {
+                return Rejected($"Unknown output mode '{outputMode}'. Choose one of: {string.Join(", ", GreetingOutputModes.Names)}.");
+            }
+
+            if (!values.TryGetValue(OutputOption, out var target) || target == StandardOutputMarker)
+            {
+                return Rejected($"{OutputModeOption} needs {OutputOption} with a file, to say which file to {outputMode}.");
+            }
+        }
+
         var opening = Salutation.Hello.ToString();
         if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
         {
@@ -311,7 +329,8 @@ internal abstract class CommandLine
             layout,
             times,
             alignment,
-            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? output : null));
+            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? output : null,
+            append));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

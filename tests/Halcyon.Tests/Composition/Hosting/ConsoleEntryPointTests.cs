@@ -479,11 +479,11 @@ public class ConsoleEntryPointTests
         Assert.StartsWith("halcyon: --width needs --align", error);
     }
 
-    private static (ExitCode Code, string Out, string Err, Dictionary<string, StringWriter> Files) RunWithFiles(Func<string, TextWriter>? opener, params string[] args)
+    private static (ExitCode Code, string Out, string Err, Dictionary<string, StringWriter> Files) RunWithFiles(Func<string, bool, TextWriter>? opener, params string[] args)
     {
         var files = new Dictionary<string, StringWriter>();
         var context = ProcessContext.Real.WithEnvironment(_ => null).WithInput(TextReader.Null).WithOutputOpener(
-            opener ?? (path => files[path] = new StringWriter { NewLine = "\n" }));
+            opener ?? ((path, _) => files[path] = new StringWriter { NewLine = "\n" }));
         var originalOut = Console.Out;
         var originalError = Console.Error;
         var output = new StringWriter { NewLine = "\n" };
@@ -536,7 +536,7 @@ public class ConsoleEntryPointTests
     [InlineData(typeof(NotSupportedException))]
     public void Run_WhenTheOutputFileCannotBeOpened_SaysSoAndFails(Type failure)
     {
-        var (code, output, error, _) = RunWithFiles(_ => throw (Exception)Activator.CreateInstance(failure, "no way")!, "--output", "/nope/out.txt");
+        var (code, output, error, _) = RunWithFiles((_, _) => throw (Exception)Activator.CreateInstance(failure, "no way")!, "--output", "/nope/out.txt");
 
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal("", output);
@@ -552,6 +552,36 @@ public class ConsoleEntryPointTests
         Assert.Empty(files);
     }
 
+    [Theory]
+    [InlineData("replace", false)]
+    [InlineData("append", true)]
+    public void Run_WithAnOutputMode_TellsTheOpenerWhetherToAppend(string mode, bool expected)
+    {
+        bool? appended = null;
+        RunWithFiles((_, append) => { appended = append; return new StringWriter(); }, "--output", "out.txt", "--output-mode", mode);
+
+        Assert.Equal(expected, appended);
+    }
+
+    [Fact]
+    public void Run_WithNoOutputMode_Replaces()
+    {
+        bool? appended = null;
+        RunWithFiles((_, append) => { appended = append; return new StringWriter(); }, "--output", "out.txt");
+
+        Assert.False(appended);
+    }
+
+    [Fact]
+    public void Run_WithAnOutputModeButNoFile_ReportsUsage()
+    {
+        var (code, _, error, files) = RunWithFiles(null, "--output-mode", "append");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.StartsWith("halcyon: --output-mode needs --output with a file, to say which file to append.", error);
+        Assert.Empty(files);
+    }
+
     [Fact]
     public void Run_WithANullContext_RejectsIt() =>
         Assert.Equal("context", Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run([], (ProcessContext)null!)).ParamName);
@@ -563,6 +593,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

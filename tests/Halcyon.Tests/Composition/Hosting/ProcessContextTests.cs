@@ -6,7 +6,7 @@ namespace Halcyon.Tests.Composition.Hosting;
 public class ProcessContextTests
 {
     private static ProcessContext Sample() =>
-        new(_ => null, TextReader.Null, () => DateTime.MinValue, _ => TextWriter.Null);
+        new(_ => null, TextReader.Null, () => DateTime.MinValue, (_, _) => TextWriter.Null);
 
     [Fact]
     public void WithEnvironment_ChangesOnlyTheEnvironment()
@@ -37,7 +37,7 @@ public class ProcessContextTests
     {
         var writer = new StringWriter();
 
-        Assert.Same(writer, Sample().WithOutputOpener(_ => writer).OpenOutput("any"));
+        Assert.Same(writer, Sample().WithOutputOpener((_, _) => writer).OpenOutput("any", false));
     }
 
     [Fact]
@@ -59,13 +59,33 @@ public class ProcessContextTests
     }
 
     [Fact]
+    public void Real_AppendsToWhatWasThereWhenAsked()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"halcyon-{Guid.NewGuid():N}.txt");
+        try
+        {
+            File.WriteAllText(path, "old ");
+            using (var writer = ProcessContext.Real.OpenOutput(path, true))
+            {
+                writer.Write("new");
+            }
+
+            Assert.Equal("old new", File.ReadAllText(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Real_OpensFilesForWritingWithoutAByteOrderMark_ReplacingWhatWasThere()
     {
         var path = Path.Combine(Path.GetTempPath(), $"halcyon-{Guid.NewGuid():N}.txt");
         try
         {
             File.WriteAllText(path, "old contents that are longer than the new ones");
-            using (var writer = ProcessContext.Real.OpenOutput(path))
+            using (var writer = ProcessContext.Real.OpenOutput(path, false))
             {
                 writer.Write("new");
             }

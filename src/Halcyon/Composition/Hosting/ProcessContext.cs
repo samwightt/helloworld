@@ -11,12 +11,12 @@ namespace Halcyon.Composition.Hosting;
 /// <param name="Environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
 /// <param name="Input">Where names are read from when <c>--name -</c> is given.</param>
 /// <param name="Now">Gives the current local time.</param>
-/// <param name="OpenOutput">Opens a file to write greetings to, replacing what was there.</param>
+/// <param name="OpenOutput">Opens a file to write greetings to: given the path and whether to append, adds to what is there when appending and replaces it otherwise.</param>
 internal sealed record ProcessContext(
     Func<string, string?> Environment,
     TextReader Input,
     Func<DateTime> Now,
-    Func<string, TextWriter> OpenOutput)
+    Func<string, bool, TextWriter> OpenOutput)
 {
     /// <summary>The real world: the process's environment, standard input, the local clock and the file system.</summary>
     /// <remarks>A property that reads <see cref="Console.In"/> each time, so a test that swaps the console sees its swap.</remarks>
@@ -24,7 +24,7 @@ internal sealed record ProcessContext(
         System.Environment.GetEnvironmentVariable,
         Console.In,
         () => DateTime.Now,
-        path => new StreamWriter(path, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)));
+        (path, append) => new StreamWriter(path, append, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)));
 
     /// <summary>Copies the context with a different environment.</summary>
     /// <param name="environment">Looks up an environment variable by name.</param>
@@ -42,7 +42,7 @@ internal sealed record ProcessContext(
     public ProcessContext WithClock(Func<DateTime> now) => this with { Now = now };
 
     /// <summary>Copies the context with a different way of opening output files.</summary>
-    /// <param name="openOutput">Opens a file to write to.</param>
+    /// <param name="openOutput">Opens a file to write to, given its path and whether to append.</param>
     /// <returns>A new context; this instance is unchanged.</returns>
-    public ProcessContext WithOutputOpener(Func<string, TextWriter> openOutput) => this with { OpenOutput = openOutput };
+    public ProcessContext WithOutputOpener(Func<string, bool, TextWriter> openOutput) => this with { OpenOutput = openOutput };
 }

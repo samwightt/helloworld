@@ -93,7 +93,7 @@ internal static class ConsoleEntryPoint
 
         try
         {
-            using var file = context.OpenOutput(request.OutputPath);
+            using var file = context.OpenOutput(request.OutputPath, request.AppendOutput);
             var terminal = Halcyon.Output.Terminals.Terminal.Over(file, Console.Error);
             return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request.Times);
         }

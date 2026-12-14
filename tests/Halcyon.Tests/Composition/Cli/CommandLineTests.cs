@@ -66,6 +66,7 @@ public class CommandLineTests
     [InlineData("--align")]
     [InlineData("--width")]
     [InlineData("--output")]
+    [InlineData("--output-mode")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -94,6 +95,7 @@ public class CommandLineTests
     [InlineData("--align")]
     [InlineData("--width")]
     [InlineData("--output")]
+    [InlineData("--output-mode")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -390,6 +392,35 @@ public class CommandLineTests
         Assert.All(RequestOf("--name", "A,B", "--group", "each", "--output", "out.txt")!.Singles(), single => Assert.Equal("out.txt", single.OutputPath));
 
     [Fact]
+    public void Parse_WithNoOutputMode_Replaces() =>
+        Assert.False(RequestOf("--output", "out.txt")!.AppendOutput);
+
+    [Theory]
+    [InlineData("replace", false)]
+    [InlineData("append", true)]
+    [InlineData("APPEND", true)]
+    public void Parse_WithAnOutputMode_SaysWhetherToAppend(string mode, bool append) =>
+        Assert.Equal(append, RequestOf("--output", "out.txt", "--output-mode", mode)!.AppendOutput);
+
+    [Fact]
+    public void Parse_WithAnUnknownOutputMode_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown output mode 'extend'. Choose one of: replace, append.", ProblemOf("--output", "out.txt", "--output-mode", "extend"));
+
+    [Theory]
+    [InlineData]
+    [InlineData("--output", "-")]
+    public void Parse_WithAnOutputModeButNoFile_SaysOutputIsNeeded(params string[] output) =>
+        Assert.Equal("--output-mode needs --output with a file, to say which file to append.", ProblemOf([.. output, "--output-mode", "append"]));
+
+    [Fact]
+    public void Parse_WithListOutputModes_ListsThem() =>
+        Assert.Equal(["replace", "append"], InformationOf("--list", "output-modes")!.Split(Environment.NewLine));
+
+    [Fact]
+    public void Parse_WithAnAppendingOutput_SplitsIntoSinglesThatKeepIt() =>
+        Assert.All(RequestOf("--name", "A,B", "--group", "each", "--output", "o", "--output-mode", "append")!.Singles(), single => Assert.True(single.AppendOutput));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -433,7 +464,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }
@@ -512,7 +543,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>
