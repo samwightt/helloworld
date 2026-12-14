@@ -1349,6 +1349,22 @@ public class CommandLineTests
         Assert.StartsWith("--style-for does not know the style 'loud' for Ada. Choose from: classic,", ProblemOf("--name", "Ada", "--group", "each", "--style-for", "Ada=loud"));
 
     [Fact]
+    public void Parse_WithMarkFor_MarksThosePeoplesLinesInsideThePrefix()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--mark-for", "Ada=*", "--prefix", "> ")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["> * Hello, Ada!", "> Hello, Grace!"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithMarkForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--mark-for needs --group each, to put a mark before each person's line.", ProblemOf("--name", "Ada", "--mark-for", "Ada=*"));
+
+    [Fact]
+    public void Parse_WithMarkForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--mark-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--mark-for", "Z*=*"));
+
+    [Fact]
     public void Parse_WithStyleCycleWithoutGroupEach_SaysSo() =>
         Assert.Equal("--style-cycle needs --group each, to punctuate each person's line in the next style.", ProblemOf("--name", "Ada", "--style-cycle", "shout"));
 
@@ -2022,7 +2038,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

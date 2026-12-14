@@ -104,6 +104,10 @@ title is part of the name.
 patterns, the later entry wins); everyone else keeps the usual style. It needs `--group each`, cannot be combined with
 `--format`, and `--template-for` beats it for the people it names.
 
+`--mark-for 'Ada=*,G*=>>'` puts a mark and a space before particular people's lines (names may be patterns, the later
+entry wins), for example `* Hello, Ada!`. The mark goes inside any `--prefix` or `--number` and works with every
+`--style`, `--template` and `--format`; it needs `--group each`.
+
 `--style-cycle classic,shout,question` punctuates people's lines in the named styles in turn
 (`Hello, Ada!`, `Hello, Grace!!`, `Hello, Linus?`, ...); it needs `--group each` and cannot be combined with
 `--style`, `--separator`, `--terminator`, `--format`, `--template` or `--template-cycle`, but `--template-for`
