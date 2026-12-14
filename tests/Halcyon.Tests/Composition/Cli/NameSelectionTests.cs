@@ -53,6 +53,24 @@ public class NameSelectionTests
         Assert.Equal(["A."], Run(["Ada Lovelace"], "--first-names", "--initials").Names);
 
     [Fact]
+    public void Apply_WithMinLength_DropsShorterNames() =>
+        Assert.Equal(["Ada", "Grace"], Run(["Al", "Ada", "Grace", "Bo"], "--min-length", "3").Names);
+
+    [Fact]
+    public void Apply_WithMinLength_RunsAfterExclude() =>
+        Assert.Equal(["Grace"], Run(["Ada", "Grace", "Zed"], "--exclude", "Ada", "--min-length", "4").Names);
+
+    [Fact]
+    public void Apply_WithMinLengthThatLeavesNoOne_IsAProblem() =>
+        Assert.Equal("--min-length leaves no one to greet.", Run(["Al"], "--min-length", "5").Problem);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("many")]
+    public void Apply_WithABadMinLength_IsAProblem(string value) =>
+        Assert.Equal($"--min-length needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--min-length", value).Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

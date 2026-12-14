@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--min-length")]
     [InlineData("--every")]
     [InlineData("--truncate")]
     [InlineData("--conjunction")]
@@ -114,6 +115,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--min-length")]
     [InlineData("--every")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
@@ -214,6 +216,10 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnEmptyExcludedName_IsRefused() =>
         Assert.Equal("--exclude has an empty name in its list.", ProblemOf("--exclude", "Ada,,Bob"));
+
+    [Fact]
+    public void Parse_WithMinLength_DropsShortNames() =>
+        Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Al,Grace", "--min-length", "3"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

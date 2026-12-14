@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--every <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--list <topic>] [--help] [--examples] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--min-length <n>] [--skip <n>] [--every <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--list <topic>] [--help] [--examples] [--version]";
 
     /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
     public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
@@ -63,6 +63,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.LimitOption} <n>           Greet only the first n names, 1 to {CommandLine.MostNames}, after --unique and --order (default: all).",
         $"  {CommandLine.ExcludeOption} <names>     Leave out these comma-separated names (or @file, one per line), ignoring case, before --order and --limit.",
         $"  {CommandLine.OnlyOption} <names>        Keep only these comma-separated names (or @file), ignoring case, before --exclude, --order and --limit.",
+        $"  {CommandLine.MinLengthOption} <n>      Leave out names shorter than n characters, 1 to {CommandLine.MostNames}, after --exclude; leaving out everyone is an error.",
         $"  {CommandLine.EveryOption} <n>           Keep every nth name, 1 to {CommandLine.MostNames}, starting with the first; after --skip, before --limit.",
         $"  {CommandLine.SkipOption} <n>            Skip the first n names, 1 to {CommandLine.MostNames}, after --order and before --limit.",
         $"  {CommandLine.TruncateOption} <n>        Cut each name longer than n characters (1 to {CommandLine.MostNames}) and add \"...\".",

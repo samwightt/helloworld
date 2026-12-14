@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -55,6 +55,20 @@ internal static class NameSelection
             if (names.Count == 0)
             {
                 return Failed(names, $"{CommandLine.ExcludeOption} leaves no one to greet.");
+            }
+        }
+
+        if (values.TryGetValue(CommandLine.MinLengthOption, out var minText))
+        {
+            if (!TryCount(minText, out var shortest))
+            {
+                return Failed(names, CountProblem(CommandLine.MinLengthOption, minText));
+            }
+
+            names = names.Where(name => name.Length >= shortest).ToArray();
+            if (names.Count == 0)
+            {
+                return Failed(names, $"{CommandLine.MinLengthOption} leaves no one to greet.");
             }
         }
 
