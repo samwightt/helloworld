@@ -8,7 +8,14 @@ internal static class GreetingOrders
         ("given", names => names),
         ("ascending", names => names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
         ("descending", names => names.OrderByDescending(name => name, StringComparer.OrdinalIgnoreCase).ToArray()),
-        ("reversed", names => names.Reverse().ToArray()));
+        ("reversed", names => names.Reverse().ToArray()),
+        ("shortest", names => names.OrderBy(Length).ToArray()),
+        ("longest", names => names.OrderByDescending(Length).ToArray()));
+
+    /// <summary>Counts what a person sees as the characters of a name.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The number of text elements in <paramref name="name"/>.</returns>
+    private static int Length(string name) => new System.Globalization.StringInfo(name).LengthInTextElements;
 
     /// <summary>The order names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

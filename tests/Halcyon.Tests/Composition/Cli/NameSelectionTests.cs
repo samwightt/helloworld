@@ -31,7 +31,7 @@ public class NameSelectionTests
     }
 
     [Theory]
-    [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending, reversed.", "--order", "zigzag")]
+    [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending, reversed, shortest, longest.", "--order", "zigzag")]
     [InlineData("--exclude has an empty name in its list.", "--exclude", "a,")]
     [InlineData("--exclude leaves no one to greet.", "--exclude", "a,b")]
     [InlineData("--skip leaves no one to greet.", "--skip", "2")]

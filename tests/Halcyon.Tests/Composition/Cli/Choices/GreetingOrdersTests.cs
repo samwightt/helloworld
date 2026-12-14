@@ -17,11 +17,27 @@ public class GreetingOrdersTests
         Assert.Equal(expected, arrange(Typed));
     }
 
+    [Theory]
+    [InlineData("shortest", new[] { "Al", "Bo", "Cyd", "Dionne" })]
+    [InlineData("longest", new[] { "Dionne", "Cyd", "Al", "Bo" })]
+    public void TryFind_OrdersByLengthKeepingTheTypedOrderOfTies(string name, string[] expected)
+    {
+        Assert.True(GreetingOrders.TryFind(name, out var arrange));
+        Assert.Equal(expected, arrange(["Dionne", "Al", "Cyd", "Bo"]));
+    }
+
+    [Fact]
+    public void TryFind_CountsTextElementsNotCodeUnits()
+    {
+        Assert.True(GreetingOrders.TryFind("shortest", out var arrange));
+        Assert.Equal(["\u4f60\u597d", "Ada"], arrange(["Ada", "\u4f60\u597d"]));
+    }
+
     [Fact]
     public void TryFind_RefusesAnUnknownName() =>
         Assert.False(GreetingOrders.TryFind("random", out _));
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["given", "ascending", "descending", "reversed"], GreetingOrders.Names);
+        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest"], GreetingOrders.Names);
 }

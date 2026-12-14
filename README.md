@@ -91,7 +91,8 @@ for standard input); a file that cannot be read is a usage error.
 
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before
-they are greeted; `reversed` flips the typed order without sorting; `given`
+they are greeted; `reversed` flips the typed order without sorting; `shortest` and `longest` order
+by length (ties keep the typed order); `given`
 keeps the typed order (the default). `--unique` is a
 flag that greets each name once, ignoring case and keeping the first spelling:
 `--name Ada,ada,Grace --unique` greets `Ada and Grace`. `--limit <n>` (1 to 1000)
