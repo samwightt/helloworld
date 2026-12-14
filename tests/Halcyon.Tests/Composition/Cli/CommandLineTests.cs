@@ -1294,6 +1294,37 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithTemplateCycle_HandsTheTemplatesOutInTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--template-cycle", "Hi, {name};Dear {name}")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["Hi, Ada", "Dear Grace", "Hi, Linus"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateCycle_KeepsItsPlaceAcrossReadsOfTheFormatter()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--template-cycle", "A {name};B {name}")!;
+        Assert.Equal(["A Ada", "B Grace"], request.Greetings.Select(greeting => request.Presentation.Formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateCycleAndTemplateFor_LetsTheirOwnTemplateWinAndSkipsTheCycleForThem()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--template-cycle", "A {name};B {name}", "--template-for", "Ada=!{name}")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["!Ada", "A Grace"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--template-cycle needs --group each, to write each person's line from the next template.", ProblemOf("--name", "Ada", "--template-cycle", "{name}"));
+
+    [Fact]
+    public void Parse_WithTemplateCycleAndAStyle_SaysSo() =>
+        Assert.Equal("--style has no effect with --template-cycle, which writes its own lines; leave one out.", ProblemOf("--name", "Ada", "--group", "each", "--style", "shout", "--template-cycle", "{name}"));
+
+    [Fact]
     public void Parse_WithTemplateForWithoutGroupEach_SaysSo() =>
         Assert.Equal("--template-for needs --group each, to write each person's line from their own template.", ProblemOf("--name", "Ada", "--template-for", "Ada={name}"));
 
@@ -1932,7 +1963,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

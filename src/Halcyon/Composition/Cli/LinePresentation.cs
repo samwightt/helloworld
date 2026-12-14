@@ -47,11 +47,17 @@ internal sealed record LinePresentation
     /// <summary>Templates of particular people, by name or pattern, that write their lines in place of the usual one; empty for none.</summary>
     public IReadOnlyList<KeyValuePair<string, TemplateGreetingFormatter>> PersonalTemplates { get; init; } = [];
 
+    /// <summary>Templates handed out to the people greeted in turn, in place of <see cref="Template"/>; empty for none.</summary>
+    public IReadOnlyList<TemplateGreetingFormatter> TemplateCycle { get; init; } = [];
+
     /// <summary>The most visible characters a finished line may have; <see langword="null"/> to leave lines whole.</summary>
     public int? Clip { get; init; }
 
     /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, placed, indented, then clipped.</summary>
-    public IGreetingFormatter Formatter => Clipped(Indented(Alignment.Apply(Frame.Apply(Own))));
+    public IGreetingFormatter Formatter => built ??= Clipped(Indented(Alignment.Apply(Frame.Apply(Own))));
+
+    /// <summary>The formatter once built, so a <see cref="TemplateCycle"/> keeps its place from one greeting to the next.</summary>
+    private IGreetingFormatter? built;
 
     /// <summary>Puts the clip, if there is one, around a formatter.</summary>
     /// <param name="formatter">The formatter whose lines may be clipped.</param>
@@ -69,7 +75,7 @@ internal sealed record LinePresentation
     private IGreetingFormatter Own => PersonalTemplates.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual, PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value)));
 
     /// <summary>The formatter for everyone without a template of their own.</summary>
-    private IGreetingFormatter Usual => Template is not null ? Template : Format switch
+    private IGreetingFormatter Usual => TemplateCycle.Count > 0 ? new CyclingGreetingFormatter(TemplateCycle.Cast<IGreetingFormatter>().ToList()) : Template is not null ? Template : Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
@@ -90,6 +96,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle };
     }
 }

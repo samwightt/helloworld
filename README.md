@@ -100,6 +100,11 @@ same placeholders as `--template`; names may be patterns, the later entry wins; 
 while everyone else keeps the usual line. Names are matched as they are greeted, so after `--title-for` a
 title is part of the name.
 
+`--template-cycle 'Hi, {name};Dear {name}'` hands templates out to the people greeted in turn (`Hi, Ada`,
+`Dear Grace`, `Hi, Linus`, ...), starting over after the last; entries are separated by semicolons, it needs
+`--group each`, cannot be combined with `--style`, `--separator`, `--terminator` or `--format`, `--template-for`
+beats it (people with a template of their own do not use up a turn), and it beats `--template`. With `--repeat` the rotation carries on across rounds.
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by

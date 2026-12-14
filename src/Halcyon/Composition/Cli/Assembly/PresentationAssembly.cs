@@ -31,7 +31,8 @@ internal static class PresentationAssembly
             || !WholeNumberOption.TryRead(values, CommandLine.IndentOption, 0, CommandLine.MostIndent, out var indent, out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.ClipOption, CommandLine.MostClip.Least, CommandLine.MostClip.Most, out var clip, out problem)
             || !LineFormatOptions.TryRead(values, out var format, out var template, out problem)
-            || !TryReadPersonalTemplates(values, out var personal, out problem))
+            || !TryReadPersonalTemplates(values, out var personal, out problem)
+            || !TryReadTemplateCycle(values, out var templateCycle, out problem))
         {
             return false;
         }
@@ -40,8 +41,35 @@ internal static class PresentationAssembly
             values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
             values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
         var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
-        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal };
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle };
         return true;
+    }
+
+    /// <summary>Reads <c>--template-cycle</c>, which needs <c>--group each</c> and has no use beside the options that set the line's own look.</summary>
+    private static bool TryReadTemplateCycle(IReadOnlyDictionary<string, string> values, out IReadOnlyList<TemplateGreetingFormatter> cycle, out string? problem)
+    {
+        problem = null;
+        cycle = [];
+        if (!values.TryGetValue(CommandLine.TemplateCycleOption, out var typed))
+        {
+            return true;
+        }
+
+        var eachPerson = values.TryGetValue(CommandLine.GroupOption, out var group) && GreetingGroupings.TryFind(group, out var grouping) && grouping.EachPerson;
+        if (!eachPerson)
+        {
+            problem = $"{CommandLine.TemplateCycleOption} needs {CommandLine.GroupOption} each, to write each person's line from the next template.";
+            return false;
+        }
+
+        var clash = new[] { CommandLine.StyleOption, CommandLine.SeparatorOption, CommandLine.TerminatorOption, CommandLine.FormatOption }.FirstOrDefault(values.ContainsKey);
+        if (clash is not null)
+        {
+            problem = $"{clash} has no effect with {CommandLine.TemplateCycleOption}, which writes its own lines; leave one out.";
+            return false;
+        }
+
+        return TemplateCycle.TryRead(typed, out cycle, out problem);
     }
 
     /// <summary>Reads <c>--template-for</c>, which needs <c>--group each</c> so every person has a line of their own.</summary>
