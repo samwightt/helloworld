@@ -65,4 +65,49 @@ public class BoundsTests
         Assert.Equal(span, failure.ActualValue);
         Assert.Contains($"A gate's patience must be longer than no time, but was {span}.", failure.Message);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(10)]
+    public void Between_AllowsBothEndsAndTheMiddle(int value) => Assert.Equal(value, Bounds.Between(value, 0, 10, "A level"));
+
+    [Theory]
+    [InlineData(-1, "below")]
+    [InlineData(11, "above")]
+    public void Between_SaysWhichSideOfTheRangeTheValueFellOn(int value, string side)
+    {
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => Bounds.Between(value, 0, 10, "A level"));
+
+        Assert.Equal("value", failure.ParamName);
+        Assert.Equal(value, failure.ActualValue);
+        Assert.Contains($"A level must be from 0 to 10, but was {value}, which is {side} the range.", failure.Message);
+    }
+
+    [Fact]
+    public void NotEmpty_ReturnsACountAboveZeroAndNamesTheCollectionWhenNot()
+    {
+        Assert.Equal(2, Bounds.NotEmpty(2, "The parts"));
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => Bounds.NotEmpty(0, "The parts"));
+        Assert.Equal("0", failure.ParamName);
+        Assert.Contains("The parts must not be empty, but it holds 0 entries.", failure.Message);
+    }
+
+    [Fact]
+    public void Between_RefusesARangeThatEndsBeforeItStarts()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => Bounds.Between(5, 10, 0, "A level"));
+
+        Assert.Equal("maximum", failure.ParamName);
+        Assert.Contains("A level cannot be checked against a range that ends (0) before it starts (10).", failure.Message);
+    }
+
+    [Fact]
+    public void Within_RefusesANegativeCountBeforeJudgingThePosition()
+    {
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => Bounds.Within(0, -1, "A table"));
+
+        Assert.Equal("count", failure.ParamName);
+        Assert.Contains("A table cannot hold -1 entries", failure.Message);
+    }
 }

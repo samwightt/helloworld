@@ -38,7 +38,7 @@ public class ExitCodeRangeTests
         var failure = Assert.Throws<ArgumentOutOfRangeException>(() => ExitCodeRange.Process.Require(wrong));
 
         Assert.Equal("wrong", failure.ParamName);
-        Assert.Contains("between 0 and 255", failure.Message);
+        Assert.Contains("An exit code must be from 0 to 255, but was 300, which is above the range.", failure.Message);
         Assert.Equal(300, failure.ActualValue);
     }
 
@@ -56,4 +56,12 @@ public class ExitCodeRangeTests
     [Fact]
     public void OffsetOf_RefusesAValueOutsideTheRange() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => ExitCodeRange.Process.OffsetOf(256));
+
+    [Fact]
+    public void AValueBelowTheRange_IsSaidToBeBelowIt()
+    {
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => new ExitCode(-3));
+
+        Assert.Contains("which is below the range", failure.Message);
+    }
 }

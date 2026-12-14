@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Application.ExitCodes;
 
 /// <summary>
@@ -18,7 +19,7 @@ internal sealed record ExitCodeRange
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="max"/> is below <paramref name="min"/>.</exception>
     private ExitCodeRange(int min, int max)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(max, min);
+        Bounds.AtLeast(max, min, "The largest exit code of a range");
         Min = min;
         Max = max;
     }
@@ -50,11 +51,6 @@ internal sealed record ExitCodeRange
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the range.</exception>
     public int Require(int value, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(value))] string? parameterName = null)
     {
-        if (!Contains(value))
-        {
-            throw new ArgumentOutOfRangeException(parameterName, value, $"Must be between {Min} and {Max}.");
-        }
-
-        return value;
+        return Bounds.Between(value, Min, Max, "An exit code", parameterName);
     }
 }

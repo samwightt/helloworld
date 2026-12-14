@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Construction;
 
 /// <summary>
@@ -35,7 +36,7 @@ internal sealed record GreetingPart
         {
             throw new ArgumentNullException(nameof(parts), "A greeting requirement is worded from the parts it lists, and 'parts' was null.");
         }
-        ArgumentOutOfRangeException.ThrowIfZero(parts.Count);
+        Bounds.NotEmpty(parts.Count, "The parts of a greeting requirement");
         return Needs.Of("greeting", [.. parts.Select(part => part.Name)]);
     }
 

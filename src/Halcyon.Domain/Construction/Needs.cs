@@ -32,7 +32,7 @@ internal static class Needs
         {
             throw Absence.Without("A requirement cannot be worded", "the phrases to list", nameof(phrases));
         }
-        ArgumentOutOfRangeException.ThrowIfZero(phrases.Count);
+        Bounds.NotEmpty(phrases.Count, "The phrases of a requirement");
         return phrases.Count == 1
             ? phrases[0]
             : $"{string.Join(", ", phrases.Take(phrases.Count - 1))} and {phrases[^1]}";

@@ -73,4 +73,11 @@ public class NeedsTests
         Assert.Contains("A noun to put an article before cannot be blank, but was only white space", Assert.Throws<ArgumentException>(() => Needs.WithArticle(" ")).Message);
         Assert.Contains("The subject of a requirement cannot be blank, but was empty", Assert.Throws<ArgumentException>(() => Needs.Of("", ["a"])).Message);
     }
+
+    [Fact]
+    public void EmptyLists_SaySoInTheOwnersWords()
+    {
+        Assert.Contains("The phrases of a requirement must not be empty", Assert.Throws<ArgumentOutOfRangeException>(() => Needs.Listed([])).Message);
+        Assert.Contains("The phrases of a requirement must not be empty", Assert.Throws<ArgumentOutOfRangeException>(() => Needs.Of("x", [])).Message);
+    }
 }

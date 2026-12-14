@@ -82,15 +82,63 @@ internal static class Bounds
         return value;
     }
 
+    /// <summary>Requires a value inside a closed range.</summary>
+    /// <typeparam name="T">The kind of number.</typeparam>
+    /// <param name="value">The number to check.</param>
+    /// <param name="minimum">The smallest value allowed.</param>
+    /// <param name="maximum">The largest value allowed.</param>
+    /// <param name="what">What the number is for, as the start of a sentence ("An exit code").</param>
+    /// <param name="parameterName">The caller's argument expression; set by the compiler.</param>
+    /// <returns><paramref name="value"/>, known to be from <paramref name="minimum"/> to <paramref name="maximum"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is outside the range.</exception>
+    /// <exception cref="ArgumentException"><paramref name="maximum"/> is below <paramref name="minimum"/>.</exception>
+    public static T Between<T>(T value, T minimum, T maximum, string what, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
+        where T : INumberBase<T>, IComparisonOperators<T, T, bool>
+    {
+        if (maximum < minimum)
+        {
+            throw new ArgumentException($"{what} cannot be checked against a range that ends ({maximum}) before it starts ({minimum}).", nameof(maximum));
+        }
+
+        if (value < minimum || value > maximum)
+        {
+            var side = value < minimum ? "below" : "above";
+            throw new ArgumentOutOfRangeException(parameterName, value, $"{what} must be from {minimum} to {maximum}, but was {value}, which is {side} the range.");
+        }
+
+        return value;
+    }
+
+    /// <summary>Requires a collection that holds something.</summary>
+    /// <param name="count">How many entries the collection holds.</param>
+    /// <param name="what">What the collection is, as the start of a sentence ("The parts of a requirement").</param>
+    /// <param name="parameterName">The caller's argument expression; set by the compiler.</param>
+    /// <returns><paramref name="count"/>, known to be above zero.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is zero or negative.</exception>
+    public static int NotEmpty(int count, string what, [CallerArgumentExpression(nameof(count))] string? parameterName = null)
+    {
+        if (count <= 0)
+        {
+            throw new ArgumentOutOfRangeException(parameterName, count, $"{what} must not be empty, but it holds {count} entries.");
+        }
+
+        return count;
+    }
+
     /// <summary>Requires a position inside a collection.</summary>
     /// <param name="index">The zero-based position to check.</param>
     /// <param name="count">How many entries the collection holds.</param>
     /// <param name="what">What the collection is, as the start of a sentence ("A lazy table").</param>
     /// <param name="parameterName">The caller's argument expression; set by the compiler.</param>
     /// <returns><paramref name="index"/>, known to be inside the collection.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not below <paramref name="count"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not below <paramref name="count"/>, or <paramref name="count"/> is itself negative.</exception>
     public static int Within(int index, int count, string what, [CallerArgumentExpression(nameof(index))] string? parameterName = null)
     {
+        if (count < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count), count, $"{what} cannot hold {count} entries, since a count is never negative.");
+        }
+
         if (index < 0 || index >= count)
         {
             var range = count == 0 ? "it is empty" : $"positions run from 0 to {count - 1}";

@@ -42,4 +42,8 @@ public class GreetingPartTests
         Assert.Equal("parts", failure.ParamName);
         Assert.Contains("greeting requirement", failure.Message);
     }
+
+    [Fact]
+    public void RequirementOf_SaysTheListOfPartsWasEmpty() =>
+        Assert.Contains("The parts of a greeting requirement must not be empty", Assert.Throws<ArgumentOutOfRangeException>(() => GreetingPart.RequirementOf([])).Message);
 }
