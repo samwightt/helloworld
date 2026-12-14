@@ -37,6 +37,7 @@ internal static class GeneratorSubcommands
         new UuidSubcommand(),
         new CronSubcommand(),
         new CalcSubcommand(),
+        new AbtestSubcommand(),
         new TruthSubcommand(),
         new PlotSubcommand(),
         new NumericSubcommand(),

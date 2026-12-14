@@ -1,4 +1,5 @@
 using System.Globalization;
+using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Charts;
 
 namespace Halcyon.Domain.Generation.Simulations;
@@ -55,7 +56,7 @@ internal sealed class KuramotoModel
         for (var i = 0; i < count; i++)
         {
             phase[i] = random.NextDouble() * 2 * Math.PI;
-            frequency[i] = spread * Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
+            frequency[i] = spread * Distributions.Normal(random);
         }
 
         return new KuramotoModel(phase, frequency);

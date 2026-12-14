@@ -1,3 +1,5 @@
+using Halcyon.Domain.Calculation;
+
 namespace Halcyon.Domain.Generation.Simulations;
 
 /// <summary>How one strategy fared on the bandit.</summary>
@@ -58,7 +60,7 @@ internal static class BanditSimulation
                 "random" => random.Next(arms),
                 "epsilon-greedy" => random.NextDouble() < epsilon ? random.Next(arms) : Best(arms, a => pulls[a] == 0 ? double.MaxValue : (double)wins[a] / pulls[a]),
                 "ucb1" => Best(arms, a => pulls[a] == 0 ? double.MaxValue : ((double)wins[a] / pulls[a]) + Math.Sqrt(2 * Math.Log(round) / pulls[a])),
-                _ => Best(arms, a => Beta(1 + wins[a], 1 + pulls[a] - wins[a], random)),
+                _ => Best(arms, a => Distributions.Beta(1 + wins[a], 1 + pulls[a] - wins[a], random)),
             };
             pulls[arm]++;
             if (random.NextDouble() < chances[arm])
@@ -87,33 +89,5 @@ internal static class BanditSimulation
         }
 
         return best;
-    }
-
-    private static double Beta(int alpha, int beta, Random random)
-    {
-        var x = Gamma(alpha, random);
-        return x / (x + Gamma(beta, random));
-    }
-
-    private static double Gamma(double shape, Random random)
-    {
-        var d = shape - (1.0 / 3);
-        var c = 1 / Math.Sqrt(9 * d);
-        while (true)
-        {
-            double x, v;
-            do
-            {
-                x = Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
-                v = 1 + (c * x);
-            }
-            while (v <= 0);
-            v = v * v * v;
-            var u = random.NextDouble();
-            if (Math.Log(1 - u) < (0.5 * x * x) + d - (d * v) + (d * Math.Log(v)))
-            {
-                return d * v;
-            }
-        }
     }
 }
