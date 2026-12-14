@@ -410,15 +410,13 @@ internal abstract class CommandLine
             return Rejected($"Unknown group '{grouping}'. Choose one of: {string.Join(", ", GreetingGroupings.Names)}.");
         }
 
+        if (!PrintableTextOptions.TryRead(values, [PrefixOption, SuffixOption], out var framingProblem))
+        {
+            return Rejected(framingProblem!);
+        }
+
         var prefix = values.GetValueOrDefault(PrefixOption);
         var suffix = values.GetValueOrDefault(SuffixOption);
-        foreach (var (option, text) in new[] { (PrefixOption, prefix), (SuffixOption, suffix) })
-        {
-            if (text is not null && !TryUse(text, out var reason))
-            {
-                return Rejected($"{option} cannot be used: {reason}");
-            }
-        }
 
         if (!AlignmentOptions.TryRead(values, out var alignment, out var alignmentProblem))
         {
@@ -451,34 +449,9 @@ internal abstract class CommandLine
 
         opening = dayWords ?? opening;
 
-        var format = LineFormat.Text;
-        if (values.TryGetValue(FormatOption, out var formatName))
+        if (!LineFormatOptions.TryRead(values, out var format, out var template, out var formatProblem))
         {
-            if (!GreetingFormats.TryFind(formatName, out format))
-            {
-                return Rejected($"Unknown format '{formatName}'. Choose one of: {string.Join(", ", GreetingFormats.Names)}.");
-            }
-
-            var clash = new[] { StyleOption, SeparatorOption, TerminatorOption }.FirstOrDefault(values.ContainsKey);
-            if (format != LineFormat.Text && clash is not null)
-            {
-                return Rejected($"{clash} has no effect on --format {formatName.ToLowerInvariant()}, which writes its own line; leave {clash} out.");
-            }
-        }
-
-        TemplateGreetingFormatter? template = null;
-        if (values.TryGetValue(TemplateOption, out var templateText))
-        {
-            if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem, modifier => GreetingCases.TryFind(modifier, out var rule) ? rule : null))
-            {
-                return Rejected($"{TemplateOption} cannot be used: {templateProblem}");
-            }
-
-            var templateClash = new[] { StyleOption, SeparatorOption, TerminatorOption, FormatOption }.FirstOrDefault(values.ContainsKey);
-            if (templateClash is not null)
-            {
-                return Rejected($"{templateClash} has no effect with {TemplateOption}, which writes its own line; leave one out.");
-            }
+            return Rejected(formatProblem!);
         }
 
         if (!NumberingOptions.TryRead(values, out var numbering, out var numberFrom, out var numberingProblem))
@@ -493,12 +466,9 @@ internal abstract class CommandLine
 
         var times = repeat ?? 1;
 
-        foreach (var (option, text) in new[] { (HeaderOption, values.GetValueOrDefault(HeaderOption)), (FooterOption, values.GetValueOrDefault(FooterOption)) })
+        if (!PrintableTextOptions.TryRead(values, [HeaderOption, FooterOption], out var bannerProblem))
         {
-            if (text is not null && !TryUse(text, out var banned))
-            {
-                return Rejected($"{option} cannot be used: {banned}");
-            }
+            return Rejected(bannerProblem!);
         }
 
         if (!WholeNumberOption.TryRead(values, RoundGapOption, 0, GreetingRequest.MostRoundGap, out var gapRead, out var gapProblem))
@@ -509,12 +479,12 @@ internal abstract class CommandLine
         var gap = gapRead ?? 0;
 
         var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
-        var conjunction = values.GetValueOrDefault(ConjunctionOption);
-        if (conjunction is not null && !TryUse(conjunction, out var unusable))
+        if (!PrintableTextOptions.TryRead(values, [ConjunctionOption], out var conjunctionProblem))
         {
-            return Rejected($"{ConjunctionOption} cannot be used: {unusable}");
+            return Rejected(conjunctionProblem!);
         }
 
+        var conjunction = values.GetValueOrDefault(ConjunctionOption);
         if (values.ContainsKey(PerLineOption) && !nameGrouping.IsTogether)
         {
             return Rejected($"{PerLineOption} already says how many names share a line; leave out {GroupOption} {nameGrouping.Name}.");
@@ -584,40 +554,29 @@ internal abstract class CommandLine
             return (layout, null);
         }
 
-        foreach (var (option, text) in new[] { (SeparatorOption, separator), (TerminatorOption, terminator) })
+        var texts = new Dictionary<string, string>();
+        if (separator is not null)
         {
-            if (text is not null && !TryUse(text, out var reason))
-            {
-                return (null, $"{option} cannot be used: {reason}");
-            }
+            texts[SeparatorOption] = separator;
+        }
+
+        if (terminator is not null)
+        {
+            texts[TerminatorOption] = terminator;
+        }
+
+        if (!PrintableTextOptions.TryRead(texts, [SeparatorOption, TerminatorOption], out var problem))
+        {
+            return (null, problem);
         }
 
         return (new GreetingLayout(separator ?? layout.Separator, terminator ?? layout.Terminator), null);
     }
 
-    /// <summary>Checks that a piece of punctuation is acceptable to the layout, by building one with it.</summary>
-    /// <param name="text">The punctuation text.</param>
-    /// <param name="reason">Why the text was refused, when it was.</param>
-    /// <returns><see langword="true"/> when the text can be used as a separator and as a terminator.</returns>
-    private static bool TryUse(string text, out string reason)
-    {
-        try
-        {
-            _ = new GreetingLayout(text, text);
-            reason = "";
-            return true;
-        }
-        catch (ArgumentException failure)
-        {
-            reason = failure.Message.Split('\n')[0].TrimEnd('.');
-            return false;
-        }
-    }
-
     /// <summary>Tells whether text can be printed as part of a line.</summary>
     /// <param name="text">The text to check.</param>
     /// <returns><see langword="true"/> when the text can be used as punctuation.</returns>
-    internal static bool CanPrint(string text) => TryUse(text, out _);
+    internal static bool CanPrint(string text) => PrintableTextOptions.TryUse(text, out _);
 
     /// <summary>Adds words to the problem of a refused command line.</summary>
     /// <param name="suffix">What to add after the problem.</param>
