@@ -10,6 +10,7 @@ public class GreetingFormatsTests
     [InlineData("JSON", LineFormat.Json)]
     [InlineData("Csv", LineFormat.Csv)]
     [InlineData("XML", LineFormat.Xml)]
+    [InlineData("yaml", LineFormat.Yaml)]
     public void TryFind_FindsAFormatInAnyCase(string name, LineFormat expected)
     {
         Assert.True(GreetingFormats.TryFind(name, out var found));
@@ -18,9 +19,9 @@ public class GreetingFormatsTests
 
     [Fact]
     public void TryFind_RefusesAnUnknownName() =>
-        Assert.False(GreetingFormats.TryFind("yaml", out _));
+        Assert.False(GreetingFormats.TryFind("toml", out _));
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["text", "json", "csv", "xml"], GreetingFormats.Names);
+        Assert.Equal(["text", "json", "csv", "xml", "yaml"], GreetingFormats.Names);
 }

@@ -125,8 +125,8 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void Variables_ForFormatAreBlamedOnTheEnvironmentWhenBad() =>
         Assert.Equal(
-            "Unknown format 'yaml'. Choose one of: text, json, csv, xml. (Check the environment: HALCYON_FORMAT.)",
-            ProblemOf(Env(("HALCYON_FORMAT", "yaml"))));
+            "Unknown format 'toml'. Choose one of: text, json, csv, xml, yaml. (Check the environment: HALCYON_FORMAT.)",
+            ProblemOf(Env(("HALCYON_FORMAT", "toml"))));
 
     [Fact]
     public void Parse_RejectsANullEnvironment() =>

@@ -50,12 +50,13 @@ internal sealed record LinePresentation
     private IGreetingFormatter Indented(IGreetingFormatter formatter) =>
         Indent == 0 ? formatter : new IndentedGreetingFormatter(formatter, Indent);
 
-    /// <summary>The formatter that writes the line itself: JSON, CSV or XML for those formats, otherwise the layout.</summary>
+    /// <summary>The formatter that writes the line itself: JSON, CSV, XML or YAML for those formats, otherwise the layout.</summary>
     private IGreetingFormatter Own => Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
         LineFormat.Xml => XmlGreetingFormatter.Instance,
+        LineFormat.Yaml => YamlGreetingFormatter.Instance,
         _ => Layout,
     };
 
