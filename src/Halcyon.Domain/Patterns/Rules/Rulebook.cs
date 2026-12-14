@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Sequencing;
 
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Rules;
 
 /// <summary>
 /// An ordered set of requirements, each a <see cref="Specification{T}"/> paired with the verdict

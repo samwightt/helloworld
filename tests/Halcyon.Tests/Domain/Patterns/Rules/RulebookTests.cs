@@ -1,6 +1,6 @@
-using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Rules;
 
-namespace Halcyon.Tests.Domain.Patterns;
+namespace Halcyon.Tests.Domain.Patterns.Rules;
 
 public class RulebookTests
 {

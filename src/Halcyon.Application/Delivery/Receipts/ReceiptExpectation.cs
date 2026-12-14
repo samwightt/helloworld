@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Rules;
 
 namespace Halcyon.Application.Delivery.Receipts;
 
@@ -24,16 +25,21 @@ internal sealed class ReceiptExpectation
     /// <summary>The requirements in order, each with the verdict for failing it, so judging is a lookup and not a ladder of conditions.</summary>
     private readonly Rulebook<DeliveryReceipt?, ReceiptVerdict> _rulebook;
 
-    /// <summary>Creates an expectation for one greeting.</summary>
-    /// <param name="greeting">The greeting an acceptable receipt must be for.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    /// <summary>The parts a receipt's greeting must share with the expected one, each named so a mismatch can say which differ.</summary>
+    private readonly Specification<Greeting> _sameParts;
+
     /// <summary>The greeting a receipt must be for.</summary>
     private readonly Greeting _expected;
 
+    /// <summary>Creates an expectation for one greeting.</summary>
+    /// <param name="greeting">The greeting an acceptable receipt must be for.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     private ReceiptExpectation(Greeting greeting)
     {
         _expected = Argument.NotNull(greeting);
         var forGreeting = Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting));
+        _sameParts = Specification<Greeting>.Where("salutation", received => Equals(greeting.Salutation, received.Salutation))
+            .And(Specification<Greeting>.Where("recipient", received => Equals(greeting.Recipient, received.Recipient)));
         _acceptable = Issued.And(forGreeting);
         _rulebook = Rulebook<DeliveryReceipt?, ReceiptVerdict>.Accepting(ReceiptVerdict.Accepted)
             .Requiring(Issued, ReceiptVerdict.Missing)
@@ -77,10 +83,8 @@ internal sealed class ReceiptExpectation
     /// <returns>"Differs in: salutation, recipient." naming each part that differs, or "Differs in: nothing." when every part matches.</returns>
     private string Differences(Greeting received)
     {
-        var differing = new Offenders();
-        differing.Add(!Equals(_expected.Salutation, received.Salutation), "salutation");
-        differing.Add(!Equals(_expected.Recipient, received.Recipient), "recipient");
-        return $"Differs in: {(differing.Count == 0 ? "nothing" : string.Join(", ", differing.Names))}.";
+        var differing = _sameParts.Unmet(received);
+        return $"Differs in: {(differing.Count == 0 ? "nothing" : string.Join(", ", differing))}.";
     }
 
     /// <summary>Names a greeting by its parts.</summary>

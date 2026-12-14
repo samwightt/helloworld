@@ -1,6 +1,7 @@
 using Halcyon.Composition.Decoration;
 using Halcyon.Domain.Sources;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Rules;
 using Halcyon.Output.Formatting;
 
 using Halcyon.Composition.Profiles;
@@ -18,6 +19,9 @@ internal sealed class ProfileRequirements
     /// <summary>The breach of a profile that leaves a required aspect undecided.</summary>
     private static readonly Breach AspectUndecided = Breach.Of("A profile must choose every required aspect.");
 
+    /// <summary>The breach of a requirement listed twice, which would be reported as missing twice.</summary>
+    private static readonly Breach AspectRequiredTwice = Breach.Of("A profile may require each aspect once.");
+
     /// <summary>Every aspect a complete application profile decides: what to deliver, how to lay it out, and what to do on failure.</summary>
     public static ProfileRequirements Standard { get; } = new(
     [
@@ -29,13 +33,28 @@ internal sealed class ProfileRequirements
     /// <summary>The aspects that must be chosen, in the order they are reported.</summary>
     private readonly IReadOnlyList<string> _required;
 
+    /// <summary>Holds when a set of decided aspects includes every required one; each requirement is named for its aspect, so what a set lacks can be listed.</summary>
+    private readonly Specification<IReadOnlyCollection<string>> _decided;
+
     /// <summary>Creates requirements over the given aspects.</summary>
     /// <param name="required">The aspects a complete profile decides; copied.</param>
     /// <exception cref="ArgumentNullException"><paramref name="required"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">An aspect is null, empty or blank.</exception>
+    /// <exception cref="InvalidOperationException">An aspect is listed more than once; the message names it.</exception>
     private ProfileRequirements(IEnumerable<string> required)
     {
         ArgumentNullException.ThrowIfNull(required);
         _required = [.. required];
+        foreach (var aspect in _required)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(aspect, nameof(required));
+        }
+
+        var repeated = new Offenders();
+        repeated.AddEach(_required.GroupBy(aspect => aspect).Where(group => group.Count() > 1).Select(group => group.Key), static aspect => aspect);
+        repeated.Report(AspectRequiredTwice, "Repeated", string.Empty);
+        _decided = Specification<IReadOnlyCollection<string>>.AllOf(
+            _required.Select(aspect => Specification<IReadOnlyCollection<string>>.Where(aspect, decided => decided.Contains(aspect))));
     }
 
     /// <summary>Creates requirements over the given aspects.</summary>
@@ -51,7 +70,7 @@ internal sealed class ProfileRequirements
     public IReadOnlyList<string> MissingFrom(StepSequence steps)
     {
         ArgumentNullException.ThrowIfNull(steps);
-        return [.. _required.Where(aspect => !steps.Aspects.Contains(aspect))];
+        return _decided.Unmet(steps.Aspects);
     }
 
     /// <summary>Checks that a sequence of steps decides every required aspect.</summary>
@@ -80,7 +99,7 @@ internal sealed class ProfileRequirements
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
-        Demand(builder.Decided.Lacking(_required), $"Profile: {profile}.");
+        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}.");
         return builder;
     }
 

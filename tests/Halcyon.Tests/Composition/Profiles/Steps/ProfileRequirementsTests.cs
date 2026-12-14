@@ -121,4 +121,27 @@ public class ProfileRequirementsTests
     [Fact]
     public void Production_Configure_RefusesABuilderThatAlreadyDecidedAnAspect() =>
         Assert.Throws<InvalidOperationException>(() => ApplicationProfile.Production.Configure(NewBuilder().Then(Delivering())));
+
+    [Fact]
+    public void Of_RefusesAnAspectRequiredTwiceAndNamesIt()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Of("A", "B", "A"));
+
+        Assert.Contains("each aspect once", failure.Message);
+        Assert.Contains("Repeated: A", failure.Message);
+    }
+
+    [Fact]
+    public void Of_AcceptsDistinctAspectsAndNoAspects()
+    {
+        Assert.Empty(ProfileRequirements.Of().MissingFrom(StepSequence.Empty));
+        Assert.Equal(["A", "B"], ProfileRequirements.Of("A", "B").MissingFrom(StepSequence.Empty));
+    }
+
+    [Fact]
+    public void Of_RefusesABlankOrMissingAspectName()
+    {
+        Assert.Throws<ArgumentException>(() => ProfileRequirements.Of("A", " "));
+        Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Of("A", null!));
+    }
 }
