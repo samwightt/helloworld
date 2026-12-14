@@ -833,6 +833,10 @@ public class CommandLineTests
         Assert.Equal(["Zed", "Anna and Ada"], RequestOf("--name", "Ada,Zed,Anna", "--order", "descending", "--group", "initial")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
 
     [Fact]
+    public void Parse_WithGroupSurname_GreetsPeopleWhoShareASurnameTogether() =>
+        Assert.Equal(["Ada Lovelace and Bo Lovelace", "Grace Hopper"], RequestOf("--name", "Ada Lovelace,Grace Hopper,Bo Lovelace", "--group", "surname")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
     public void Parse_WithGroupInitialAndPerLine_IsRefused() =>
         Assert.Equal("--per-line already says how many names share a line; leave out --group initial.", ProblemOf("--per-line", "2", "--group", "initial"));
 
@@ -850,7 +854,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownGroup_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown group 'pairs'. Choose one of: together, each, initial.", ProblemOf("--group", "pairs"));
+        Assert.Equal("Unknown group 'pairs'. Choose one of: together, each, initial, surname.", ProblemOf("--group", "pairs"));
 
     [Theory]
     [InlineData("morning", "Good morning")]

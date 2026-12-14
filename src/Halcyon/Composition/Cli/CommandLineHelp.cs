@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Output.Formatting;
 
@@ -79,7 +80,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.TailOption} <n>            Keep only the last n names, 1 to {CommandLine.MostNames}, after --limit.",
         $"  {CommandLine.SkipOption} <n>            Skip the first n names, 1 to {CommandLine.MostNames}, after --order and before --limit.",
         $"  {CommandLine.TruncateOption} <n>        Cut each name longer than n characters (1 to {CommandLine.MostNames}) and add \"...\".",
-        $"  {CommandLine.ConjunctionOption} <word>  The word before the last of several names, together (default: {NameList.Conjunction}).",
+        $"  {CommandLine.ConjunctionOption} <word>  The word before the last of several names, together (default: {NamePhrasing.DefaultConjunction}).",
         $"  {CommandLine.SeparatorOption} <text>    Text between the salutation and the name; may be empty; overrides --style.",
         $"  {CommandLine.TerminatorOption} <text>   Text at the end of the line; may be empty; overrides --style.",
         $"  {CommandLine.AlignOption} <where>       Place each line: {string.Join(", ", GreetingAlignments.Names)} (default: left).",

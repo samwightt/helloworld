@@ -526,10 +526,11 @@ internal abstract class CommandLine
             }
         }
 
-        var oxford = values.ContainsKey(OxfordCommaOption);
-        var phrases = values.ContainsKey(PerLineOption)
-            ? NameList.Phrases(names, perLine, conjunction ?? NameList.Conjunction, oxford)
-            : nameGrouping.Partition(names).Select(line => NameList.Phrase(line, conjunction ?? NameList.Conjunction, oxford)).ToArray();
+        var phrases = NamePhrasing.Lines(
+            names,
+            values.ContainsKey(PerLineOption) ? NameGrouping.PerLine(perLine) : nameGrouping,
+            conjunction ?? NamePhrasing.DefaultConjunction,
+            values.ContainsKey(OxfordCommaOption));
         var recipients = phrases.Select(name => new Recipient(recase(name))).ToArray();
         IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
         if (values.TryGetValue(LanguageForOption, out var languageFor))
