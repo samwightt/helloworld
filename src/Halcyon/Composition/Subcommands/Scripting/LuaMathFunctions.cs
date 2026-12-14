@@ -23,6 +23,8 @@ internal static class LuaMathFunctions
         new("scatter", args => Guard(() => Scatter(args))),
         new("signal", args => Guard(() => Signal(args))),
         new("spectrum", args => Guard(() => string.Join('\n', SpectrumAnalysis.Of(SpectrumAnalysis.ParseSamples(Text(args, 0)), RealOr(args, 1, 1), Choice(args, 3, SpectrumWindow.Hann)).Report(CountOr(args, 2, 5))))),
+        new("filter", args => Guard(() => string.Join('\n', SeriesFilter.Apply(SeriesFilter.Parse(Text(args, 0)), Choice(args, 1, FilterMethod.MovingAverage), CountOr(args, 2, 5), RealOr(args, 3, 0.3)).Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture))))),
+        new("autocorrelate", args => Guard(() => Autocorrelate(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -32,6 +34,12 @@ internal static class LuaMathFunctions
         var tones = Words(args, 0).Select(SignalSynthesizer.ParseTone).ToList();
         var samples = SignalSynthesizer.Synthesize(tones, Choice(args, 4, Waveform.Sine), CountOr(args, 1, 64), RealOr(args, 2, 1), RealOr(args, 5, 0), RealOr(args, 6, 0), new Random(Seed(args, 3)));
         return string.Join('\n', samples.Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    private static object? Autocorrelate(IReadOnlyList<object?> args)
+    {
+        var values = SeriesFilter.Parse(Text(args, 0));
+        return Autocorrelation.Of(values, CountOr(args, 1, Math.Max(1, values.Count / 2))).Period;
     }
 
     private static object? Scatter(IReadOnlyList<object?> args)
