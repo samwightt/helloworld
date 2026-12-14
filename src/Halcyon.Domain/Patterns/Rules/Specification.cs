@@ -34,6 +34,9 @@ internal abstract class Specification<T>
         return requirements.Aggregate(Where("anything", static _ => true), (all, next) => all.And(Argument.NotNull(next)));
     }
 
+    /// <summary>What the specification requires, in a phrase ("salutation and recipient").</summary>
+    public abstract string Name { get; }
+
     /// <summary>Answers whether a candidate qualifies.</summary>
     /// <param name="candidate">The candidate to judge.</param>
     /// <returns><see langword="true"/> if the candidate satisfies this specification.</returns>
@@ -54,6 +57,9 @@ internal abstract class Specification<T>
     private sealed class TestSpecification(string name, Func<T, bool> test) : Specification<T>
     {
         /// <inheritdoc />
+        public override string Name => name;
+
+        /// <inheritdoc />
         public override bool IsSatisfiedBy(T candidate) => test(candidate);
 
         /// <inheritdoc />
@@ -63,6 +69,9 @@ internal abstract class Specification<T>
     /// <summary>A specification that holds when two others do.</summary>
     private sealed class BothSpecification(Specification<T> first, Specification<T> second) : Specification<T>
     {
+        /// <inheritdoc />
+        public override string Name => $"{first.Name} and {second.Name}";
+
         /// <inheritdoc />
         public override bool IsSatisfiedBy(T candidate) => first.IsSatisfiedBy(candidate) && second.IsSatisfiedBy(candidate);
 

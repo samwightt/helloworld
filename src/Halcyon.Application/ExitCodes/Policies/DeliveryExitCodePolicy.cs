@@ -2,6 +2,7 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
+using Halcyon.Domain.Patterns.Rules;
 
 namespace Halcyon.Application.ExitCodes.Policies;
 
@@ -12,6 +13,10 @@ namespace Halcyon.Application.ExitCodes.Policies;
 /// </summary>
 internal sealed class DeliveryExitCodePolicy : ExitCodePolicyDecorator<DeliveryReceipt>
 {
+    /// <summary>What makes a receipt proof of delivery: it names the greeting that was written.</summary>
+    private static readonly Specification<DeliveryReceipt> NamesItsGreeting =
+        Specification<DeliveryReceipt>.Where("names its greeting", static receipt => receipt.Greeting is not null);
+
     /// <summary>Creates the policy reporting <see cref="ExitCode.Success"/> for a delivery.</summary>
     public DeliveryExitCodePolicy() : this(ExitCode.Success)
     {
@@ -22,7 +27,7 @@ internal sealed class DeliveryExitCodePolicy : ExitCodePolicyDecorator<DeliveryR
     /// <exception cref="ArgumentNullException"><paramref name="delivered"/> is <see langword="null"/>.</exception>
     public DeliveryExitCodePolicy(ExitCode delivered)
         : base(NonNullResultExitCodePolicy<DeliveryReceipt>.Over(
-            RuledExitCodePolicy<DeliveryReceipt>.Of([ExitCodeRules.Always<DeliveryReceipt>(delivered)])))
+            RuledExitCodePolicy<DeliveryReceipt>.Of([ExitCodeRules.When(NamesItsGreeting, delivered)])))
     {
     }
 }

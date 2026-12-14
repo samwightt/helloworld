@@ -45,7 +45,7 @@ public class ExitCodeRuleSetTests
     [Fact]
     public void Describe_ListsTheRulesInOrderOrSaysNone()
     {
-        Assert.Equal("Declining, AlwaysRule<String>", ExitCodeRuleSet<string>.Of([new Declining(), ExitCodeRules.Always<string>(ExitCode.Success)]).Describe());
+        Assert.Equal("Declining, Always 0", ExitCodeRuleSet<string>.Of([new Declining(), ExitCodeRules.Always<string>(ExitCode.Success)]).Describe());
         Assert.Equal("none", ExitCodeRuleSet<string>.Of([]).Describe());
     }
 

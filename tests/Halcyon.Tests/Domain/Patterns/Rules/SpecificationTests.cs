@@ -120,4 +120,13 @@ public class SpecificationTests
         Assert.Throws<ArgumentNullException>(() => Specification<int>.AllOf(null!));
         Assert.Throws<ArgumentNullException>(() => Specification<int>.AllOf([null!]));
     }
+
+    [Fact]
+    public void Name_IsTheGivenNameOrConditionAndJoinsComposedNames()
+    {
+        Assert.Equal("condition", Specification<int>.Where(n => true).Name);
+        Assert.Equal("a", Specification<int>.Where("a", n => true).Name);
+        Assert.Equal("a and b", Specification<int>.Where("a", n => true).And(Specification<int>.Where("b", n => true)).Name);
+        Assert.Equal("anything", Specification<int>.AllOf([]).Name);
+    }
 }

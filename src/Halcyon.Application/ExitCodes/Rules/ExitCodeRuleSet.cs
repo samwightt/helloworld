@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Application.ExitCodes.Rules;
@@ -10,7 +11,7 @@ namespace Halcyon.Application.ExitCodes.Rules;
 /// answer" and "which rules were there", so the policy only decides what to do when nobody answers.
 /// </summary>
 /// <typeparam name="TResult">What the rules judge.</typeparam>
-internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>
+internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>, IExplained
 {
     /// <summary>The rules, in the order they are asked.</summary>
     private readonly Chain<IExitCodeRule<TResult>> _rules;
@@ -46,7 +47,10 @@ internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>
     /// <returns>The readable types of the rules in the order they are asked, or "none" for an empty set.</returns>
     public string Describe()
     {
-        var names = string.Join(", ", _rules.Links.Select(TypeNames.Of));
+        var names = string.Join(", ", _rules.Links.Select(static rule => Explanations.Of(rule)));
         return names.Length == 0 ? "none" : names;
     }
+
+    /// <inheritdoc />
+    public string Explain() => $"First of ({Describe()})";
 }
