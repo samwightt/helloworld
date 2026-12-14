@@ -12,6 +12,7 @@ internal static class TransformSubcommands
     public static IReadOnlyList<ISubcommand> All { get; } =
     [
         new CipherSubcommand(),
+        new CryptogramSubcommand(),
         new CrackSubcommand(),
         new HuffmanSubcommand(),
         new StatsSubcommand(),
