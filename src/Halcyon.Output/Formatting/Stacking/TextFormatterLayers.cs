@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Formatting;
 namespace Halcyon.Output.Formatting.Stacking;
 
@@ -13,7 +14,7 @@ internal static class TextFormatterLayers
     public static ITextFormatterLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant formatting.</summary>
-    private sealed class NonReentrantLayer : ITextFormatterLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), ITextFormatterLayer
     {
         /// <inheritdoc />
         public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => NonReentrantTextFormatter<T>.Over(inner);
@@ -26,14 +27,14 @@ internal static class TextFormatterLayers
     public static ITextFormatterLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that refuses missing values.</summary>
-    private sealed class GuardedLayer : ITextFormatterLayer
+    private sealed class GuardedLayer() : Named("Guarded"), ITextFormatterLayer
     {
         /// <inheritdoc />
         public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => GuardedTextFormatter<T>.Over(inner);
     }
 
     /// <summary>The layer that checks the text a formatter returns.</summary>
-    private sealed class CheckedLayer : ITextFormatterLayer
+    private sealed class CheckedLayer() : Named("Checked"), ITextFormatterLayer
     {
         /// <inheritdoc />
         public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => CheckedTextFormatter<T>.Over(inner);

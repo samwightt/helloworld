@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Deliverers.Decorators;
 using Halcyon.Application.Delivery.Observation;
@@ -15,7 +16,7 @@ internal static class DelivererLayers
     public static IDelivererLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant deliveries.</summary>
-    private sealed class NonReentrantLayer : IDelivererLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IDelivererLayer
     {
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
@@ -29,7 +30,7 @@ internal static class DelivererLayers
     public static IDelivererLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that guards against missing greetings.</summary>
-    private sealed class GuardedLayer : IDelivererLayer
+    private sealed class GuardedLayer() : Named("Guarded"), IDelivererLayer
     {
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
@@ -46,7 +47,7 @@ internal static class DelivererLayers
     public static IDelivererLayer Announced { get; } = new AnnouncedLayer();
 
     /// <summary>The layer that verifies receipts.</summary>
-    private sealed class VerifiedReceiptsLayer : IDelivererLayer
+    private sealed class VerifiedReceiptsLayer() : Named("VerifiedReceipts"), IDelivererLayer
     {
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
@@ -57,7 +58,7 @@ internal static class DelivererLayers
     }
 
     /// <summary>The layer that announces deliveries.</summary>
-    private sealed class AnnouncedLayer : IDelivererLayer
+    private sealed class AnnouncedLayer() : Named("Announced"), IDelivererLayer
     {
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer) =>

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>The standard layers of the exit code policy stack, one named instance per concern.</summary>
@@ -12,7 +13,7 @@ internal static class ExitCodePolicyLayers
 
     /// <summary>The layer that guards against re-entrant decisions.</summary>
     /// <typeparam name="TResult">What the command produced.</typeparam>
-    private sealed class NonReentrantLayer<TResult> : IExitCodePolicyLayer<TResult>
+    private sealed class NonReentrantLayer<TResult>() : Named("NonReentrant"), IExitCodePolicyLayer<TResult>
     {
         /// <inheritdoc />
         public IExitCodePolicy<TResult> Wrap(IExitCodePolicy<TResult> inner) => NonReentrantExitCodePolicy<TResult>.Over(inner);
@@ -23,7 +24,7 @@ internal static class ExitCodePolicyLayers
 
     /// <summary>The layer that checks the codes policies answer.</summary>
     /// <typeparam name="TResult">What the command produced.</typeparam>
-    private sealed class CheckedLayer<TResult> : IExitCodePolicyLayer<TResult>
+    private sealed class CheckedLayer<TResult>() : Named("Checked"), IExitCodePolicyLayer<TResult>
     {
         /// <inheritdoc />
         public IExitCodePolicy<TResult> Wrap(IExitCodePolicy<TResult> inner) => CheckedExitCodePolicy<TResult>.Over(inner);

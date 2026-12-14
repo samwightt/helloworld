@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Application.Stacking;
 
 /// <summary>The standard layers of the application stack, one named instance per concern.</summary>
@@ -13,21 +14,21 @@ internal static class ApplicationLayers
     public static IApplicationLayer Synchronized { get; } = new SynchronizedLayer();
 
     /// <summary>The layer that checks the exit code an application returns.</summary>
-    private sealed class CheckedLayer : IApplicationLayer
+    private sealed class CheckedLayer() : Named("Checked"), IApplicationLayer
     {
         /// <inheritdoc />
         public IApplication Wrap(IApplication inner) => CheckedApplication.Over(inner);
     }
 
     /// <summary>The layer that guards against re-entrant runs.</summary>
-    private sealed class NonReentrantLayer : IApplicationLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IApplicationLayer
     {
         /// <inheritdoc />
         public IApplication Wrap(IApplication inner) => NonReentrantApplication.Over(inner);
     }
 
     /// <summary>The layer that serialises runs.</summary>
-    private sealed class SynchronizedLayer : IApplicationLayer
+    private sealed class SynchronizedLayer() : Named("Synchronized"), IApplicationLayer
     {
         /// <inheritdoc />
         public IApplication Wrap(IApplication inner) => SynchronizedApplication.Over(inner);

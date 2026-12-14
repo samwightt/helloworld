@@ -31,8 +31,35 @@ internal sealed class Chain<TLink>
     public IReadOnlyList<TLink> Links => _links.Items;
 
     /// <summary>Lists the links, innermost first, in the words a failure message uses to show which stack went wrong.</summary>
-    /// <returns>Each link's own explanation (see <see cref="IExplained"/>) or else its readable type name, joined with " > ", or "no layers" for an empty chain.</returns>
-    public string Describe() => Links.Count == 0 ? "no layers" : string.Join(" > ", Links.Select(Explanations.Of));
+    /// <returns>
+    /// Each link's own explanation (see <see cref="IExplained"/>) or else its readable type name, joined with " > ";
+    /// a name that comes up again is numbered ("Checked > Checked (2nd)") so the repeats can be told apart; "no layers" for an empty chain.
+    /// </returns>
+    public string Describe()
+    {
+        if (Links.Count == 0)
+        {
+            return "no layers";
+        }
+
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        return string.Join(" > ", Links.Select(link =>
+        {
+            var name = Explanations.Of(link);
+            seen[name] = seen.GetValueOrDefault(name) + 1;
+            return seen[name] == 1 ? name : $"{name} ({Ordinal(seen[name])})";
+        }));
+    }
+
+    /// <summary>Spells a small count as an ordinal for a message.</summary>
+    /// <param name="number">The count, two or more.</param>
+    /// <returns>"2nd", "3rd", "4th" and so on; the teens take "th".</returns>
+    private static string Ordinal(int number) => $"{number}{OrdinalSuffix(number)}";
+
+    /// <summary>Chooses the English suffix of an ordinal.</summary>
+    /// <param name="number">The count.</param>
+    /// <returns>"st", "nd" or "rd" for counts ending 1, 2 or 3 (except the teens), otherwise "th".</returns>
+    private static string OrdinalSuffix(int number) => number % 100 is >= 11 and <= 13 ? "th" : (number % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" };
 
     /// <summary>Copies the chain with one more link at the end.</summary>
     /// <param name="link">The link to add.</param>

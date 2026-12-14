@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Failures.Reporting;
 
 namespace Halcyon.Application.Failures.Stacking;
@@ -9,7 +10,7 @@ internal static class FailureReporterLayers
     public static IFailureReporterLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant reports.</summary>
-    private sealed class NonReentrantLayer : IFailureReporterLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IFailureReporterLayer
     {
         /// <inheritdoc />
         public IFailureReporter Wrap(IFailureReporter inner) => NonReentrantFailureReporter.Over(inner);
@@ -19,7 +20,7 @@ internal static class FailureReporterLayers
     public static IFailureReporterLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that guards against missing failures.</summary>
-    private sealed class GuardedLayer : IFailureReporterLayer
+    private sealed class GuardedLayer() : Named("Guarded"), IFailureReporterLayer
     {
         /// <inheritdoc />
         public IFailureReporter Wrap(IFailureReporter inner) => GuardedFailureReporter.Over(inner);

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Commands.Decorators;
 namespace Halcyon.Application.Commands.Stacking;
 
@@ -21,7 +22,7 @@ internal static class CommandLayers
 
     /// <summary>The layer that checks the results commands produce.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>
-    private sealed class CheckedLayer<TResult> : ICommandLayer<TResult>
+    private sealed class CheckedLayer<TResult>() : Named("Checked"), ICommandLayer<TResult>
     {
         /// <inheritdoc />
         public ICommand<TResult> Wrap(ICommand<TResult> inner) => ResultCheckedCommand<TResult>.Over(inner);
@@ -29,7 +30,7 @@ internal static class CommandLayers
 
     /// <summary>The layer that guards against re-entrant execution.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>
-    private sealed class NonReentrantLayer<TResult> : ICommandLayer<TResult>
+    private sealed class NonReentrantLayer<TResult>() : Named("NonReentrant"), ICommandLayer<TResult>
     {
         /// <inheritdoc />
         public ICommand<TResult> Wrap(ICommand<TResult> inner) => NonReentrantCommand<TResult>.Over(inner);
@@ -37,7 +38,7 @@ internal static class CommandLayers
 
     /// <summary>The layer that serialises executions.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>
-    private sealed class SynchronizedLayer<TResult> : ICommandLayer<TResult>
+    private sealed class SynchronizedLayer<TResult>() : Named("Synchronized"), ICommandLayer<TResult>
     {
         /// <inheritdoc />
         public ICommand<TResult> Wrap(ICommand<TResult> inner) => SynchronizedCommand<TResult>.Over(inner);

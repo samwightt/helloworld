@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Output.Sinks.Factories;
 
 /// <summary>The standard layers of the line sink factory stack, one named instance per concern.</summary>
@@ -7,7 +8,7 @@ internal static class LineSinkFactoryLayers
     public static ILineSinkFactoryLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant creation.</summary>
-    private sealed class NonReentrantLayer : ILineSinkFactoryLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), ILineSinkFactoryLayer
     {
         /// <inheritdoc />
         public ILineSinkFactory Wrap(ILineSinkFactory inner) => NonReentrantLineSinkFactory.Over(inner);
@@ -17,7 +18,7 @@ internal static class LineSinkFactoryLayers
     public static ILineSinkFactoryLayer Checked { get; } = new CheckedLayer();
 
     /// <summary>The layer that checks created sinks are present.</summary>
-    private sealed class CheckedLayer : ILineSinkFactoryLayer
+    private sealed class CheckedLayer() : Named("Checked"), ILineSinkFactoryLayer
     {
         /// <inheritdoc />
         public ILineSinkFactory Wrap(ILineSinkFactory inner) => CheckedLineSinkFactory.Over(inner);

@@ -90,7 +90,7 @@ public class ChainTests
         var error = Assert.Throws<InvalidOperationException>(
             () => chain.Wrapped(new Tag("seed"), static (subject, link) => link == "b" ? null : subject));
 
-        Assert.StartsWith("Layer 2 of 2 (String) returned nothing. Stack: String > String.", error.Message);
+        Assert.StartsWith("Layer 2 of 2 (String) returned nothing. Stack: String > String (2nd).", error.Message);
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class ChainTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("outer", "inner", "locks guard guards"));
 
-        Assert.Equal("String must be outside String: locks guard guards Stack: String > String.", failure.Message);
+        Assert.Equal("String must be outside String: locks guard guards Stack: String > String (2nd).", failure.Message);
     }
 
     [Fact]
@@ -235,7 +235,20 @@ public class ChainTests
 
     [Fact]
     public void Describe_ListsTheLinksInnermostFirst() =>
-        Assert.Equal("String > String > String", Chain<string>.Of(["a", "b", "c"]).Describe());
+        Assert.Equal("String > String (2nd) > String (3rd)", Chain<string>.Of(["a", "b", "c"]).Describe());
+
+    [Fact]
+    public void Describe_NumbersRepeatedNamesIncludingTheTeens()
+    {
+        var described = Chain<string>.Of(Enumerable.Repeat("x", 13).ToArray()).Describe();
+
+        Assert.EndsWith("String (11th) > String (12th) > String (13th)", described);
+        Assert.Contains("String (2nd) > String (3rd) > String (4th)", described);
+    }
+
+    [Fact]
+    public void Describe_KeepsDifferentNamesApartAndUnnumbered() =>
+        Assert.Equal("String > String (2nd)", Chain<string>.Of(["a", "b"]).Describe());
 
     [Fact]
     public void Describe_OfAnEmptyChainSaysSo() =>
@@ -249,6 +262,6 @@ public class ChainTests
         var failure = Assert.Throws<InvalidOperationException>(() =>
             chain.WrappedOnce<object, string>(new object(), (subject, link) => new object()));
 
-        Assert.EndsWith("Stack: String > String.", failure.Message);
+        Assert.EndsWith("Stack: String > String (2nd).", failure.Message);
     }
 }

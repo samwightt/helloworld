@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Composition.Factories;
 using Halcyon.Composition.Decoration.Factories;
 
@@ -16,21 +17,21 @@ internal static class ApplicationFactoryLayers
     public static IApplicationFactoryLayer Synchronized { get; } = new SynchronizedLayer();
 
     /// <summary>The layer that checks created applications are present.</summary>
-    private sealed class CheckedLayer : IApplicationFactoryLayer
+    private sealed class CheckedLayer() : Named("Checked"), IApplicationFactoryLayer
     {
         /// <inheritdoc />
         public IApplicationFactory Wrap(IApplicationFactory inner) => CheckedApplicationFactory.Over(inner);
     }
 
     /// <summary>The layer that guards against re-entrant creation.</summary>
-    private sealed class NonReentrantLayer : IApplicationFactoryLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IApplicationFactoryLayer
     {
         /// <inheritdoc />
         public IApplicationFactory Wrap(IApplicationFactory inner) => NonReentrantApplicationFactory.Over(inner);
     }
 
     /// <summary>The layer that serialises creations.</summary>
-    private sealed class SynchronizedLayer : IApplicationFactoryLayer
+    private sealed class SynchronizedLayer() : Named("Synchronized"), IApplicationFactoryLayer
     {
         /// <inheritdoc />
         public IApplicationFactory Wrap(IApplicationFactory inner) => SynchronizedApplicationFactory.Over(inner);

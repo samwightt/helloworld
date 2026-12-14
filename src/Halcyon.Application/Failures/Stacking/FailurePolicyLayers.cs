@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Failures.Policies;
 
 namespace Halcyon.Application.Failures.Stacking;
@@ -9,7 +10,7 @@ internal static class FailurePolicyLayers
     public static IFailurePolicyLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant handling.</summary>
-    private sealed class NonReentrantLayer : IFailurePolicyLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IFailurePolicyLayer
     {
         /// <inheritdoc />
         public IFailurePolicy Wrap(IFailurePolicy inner) => NonReentrantFailurePolicy.Over(inner);
@@ -22,14 +23,14 @@ internal static class FailurePolicyLayers
     public static IFailurePolicyLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that checks the codes policies answer.</summary>
-    private sealed class CheckedLayer : IFailurePolicyLayer
+    private sealed class CheckedLayer() : Named("Checked"), IFailurePolicyLayer
     {
         /// <inheritdoc />
         public IFailurePolicy Wrap(IFailurePolicy inner) => CheckedFailurePolicy.Over(inner);
     }
 
     /// <summary>The layer that guards against missing failures.</summary>
-    private sealed class GuardedLayer : IFailurePolicyLayer
+    private sealed class GuardedLayer() : Named("Guarded"), IFailurePolicyLayer
     {
         /// <inheritdoc />
         public IFailurePolicy Wrap(IFailurePolicy inner) => GuardedFailurePolicy.Over(inner);

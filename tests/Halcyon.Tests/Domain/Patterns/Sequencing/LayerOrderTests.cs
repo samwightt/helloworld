@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Output.Sinks.Stacking;
@@ -120,7 +121,7 @@ public class LayerOrderTests
             Chain<string>.Of(["reentry", "other"]).ReentryGuardOutermost("reentry"));
 
         Assert.Contains("must be the outermost layer so a nested call is refused", failure.Message);
-        Assert.EndsWith("Stack: String > String.", failure.Message);
+        Assert.EndsWith("Stack: String > String (2nd).", failure.Message);
     }
 
     [Fact]
@@ -152,7 +153,46 @@ public class LayerOrderTests
 
         Assert.Contains("each kind of layer once", failure.Message);
         Assert.Contains("Repeated: SameKind", failure.Message);
-        Assert.Contains("Stack: SameKind > OtherKind > SameKind.", failure.Message);
+        Assert.Contains("Stack: SameKind > OtherKind > SameKind (2nd).", failure.Message);
+    }
+
+    private sealed class Echo(string name) : Named(name);
+
+    private sealed class OtherEcho(string name) : Named(name);
+
+    [Fact]
+    public void DistinctLayerNames_AcceptsLayersThatSayDifferentThings()
+    {
+        var chain = Chain<object>.Of([new Echo("Checked"), new OtherEcho("Guarded")]);
+
+        Assert.Same(chain, chain.DistinctLayerNames());
+    }
+
+    [Fact]
+    public void DistinctLayerNames_RefusesTwoKindsOfLayerThatShareAName()
+    {
+        var chain = Chain<object>.Of([new Echo("Checked"), new OtherEcho("Checked")]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.DistinctLayerNames());
+
+        Assert.Contains("name of its own", failure.Message);
+        Assert.Contains("Same name: Checked", failure.Message);
+        Assert.Contains("Stack: Checked > Checked (2nd).", failure.Message);
+    }
+
+    [Fact]
+    public void DistinctLayerTypes_AlsoRefusesSharedNames()
+    {
+        var chain = Chain<object>.Of([new Echo("Checked"), new OtherEcho("Checked")]);
+
+        Assert.Throws<InvalidOperationException>(() => chain.DistinctLayerTypes());
+    }
+
+    [Fact]
+    public void DistinctLayerNames_AcceptsAnEmptyStackAndRejectsNull()
+    {
+        Assert.NotNull(Chain<object>.Of([]).DistinctLayerNames());
+        Assert.Throws<ArgumentNullException>(() => ((Chain<object>)null!).DistinctLayerNames());
     }
 
     [Fact]

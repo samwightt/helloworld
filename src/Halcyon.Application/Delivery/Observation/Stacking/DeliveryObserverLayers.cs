@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Application.Delivery.Observation.Stacking;
 
 using Halcyon.Application.Delivery.Observation;
@@ -9,7 +10,7 @@ internal static class DeliveryObserverLayers
     public static IDeliveryObserverLayer OnceOnly { get; } = new OnceOnlyLayer();
 
     /// <summary>The layer that refuses a repeated announcement.</summary>
-    private sealed class OnceOnlyLayer : IDeliveryObserverLayer
+    private sealed class OnceOnlyLayer() : Named("OnceOnly"), IDeliveryObserverLayer
     {
         /// <inheritdoc />
         public IDeliveryObserver Wrap(IDeliveryObserver inner) => OnceOnlyDeliveryObserver.Over(inner);
@@ -19,7 +20,7 @@ internal static class DeliveryObserverLayers
     public static IDeliveryObserverLayer Guarded { get; } = new GuardedLayer();
 
     /// <summary>The layer that guards against missing receipts.</summary>
-    private sealed class GuardedLayer : IDeliveryObserverLayer
+    private sealed class GuardedLayer() : Named("Guarded"), IDeliveryObserverLayer
     {
         /// <inheritdoc />
         public IDeliveryObserver Wrap(IDeliveryObserver inner) => GuardedDeliveryObserver.Over(inner);

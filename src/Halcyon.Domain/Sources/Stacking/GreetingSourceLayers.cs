@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Domain.Sources.Stacking;
 
 using Halcyon.Domain.Sources.Decorators;
@@ -14,14 +15,14 @@ internal static class GreetingSourceLayers
     public static IGreetingSourceLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant requests.</summary>
-    private sealed class NonReentrantLayer : IGreetingSourceLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IGreetingSourceLayer
     {
         /// <inheritdoc />
         public IGreetingSource Wrap(IGreetingSource inner) => NonReentrantGreetingSource.Over(inner);
     }
 
     /// <summary>The layer that checks what the greeting source produces.</summary>
-    private sealed class CheckedLayer : IGreetingSourceLayer
+    private sealed class CheckedLayer() : Named("Checked"), IGreetingSourceLayer
     {
         /// <inheritdoc />
         public IGreetingSource Wrap(IGreetingSource inner) => CheckedGreetingSource.Over(inner);

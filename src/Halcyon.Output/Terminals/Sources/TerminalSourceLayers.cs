@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Output.Terminals.Sources;
 
 /// <summary>
@@ -10,7 +11,7 @@ internal static class TerminalSourceLayers
     public static ITerminalSourceLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant requests.</summary>
-    private sealed class NonReentrantLayer : ITerminalSourceLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), ITerminalSourceLayer
     {
         /// <inheritdoc />
         public ITerminalSource Wrap(ITerminalSource inner) => NonReentrantTerminalSource.Over(inner);
@@ -20,7 +21,7 @@ internal static class TerminalSourceLayers
     public static ITerminalSourceLayer Checked { get; } = new CheckedLayer();
 
     /// <summary>The layer that checks the terminals a source opens.</summary>
-    private sealed class CheckedLayer : ITerminalSourceLayer
+    private sealed class CheckedLayer() : Named("Checked"), ITerminalSourceLayer
     {
         /// <inheritdoc />
         public ITerminalSource Wrap(ITerminalSource inner) => CheckedTerminalSource.Over(inner);

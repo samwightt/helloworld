@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Composition.Decoration.Decorators;
 
 namespace Halcyon.Composition.Decoration.Stacking;
@@ -9,7 +10,7 @@ internal static class FactoryDecoratorLayers
     public static IApplicationFactoryDecoratorLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant decorating.</summary>
-    private sealed class NonReentrantLayer : IApplicationFactoryDecoratorLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IApplicationFactoryDecoratorLayer
     {
         /// <inheritdoc />
         public IApplicationFactoryDecorator Wrap(IApplicationFactoryDecorator inner) => NonReentrantFactoryDecorator.Over(inner);
@@ -19,7 +20,7 @@ internal static class FactoryDecoratorLayers
     public static IApplicationFactoryDecoratorLayer Checked { get; } = new CheckedLayer();
 
     /// <summary>The layer that checks the factories decorators return.</summary>
-    private sealed class CheckedLayer : IApplicationFactoryDecoratorLayer
+    private sealed class CheckedLayer() : Named("Checked"), IApplicationFactoryDecoratorLayer
     {
         /// <inheritdoc />
         public IApplicationFactoryDecorator Wrap(IApplicationFactoryDecorator inner) => CheckedFactoryDecorator.Over(inner);

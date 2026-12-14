@@ -14,6 +14,9 @@ internal static class LayerOrder
     /// <summary>The breach of a stack that holds one kind of layer more than once.</summary>
     private static readonly Breach LayerKindRepeated = Breach.Of("A stack may hold each kind of layer once, or the subject is wrapped twice.");
 
+    /// <summary>The failure for two layers that explain themselves alike.</summary>
+    private static readonly Breach LayerNameRepeated = Breach.Of("Each layer of a stack must have a name of its own, or a failure cannot say which one it means.");
+
     /// <summary>Why the lock must wrap the guard rather than sit beneath it.</summary>
     private const string LockOutsideGuardReason =
         "beneath the guard, a second thread would reach it and be mistaken for a nested call.";
@@ -124,6 +127,28 @@ internal static class LayerOrder
             layers.Links.GroupBy(layer => layer.GetType()).Where(group => group.Count() > 1).Select(group => group.Key),
             static type => TypeNames.Of(type));
         repeated.Report(LayerKindRepeated, "Repeated", $"Stack: {layers.Describe()}.");
+        return layers.DistinctLayerNames();
+    }
+
+    /// <summary>
+    /// Requires that no two layers of a stack explain themselves with the same words. A stack's
+    /// failures name their layers by explanation, so two layers of different types that both say
+    /// "Checked" would make "Stack: Checked &gt; Checked" impossible to read.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layers"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">Two layers share an explanation; the message names it.</exception>
+    public static Chain<TLayer> DistinctLayerNames<TLayer>(this Chain<TLayer> layers)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        var repeated = new Offenders();
+        repeated.AddEach(
+            layers.Links.GroupBy(layer => Explanations.Of(layer)).Where(group => group.Count() > 1).Select(group => group.Key),
+            static name => name);
+        repeated.Report(LayerNameRepeated, "Same name", $"Stack: {layers.Describe()}.");
         return layers;
     }
 }

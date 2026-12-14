@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>The standard layers of the delivery pipeline factory stack, one named instance per concern.</summary>
@@ -7,7 +8,7 @@ internal static class DeliveryPipelineFactoryLayers
     public static IDeliveryPipelineFactoryLayer NonReentrant { get; } = new NonReentrantLayer();
 
     /// <summary>The layer that guards against re-entrant creation.</summary>
-    private sealed class NonReentrantLayer : IDeliveryPipelineFactoryLayer
+    private sealed class NonReentrantLayer() : Named("NonReentrant"), IDeliveryPipelineFactoryLayer
     {
         /// <inheritdoc />
         public IDeliveryPipelineFactory Wrap(IDeliveryPipelineFactory inner) => NonReentrantDeliveryPipelineFactory.Over(inner);
@@ -17,7 +18,7 @@ internal static class DeliveryPipelineFactoryLayers
     public static IDeliveryPipelineFactoryLayer Checked { get; } = new CheckedLayer();
 
     /// <summary>The layer that checks what the factory creates.</summary>
-    private sealed class CheckedLayer : IDeliveryPipelineFactoryLayer
+    private sealed class CheckedLayer() : Named("Checked"), IDeliveryPipelineFactoryLayer
     {
         /// <inheritdoc />
         public IDeliveryPipelineFactory Wrap(IDeliveryPipelineFactory inner) => CheckedDeliveryPipelineFactory.Over(inner);
