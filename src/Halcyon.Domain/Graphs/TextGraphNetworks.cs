@@ -121,4 +121,29 @@ internal sealed partial class TextGraph
         var (flow, edges) = MaximumFlow(source, sink);
         return [.. edges.Select(edge => string.Create(CultureInfo.InvariantCulture, $"{edge.From} -> {edge.To} : {edge.Carried:0.##}/{edge.Capacity:0.##}")), string.Create(CultureInfo.InvariantCulture, $"maximum flow {flow:0.##}")];
     }
+
+    /// <summary>Reads the graph as a Markov chain: each node's outgoing weights, scaled to add up to 1, are the chances of moving to each neighbour.</summary>
+    /// <returns>The transition matrix, row = from, column = to, in the order of <see cref="Nodes" />. A node with no outgoing weight stays where it is (an absorbing state).</returns>
+    public double[,] TransitionMatrix()
+    {
+        var index = _nodes.Select((name, i) => (name, i)).ToDictionary(pair => pair.name, pair => pair.i);
+        var matrix = new double[_nodes.Count, _nodes.Count];
+        for (var from = 0; from < _nodes.Count; from++)
+        {
+            var edges = _outgoing[_nodes[from]];
+            var total = edges.Sum(edge => edge.Weight);
+            if (total <= 0)
+            {
+                matrix[from, from] = 1;
+                continue;
+            }
+
+            foreach (var (to, weight) in edges)
+            {
+                matrix[from, index[to]] += weight / total;
+            }
+        }
+
+        return matrix;
+    }
 }
