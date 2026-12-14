@@ -33,7 +33,7 @@ internal static class PerPersonAssembly
         return true;
     }
 
-    /// <summary>Reads <c>--language-for</c>, <c>--time-for</c> and <c>--salutation-for</c>; for the same person each beats the ones before it.</summary>
+    /// <summary>Reads <c>--language-for</c>, <c>--time-for</c>, <c>--on-for</c> and <c>--salutation-for</c>; for the same person each beats the ones before it.</summary>
     public static bool TryReadOwnSalutations(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, GreetingRoster roster, Salutation opener, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
     {
         problem = null;
@@ -54,6 +54,16 @@ internal static class PerPersonAssembly
             }
 
             own = [.. own, .. timed];
+        }
+
+        if (values.TryGetValue(CommandLine.OnForOption, out var onFor))
+        {
+            if (!TryReadOverrides(CommandLine.OnForOption, "to greet each person for their own day", onFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => WeekdayOverrides.TryRead(text, cases.Opening, out read, out failure), out var dated, out problem))
+            {
+                return false;
+            }
+
+            own = [.. own, .. dated];
         }
 
         if (values.TryGetValue(CommandLine.SalutationForOption, out var salutationFor))

@@ -237,12 +237,16 @@ and `--case`); naming someone who is not greeted is an error.
 given as an hour (`9`, `2pm`), whatever `--at` or `--time-of-day` says for everyone else; it needs
 `--group each`. For the same person it beats `--language-for`, and `--salutation-for` beats it.
 
+`--on-for Ada=friday,Grace=2026-12-25` opens for those people with the words of a day of the week, named or
+given as a date, whatever `--on` says for everyone else; it needs `--group each`. For the same person it beats
+`--time-for`, and `--salutation-for` beats it.
+
 `--language-cycle french,german,spanish` hands the languages out to the people greeted in turn,
 starting over after the last (Ada in French, Grace in German, Linus in Spanish, Ken in French); it needs
 `--group each`, and people named in `--language-for` or `--salutation-for` keep their own opening without
 using up a turn.
 
-The names in `--language-for`, `--time-for`, `--salutation-for` and `--case-for` may be patterns: `*` stands
+The names in `--language-for`, `--time-for`, `--on-for`, `--salutation-for` and `--case-for` may be patterns: `*` stands
 for any run of characters and `?` for exactly one, so `A*=Ahoy` greets everyone whose name starts with A and
 `*son=Hej` everyone whose name ends in son (quote them so the shell leaves the `*` alone). When several entries
 match a person the later one wins, and a pattern that matches nobody is an error like any unknown name.

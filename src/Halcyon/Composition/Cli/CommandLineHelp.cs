@@ -71,6 +71,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.SalutationForOption} <pairs> Open with chosen words for chosen people, e.g. Ada=Howdy,Grace=Ahoy; needs --group each; beats --language-for.",
         $"  {CommandLine.LanguageCycleOption} <list> Greet people in turn in these languages, e.g. french,german,spanish; needs --group each; --language-for and --salutation-for beat it.",
         $"  {CommandLine.TimeForOption} <pairs>      Open for chosen people with a part of the day or hour, e.g. Ada=night,Grace=2pm; needs --group each; beats --language-for.",
+        $"  {CommandLine.OnForOption} <pairs>        Open for chosen people with a day or date, e.g. Ada=friday,Grace=2026-12-25; needs --group each; beats --time-for.",
         $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", DayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
         $"  {CommandLine.AtOption} <hour>           Open as if it were this hour, 0 to 23 or e.g. 2pm (morning 5-11, afternoon 12-16, evening 17-20, night otherwise); beats --time-of-day.",
         $"  {CommandLine.OnOption} <day>            Open for a day of the week: {string.Join(", ", Weekdays.Names)} ('Happy Friday'), a date such as 2026-12-25 for its day, or auto for today; beats --time-of-day, --at and --language; --salutation beats it.",

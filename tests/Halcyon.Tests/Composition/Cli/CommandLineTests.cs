@@ -901,6 +901,32 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithOnFor_OpensForThosePeopleWithADay()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--on", "monday", "--on-for", "ada=friday,Grace=2026-12-24")!;
+        Assert.Equal(["Happy Friday", "Happy Thursday", "Happy Monday"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithOnForAndOtherOverrides_LetsTheLaterOnesWin()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--time-for", "A=evening,B=evening,C=evening", "--on-for", "A=friday,B=friday", "--salutation-for", "B=Yo")!;
+        Assert.Equal(["Happy Friday", "Yo", "Good evening"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithOnForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--on-for needs --group each, to greet each person for their own day.", ProblemOf("--name", "Ada", "--on-for", "Ada=friday"));
+
+    [Fact]
+    public void Parse_WithOnForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--on-for names 'Bob', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--on-for", "Bob=friday"));
+
+    [Fact]
+    public void Parse_WithAnUnknownOnFor_SaysSo() =>
+        Assert.Equal("Unknown day 'funday' for Ada. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday, or a date such as 2026-12-25.", ProblemOf("--name", "Ada", "--group", "each", "--on-for", "Ada=funday"));
+
+    [Fact]
     public void Parse_WithTimeForWithoutGroupEach_SaysSo() =>
         Assert.Equal("--time-for needs --group each, to greet each person for their own time of day.", ProblemOf("--name", "Ada", "--time-for", "Ada=night"));
 
@@ -1692,7 +1718,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--language-for", "--time-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
