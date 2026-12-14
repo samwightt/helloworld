@@ -77,6 +77,7 @@ public class WeekdaysTests
     [Theory]
     [InlineData("monday", "dutch", "Fijne maandag")]
     [InlineData("saturday", "swedish", "Trevlig l\u00f6rdag")]
+    [InlineData("thursday", "sr", "Sre\u0107an \u010detvrtak")]
     [InlineData("wednesday", "ru", "\u0425\u043e\u0440\u043e\u0448\u0435\u0439 \u0441\u0440\u0435\u0434\u044b")]
     [InlineData("thursday", "sl", "Lep \u010detrtek")]
     [InlineData("saturday", "cs", "Hezkou sobotu")]
@@ -97,7 +98,7 @@ public class WeekdaysTests
     [Fact]
     public void EveryLocalLanguage_HasAGreetingForEveryDay()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian" })
         {
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
