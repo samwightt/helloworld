@@ -63,20 +63,18 @@ internal sealed class ReceiptExpectation
     /// requires, so deciding between the three verdicts is its business, and the verdict only has to
     /// carry the decision.
     /// </summary>
-    /// <param name="receipt">The receipt that was issued, if any.</param>
-    /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
     /// <summary>Words what was expected and what was received, for the failure of a verdict that refuses.</summary>
     /// <param name="receipt">The receipt the deliverer issued; may be <see langword="null"/> when it issued none.</param>
     /// <returns>A sentence naming the greeting that was delivered and the one on the receipt, or saying none was issued.</returns>
     public string Describe(DeliveryReceipt? receipt)
     {
-        var expected = $"Expected a receipt for \"{Wording(_expected)}\" (checked: {_rulebook.Describe()})";
+        var expected = $"Expected a receipt for {_expected.Describe()} (checked: {_rulebook.Describe()})";
         if (receipt is null)
         {
             return $"{expected}; none was issued.";
         }
 
-        return $"{expected}; it was for \"{Wording(receipt.Greeting)}\". {Differences(receipt.Greeting)}";
+        return $"{expected}; it was for {receipt.Greeting.Describe()}. {Differences(receipt.Greeting)}";
     }
 
     /// <summary>Says which parts of a received greeting differ from the expected one.</summary>
@@ -88,15 +86,8 @@ internal sealed class ReceiptExpectation
         return $"Differs in: {(differing.Count == 0 ? "nothing" : string.Join(", ", differing))}.";
     }
 
-    /// <summary>Names a greeting by its parts.</summary>
-    /// <param name="greeting">The greeting to name.</param>
-    /// <returns>The salutation and the recipient, such as "Hello World".</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    private static string Wording(Greeting greeting)
-    {
-        Argument.NotNull(greeting);
-        return $"{greeting.Salutation} {greeting.Recipient}";
-    }
-
+    /// <summary>Judges a receipt against what was expected, by the first check it fails.</summary>
+    /// <param name="receipt">The receipt that was issued, if any.</param>
+    /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
     public ReceiptVerdict Judge(DeliveryReceipt? receipt) => _rulebook.Judge(receipt);
 }

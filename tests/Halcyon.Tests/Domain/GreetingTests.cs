@@ -128,4 +128,20 @@ public class GreetingTests
         Assert.Equal("Hi", parts.First);
         Assert.Equal("Bob", parts.Second);
     }
+
+    [Fact]
+    public void Describe_QuotesTheWordingOnOneLine() =>
+        Assert.Equal("\"Howdy Sam\"", new Greeting(Howdy, Sam).Describe());
+
+    [Fact]
+    public void Describe_CutsALongWordingInsideTheQuotes()
+    {
+        var long80 = new Greeting(new Salutation(new string('s', 100)), new Recipient(new string('r', 100)));
+
+        var described = long80.Describe();
+
+        Assert.StartsWith("\"sss", described);
+        Assert.EndsWith("…\"", described);
+        Assert.Equal(Greeting.LongestWording + 2, new System.Globalization.StringInfo(described).LengthInTextElements);
+    }
 }

@@ -62,6 +62,13 @@ public sealed record Greeting : IGreetingSource
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
     public bool IsSameAs(Greeting other) => Equals(Argument.NotNull(other));
 
+    /// <summary>The longest a greeting's wording may be in a message, in visible characters.</summary>
+    public const int LongestWording = 80;
+
+    /// <summary>Names the greeting by what it says, for messages.</summary>
+    /// <returns>The salutation and recipient in quotes on one line ("Hello World"), cut short with an ellipsis inside the quotes when longer than <see cref="LongestWording"/>.</returns>
+    public string Describe() => $"\"{Text.Lines.LineText.Squeeze($"{Salutation} {Recipient}", LongestWording)}\"";
+
     /// <summary>Supplies this greeting; a fixed greeting is its own source.</summary>
     /// <returns>This greeting, every time.</returns>
     public Greeting Next() => this;

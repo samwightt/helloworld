@@ -165,4 +165,8 @@ public class DeliveryReceiptTests
         Assert.Same(receipt, receipt.AnnouncedTo(observer));
         Assert.Equal([receipt], observer.Seen);
     }
+
+    [Fact]
+    public void Describe_NamesTheGreetingTheReceiptIsFor() =>
+        Assert.Equal("receipt for \"Hello World\"", DeliveryReceipt.For(Greeting.HelloWorld).Describe());
 }

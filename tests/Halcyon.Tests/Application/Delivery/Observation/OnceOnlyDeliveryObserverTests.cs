@@ -35,7 +35,8 @@ public class OnceOnlyDeliveryObserverTests
 
         var ex = Assert.Throws<InvalidOperationException>(() => observer.Delivered(receipt));
 
-        Assert.Contains("once", ex.Message);
+        Assert.Contains("may be announced to an observer once", ex.Message);
+        Assert.Contains("the receipt for \"Hello World\" has already been announced to RecordingObserver", ex.Message);
         Assert.Single(inner.Told);
     }
 
@@ -75,5 +76,32 @@ public class OnceOnlyDeliveryObserverTests
         var once = DeliveryObserverStack.Safe(new RecordingObserver());
 
         Assert.Same(once, DeliveryObserverStack.Safe(once));
+    }
+
+    [Fact]
+    public void Delivered_RefusalListsTheLatestReceiptsAnnounced()
+    {
+        var observer = OnceOnlyDeliveryObserver.Over(new RecordingObserver());
+        var receipts = Enumerable.Range(1, 5).Select(i => DeliveryReceipt.For(new Greeting(new Salutation("Hi"), new Recipient($"R{i}")))).ToList();
+        receipts.ForEach(observer.Delivered);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => observer.Delivered(receipts[0]));
+
+        Assert.Contains("Latest announced: receipt for \"Hi R3\", receipt for \"Hi R4\", receipt for \"Hi R5\".", ex.Message);
+    }
+
+    [Fact]
+    public void Delivered_ForgetsTheOldestReceiptOnceTooManyAreRemembered()
+    {
+        var inner = new RecordingObserver();
+        var observer = OnceOnlyDeliveryObserver.Over(inner);
+        var receipts = Enumerable.Range(0, OnceOnlyDeliveryObserver.MostRemembered + 1)
+            .Select(i => DeliveryReceipt.For(new Greeting(new Salutation("Hi"), new Recipient($"R{i}")))).ToList();
+        receipts.ForEach(observer.Delivered);
+
+        observer.Delivered(receipts[0]);
+        Assert.Throws<InvalidOperationException>(() => observer.Delivered(receipts[^1]));
+
+        Assert.Equal(receipts.Count + 1, inner.Told.Count);
     }
 }

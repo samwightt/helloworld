@@ -72,4 +72,8 @@ internal sealed record DeliveryReceipt
 
     /// <summary>The greeting that was delivered.</summary>
     public Greeting Greeting { get; }
+
+    /// <summary>Names the receipt for messages.</summary>
+    /// <returns>For example <c>receipt for "Hello World"</c>.</returns>
+    public string Describe() => $"receipt for {Greeting.Describe()}";
 }
