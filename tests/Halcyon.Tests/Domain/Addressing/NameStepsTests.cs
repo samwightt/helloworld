@@ -33,6 +33,13 @@ public class NameStepsTests
         Assert.Equal(["Robert", "Ada"], Apply(NameSteps.Rename("r", [("bob", "Rob"), ("BOB", "Robert")]), "Bob", "Ada"));
 
     [Fact]
+    public void NotStartingWithAndNotEndingWith_DropMatchesIgnoringCase()
+    {
+        Assert.Equal(["Bo", "Ada"], Apply(NameSteps.NotStartingWith("s", "GR"), "Grace", "Bo", "Ada"));
+        Assert.Equal(["Bo", "Grace"], Apply(NameSteps.NotEndingWith("e", "DA"), "Ada", "Bo", "Grace"));
+    }
+
+    [Fact]
     public void NotContaining_DropsNamesWithTheTextIgnoringCase() =>
         Assert.Equal(["Bo"], Apply(NameSteps.NotContaining("n", "AN"), "Ana", "Bo", "Grant"));
 

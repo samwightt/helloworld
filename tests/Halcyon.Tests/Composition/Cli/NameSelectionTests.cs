@@ -167,6 +167,20 @@ public class NameSelectionTests
         Assert.Equal(["Grace", "Alice"], Run(["Ada", "Grace", "Hugo", "Alice"], "--ends-with", "CE").Names);
 
     [Fact]
+    public void Apply_WithNotStartsWith_DropsNamesThatBeginWithTheTextIgnoringCase() =>
+        Assert.Equal(["Ada", "Hugo"], Run(["Ada", "Grace", "Hugo", "gus"], "--not-starts-with", "G").Names);
+
+    [Fact]
+    public void Apply_WithNotEndsWith_DropsNamesThatEndWithTheTextIgnoringCase() =>
+        Assert.Equal(["Ada", "Hugo"], Run(["Ada", "Grace", "Hugo", "Alice"], "--not-ends-with", "CE").Names);
+
+    [Theory]
+    [InlineData("--not-starts-with")]
+    [InlineData("--not-ends-with")]
+    public void Apply_WithANotFilterThatDropsEveryone_IsAProblem(string option) =>
+        Assert.Equal($"{option} leaves no one to greet.", Run(["aa"], option, "a").Problem);
+
+    [Fact]
     public void Apply_WithEndsWithThatMatchesNoOne_IsAProblem() =>
         Assert.Equal("--ends-with leaves no one to greet.", Run(["Grace"], "--ends-with", "ra").Problem);
 
