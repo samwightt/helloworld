@@ -14,6 +14,7 @@ internal static class TransformSubcommands
         new CipherSubcommand(),
         new CryptogramSubcommand(),
         new BarcodeSubcommand(),
+        new BarcodeReadSubcommand(),
         new CrackSubcommand(),
         new HuffmanSubcommand(),
         new StatsSubcommand(),
