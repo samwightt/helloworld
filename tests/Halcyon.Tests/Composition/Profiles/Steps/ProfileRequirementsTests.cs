@@ -190,4 +190,12 @@ public class ProfileRequirementsTests
         Assert.Contains("no step sequence", steps.Message);
         Assert.Contains("cannot be verified without the builder it configured", builder.Message);
     }
+
+    [Fact]
+    public void Of_NamesTheMissingAspectList()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Of(null!));
+        Assert.Equal("required", failure.ParamName);
+        Assert.Contains("aspects it requires", failure.Message);
+    }
 }

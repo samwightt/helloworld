@@ -44,7 +44,10 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException">An aspect is listed more than once; the message names it.</exception>
     private ProfileRequirements(IEnumerable<string> required)
     {
-        ArgumentNullException.ThrowIfNull(required);
+        if (required is null)
+        {
+            throw new ArgumentNullException(nameof(required), "A profile's requirements cannot be listed without the aspects it requires, and 'required' was null.");
+        }
         _required = [.. required];
         foreach (var aspect in _required)
         {

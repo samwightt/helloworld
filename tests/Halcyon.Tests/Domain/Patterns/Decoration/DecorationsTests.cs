@@ -137,4 +137,22 @@ public class DecorationsTests
         Assert.Equal("Maker returned a Wrapper ×2 > Leaf that does not wrap what it was given, a Leaf. Extra.", failure.Message);
         Assert.Equal("Maker returned a Leaf that does not wrap what it was given, a Leaf.", Decorations.Lost("Maker", new Leaf(), new Leaf(), string.Empty).Message);
     }
+
+    [Fact]
+    public void NullInputs_SayWhatTheDecorationHelperWasDoing()
+    {
+        var o = new object();
+        string Message(Action act) => Assert.Throws<ArgumentNullException>(act).Message;
+
+        Assert.Contains("needs the subject", Message(() => Decorations.Through(null!)));
+        Assert.Contains("needs the layer", Message(() => Decorations.Reaches(o, null!)));
+        Assert.Contains("what the subject did", Message(() => Decorations.Blame(o, null!, "x")));
+        Assert.Contains("layers beneath did", Message(() => Decorations.Blame(o, "x", null!)));
+        Assert.Contains("what it made", Message(() => Decorations.Keeps(null!, o)));
+        Assert.Contains("what it was given", Message(() => Decorations.Keeps(o, null!)));
+        Assert.Contains("maker's name", Message(() => Decorations.Lost(null!, o, o, "")));
+        Assert.Contains("what the maker returned", Message(() => Decorations.Lost("m", null!, o, "")));
+        Assert.Contains("what the maker was given", Message(() => Decorations.Lost("m", o, null!, "")));
+        Assert.Contains("its context", Message(() => Decorations.Lost("m", o, o, null!)));
+    }
 }

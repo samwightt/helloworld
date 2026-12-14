@@ -23,7 +23,10 @@ internal static class Decorations
     /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<object> Through(object subject)
     {
-        ArgumentNullException.ThrowIfNull(subject);
+        if (subject is null)
+        {
+            throw new ArgumentNullException(nameof(subject), "Tracing the decorators around a subject needs the subject, and 'subject' was null.");
+        }
         var seen = new List<object> { subject };
         while (seen.Count < MostNesting && seen[^1] is IWrapping wrapping)
         {
@@ -40,7 +43,10 @@ internal static class Decorations
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static bool Reaches(object outer, object target)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        if (target is null)
+        {
+            throw new ArgumentNullException(nameof(target), "Looking for a layer in a decorator chain needs the layer, and 'target' was null.");
+        }
         return Through(outer).Any(layer => ReferenceEquals(layer, target));
     }
 
@@ -89,8 +95,14 @@ internal static class Decorations
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public static string Blame(object subject, string itDid, string theyDid)
     {
-        ArgumentNullException.ThrowIfNull(itDid);
-        ArgumentNullException.ThrowIfNull(theyDid);
+        if (itDid is null)
+        {
+            throw new ArgumentNullException(nameof(itDid), "Blaming a decorator chain needs what the subject did, and 'itDid' was null.");
+        }
+        if (theyDid is null)
+        {
+            throw new ArgumentNullException(nameof(theyDid), "Blaming a decorator chain needs what the layers beneath did, and 'theyDid' was null.");
+        }
         var layers = Through(subject);
         if (layers.Count == 1)
         {
@@ -122,8 +134,14 @@ internal static class Decorations
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static bool Keeps(object made, object given)
     {
-        ArgumentNullException.ThrowIfNull(made);
-        ArgumentNullException.ThrowIfNull(given);
+        if (made is null)
+        {
+            throw new ArgumentNullException(nameof(made), "Checking a decorator kept its input needs what it made, and 'made' was null.");
+        }
+        if (given is null)
+        {
+            throw new ArgumentNullException(nameof(given), "Checking a decorator kept its input needs what it was given, and 'given' was null.");
+        }
         return made is not IWrapping || Reaches(made, given);
     }
 
@@ -136,10 +154,22 @@ internal static class Decorations
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static InvalidOperationException Lost(string maker, object made, object given, string context)
     {
-        ArgumentNullException.ThrowIfNull(maker);
-        ArgumentNullException.ThrowIfNull(made);
-        ArgumentNullException.ThrowIfNull(given);
-        ArgumentNullException.ThrowIfNull(context);
+        if (maker is null)
+        {
+            throw new ArgumentNullException(nameof(maker), "Reporting a lost decorator needs the maker's name, and 'maker' was null.");
+        }
+        if (made is null)
+        {
+            throw new ArgumentNullException(nameof(made), "Reporting a lost decorator needs what the maker returned, and 'made' was null.");
+        }
+        if (given is null)
+        {
+            throw new ArgumentNullException(nameof(given), "Reporting a lost decorator needs what the maker was given, and 'given' was null.");
+        }
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context), "Reporting a lost decorator needs its context (empty if none), and 'context' was null.");
+        }
         var tail = context.Length == 0 ? string.Empty : $" {context}";
         return Breach.Of($"{maker} returned a {Describe(made)} that does not wrap what it was given, a {Describe(given)}.{tail}").ToException();
     }
