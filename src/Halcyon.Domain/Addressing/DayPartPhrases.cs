@@ -36,6 +36,7 @@ internal static class DayPartPhrases
         ["basque"] = ["Egun on", "Eguerdi on", "Arratsalde on", "Gabon"],
         ["esperanto"] = ["Bonan matenon", "Bonan posttagmezon", "Bonan vesperon", "Bonan nokton"],
         ["uzbek"] = ["Xayrli tong", "Xayrli kun", "Xayrli kech", "Xayrli tun"],
+        ["marathi"] = ["\u0938\u0941\u092a\u094d\u0930\u092d\u093e\u0924", "\u0936\u0941\u092d \u0926\u0941\u092a\u093e\u0930", "\u0936\u0941\u092d \u0938\u0902\u0927\u094d\u092f\u093e\u0915\u093e\u0933", "\u0936\u0941\u092d \u0930\u093e\u0924\u094d\u0930\u0940"],
         ["telugu"] = ["\u0c36\u0c41\u0c2d\u0c4b\u0c26\u0c2f\u0c02", "\u0c36\u0c41\u0c2d \u0c2e\u0c27\u0c4d\u0c2f\u0c3e\u0c39\u0c4d\u0c28\u0c02", "\u0c36\u0c41\u0c2d \u0c38\u0c3e\u0c2f\u0c02\u0c24\u0c4d\u0c30\u0c02", "\u0c36\u0c41\u0c2d \u0c30\u0c3e\u0c24\u0c4d\u0c30\u0c3f"],
         ["malay"] = ["Selamat pagi", "Selamat tengah hari", "Selamat petang", "Selamat malam"],
         ["tagalog"] = ["Magandang umaga", "Magandang tanghali", "Magandang hapon", "Magandang gabi"],
