@@ -48,6 +48,7 @@ internal static class GeneratorSubcommands
         new ChaosSubcommand(),
         new LorenzSubcommand(),
         new LogisticSubcommand(),
+        new EpidemicSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
