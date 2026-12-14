@@ -45,6 +45,12 @@ public class SubcommandInputTests
     }
 
     [Fact]
+    public void Describing_AnArgumentException_DropsTheParameterSuffix() => Assert.Equal("bad thing", SubcommandCatalog.Describe(new ArgumentException("bad thing", "param")));
+
+    [Fact]
+    public void Describing_AnyOtherException_KeepsTheWholeMessage() => Assert.Equal("plain", SubcommandCatalog.Describe(new FormatException("plain")));
+
+    [Fact]
     public void RefusingAnException_DropsTheParameterSuffixAndShowsTheUsage()
     {
         var error = new StringWriter { NewLine = "\n" };

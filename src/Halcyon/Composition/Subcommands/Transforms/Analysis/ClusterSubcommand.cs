@@ -77,7 +77,7 @@ internal sealed class ClusterSubcommand : TextInputSubcommand<(int K, bool Elbow
         }
         catch (Exception failure) when (failure is FormatException or ArgumentException)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }

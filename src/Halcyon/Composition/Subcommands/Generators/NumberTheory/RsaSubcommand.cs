@@ -108,7 +108,7 @@ internal sealed class RsaSubcommand : OperandsSubcommand<RsaSubcommand.RsaOption
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 

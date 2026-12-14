@@ -50,7 +50,7 @@ internal sealed class GrepSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, $"The regular expression: {failure.Message.Split(" (Parameter")[0]}");
+            return SubcommandCatalog.Refuse(this, io, $"The regular expression: {SubcommandCatalog.Describe(failure)}");
         }
 
         var source = parsed.Positionals.Count == 1 ? SubcommandInput.Standard : parsed.Positionals[1];

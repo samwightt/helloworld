@@ -54,7 +54,7 @@ internal sealed class LsystemSubcommand : OptionsSubcommand<(LSystem System, int
         }
         catch (ArgumentException failure)
         {
-            problem = failure.Message.Split(" (Parameter")[0];
+            problem = SubcommandCatalog.Describe(failure);
             return false;
         }
     }

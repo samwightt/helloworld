@@ -58,7 +58,7 @@ internal sealed class AbtestSubcommand : OptionsSubcommand<(long SuccessesA, lon
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 

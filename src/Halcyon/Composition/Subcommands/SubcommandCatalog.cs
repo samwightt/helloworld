@@ -42,7 +42,12 @@ internal static class SubcommandCatalog
     /// <param name="failure">The exception to report.</param>
     /// <returns><see cref="UsageError"/>.</returns>
     public static ExitCode Refuse(ISubcommand subcommand, SubcommandIo io, Exception failure) =>
-        Refuse(subcommand, io, failure.Message.Split(" (Parameter")[0]);
+        Refuse(subcommand, io, Describe(failure));
+
+    /// <summary>Gets an exception's message as a sentence for the user, without the parameter-name suffix that .NET argument exceptions append.</summary>
+    /// <param name="failure">The exception to describe.</param>
+    /// <returns>The message up to any <c> (Parameter ...)</c> suffix.</returns>
+    public static string Describe(Exception failure) => failure.Message.Split(" (Parameter")[0];
 
     /// <summary>Reports a mistake in a subcommand's arguments.</summary>
     /// <param name="subcommand">The subcommand whose usage is shown.</param>

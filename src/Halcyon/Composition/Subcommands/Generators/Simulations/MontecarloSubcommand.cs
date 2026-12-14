@@ -62,7 +62,7 @@ internal sealed class MontecarloSubcommand : OperandsSubcommand<(int Trials, int
         }
         catch (ArgumentException exception)
         {
-            problem = exception.Message.Split(" (Parameter")[0];
+            problem = SubcommandCatalog.Describe(exception);
         }
 
         return problem is null;

@@ -49,7 +49,7 @@ internal sealed class CryptogramSubcommand : TextInputSubcommand<(SubstitutionCi
         }
         catch (ArgumentException failure)
         {
-            problem = failure.Message.Split(" (Parameter")[0];
+            problem = SubcommandCatalog.Describe(failure);
             return false;
         }
     }

@@ -58,7 +58,7 @@ internal sealed class CoinsSubcommand : OperandsSubcommand<CoinsSubcommand.CoinO
         }
         catch (ArgumentException failure)
         {
-            problem = failure.Message.Split(" (Parameter")[0];
+            problem = SubcommandCatalog.Describe(failure);
             return false;
         }
     }

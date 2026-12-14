@@ -60,7 +60,7 @@ internal sealed class MarkovSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            io.Error.WriteLine($"halcyon markov: {failure.Message.Split(" (Parameter")[0]}");
+            io.Error.WriteLine($"halcyon markov: {SubcommandCatalog.Describe(failure)}");
             return ExitCode.Failure;
         }
 

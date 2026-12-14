@@ -97,7 +97,7 @@ internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digit
         }
         catch (Exception failure) when (failure is FormatException or ArgumentException)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }

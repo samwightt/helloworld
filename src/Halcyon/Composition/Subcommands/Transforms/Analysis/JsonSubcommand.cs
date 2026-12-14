@@ -66,7 +66,7 @@ internal sealed class JsonSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, $"{Path}: {failure.Message.Split(" (Parameter")[0]}");
+            return SubcommandCatalog.Refuse(this, io, $"{Path}: {SubcommandCatalog.Describe(failure)}");
         }
         catch (Exception failure) when (failure is FormatException or KeyNotFoundException)
         {

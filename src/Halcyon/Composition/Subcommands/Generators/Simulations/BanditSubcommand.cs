@@ -76,7 +76,7 @@ internal sealed class BanditSubcommand : OptionsSubcommand<(IReadOnlyList<double
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }

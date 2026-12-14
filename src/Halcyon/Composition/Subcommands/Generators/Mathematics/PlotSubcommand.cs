@@ -74,7 +74,7 @@ internal sealed class PlotSubcommand : OperandsSubcommand<(double From, double T
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 

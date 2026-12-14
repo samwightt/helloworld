@@ -56,7 +56,7 @@ internal sealed class TfidfSubcommand : TextInputSubcommand<(bool Paragraphs, in
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }

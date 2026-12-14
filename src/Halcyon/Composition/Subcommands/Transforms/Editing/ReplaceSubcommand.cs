@@ -60,7 +60,7 @@ internal sealed class ReplaceSubcommand : ISubcommand
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, $"{Find}: {failure.Message.Split(" (Parameter")[0]}");
+            return SubcommandCatalog.Refuse(this, io, $"{Find}: {SubcommandCatalog.Describe(failure)}");
         }
 
         var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];

@@ -85,7 +85,7 @@ internal sealed class SampsizeSubcommand : OptionsSubcommand<(double Baseline, d
         }
         catch (ArgumentOutOfRangeException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
+            return SubcommandCatalog.Refuse(this, io, failure);
         }
     }
 }
