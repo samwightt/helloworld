@@ -75,6 +75,12 @@ internal static class LuaMathFunctions
             : (double)TTestPower.Plan(Real(args, 0), RealOr(args, 1, 0.05), RealOr(args, 2, 0.8), !Flag(args, 4)).PerGroup)),
         new("kruskal", args => Guard(() => KruskalStatistic(args))),
         new("pairwise", args => Guard(() => string.Join('\n', PairwiseComparisons.Compare(GroupComparison.ParseGroups(Text(args, 0)), Choice(args, 1, CorrectionMethod.Holm)).Select(c => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{c.First + 1} {c.Second + 1} {c.Difference:0.######} {c.Adjusted:0.######}"))))),
+        new("qq", args => Guard(() =>
+        {
+            var plot = QuantilePlot.Of(SeriesFilter.Parse(Text(args, 0)));
+            return string.Join('\n', ScatterPlot.Render(plot.Points, x => plot.Intercept + (plot.Slope * x), CountOr(args, 1, 60), CountOr(args, 2, 20)));
+        })),
+        new("qq_straightness", args => Guard(() => QuantilePlot.Of(SeriesFilter.Parse(Text(args, 0))).Correlation)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
