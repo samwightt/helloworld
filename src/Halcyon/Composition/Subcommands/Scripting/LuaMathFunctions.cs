@@ -25,6 +25,7 @@ internal static class LuaMathFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("modpow", args => Guard(() => ModPow(args))),
         new("crt", args => Guard(() => Crt(args))),
         new("hull", args => Guard(() => Hull(args))),
         new("tsp", args => Tsp(args)),
@@ -115,5 +116,19 @@ internal static class LuaMathFunctions
     {
         var congruences = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ChineseRemainder.Parse).ToList();
         return ChineseRemainder.Solve(congruences) is { } solution ? $"{solution.Remainder} {solution.Modulus}" : null;
+    }
+
+    private static object? ModPow(IReadOnlyList<object?> args)
+    {
+        System.Numerics.BigInteger Number(int index) =>
+            System.Numerics.BigInteger.TryParse(args[index] is double number ? number.ToString("0", CultureInfo.InvariantCulture) : Text(args, index), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : throw new ArgumentException($"argument {index + 1} must be a non-negative whole number.");
+        if (args.Count < 3)
+        {
+            throw new ArgumentException("modpow needs a base, an exponent and a modulus.");
+        }
+
+        return ModularPower.Compute(Number(0), Number(1), Number(2)).Result.ToString();
     }
 }
