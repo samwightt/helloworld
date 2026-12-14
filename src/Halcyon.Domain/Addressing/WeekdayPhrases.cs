@@ -26,6 +26,7 @@ internal static class WeekdayPhrases
         ["serbian"] = ["Sre\u0107an ponedeljak", "Sre\u0107an utorak", "Sre\u0107na sreda", "Sre\u0107an \u010detvrtak", "Sre\u0107an petak", "Sre\u0107na subota", "Sre\u0107na nedelja"],
         ["finnish"] = ["Hyv\u00e4\u00e4 maanantaita", "Hyv\u00e4\u00e4 tiistaita", "Hyv\u00e4\u00e4 keskiviikkoa", "Hyv\u00e4\u00e4 torstaita", "Hyv\u00e4\u00e4 perjantaita", "Hyv\u00e4\u00e4 lauantaita", "Hyv\u00e4\u00e4 sunnuntaita"],
         ["afrikaans"] = ["Lekker Maandag", "Lekker Dinsdag", "Lekker Woensdag", "Lekker Donderdag", "Lekker Vrydag", "Lekker Saterdag", "Lekker Sondag"],
+        ["tagalog"] = ["Maligayang Lunes", "Maligayang Martes", "Maligayang Miyerkules", "Maligayang Huwebes", "Maligayang Biyernes", "Maligayang Sabado", "Maligayang Linggo"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     });
 }
