@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text;
+
 namespace Halcyon.Application.Failures;
 
 /// <summary>
@@ -16,25 +18,69 @@ internal sealed record FailureMessage
         Text = text;
     }
 
-    /// <summary>The message text, exactly as the failure supplied it.</summary>
+    /// <summary>The message text, on one line.</summary>
     public string Text { get; }
+
+    /// <summary>The longest message shown whole; a failure that explains itself at greater length is cut short with an ellipsis.</summary>
+    public const int LongestShown = 400;
 
     /// <summary>Extracts the message that describes a failure.</summary>
     /// <param name="failure">The failure to describe.</param>
-    /// <returns>A message carrying <paramref name="failure"/>'s <see cref="Exception.Message"/>.</returns>
+    /// <returns>
+    /// A message carrying <paramref name="failure"/>'s <see cref="Exception.Message"/> on one line: runs of
+    /// white space (line breaks included) become a single space, a blank message is replaced by the
+    /// failure's type name, and a very long one is cut at <see cref="LongestShown"/> characters.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static FailureMessage From(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        return new FailureMessage(failure is DoubleFailureException doubled ? Describe(doubled) : failure.Message);
+        var text = failure is DoubleFailureException doubled ? Describe(doubled) : Say(failure);
+        return new FailureMessage(Shorten(text));
     }
 
-    /// <inheritdoc />
     /// <summary>Words a failure whose handling failed as well: both causes, the run's first.</summary>
     /// <param name="doubled">The failure holding the run's failure and the policy's.</param>
     /// <returns>The run's message followed by the policy's, so a reader sees what failed and that reporting it failed too.</returns>
     private static string Describe(DoubleFailureException doubled) =>
-        $"{doubled.Original.Message} (and handling it failed: {doubled.Handling.Message})";
+        $"{Say(doubled.Original)} (and handling it failed: {Say(doubled.Handling)})";
+
+    /// <summary>How many causes are followed down a failure's chain of inner exceptions.</summary>
+    private const int CausesFollowed = 3;
+
+    /// <summary>Says what one failure's message is, on a single line, even when it supplied none, followed by what caused it.</summary>
+    /// <param name="failure">The failure to read.</param>
+    /// <returns>
+    /// The message with white space collapsed (or the failure's readable type name when it is blank), then
+    /// " (caused by: ...)" for each inner exception, up to <see cref="CausesFollowed"/> deep; an aggregate
+    /// already words its members in its own message, so its inner exceptions are not repeated.
+    /// </returns>
+    private static string Say(Exception failure)
+    {
+        var parts = new List<string> { Plain(failure) };
+        var cause = failure is AggregateException ? null : failure.InnerException;
+        while (cause is not null && parts.Count <= CausesFollowed)
+        {
+            parts.Add(Plain(cause));
+            cause = cause is AggregateException ? null : cause.InnerException;
+        }
+
+        return string.Join(" (caused by: ", parts) + new string(')', parts.Count - 1);
+    }
+
+    /// <summary>Reads one exception's own message on a single line.</summary>
+    /// <param name="failure">The failure to read.</param>
+    /// <returns>The message with white space collapsed, or the failure's readable type name when it is blank.</returns>
+    private static string Plain(Exception failure)
+    {
+        var collapsed = string.Join(' ', failure.Message.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return collapsed.Length == 0 ? TypeNames.Of(failure) : collapsed;
+    }
+
+    /// <summary>Cuts a message that is too long to be a line a person reads.</summary>
+    /// <param name="text">The message.</param>
+    /// <returns><paramref name="text"/>, or its first characters and an ellipsis when longer than <see cref="LongestShown"/>.</returns>
+    private static string Shorten(string text) => text.Length <= LongestShown ? text : $"{text[..(LongestShown - 1)].TrimEnd()}…";
 
     public override string ToString() => Text;
 }

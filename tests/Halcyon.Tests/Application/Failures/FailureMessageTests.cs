@@ -32,4 +32,67 @@ public class FailureMessageTests
 
         Assert.Equal("run broke (and handling it failed: report broke)", FailureMessage.From(doubled).Text);
     }
+
+    [Fact]
+    public void From_PutsALineBrokenMessageOnOneLine() =>
+        Assert.Equal("first second third", FailureMessage.From(new Exception("first\r\n  second\n\tthird\n")).Text);
+
+    [Fact]
+    public void From_NamesTheFailureWhenItsMessageIsBlank() =>
+        Assert.Equal("BlankFailure", FailureMessage.From(new BlankFailure()).Text);
+
+    [Fact]
+    public void From_CutsAVeryLongMessageWithAnEllipsis()
+    {
+        var text = FailureMessage.From(new Exception(new string('a', 1000))).Text;
+
+        Assert.Equal(FailureMessage.LongestShown, text.Length);
+        Assert.EndsWith("…", text);
+    }
+
+    [Fact]
+    public void From_KeepsAMessageOfExactlyTheLimit() =>
+        Assert.Equal(FailureMessage.LongestShown, FailureMessage.From(new Exception(new string('a', FailureMessage.LongestShown))).Text.Length);
+
+    [Fact]
+    public void From_ADoubleFailure_TidiesBothCauses()
+    {
+        var doubled = new DoubleFailureException(new Exception("run\nbroke"), new BlankFailure());
+
+        Assert.Equal("run broke (and handling it failed: BlankFailure)", FailureMessage.From(doubled).Text);
+    }
+
+    [Fact]
+    public void From_FollowsTheChainOfCauses() =>
+        Assert.Equal(
+            "outer (caused by: middle (caused by: root))",
+            FailureMessage.From(new Exception("outer", new Exception("middle", new Exception("root")))).Text);
+
+    [Fact]
+    public void From_StopsFollowingCausesAfterThree() =>
+        Assert.Equal(
+            "a (caused by: b (caused by: c (caused by: d)))",
+            FailureMessage.From(new Exception("a", new Exception("b", new Exception("c", new Exception("d", new Exception("e")))))).Text);
+
+    [Fact]
+    public void From_DoesNotRepeatTheMembersOfAnAggregate()
+    {
+        var aggregate = new AggregateException("many", new Exception("one"));
+
+        Assert.StartsWith("many", FailureMessage.From(aggregate).Text);
+        Assert.Equal(1, FailureMessage.From(aggregate).Text.Split("one").Length - 1);
+    }
+
+    [Fact]
+    public void From_ADoubleFailure_FollowsTheCausesOfEachSide()
+    {
+        var doubled = new DoubleFailureException(new Exception("run", new Exception("why")), new Exception("report"));
+
+        Assert.Equal("run (caused by: why) (and handling it failed: report)", FailureMessage.From(doubled).Text);
+    }
+
+    private sealed class BlankFailure : IOException
+    {
+        public override string Message => "  \n ";
+    }
 }
