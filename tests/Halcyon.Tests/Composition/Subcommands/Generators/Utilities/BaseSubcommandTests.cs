@@ -29,6 +29,10 @@ public class BaseSubcommandTests
         Assert.Equal(["5", "7654 3210", "0000 0101"], lines);
     }
 
+    [Fact]
+    public void DoubleDashLetsANegativeNumberThrough() =>
+        Assert.Equal("binary -101  octal -5  decimal -5  hex -5" + Environment.NewLine, Run("--", "-5").Out);
+
     [Theory]
     [InlineData]
     [InlineData("12", "--from", "2")]

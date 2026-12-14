@@ -21,6 +21,15 @@ public class SubcommandArgumentsTests
         Assert.Equal(["file", "-"], parsed.Positionals);
     }
 
+    [Fact]
+    public void TryParse_TreatsEverythingAfterDoubleDashAsPositional()
+    {
+        Assert.True(SubcommandArguments.TryParse(["--loud", "--", "-5", "--seed", "--"], Values, Flags, out var parsed, out _));
+        Assert.True(parsed.Has("--loud"));
+        Assert.False(parsed.TryGet("--seed", out _));
+        Assert.Equal(["-5", "--seed", "--"], parsed.Positionals);
+    }
+
     [Theory]
     [InlineData("--bogus", "Unknown argument '--bogus'.")]
     [InlineData("--seed", "--seed needs a value.")]

@@ -164,6 +164,7 @@ internal sealed class SubcommandArguments
     /// <param name="parsed">The split arguments when they are understood.</param>
     /// <param name="problem">What is wrong when they are not: an unknown option, a missing value, or a once-only option given twice.</param>
     /// <returns><see langword="true"/> when the arguments are understood.</returns>
+    /// <remarks>A bare <c>--</c> ends option parsing: every argument after it is a positional, even when it starts with a dash (such as <c>-5</c>).</remarks>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static bool TryParse(IReadOnlyList<string> args, IReadOnlyCollection<string> valueOptions, IReadOnlyCollection<string> flagOptions, IReadOnlyCollection<string> repeatableOptions, out SubcommandArguments parsed, out string? problem)
     {
@@ -174,10 +175,19 @@ internal sealed class SubcommandArguments
 
         parsed = new SubcommandArguments();
         problem = null;
+        var optionsEnded = false;
         for (var index = 0; index < args.Count; index++)
         {
             var arg = args[index];
-            if (repeatableOptions.Contains(arg))
+            if (optionsEnded)
+            {
+                parsed.Positionals.Add(arg);
+            }
+            else if (arg == "--")
+            {
+                optionsEnded = true;
+            }
+            else if (repeatableOptions.Contains(arg))
             {
                 if (index + 1 >= args.Count)
                 {

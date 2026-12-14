@@ -23,6 +23,9 @@ public class RpnSubcommandTests
     }
 
     [Fact]
+    public void DoubleDashLetsAnExpressionStartWithAMinus() => Assert.Equal("2 neg 3 +" + Environment.NewLine, Run("--", "-2 + 3").Out);
+
+    [Fact]
     public void EvalEvaluatesPostfix() => Assert.Equal("= 14" + Environment.NewLine, Run("--eval", "3 4 + 2 *").Out);
 
     [Fact]
