@@ -69,6 +69,13 @@ internal static class NameOrders
     private static char LastLetter(string name) =>
         name.LastOrDefault(char.IsLetter) is var letter && letter != '\0' ? char.ToLowerInvariant(letter) : '\0';
 
+    /// <summary>Puts the names with the most different letters first, ignoring case.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by how many different letters they use (<c>Grace</c> has 5, <c>Anna</c> has 2), most first; names with equally many keep their given order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> MostDistinctLettersFirst(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(name => name.Where(char.IsLetter).Select(char.ToLowerInvariant).Distinct().Count()).ToArray();
+
     /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The names in the reverse of the outside-in order, so the two ends are greeted last: <c>A B C D E</c> becomes <c>C D B E A</c>.</returns>

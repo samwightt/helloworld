@@ -46,5 +46,5 @@ public class GreetingOrdersTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest", "surname", "outside-in", "length-alpha", "interleaved", "vowels", "middle-out", "short-long", "rotated", "consonants", "palindromes", "last-letter"], GreetingOrders.Names);
+        Assert.Equal(["given", "ascending", "descending", "reversed", "shortest", "longest", "surname", "outside-in", "length-alpha", "interleaved", "vowels", "middle-out", "short-long", "rotated", "consonants", "palindromes", "last-letter", "distinct-letters"], GreetingOrders.Names);
 }

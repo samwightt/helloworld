@@ -303,7 +303,7 @@ public class NameSelectionTests
     }
 
     [Theory]
-    [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending, reversed, shortest, longest, surname, outside-in, length-alpha, interleaved, vowels, middle-out, short-long, rotated, consonants, palindromes, last-letter.", "--order", "zigzag")]
+    [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending, reversed, shortest, longest, surname, outside-in, length-alpha, interleaved, vowels, middle-out, short-long, rotated, consonants, palindromes, last-letter, distinct-letters.", "--order", "zigzag")]
     [InlineData("--exclude has an empty name in its list.", "--exclude", "a,")]
     [InlineData("--exclude leaves no one to greet.", "--exclude", "a,b")]
     [InlineData("--only leaves no one to greet.", "--only", "z")]

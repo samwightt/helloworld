@@ -145,6 +145,22 @@ public class NamePartsAndOrdersTests
     public void ByLastLetter_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.ByLastLetter(null!));
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Anna Grace", "Grace Anna")]
+    [InlineData("Bo Al", "Bo Al")]
+    [InlineData("AAA Bo Cy-d", "Cy-d Bo AAA")]
+    public void MostDistinctLettersFirst_PutsTheMostDifferentLettersFirstAndKeepsTies(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.MostDistinctLettersFirst(names));
+    }
+
+    [Fact]
+    public void MostDistinctLettersFirst_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.MostDistinctLettersFirst(null!));
+
     [Fact]
     public void Rotated_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Rotated(null!));
