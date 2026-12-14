@@ -22,4 +22,8 @@ internal interface ILineToken
     /// <returns>The length of the text <see cref="AppendTo"/> adds for <paramref name="parts"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
     int LengthFor(LineParts parts);
+
+    /// <summary>Words this token as it would appear in a picture of the template.</summary>
+    /// <returns>The fixed text itself for a literal, or the slot's name in braces such as "{first}".</returns>
+    string Describe();
 }

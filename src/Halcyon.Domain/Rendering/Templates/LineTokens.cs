@@ -78,6 +78,9 @@ internal static class LineTokens
 
         /// <inheritdoc />
         public int LengthFor(LineParts parts) => text.Length;
+
+        /// <inheritdoc />
+        public string Describe() => text;
     }
 
     /// <summary>The token for the first part.</summary>
@@ -89,6 +92,9 @@ internal static class LineTokens
 
         /// <inheritdoc />
         public int LengthFor(LineParts parts) => Argument.NotNull(parts).First.Length;
+
+        /// <inheritdoc />
+        public string Describe() => "{first}";
     }
 
     /// <summary>The token for the second part.</summary>
@@ -100,5 +106,8 @@ internal static class LineTokens
 
         /// <inheritdoc />
         public int LengthFor(LineParts parts) => Argument.NotNull(parts).Second.Length;
+
+        /// <inheritdoc />
+        public string Describe() => "{second}";
     }
 }

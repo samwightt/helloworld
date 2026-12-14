@@ -105,7 +105,7 @@ public class LineTemplateTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => LineTemplate.Of([LineTokens.First, LineTokens.Literal("-"), LineTokens.First]));
 
-        Assert.Equal("A line template may use each slot once. Repeated: first part.", failure.Message);
+        Assert.Equal("A line template may use each slot once. Repeated: first part. Template: {first}-{first}.", failure.Message);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class LineTemplateTests
         var failure = Assert.Throws<InvalidOperationException>(
             () => LineTemplate.Of([LineTokens.Second, LineTokens.Second, LineTokens.First, LineTokens.First]));
 
-        Assert.Equal("A line template may use each slot once. Repeated: first part, second part.", failure.Message);
+        Assert.Equal("A line template may use each slot once. Repeated: first part, second part. Template: {second}{second}{first}{first}.", failure.Message);
     }
 
     [Fact]
@@ -151,6 +151,8 @@ public class LineTemplateTests
 
     private sealed class LyingToken(int promised, string appended) : ILineToken
     {
+        public string Describe() => "<lying>";
+
         public System.Text.StringBuilder AppendTo(System.Text.StringBuilder line, LineParts parts) => line.Append(appended);
 
         public int LengthFor(LineParts parts) => promised;
@@ -174,4 +176,42 @@ public class LineTemplateTests
     [Fact]
     public void Fill_AcceptsTokensThatKeepTheirPromise() =>
         Assert.Equal("xyz", LineTemplate.Of([new LyingToken(3, "xyz")]).Fill(LineParts.Of("a", "b")));
+
+    [Fact]
+    public void Describe_DrawsTheLineWithSlotsInBraces()
+    {
+        var template = LineTemplate.Framed(new Separator(", "), new Terminator("!"));
+
+        Assert.Equal("{first}, {second}!", template.Describe());
+        Assert.Equal(string.Empty, LineTemplate.Of([]).Describe());
+    }
+
+    [Fact]
+    public void Describe_CutsAVeryLongTemplateShort()
+    {
+        var picture = LineTemplate.Of([LineTokens.Literal(new string('x', 200)), LineTokens.First]).Describe();
+
+        Assert.Equal(80, picture.Length);
+        Assert.EndsWith("…", picture);
+    }
+
+    [Fact]
+    public void Fill_WhenATokenLiesAboutItsLength_PicturesTheTemplateInTheMessage()
+    {
+        var template = LineTemplate.Of([LineTokens.Literal("<"), new LyingToken(3, "ab"), LineTokens.First]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => template.Fill(LineParts.Of("a", "b")));
+
+        Assert.Contains("the line template <<lying>{first} promised", failure.Message);
+    }
+
+    [Fact]
+    public void Fill_WhenATokenLiesAboutItsLength_NamesThatToken()
+    {
+        var template = LineTemplate.Of([LineTokens.Literal("<"), LineTokens.First, new LyingToken(3, "ab")]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => template.Fill(LineParts.Of("a", "b")));
+
+        Assert.Contains("Token 3 (<lying>) promised 3 characters but appended 2.", failure.Message);
+    }
 }

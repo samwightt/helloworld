@@ -16,6 +16,9 @@ namespace Halcyon.Domain.Rendering.Templates;
 internal sealed class LineTemplate
 {
     /// <summary>The breach of a template that puts a slot in the line twice.</summary>
+    /// <summary>The longest picture of a template a message shows.</summary>
+    private const int LongestPicture = 80;
+
     private static readonly Breach SlotRepeated = Breach.Of("A line template may use each slot once.");
 
 
@@ -44,7 +47,7 @@ internal sealed class LineTemplate
             offenders.Add(Occurrences(tokens, slot) > 1, name);
         }
 
-        offenders.Report(SlotRepeated, "Repeated");
+        offenders.Report(SlotRepeated, "Repeated", offenders.Count == 0 ? string.Empty : $"Template: {Picture(tokens)}.");
         return tokens;
     }
 
@@ -81,7 +84,7 @@ internal sealed class LineTemplate
         var line = _tokens.Fold(new StringBuilder(promised), (text, token) => token.AppendTo(text, parts)).ToString();
         if (line.Length != promised)
         {
-            throw Disagreement(promised, line.Length);
+            throw Disagreement(promised, line.Length, parts);
         }
 
         return line;
@@ -91,10 +94,43 @@ internal sealed class LineTemplate
     /// <param name="promised">The total of the tokens' promised lengths.</param>
     /// <param name="appended">How many characters the tokens really appended.</param>
     /// <returns>The exception to throw, naming this template.</returns>
-    private InvalidOperationException Disagreement(int promised, int appended) =>
-        Breach.Of($"The tokens of a line template promised {promised} characters but appended {appended}, so the line was sized wrongly: a token appended a different amount of text than its length said.")
+    private InvalidOperationException Disagreement(int promised, int appended, LineParts parts) =>
+        Breach.Of($"The tokens of the line template {Describe()} promised {promised} characters but appended {appended}, so the line was sized wrongly: a token appended a different amount of text than its length said. {Culprit(parts)}")
             .About(this)
             .ToException();
+
+    /// <summary>Finds the first token whose text is not the length it promised, for the message of a wrongly sized line.</summary>
+    /// <param name="parts">The parts the line was being made from.</param>
+    /// <returns>"Token 2 ({first}) promised 3 characters but appended 2.", or a note that no single token is to blame.</returns>
+    private string Culprit(LineParts parts)
+    {
+        var position = 0;
+        foreach (var token in _tokens.Links)
+        {
+            position++;
+            var promised = token.LengthFor(parts);
+            var appended = token.AppendTo(new StringBuilder(), parts).Length;
+            if (promised != appended)
+            {
+                return $"Token {position} ({token.Describe()}) promised {promised} characters but appended {appended}.";
+            }
+        }
+
+        return "No single token disagrees with its own length.";
+    }
+
+    /// <summary>Draws the template as a picture of the line it makes.</summary>
+    /// <returns>The tokens in order, such as "{first}, {second}!", with a slot written as its name in braces.</returns>
+    public string Describe() => Picture(_tokens);
+
+    /// <summary>Draws some tokens as a line, with a long template cut short so a message stays readable.</summary>
+    /// <param name="tokens">The tokens, in order.</param>
+    /// <returns>The pictures of the tokens joined, or the first <see cref="LongestPicture"/> characters and an ellipsis.</returns>
+    private static string Picture(Chain<ILineToken> tokens)
+    {
+        var picture = string.Concat(tokens.Links.Select(static token => token.Describe()));
+        return picture.Length <= LongestPicture ? picture : $"{picture[..(LongestPicture - 1)]}…";
+    }
 
     /// <summary>Totals what every token will append, so the line is allocated once at its final size and never regrown.</summary>
     /// <param name="parts">The parts the line is being made from.</param>
