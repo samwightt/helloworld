@@ -73,7 +73,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.TimeForOption} <pairs>      Open for chosen people with a part of the day or hour, e.g. Ada=night,Grace=2pm; needs --group each; beats --language-for.",
         $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", DayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
         $"  {CommandLine.AtOption} <hour>           Open as if it were this hour, 0 to 23 or e.g. 2pm (morning 5-11, afternoon 12-16, evening 17-20, night otherwise); beats --time-of-day.",
-        $"  {CommandLine.OnOption} <day>            Open for a day of the week: {string.Join(", ", Weekdays.Names)} ('Happy Friday'); beats --time-of-day, --at and --language; --salutation beats it.",
+        $"  {CommandLine.OnOption} <day>            Open for a day of the week: {string.Join(", ", Weekdays.Names)} ('Happy Friday'), or auto for today; beats --time-of-day, --at and --language; --salutation beats it.",
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.PerLineOption} <n>         Greet n names on each line, 1 to {CommandLine.MostNames} (Ada and Grace, then Linus); not with --group each.",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",

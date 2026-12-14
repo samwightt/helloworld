@@ -33,7 +33,7 @@ afternoon 12-16, evening 17-20, night otherwise). `--at <hour>` (0 to 23, or 1 t
 (`--at 14` or `--at 2pm` says `Good afternoon`) and beats `--time-of-day` (so it can override a default from a config file or the environment). It beats `--language`, and an
 explicit `--salutation` beats it.
 
-`--on <day>` opens for a day of the week (`--on friday` says `Happy Friday`; `--list days` shows them). It beats
+`--on <day>` opens for a day of the week (`--on friday` says `Happy Friday`; `--on auto` uses today's day; `--list days` shows them). It beats
 `--time-of-day`, `--at` and `--language` for the opening words, and an explicit `--salutation` beats it.
 
 `--separator <text>` and `--terminator <text>` replace the punctuation a style

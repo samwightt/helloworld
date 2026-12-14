@@ -139,7 +139,7 @@ internal static class GreetingAssembly
         string? dayOfWeek = null;
         if (values.TryGetValue(CommandLine.OnOption, out var day) && !Weekdays.TryFind(day, out dayOfWeek))
         {
-            problem = $"Unknown day '{day}'. Choose one of: {string.Join(", ", Weekdays.Names)}.";
+            problem = $"Unknown day '{day}'. Choose one of: {string.Join(", ", Weekdays.Names)}, auto.";
             return false;
         }
 

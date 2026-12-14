@@ -60,6 +60,10 @@ public class ExpansionPipelineTests
     }
 
     [Fact]
+    public void Standard_ResolvesOnAutoToTodaysDay() =>
+        Assert.Equal(["--on", "monday"], ExpansionPipeline.Standard.Run(["--on", "auto"], Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0))).Args);
+
+    [Fact]
     public void Standard_LetsAnExplicitTimeOfDayBeatTheEnvironment()
     {
         var context = Context().WithEnvironment(name => name == "HALCYON_TIME_OF_DAY" ? "auto" : null);

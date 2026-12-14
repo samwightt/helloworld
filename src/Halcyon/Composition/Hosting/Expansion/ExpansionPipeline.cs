@@ -43,6 +43,7 @@ internal sealed class ExpansionPipeline
         }),
         new DelegateExpander((args, context) => ExpansionResult.Of(StandardInputNames.Expand(args, context.Input))),
         new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticDayPart.Expand(WithAutoFromEnvironment(args, context), context.Now))),
+        new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticWeekday.Expand(args, context.Now))),
     ]);
 
     /// <summary>Runs every step over the arguments.</summary>
