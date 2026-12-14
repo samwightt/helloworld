@@ -9,7 +9,7 @@ internal static class LetterCases
     private static readonly (string Name, Func<string, string> Rule)[] Catalogue =
     [
         ("upper", Upper), ("lower", Lower), ("title", Title), ("swap", Swap), ("mocking", Mocking), ("snake", Snake),
-        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot), ("spaced", Spaced), ("slash", Slash), ("cobol", Cobol), ("flat", Flat),
+        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot), ("spaced", Spaced), ("slash", Slash), ("cobol", Cobol), ("flat", Flat), ("pascal-snake", PascalSnake),
     ];
 
     /// <summary>The names of the cases, in the order they are listed in messages.</summary>
@@ -137,6 +137,13 @@ internal static class LetterCases
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static string Train(string text) =>
         string.Join('-', Words(text).Select(Capital));
+
+    /// <summary>Capitalises every word and joins them with underscores.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>Good_Morning</c> for <c>good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string PascalSnake(string text) =>
+        string.Join('_', Words(text).Select(Capital));
 
     /// <summary>Writes text back to front, keeping each visible character (with its accents) whole.</summary>
     /// <param name="text">The text to rewrite.</param>

@@ -39,6 +39,14 @@ public class GreetingCasesTests
     }
 
     [Fact]
+    public void TheTable_OffersPascalSnakeCase()
+    {
+        Assert.True(GreetingCases.TryFind("pascal-snake", out var rule));
+        Assert.Equal("Good_Morning", rule("good  MORNING"));
+        Assert.Equal("", rule(""));
+    }
+
+    [Fact]
     public void TheTable_OffersSlashCase()
     {
         Assert.True(GreetingCases.TryFind("slash", out var rule));
