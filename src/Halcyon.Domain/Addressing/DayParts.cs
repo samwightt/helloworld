@@ -38,6 +38,7 @@ internal static class DayParts
         ["bulgarian"] = ["\u0414\u043e\u0431\u0440\u043e \u0443\u0442\u0440\u043e", "\u0414\u043e\u0431\u044a\u0440 \u0434\u0435\u043d", "\u0414\u043e\u0431\u044a\u0440 \u0432\u0435\u0447\u0435\u0440", "\u041b\u0435\u043a\u0430 \u043d\u043e\u0449"],
         ["lithuanian"] = ["Labas rytas", "Laba diena", "Labas vakaras", "Labanakt"],
         ["estonian"] = ["Tere hommikust", "Tere p\u00e4evast", "Tere \u00f5htust", "Head \u00f6\u00f6d"],
+        ["latvian"] = ["Labr\u012bt", "Labdien", "Labvakar", "Ar labu nakti"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     };
 
