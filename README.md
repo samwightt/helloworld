@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -108,6 +108,9 @@ subcommand's usage on standard error and exits with code 2.
   without one, a random grid (`--width` and `--height` 3 to 100, default 30 by 15; `--density` 0 to 100 percent, default
   30; `--seed` makes it repeatable). `--generations` (0 to 1000, default 10) sets how many steps to run. The grid wraps
   around at its edges, so a pattern drawn near an edge continues on the other side (leave a few empty rows and columns around small patterns: on a tiny grid every cell touches every other): `printf '.....\n..#..\n..#..\n..#..\n.....\n' | halcyon life - --generations 1`.
+- `halcyon calendar [YYYY-MM] [--week-start monday|sunday] [--mark <day>]...` draws a month as a text calendar: the
+  current month unless one is named, weeks starting on Monday unless `--week-start sunday`, and every `--mark` day
+  followed by a `*` (for example `halcyon calendar 2024-03 --mark 5 --mark 31`).
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
   `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.cipher(method, text [, shift-or-key [, decode]])`, `halcyon.madlib(story [, seed])`, `halcyon.words(text)`, `halcyon.sentences(text)`, `halcyon.table(csv)`, `halcyon.maze(width, height [, seed [, solve]])`, `halcyon.wordsearch(words, size [, seed])` (words separated by spaces), `halcyon.diff(before, after)`, `halcyon.grammar(grammar [, start [, seed]])`, `halcyon.wrap(text, width)`,
@@ -502,7 +505,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
