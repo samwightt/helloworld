@@ -12,22 +12,53 @@ internal static class NameList
     /// <summary>The word that joins the last name to the rest.</summary>
     public const string Conjunction = "and";
 
-    /// <summary>Splits a typed list into its names and words them as one phrase.</summary>
+    /// <summary>Splits a typed list into its trimmed names.</summary>
     /// <param name="text">What the user typed after <c>--name</c>, such as <c>Ada, Grace,Linus</c>.</param>
-    /// <param name="phrase">The names worded as one phrase, such as <c>Ada, Grace and Linus</c>; one name is returned as typed (trimmed).</param>
+    /// <param name="names">The names in the order typed, trimmed.</param>
     /// <returns><see langword="true"/> when every name in the list has some text; <see langword="false"/> when one is empty, as in <c>Ada,,Grace</c> or a trailing comma.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public static bool TryPhrase(string text, out string phrase)
+    public static bool TrySplit(string text, out IReadOnlyList<string> names)
     {
         if (text is null)
         {
             throw new ArgumentNullException(nameof(text), "There is no list of names to read.");
         }
 
-        var names = text.Split(Separator).Select(name => name.Trim()).ToArray();
-        phrase = names.Length == 1
-            ? names[0]
-            : $"{string.Join(", ", names[..^1])} {Conjunction} {names[^1]}";
+        names = text.Split(Separator).Select(name => name.Trim()).ToArray();
         return names.All(name => name.Length > 0);
+    }
+
+    /// <summary>Words a list of names as one phrase.</summary>
+    /// <param name="names">The names, at least one.</param>
+    /// <returns>For example <c>Ada, Grace and Linus</c>; a single name is returned as it is.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="names"/> is empty.</exception>
+    public static string Phrase(IReadOnlyList<string> names)
+    {
+        if (names is null)
+        {
+            throw new ArgumentNullException(nameof(names), "There are no names to word.");
+        }
+
+        if (names.Count == 0)
+        {
+            throw new ArgumentException("There is no name to word.", nameof(names));
+        }
+
+        return names.Count == 1
+            ? names[0]
+            : $"{string.Join(", ", names.Take(names.Count - 1))} {Conjunction} {names[^1]}";
+    }
+
+    /// <summary>Splits a typed list into its names and words them as one phrase.</summary>
+    /// <param name="text">What the user typed after <c>--name</c>, such as <c>Ada, Grace,Linus</c>.</param>
+    /// <param name="phrase">The names worded as one phrase, such as <c>Ada, Grace and Linus</c>; one name is returned as typed (trimmed).</param>
+    /// <returns><see langword="true"/> when every name in the list has some text; <see langword="false"/> when one is empty.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static bool TryPhrase(string text, out string phrase)
+    {
+        var valid = TrySplit(text, out var names);
+        phrase = Phrase(names);
+        return valid;
     }
 }

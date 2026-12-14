@@ -57,6 +57,7 @@ public class CommandLineTests
     [InlineData("--case")]
     [InlineData("--language")]
     [InlineData("--list")]
+    [InlineData("--group")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -77,6 +78,7 @@ public class CommandLineTests
     [InlineData("--case")]
     [InlineData("--language")]
     [InlineData("--list")]
+    [InlineData("--group")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -202,6 +204,35 @@ public class CommandLineTests
         Assert.Equal("--name has an empty name in its list.", ProblemOf("--name", typed));
 
     [Fact]
+    public void Parse_WithNoGroup_GreetsSeveralNamesTogether() =>
+        Assert.Single(RequestOf("--name", "Ada,Grace")!.Greetings);
+
+    [Fact]
+    public void Parse_WithGroupTogether_IsTheDefault() =>
+        Assert.Equal(RequestOf("--name", "Ada,Grace"), RequestOf("--name", "Ada,Grace", "--group", "together"));
+
+    [Fact]
+    public void Parse_WithGroupEach_GreetsEveryNameOnItsOwn()
+    {
+        var greetings = RequestOf("--name", "Ada, Grace,Linus", "--group", "each", "--salutation", "Hi")!.Greetings;
+
+        Assert.Equal(["Ada", "Grace", "Linus"], greetings.Select(greeting => greeting.Recipient.ToString()));
+        Assert.All(greetings, greeting => Assert.Equal("Hi", greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithGroupEachAndACase_RewritesEachName() =>
+        Assert.Equal(["ADA", "GRACE"], RequestOf("--name", "ada,grace", "--group", "each", "--case", "upper")!.Greetings.Select(g => g.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithGroupEachAndOneName_IsJustThatGreeting() =>
+        Assert.Single(RequestOf("--name", "Ada", "--group", "each")!.Greetings);
+
+    [Fact]
+    public void Parse_WithAnUnknownGroup_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown group 'pairs'. Choose one of: together, each.", ProblemOf("--group", "pairs"));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -245,7 +276,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--group", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLine.HelpText);
         }

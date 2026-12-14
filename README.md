@@ -27,6 +27,9 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 `--name` takes several names separated by commas and greets them together:
 `--name Ada,Grace,Linus` prints `Hello, Ada, Grace and Linus!`.
 
+`--group each` greets every name on a line of its own instead of together:
+`--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
+
 `--name -` reads the names from standard input, one per line, so
 `printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints
 `Hello, Ada and Grace!`.

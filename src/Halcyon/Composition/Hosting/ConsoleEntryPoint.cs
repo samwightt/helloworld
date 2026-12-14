@@ -47,23 +47,26 @@ internal static class ConsoleEntryPoint
     public static ExitCode Run(string[] args, Func<string, string?> environment, TextReader input)
     {
         return CommandLine.Parse(StandardInputNames.Expand(args, input), environment).Match(
-            request => RunRepeatedly(ApplicationHost.Console(request), request.Times),
+            request => RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times),
             ReportUsage,
             Show);
     }
 
-    /// <summary>Runs a host's application one time after another, stopping at the first that does not succeed.</summary>
-    /// <param name="host">The host whose application is run.</param>
-    /// <param name="times">How many runs to make.</param>
+    /// <summary>Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed.</summary>
+    /// <param name="hosts">The hosts whose applications are run, one per greeting.</param>
+    /// <param name="times">How many rounds to make.</param>
     /// <returns>The first non-success outcome, or <see cref="ExitCode.Success"/> when every run succeeded.</returns>
-    private static ExitCode RunRepeatedly(ApplicationHost host, int times)
+    private static ExitCode RunRepeatedly(IReadOnlyList<ApplicationHost> hosts, int times)
     {
-        for (var run = 0; run < times; run++)
+        for (var round = 0; round < times; round++)
         {
-            var code = Run(host);
-            if (code != ExitCode.Success)
+            foreach (var host in hosts)
             {
-                return code;
+                var code = Run(host);
+                if (code != ExitCode.Success)
+                {
+                    return code;
+                }
             }
         }
 

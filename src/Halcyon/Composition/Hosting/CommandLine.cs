@@ -41,6 +41,12 @@ internal abstract class CommandLine
         ("cases", GreetingCases.Names),
         ("languages", GreetingLanguages.Names));
 
+    /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
+    public const string GroupOption = "--group";
+
+    /// <summary>The ways to group several names, and whether each is the "one greeting per name" way.</summary>
+    private static readonly NamedTable<bool> Groupings = new(("together", false), ("each", true));
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
@@ -61,6 +67,7 @@ internal abstract class CommandLine
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
+        $"  {GroupOption} <how>         With several names: {string.Join(", ", Groupings.Names)} (default: together).",
         $"  {ListOption} <topic>        List the choices for styles, cases or languages, one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {VersionOption}               Show the version and exit.",
@@ -69,10 +76,10 @@ internal abstract class CommandLine
         "HALCYON_LANGUAGE set the default for the matching option; an argument overrides them.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--group <how>] [--list <topic>] [--help] [--version]";
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -209,8 +216,8 @@ internal abstract class CommandLine
 
         if (values.TryGetValue(ListOption, out var topic))
         {
-            return Listings.TryFind(topic, out var names)
-                ? new Informing(string.Join(Environment.NewLine, names))
+            return Listings.TryFind(topic, out var listed)
+                ? new Informing(string.Join(Environment.NewLine, listed))
                 : Rejected($"Unknown list '{topic}'. Choose one of: {string.Join(", ", Listings.Names)}.");
         }
 
@@ -226,10 +233,16 @@ internal abstract class CommandLine
             return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
         }
 
-        var recipient = Recipient.World.ToString();
-        if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TryPhrase(typedNames, out recipient!))
+        IReadOnlyList<string> names = [Recipient.World.ToString()];
+        if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TrySplit(typedNames, out names))
         {
             return Rejected($"{NameOption} has an empty name in its list.");
+        }
+
+        var each = false;
+        if (values.TryGetValue(GroupOption, out var grouping) && !Groupings.TryFind(grouping, out each))
+        {
+            return Rejected($"Unknown group '{grouping}'. Choose one of: {string.Join(", ", Groupings.Names)}.");
         }
 
         var opening = Salutation.Hello.ToString();
@@ -246,10 +259,10 @@ internal abstract class CommandLine
             return Rejected($"{RepeatOption} needs a whole number from 1 to {GreetingRequest.MostTimes}, not '{repeat}'.");
         }
 
+        var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
+        var recipients = each ? names : [NameList.Phrase(names)];
         return new Accepted(new GreetingRequest(
-            Greeting.Of(
-                values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(recase(salutation)) : new Salutation(recase(opening)),
-                new Recipient(recase(recipient))),
+            recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
             layout,
             times));
     }

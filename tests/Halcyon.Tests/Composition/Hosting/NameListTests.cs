@@ -26,4 +26,37 @@ public class NameListTests
     [Fact]
     public void TryPhrase_RejectsNull() =>
         Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => NameList.TryPhrase(null!, out _)).ParamName);
+
+    [Fact]
+    public void TrySplit_ReturnsTheTrimmedNamesInOrder()
+    {
+        Assert.True(NameList.TrySplit(" Ada , Grace,Linus", out var names));
+        Assert.Equal(["Ada", "Grace", "Linus"], names);
+    }
+
+    [Fact]
+    public void TrySplit_RefusesAnEmptyName() =>
+        Assert.False(NameList.TrySplit("Ada,,Grace", out _));
+
+    [Fact]
+    public void TrySplit_RejectsNull() =>
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => NameList.TrySplit(null!, out _)).ParamName);
+
+    [Theory]
+    [InlineData("Ada", "Ada")]
+    [InlineData("Ada,Grace", "Ada and Grace")]
+    [InlineData("A,B,C", "A, B and C")]
+    public void Phrase_WordsTheNames(string typed, string expected)
+    {
+        NameList.TrySplit(typed, out var names);
+
+        Assert.Equal(expected, NameList.Phrase(names));
+    }
+
+    [Fact]
+    public void Phrase_RejectsNullAndEmpty()
+    {
+        Assert.Equal("names", Assert.Throws<ArgumentNullException>(() => NameList.Phrase(null!)).ParamName);
+        Assert.Equal("names", Assert.Throws<ArgumentException>(() => NameList.Phrase([])).ParamName);
+    }
 }
