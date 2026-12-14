@@ -303,6 +303,14 @@ public class CommandLineTests
         Assert.Equal(CommandLine.EnvironmentVariables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithCheck_AsksOnlyForAValidation()
+    {
+        Assert.False(RequestOf()!.Check);
+        Assert.True(RequestOf("--check")!.Check);
+        Assert.Equal("--check was given more than once.", ProblemOf("--check", "--check"));
+    }
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 

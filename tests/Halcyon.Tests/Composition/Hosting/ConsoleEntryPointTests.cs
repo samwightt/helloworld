@@ -542,6 +542,28 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithCheck_PrintsAndWritesNothingAndSucceeds()
+    {
+        var opened = false;
+        var (code, output, error, _) = RunWithFiles((_, _) => { opened = true; return new StringWriter(); }, "--check", "--output", "o.txt", "--summary", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("", output);
+        Assert.Equal("", error);
+        Assert.False(opened);
+    }
+
+    [Fact]
+    public void Run_WithCheckAndABadValue_StillReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--check", "--style", "loud");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: Unknown style 'loud'.", error);
+    }
+
+    [Fact]
     public void Run_WithSummary_CountsEveryLinePrinted()
     {
         var (code, output, error) = RunWithArgs("--summary", "--name", "Ada,Grace", "--group", "each", "--repeat", "2");
@@ -887,6 +909,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--list <topic>] [--help] [--version]\n", error);
     }
 }

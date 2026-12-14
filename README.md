@@ -102,6 +102,11 @@ names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window
 together: `--name Ada,Grace,Linus --conjunction "&"` greets `Ada, Grace & Linus`. The flag `--oxford-comma` adds a comma before it
 for three or more names: `Ada, Grace, and Linus`.
 
+`--check` is a flag that only validates: the arguments, config file, environment
+and names file are read and checked as usual, but nothing is printed or written.
+It exits 0 when everything is valid and 2 with the usual message when not, so
+scripts can test a command line first.
+
 `--summary` is a flag: after a successful run it says on standard error how many
 lines were printed (`halcyon: printed 4 lines.`), whether they went to the
 screen or a file.

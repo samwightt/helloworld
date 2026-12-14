@@ -131,6 +131,7 @@ public class ConfigFileTests
         Assert.DoesNotContain("--dry-run", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--unique", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--summary", CommandLine.ConfigurableOptions);
+        Assert.DoesNotContain("--check", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--oxford-comma", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--config", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--help", CommandLine.ConfigurableOptions);

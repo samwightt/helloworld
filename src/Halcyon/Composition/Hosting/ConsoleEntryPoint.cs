@@ -116,12 +116,17 @@ internal static class ConsoleEntryPoint
             : parsed;
     }
 
-    /// <summary>Prints a request, then reports how many lines were printed when the request asks for a summary.</summary>
+    /// <summary>Prints a request (unless it only checks), then reports how many lines were printed when the request asks for a summary.</summary>
     /// <param name="request">What to print, and how.</param>
     /// <param name="context">Opens the file when the request names one.</param>
     /// <returns>The outcome of printing; nothing is reported for a failed run.</returns>
     private static ExitCode Print(GreetingRequest request, ProcessContext context)
     {
+        if (request.Check)
+        {
+            return ExitCode.Success;
+        }
+
         var outcome = PrintLines(request, context);
         if (request.Summary && outcome == ExitCode.Success)
         {

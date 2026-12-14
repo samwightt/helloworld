@@ -82,8 +82,11 @@ internal abstract class CommandLine
     /// <summary>The flag that reports how many lines were printed.</summary>
     public const string SummaryOption = "--summary";
 
+    /// <summary>The flag that only checks the command line.</summary>
+    public const string CheckOption = "--check";
+
     /// <summary>The options that stand alone, taking no value.</summary>
-    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption];
+    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -125,7 +128,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -442,6 +445,7 @@ internal abstract class CommandLine
             values.ContainsKey(DryRunOption))
         {
             Summary = values.ContainsKey(SummaryOption),
+            Check = values.ContainsKey(CheckOption),
         });
     }
 

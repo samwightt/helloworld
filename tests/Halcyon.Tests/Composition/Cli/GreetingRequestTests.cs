@@ -79,6 +79,16 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesCheck()
+    {
+        var plain = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var check = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Check = true };
+
+        Assert.NotEqual(plain, check);
+        Assert.NotEqual(plain.GetHashCode(), check.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

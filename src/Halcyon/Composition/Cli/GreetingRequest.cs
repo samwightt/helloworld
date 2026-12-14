@@ -106,6 +106,9 @@ internal sealed record GreetingRequest
     /// <summary>Whether to report, once the lines are printed, how many were.</summary>
     public bool Summary { get; init; }
 
+    /// <summary>Whether to only check that the command line is valid, printing and writing nothing.</summary>
+    public bool Check { get; init; }
+
     /// <summary>How many lines a successful run prints: one per greeting, for every round.</summary>
     public int LineCount => Greetings.Count * Times;
 
@@ -149,6 +152,7 @@ internal sealed record GreetingRequest
         && Numbering == other.Numbering
         && DryRun == other.DryRun
         && Summary == other.Summary
+        && Check == other.Check
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -164,6 +168,7 @@ internal sealed record GreetingRequest
         hash.Add(Numbering);
         hash.Add(DryRun);
         hash.Add(Summary);
+        hash.Add(Check);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);
