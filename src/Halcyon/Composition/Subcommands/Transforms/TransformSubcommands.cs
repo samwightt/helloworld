@@ -80,6 +80,7 @@ internal static class TransformSubcommands
         new RoundRobinSubcommand(),
         new MarkdownSubcommand(),
         new FuzzySubcommand(),
+        new SimhashSubcommand(),
         new KwicSubcommand(),
         new CompareSubcommand(),
         new LcsSubcommand(),
