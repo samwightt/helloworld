@@ -51,6 +51,36 @@ internal sealed class SubcommandArguments
         return false;
     }
 
+    /// <summary>Reads a whole-number option that must lie in a range, with a default for when it is not given.</summary>
+    /// <param name="option">The option, with its dashes.</param>
+    /// <param name="least">The smallest accepted value.</param>
+    /// <param name="most">The largest accepted value.</param>
+    /// <param name="fallback">The value when the option is not given.</param>
+    /// <param name="number">The value, or <paramref name="fallback"/>.</param>
+    /// <param name="problem">What is wrong when it is not a whole number or is out of range.</param>
+    /// <returns><see langword="true"/> when the option is absent or valid.</returns>
+    public bool TryGetBoundedNumber(string option, int least, int most, int fallback, out int number, out string? problem)
+    {
+        number = fallback;
+        if (!TryGetNumber(option, out var given, out problem))
+        {
+            return false;
+        }
+
+        if (given is { } value)
+        {
+            if (value < least || value > most)
+            {
+                problem = $"{option} must be between {least} and {most}.";
+                return false;
+            }
+
+            number = value;
+        }
+
+        return true;
+    }
+
     /// <summary>Splits arguments against a declaration of the options.</summary>
     /// <param name="args">The arguments after the subcommand's name.</param>
     /// <param name="valueOptions">The options that take a value.</param>

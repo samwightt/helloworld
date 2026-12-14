@@ -48,9 +48,9 @@ internal sealed class LoremSubcommand : ISubcommand
         }
 
         var unit = unitOptions.Length == 0 ? Paragraphs : unitOptions[0];
-        if (!TryNumber(parsed, unit, 1, LoremIpsum.MostUnits, 1, out var count, out problem)
-            || !TryNumber(parsed, Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
-            || !TryNumber(parsed, Wrap, TextWrapper.LeastWidth, TextWrapper.MostWidth, 0, out var width, out problem))
+        if (!parsed.TryGetBoundedNumber(unit, 1, LoremIpsum.MostUnits, 1, out var count, out problem)
+            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetBoundedNumber(Wrap, TextWrapper.LeastWidth, TextWrapper.MostWidth, 0, out var width, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
@@ -75,27 +75,5 @@ internal sealed class LoremSubcommand : ISubcommand
 
         io.Out.WriteLine(string.Join("\n\n", text.Split("\n\n").Select(recase)));
         return ExitCode.Success;
-    }
-
-    private static bool TryNumber(SubcommandArguments parsed, string option, int least, int most, int fallback, out int number, out string? problem)
-    {
-        number = fallback;
-        if (!parsed.TryGetNumber(option, out var given, out problem))
-        {
-            return false;
-        }
-
-        if (given is { } value)
-        {
-            if (value < least || value > most)
-            {
-                problem = $"{option} must be between {least} and {most}.";
-                return false;
-            }
-
-            number = value;
-        }
-
-        return true;
     }
 }

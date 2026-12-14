@@ -65,4 +65,17 @@ public class SubcommandArgumentsTests
         Assert.Throws<ArgumentNullException>(() => SubcommandArguments.TryParse([], null!, Flags, out _, out _));
         Assert.Throws<ArgumentNullException>(() => SubcommandArguments.TryParse([], Values, null!, out _, out _));
     }
+
+    [Fact]
+    public void TryGetBoundedNumber_UsesTheFallbackWhenAbsentAndChecksTheRangeWhenGiven()
+    {
+        SubcommandArguments.TryParse(["--seed", "50"], Values, Flags, out var parsed, out _);
+
+        Assert.True(parsed.TryGetBoundedNumber("--wrap", 1, 9, 4, out var fallback, out _));
+        Assert.Equal(4, fallback);
+        Assert.True(parsed.TryGetBoundedNumber("--seed", 1, 100, 4, out var given, out _));
+        Assert.Equal(50, given);
+        Assert.False(parsed.TryGetBoundedNumber("--seed", 1, 9, 4, out _, out var problem));
+        Assert.Equal("--seed must be between 1 and 9.", problem);
+    }
 }

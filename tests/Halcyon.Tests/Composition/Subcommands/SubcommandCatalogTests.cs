@@ -5,8 +5,8 @@ namespace Halcyon.Tests.Composition.Subcommands;
 public class SubcommandCatalogTests
 {
     [Fact]
-    public void All_ListsLoremAndLuaWithUniqueNames() =>
-        Assert.Equal(["lorem", "lua"], SubcommandCatalog.All.Select(command => command.Name));
+    public void All_ListsEverySubcommandWithUniqueNames() =>
+        Assert.Equal(["lorem", "lua", "markov"], SubcommandCatalog.All.Select(command => command.Name));
 
     [Fact]
     public void TryFind_MatchesTheExactName()
