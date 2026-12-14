@@ -52,6 +52,7 @@ internal static class LuaMathFunctions
             var method = Choice(args, 1, OutlierMethod.Tukey);
             return string.Join(' ', OutlierDetector.Find(SeriesFilter.Parse(Text(args, 0)), method, RealOr(args, 2, OutlierDetector.DefaultThreshold(method))).Select(o => o.Index));
         })),
+        new("interpolate", args => Guard(() => Interpolation.Through(PolynomialFit.ParsePoints(Text(args, 0)), Choice(args, 2, InterpolationMethod.Spline)).At(Real(args, 1)))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
