@@ -13,10 +13,7 @@ internal sealed class MarkedGreetingFormatter : IGreetingFormatter
     private readonly PersonalRules<string> marks;
 
     /// <summary>The marks handed out in turn to people without a mark of their own; empty for none.</summary>
-    private readonly IReadOnlyList<string> cycle;
-
-    /// <summary>How many people have been given a mark from the cycle so far.</summary>
-    private int dealt;
+    private readonly Rotation<string> cycle;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The formatter whose lines may be marked.</param>
@@ -25,7 +22,7 @@ internal sealed class MarkedGreetingFormatter : IGreetingFormatter
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> or <paramref name="marks"/> is <see langword="null"/>.</exception>
     public MarkedGreetingFormatter(IGreetingFormatter inner, IEnumerable<KeyValuePair<string, string>> marks, IReadOnlyList<string>? cycle = null)
     {
-        this.cycle = cycle ?? [];
+        this.cycle = new Rotation<string>(cycle ?? []);
         this.inner = Argument.NotNull(inner, typeof(MarkedGreetingFormatter));
         this.marks = new PersonalRules<string>(Argument.NotNull(marks, typeof(MarkedGreetingFormatter)));
     }
@@ -42,6 +39,6 @@ internal sealed class MarkedGreetingFormatter : IGreetingFormatter
             return mark + " " + line;
         }
 
-        return cycle.Count == 0 ? line : cycle[(int)((uint)(Interlocked.Increment(ref dealt) - 1) % (uint)cycle.Count)] + " " + line;
+        return cycle.IsEmpty ? line : cycle.Next() + " " + line;
     }
 }

@@ -6,10 +6,7 @@ namespace Halcyon.Output.Formatting;
 internal sealed class CyclingGreetingFormatter : IGreetingFormatter
 {
     /// <summary>The formatters, in the order they are used.</summary>
-    private readonly IReadOnlyList<IGreetingFormatter> formatters;
-
-    /// <summary>How many greetings have been written so far.</summary>
-    private int written;
+    private readonly Rotation<IGreetingFormatter> formatters;
 
     /// <summary>Creates the formatter.</summary>
     /// <param name="formatters">The formatters to hand out in turn; there must be at least one.</param>
@@ -17,8 +14,8 @@ internal sealed class CyclingGreetingFormatter : IGreetingFormatter
     /// <exception cref="ArgumentException"><paramref name="formatters"/> is empty.</exception>
     public CyclingGreetingFormatter(IReadOnlyList<IGreetingFormatter> formatters)
     {
-        this.formatters = Argument.NotNull(formatters, typeof(CyclingGreetingFormatter));
-        if (formatters.Count == 0)
+        this.formatters = new Rotation<IGreetingFormatter>(Argument.NotNull(formatters, typeof(CyclingGreetingFormatter)));
+        if (this.formatters.IsEmpty)
         {
             throw new ArgumentException("A cycle of formatters needs at least one formatter.", nameof(formatters));
         }
@@ -31,7 +28,6 @@ internal sealed class CyclingGreetingFormatter : IGreetingFormatter
     public string Format(Greeting value)
     {
         Argument.NotNull(value, typeof(CyclingGreetingFormatter));
-        var turn = (uint)(Interlocked.Increment(ref written) - 1);
-        return formatters[(int)(turn % (uint)formatters.Count)].Format(value);
+        return formatters.Next().Format(value);
     }
 }

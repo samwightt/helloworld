@@ -13,10 +13,7 @@ internal sealed class TaggedGreetingFormatter : IGreetingFormatter
     private readonly PersonalRules<string> tags;
 
     /// <summary>The tags handed out in turn to people without a tag of their own; empty for none.</summary>
-    private readonly IReadOnlyList<string> cycle;
-
-    /// <summary>How many people have been given a tag from the cycle so far.</summary>
-    private int dealt;
+    private readonly Rotation<string> cycle;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The formatter whose lines may be tagged.</param>
@@ -25,7 +22,7 @@ internal sealed class TaggedGreetingFormatter : IGreetingFormatter
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> or <paramref name="tags"/> is <see langword="null"/>.</exception>
     public TaggedGreetingFormatter(IGreetingFormatter inner, IEnumerable<KeyValuePair<string, string>> tags, IReadOnlyList<string>? cycle = null)
     {
-        this.cycle = cycle ?? [];
+        this.cycle = new Rotation<string>(cycle ?? []);
         this.inner = Argument.NotNull(inner, typeof(TaggedGreetingFormatter));
         this.tags = new PersonalRules<string>(Argument.NotNull(tags, typeof(TaggedGreetingFormatter)));
     }
@@ -42,6 +39,6 @@ internal sealed class TaggedGreetingFormatter : IGreetingFormatter
             return line + " " + tag;
         }
 
-        return cycle.Count == 0 ? line : line + " " + cycle[(int)((uint)(Interlocked.Increment(ref dealt) - 1) % (uint)cycle.Count)];
+        return cycle.IsEmpty ? line : line + " " + cycle.Next();
     }
 }
