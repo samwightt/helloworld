@@ -29,6 +29,7 @@ internal static class WeekdayPhrases
         ["tagalog"] = ["Maligayang Lunes", "Maligayang Martes", "Maligayang Miyerkules", "Maligayang Huwebes", "Maligayang Biyernes", "Maligayang Sabado", "Maligayang Linggo"],
         ["galician"] = ["Feliz luns", "Feliz martes", "Feliz m\u00e9rcores", "Feliz xoves", "Feliz venres", "Feliz s\u00e1bado", "Feliz domingo"],
         ["persian"] = ["\u062f\u0648\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631", "\u0633\u0647\u200c\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631", "\u0686\u0647\u0627\u0631\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631", "\u067e\u0646\u062c\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631", "\u062c\u0645\u0639\u0647 \u0628\u062e\u06cc\u0631", "\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631", "\u06cc\u06a9\u0634\u0646\u0628\u0647 \u0628\u062e\u06cc\u0631"],
+        ["esperanto"] = ["Bonan lundon", "Bonan mardon", "Bonan merkredon", "Bonan \u0135a\u016ddon", "Bonan vendredon", "Bonan sabaton", "Bonan diman\u0109on"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     });
 }

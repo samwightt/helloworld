@@ -93,6 +93,7 @@ public class WeekdaysTests
     [InlineData("friday", "af", "Lekker Vrydag")]
     [InlineData("thursday", "tl", "Maligayang Huwebes")]
     [InlineData("wednesday", "gl", "Feliz m\u00e9rcores")]
+    [InlineData("thursday", "eo", "Bonan \u0135a\u016ddon")]
     [InlineData("friday", "fa", "\u062c\u0645\u0639\u0647 \u0628\u062e\u06cc\u0631")]
     public void TryFind_InTheNewerLanguages_UsesTheLocalWords(string day, string language, string expected)
     {
@@ -103,7 +104,7 @@ public class WeekdaysTests
     [Fact]
     public void EveryLocalLanguage_HasAGreetingForEveryDay()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian", "danish", "catalan", "slovak", "icelandic", "bulgarian", "croatian", "czech", "norwegian", "slovenian", "russian", "serbian", "finnish", "afrikaans", "tagalog", "galician", "persian", "esperanto" })
         {
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
