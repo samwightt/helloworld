@@ -63,8 +63,16 @@ internal sealed class BoundedMemo<TKey, TValue>
     /// <exception cref="Exception">Whatever <paramref name="create"/> throws propagates and nothing is remembered.</exception>
     public TValue GetOrCreate(TKey key, Func<TKey, TValue?> create)
     {
-        ArgumentNullException.ThrowIfNull(key);
-        ArgumentNullException.ThrowIfNull(create);
+        if (key is null)
+        {
+            throw new ArgumentNullException(nameof(key), $"The memo was asked for the value of a missing {TypeNames.Of(typeof(TKey))} key.");
+        }
+
+        if (create is null)
+        {
+            throw new ArgumentNullException(nameof(create), $"The memo cannot make a {TypeNames.Of(typeof(TValue))} without a function to make it with.");
+        }
+
         return _gate.Compute((key, create), Find);
     }
 

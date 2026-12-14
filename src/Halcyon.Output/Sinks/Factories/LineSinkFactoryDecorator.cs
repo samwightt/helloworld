@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
@@ -23,7 +24,11 @@ internal abstract class LineSinkFactoryDecorator : Decorator<ILineSinkFactory>, 
     /// <exception cref="Exception">Whatever the wrapped factory or <see cref="Review"/> throws propagates.</exception>
     public ILineSink Create(TextWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot create a sink without a writer to write to.");
+        }
+
         return Review(Inner.Create(writer));
     }
 

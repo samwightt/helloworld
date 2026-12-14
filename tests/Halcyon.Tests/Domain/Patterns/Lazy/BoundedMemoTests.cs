@@ -105,4 +105,16 @@ public class BoundedMemoTests
         Assert.Equal("A Box was requested from the memo while the memo was creating one. It is being re-entered on the thread that is already running it.", failure.Message);
         Assert.Equal(3, memo.GetOrCreate(3, k => new Box(k)).Key);
     }
+
+    [Fact]
+    public void GetOrCreate_NamesTheTypesInvolvedWhenAnArgumentIsMissing()
+    {
+        var memo = BoundedMemo<string, Box>.Holding(1);
+
+        var key = Assert.Throws<ArgumentNullException>(() => memo.GetOrCreate(null!, _ => new Box(0)));
+        var create = Assert.Throws<ArgumentNullException>(() => memo.GetOrCreate("k", null!));
+
+        Assert.Contains("missing String key", key.Message);
+        Assert.Contains("cannot make a Box without a function to make it with", create.Message);
+    }
 }

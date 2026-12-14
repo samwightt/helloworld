@@ -68,4 +68,16 @@ public class CheckedGreetingWriterFactoryTests
 
         Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
     }
+
+    [Fact]
+    public void Create_NamesTheMissingParts()
+    {
+        var factory = CheckedGreetingWriterFactory.Over(new Factory(new Writer()));
+
+        var sink = Assert.Throws<ArgumentNullException>(() => factory.Create(null!, GreetingLayout.Classic));
+        var formatter = Assert.Throws<ArgumentNullException>(() => factory.Create(Sink, null!));
+
+        Assert.Contains("CheckedGreetingWriterFactory cannot create a writer without a sink to write to.", sink.Message);
+        Assert.Contains("cannot create a writer without a formatter.", formatter.Message);
+    }
 }

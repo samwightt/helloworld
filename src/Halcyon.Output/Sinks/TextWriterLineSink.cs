@@ -35,7 +35,11 @@ internal sealed class TextWriterLineSink : ILineSink
     /// <exception cref="LineWriteException">The writer failed with an <see cref="IOException"/>; the line and the writer are named and the original is the cause. Other exceptions (a disposed writer, say) are not wrapped.</exception>
     public void WriteLine(string line)
     {
-        ArgumentNullException.ThrowIfNull(line);
+        if (line is null)
+        {
+            throw new ArgumentNullException(nameof(line), $"A sink over {TypeNames.Of(_writer)} was asked to write a missing line.");
+        }
+
         try
         {
             _writer.WriteLine(line);

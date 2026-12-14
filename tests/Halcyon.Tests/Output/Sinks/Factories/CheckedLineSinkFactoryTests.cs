@@ -46,4 +46,12 @@ public class CheckedLineSinkFactoryTests
 
         Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
     }
+
+    [Fact]
+    public void Create_NamesTheFactoryWhenTheWriterIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => CheckedLineSinkFactory.Over(new NullFactory()).Create(null!));
+
+        Assert.Contains("CheckedLineSinkFactory cannot create a sink without a writer to write to.", failure.Message);
+    }
 }

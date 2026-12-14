@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
@@ -35,7 +36,11 @@ internal sealed class GuardedGreetingRenderer : Decorator<IGreetingRenderer>, IG
     /// <exception cref="ArgumentException">The renderer refused the greeting; the message says which greeting, which request this was and how many earlier ones failed, and the renderer's own failure is the cause.</exception>
     public GreetingText Render(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(Inner)} was asked to render a missing greeting.");
+        }
+
         var request = Interlocked.Increment(ref _asked);
         try
         {

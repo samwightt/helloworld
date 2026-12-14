@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
@@ -24,8 +25,16 @@ internal abstract class GreetingWriterFactoryDecorator : Decorator<IGreetingWrit
     /// <exception cref="Exception">Whatever the wrapped factory or the review throws propagates.</exception>
     public IGreetingWriter Create(ILineSink output, IGreetingFormatter formatter)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(formatter);
+        if (output is null)
+        {
+            throw new ArgumentNullException(nameof(output), $"{TypeNames.Of(this)} cannot create a writer without a sink to write to.");
+        }
+
+        if (formatter is null)
+        {
+            throw new ArgumentNullException(nameof(formatter), $"{TypeNames.Of(this)} cannot create a writer without a formatter.");
+        }
+
         return Review(Inner.Create(output, formatter));
     }
 

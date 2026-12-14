@@ -220,4 +220,12 @@ public class TextWriterLineSinkTests
     [Fact]
     public void LineWriteException_RejectsANegativeFailureCount() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => new LineWriteException("a", new StringWriter(), new IOException(), 0, -1));
+
+    [Fact]
+    public void WriteLine_NamesTheWriterWhenTheLineIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new TextWriterLineSink(new StringWriter()).WriteLine(null!));
+
+        Assert.Contains("A sink over StringWriter was asked to write a missing line.", failure.Message);
+    }
 }

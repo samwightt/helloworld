@@ -116,4 +116,12 @@ public class CompositeGreetingWriterTests
     [Fact]
     public void Over_RejectsANullWriter() =>
         Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Over(null!));
+
+    [Fact]
+    public void Write_NamesTheCompositeWhenTheGreetingIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of().Write(null!));
+
+        Assert.Contains("CompositeGreetingWriter was asked to write a missing greeting.", failure.Message);
+    }
 }

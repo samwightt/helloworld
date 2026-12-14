@@ -31,7 +31,11 @@ internal sealed class GreetingBuilder
     /// <exception cref="ArgumentNullException"><paramref name="salutation"/> is <see langword="null"/>.</exception>
     public GreetingBuilder Saying(Salutation salutation)
     {
-        ArgumentNullException.ThrowIfNull(salutation);
+        if (salutation is null)
+        {
+            throw new ArgumentNullException(nameof(salutation), "A greeting builder cannot say a missing salutation.");
+        }
+
         return new GreetingBuilder(_choices.Saying(salutation));
     }
 
@@ -41,7 +45,11 @@ internal sealed class GreetingBuilder
     /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
     public GreetingBuilder To(Recipient recipient)
     {
-        ArgumentNullException.ThrowIfNull(recipient);
+        if (recipient is null)
+        {
+            throw new ArgumentNullException(nameof(recipient), "A greeting builder cannot address a missing recipient.");
+        }
+
         return new GreetingBuilder(_choices.To(recipient));
     }
 

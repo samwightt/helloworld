@@ -127,4 +127,12 @@ public class GuardedGreetingRendererTests
     [Fact]
     public void Render_OfAGreetingGoesThroughTheStack() =>
         Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Render(null!));
+
+    [Fact]
+    public void Render_NamesTheGuardedRendererWhenTheGreetingIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GuardedGreetingRenderer.Over(GreetingRenderer.Using(Punctuation.Standard())).Render(null!));
+
+        Assert.Contains("GreetingRenderer was asked to render a missing greeting.", failure.Message);
+    }
 }

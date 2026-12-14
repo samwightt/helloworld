@@ -53,4 +53,12 @@ public class LineSinkDecoratorTests
     [Fact]
     public void SynchronizedLineSink_IsALineSinkDecorator() =>
         Assert.IsAssignableFrom<LineSinkDecorator>(new SynchronizedLineSink(new RecordingSink()));
+
+    [Fact]
+    public void WriteLine_NamesTheDecoratorWhenTheLineIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new Shouting(new TextWriterLineSink(new StringWriter())).WriteLine(null!));
+
+        Assert.Contains("Shouting was asked to write a missing line.", failure.Message);
+    }
 }

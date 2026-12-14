@@ -98,4 +98,14 @@ public class GreetingBuilderTests
     [Fact]
     public void MissingPart_IsNullOnceTheGreetingIsComplete() =>
         Assert.Null(GreetingBuilder.Default().MissingPart());
+
+    [Fact]
+    public void NullParts_AreNamed()
+    {
+        var salutation = Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().Saying(null!));
+        var recipient = Assert.Throws<ArgumentNullException>(() => GreetingBuilder.Create().To(null!));
+
+        Assert.Contains("cannot say a missing salutation", salutation.Message);
+        Assert.Contains("cannot address a missing recipient", recipient.Message);
+    }
 }

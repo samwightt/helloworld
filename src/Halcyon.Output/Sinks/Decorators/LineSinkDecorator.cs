@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
@@ -22,7 +23,11 @@ internal abstract class LineSinkDecorator : Decorator<ILineSink>, ILineSink
     /// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
     public void WriteLine(string line)
     {
-        ArgumentNullException.ThrowIfNull(line);
+        if (line is null)
+        {
+            throw new ArgumentNullException(nameof(line), $"{TypeNames.Of(this)} was asked to write a missing line.");
+        }
+
         Write(line);
     }
 
