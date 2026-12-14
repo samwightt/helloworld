@@ -1,93 +1,70 @@
 using System.Globalization;
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calendars;
 
 namespace Halcyon.Composition.Subcommands.Generators.Utilities;
 
-/// <summary><c>halcyon calendar</c>: draws a month or a whole year, with optional starred days.</summary>
+/// <summary>
+/// <c>halcyon calendar</c>: draws a month (this one unless <c>YYYY-MM</c> is given) as a text calendar, with chosen days marked.
+/// </summary>
 internal sealed class CalendarSubcommand : ISubcommand
 {
-    private const string Monday = "--monday";
+    private static readonly NamedChoices<DayOfWeek> WeekStarts = new("week start", ("monday", DayOfWeek.Monday), ("sunday", DayOfWeek.Sunday));
+    private const string WeekStart = "--week-start";
     private const string Mark = "--mark";
 
     /// <inheritdoc />
     public string Name => "calendar";
 
     /// <inheritdoc />
-    public string Summary => "Draw a month or a year as a calendar, with chosen days starred.";
+    public string Summary => "Draw a month as a text calendar, with chosen days marked.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon calendar [<year> [<month>]] [{Monday}] [{Mark} <days>]   (days are comma separated, e.g. 1,15,31; no year means this month)";
+    public string Usage => $"Usage: halcyon calendar [YYYY-MM] [{WeekStart} monday|sunday] [{Mark} <day>]...";
 
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
     {
-        if (!SubcommandArguments.TryParse(args, [Mark], [Monday], out var parsed, out var problem))
+        if (!SubcommandArguments.TryParse(args, [WeekStart], [], [Mark], out var parsed, out var problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
-        if (parsed.Positionals.Count > 2)
+        if (parsed.Positionals.Count > 1)
         {
-            return SubcommandCatalog.Refuse(this, io, "Give at most a year and a month.");
+            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
         }
 
-        var today = DateTime.Today;
-        if (!TryNumber(parsed.Positionals, 0, "year", MonthCalendar.LeastYear, MonthCalendar.MostYear, today.Year, out var year, out problem)
-            || !TryNumber(parsed.Positionals, 1, "month", 1, 12, today.Month, out var month, out problem)
-            || !TryMarks(parsed, out var marked, out problem))
+        var now = io.Context.Now();
+        var (year, month) = (now.Year, now.Month);
+        if (parsed.Positionals.Count == 1)
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        var start = parsed.Has(Monday) ? DayOfWeek.Monday : DayOfWeek.Sunday;
-        var wholeYear = parsed.Positionals.Count == 1;
-        foreach (var line in wholeYear ? MonthCalendar.Year(year, start, marked) : MonthCalendar.Month(year, month, start, marked))
-        {
-            io.Out.WriteLine(line.TrimEnd());
-        }
-
-        return ExitCode.Success;
-    }
-
-    private static bool TryNumber(IReadOnlyList<string> given, int index, string what, int least, int most, int fallback, out int number, out string? problem)
-    {
-        number = fallback;
-        problem = null;
-        if (index >= given.Count)
-        {
-            return true;
-        }
-
-        if (int.TryParse(given[index], NumberStyles.None, CultureInfo.InvariantCulture, out number) && number >= least && number <= most)
-        {
-            return true;
-        }
-
-        problem = $"The {what} must be a whole number from {least} to {most}, not '{given[index]}'.";
-        return false;
-    }
-
-    private static bool TryMarks(SubcommandArguments parsed, out HashSet<int> marked, out string? problem)
-    {
-        marked = [];
-        problem = null;
-        if (!parsed.TryGet(Mark, out var text))
-        {
-            return true;
-        }
-
-        foreach (var part in text.Split(',', StringSplitOptions.TrimEntries))
-        {
-            if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var day) || day is < 1 or > 31)
+            if (!DateTime.TryParseExact(parsed.Positionals[0], "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var named))
             {
-                problem = $"{Mark} needs days from 1 to 31 separated by commas, not '{part}'.";
-                return false;
+                return SubcommandCatalog.Refuse(this, io, $"'{parsed.Positionals[0]}' is not a month; write it like 2024-03.");
+            }
+
+            (year, month) = (named.Year, named.Month);
+        }
+
+        if (!WeekStarts.TryResolve(parsed, WeekStart, DayOfWeek.Monday, out var firstDay, out problem))
+        {
+            return SubcommandCatalog.Refuse(this, io, problem!);
+        }
+
+        var days = DateTime.DaysInMonth(year, month);
+        var marked = new List<int>();
+        foreach (var text in parsed.GetAll(Mark))
+        {
+            if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var day) || day < 1 || day > days)
+            {
+                return SubcommandCatalog.Refuse(this, io, $"{Mark} needs a day from 1 to {days}, not '{text}'.");
             }
 
             marked.Add(day);
         }
 
-        return true;
+        io.Out.WriteLine(MonthCalendar.Render(year, month, firstDay, marked));
+        return ExitCode.Success;
     }
 }

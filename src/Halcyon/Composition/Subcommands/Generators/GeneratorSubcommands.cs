@@ -51,6 +51,5 @@ internal static class GeneratorSubcommands
         new BaseSubcommand(),
         new FactorSubcommand(),
         new DigitsSubcommand(),
-        new CalendarSubcommand(),
     ];
 }
