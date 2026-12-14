@@ -2,6 +2,7 @@ using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
+using Halcyon.Domain.Addressing;
 using Halcyon.Output.Formatting;
 
 namespace Halcyon.Tests.Composition.Cli;
@@ -367,7 +368,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithABadAt_SaysSo() =>
-        Assert.Equal("--at needs an hour from 0 to 23, not '25'.", ProblemOf("--at", "25"));
+        Assert.Equal("--at needs an hour from 0 to 23 (or 1 to 12 with am or pm), not '25'.", ProblemOf("--at", "25"));
 
     [Fact]
     public void Parse_WithPerLine_GreetsAFewNamesPerLine() =>
@@ -1202,7 +1203,7 @@ public class CommandLineTests
             Assert.Contains(option, CommandLineHelp.HelpText);
         }
 
-        foreach (var part in GreetingDayParts.Names.Concat(GreetingGroupings.Names))
+        foreach (var part in DayParts.Names.Concat(GreetingGroupings.Names))
         {
             Assert.Contains(part, CommandLineHelp.HelpText);
         }

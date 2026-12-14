@@ -1,3 +1,4 @@
+using Halcyon.Composition.Hosting.Expansion;
 using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Output.Formatting;
@@ -60,8 +61,8 @@ internal static class CommandLineHelp
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} or auto for your locale (default: english).",
         $"  {CommandLine.LanguageForOption} <pairs> Greet some people in their own language: comma-separated name=language pairs (Ada=french); needs --group each; beats --language and --salutation.",
-        $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", GreetingDayParts.Names)}, or {GreetingDayParts.AutoMarker} for now (beats --language).",
-        $"  {CommandLine.AtOption} <hour>           Open as if it were this hour, 0 to 23 (morning 5-11, afternoon 12-16, evening 17-20, night otherwise); beats --time-of-day.",
+        $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", DayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
+        $"  {CommandLine.AtOption} <hour>           Open as if it were this hour, 0 to 23 or e.g. 2pm (morning 5-11, afternoon 12-16, evening 17-20, night otherwise); beats --time-of-day.",
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.PerLineOption} <n>         Greet n names on each line, 1 to {CommandLine.MostNames} (Ada and Grace, then Linus); not with --group each.",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",

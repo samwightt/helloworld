@@ -247,7 +247,7 @@ internal abstract class CommandLine
         ("styles", GreetingStyles.Names),
         ("cases", GreetingCases.Names),
         ("languages", GreetingLanguages.Names),
-        ("times", GreetingDayParts.Names),
+        ("times", DayParts.Names),
         ("groups", GreetingGroupings.Names),
         ("orders", GreetingOrders.Names),
         ("alignments", GreetingAlignments.Names),

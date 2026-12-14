@@ -1,3 +1,4 @@
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 
@@ -11,7 +12,7 @@ namespace Halcyon.Composition.Hosting.Expansion;
 internal static class AutomaticDayPart
 {
     /// <summary>The value of <c>--time-of-day</c> that asks for the current part of the day.</summary>
-    public const string Marker = GreetingDayParts.AutoMarker;
+    public const string Marker = "auto";
 
     /// <summary>Replaces a <c>--time-of-day auto</c> in the arguments with the part of the day it is now.</summary>
     /// <param name="args">The command-line arguments.</param>
@@ -40,7 +41,7 @@ internal static class AutomaticDayPart
         }
 
         var expanded = args.ToList();
-        expanded[at.Value + 1] = GreetingDayParts.At(now().Hour);
+        expanded[at.Value + 1] = DayParts.At(now().Hour);
         return expanded;
     }
 }

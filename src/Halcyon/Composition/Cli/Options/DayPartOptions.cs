@@ -1,5 +1,6 @@
+using Halcyon.Composition.Hosting.Expansion;
+using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli;
-using System.Globalization;
 using Halcyon.Composition.Cli.Choices;
 
 namespace Halcyon.Composition.Cli.Options;
@@ -23,21 +24,21 @@ internal static class DayPartOptions
         var hasHour = values.TryGetValue(CommandLine.AtOption, out var hourText);
         if (hasPart && !hasHour)
         {
-            if (!GreetingDayParts.TryFind(dayPart!, out words))
+            if (!DayParts.TryFind(dayPart!, out words))
             {
-                problem = $"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", GreetingDayParts.Names)}, {GreetingDayParts.AutoMarker}.";
+                problem = $"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", DayParts.Names)}, {AutomaticDayPart.Marker}.";
                 return false;
             }
         }
         else if (hasHour)
         {
-            if (!int.TryParse(hourText, NumberStyles.None, CultureInfo.InvariantCulture, out var hour) || hour > 23)
+            if (!DayParts.TryParseHour(hourText!, out var hour))
             {
-                problem = $"{CommandLine.AtOption} needs an hour from 0 to 23, not '{hourText}'.";
+                problem = $"{CommandLine.AtOption} needs an hour from 0 to 23 (or 1 to 12 with am or pm), not '{hourText}'.";
                 return false;
             }
 
-            GreetingDayParts.TryFind(GreetingDayParts.At(hour), out words);
+            DayParts.TryFind(DayParts.At(hour), out words);
         }
 
         return true;

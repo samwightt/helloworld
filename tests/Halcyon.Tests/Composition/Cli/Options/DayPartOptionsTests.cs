@@ -31,6 +31,9 @@ public class DayPartOptionsTests
     [InlineData("5", "Good morning")]
     [InlineData("11", "Good morning")]
     [InlineData("12", "Good afternoon")]
+    [InlineData("2pm", "Good afternoon")]
+    [InlineData("9am", "Good morning")]
+    [InlineData("12am", "Good night")]
     [InlineData("16", "Good afternoon")]
     [InlineData("17", "Good evening")]
     [InlineData("20", "Good evening")]
@@ -48,7 +51,7 @@ public class DayPartOptionsTests
     [InlineData("-1")]
     [InlineData("noon")]
     public void TryRead_WithABadHour_IsAProblem(string hour) =>
-        Assert.Equal($"--at needs an hour from 0 to 23, not '{hour}'.", Read("--at", hour).Problem);
+        Assert.Equal($"--at needs an hour from 0 to 23 (or 1 to 12 with am or pm), not '{hour}'.", Read("--at", hour).Problem);
 
     [Fact]
     public void TryRead_WithAnUnknownTimeOfDay_ListsTheChoices() =>

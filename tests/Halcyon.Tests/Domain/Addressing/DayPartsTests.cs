@@ -1,0 +1,86 @@
+using Halcyon.Domain.Addressing;
+
+namespace Halcyon.Tests.Domain.Addressing;
+
+public class DayPartsTests
+{
+    [Theory]
+    [InlineData(0, "night")]
+    [InlineData(4, "night")]
+    [InlineData(5, "morning")]
+    [InlineData(11, "morning")]
+    [InlineData(12, "afternoon")]
+    [InlineData(16, "afternoon")]
+    [InlineData(17, "evening")]
+    [InlineData(20, "evening")]
+    [InlineData(21, "night")]
+    [InlineData(23, "night")]
+    public void At_NamesThePartOfTheDay(int hour, string part) =>
+        Assert.Equal(part, DayParts.At(hour));
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(24)]
+    public void At_RefusesAnHourOutsideTheDay(int hour) =>
+        Assert.Equal("hour", Assert.Throws<ArgumentOutOfRangeException>(() => DayParts.At(hour)).ParamName);
+
+    [Fact]
+    public void EveryHour_LandsOnAListedPart()
+    {
+        for (var hour = 0; hour < 24; hour++)
+        {
+            Assert.Contains(DayParts.At(hour), DayParts.Names);
+        }
+    }
+
+    [Fact]
+    public void EveryListedName_HasWords()
+    {
+        foreach (var name in DayParts.Names)
+        {
+            Assert.True(DayParts.TryFind(name, out var words), name);
+            Assert.StartsWith("Good ", words);
+        }
+    }
+
+    [Fact]
+    public void TryFind_RefusesAnUnknownName() =>
+        Assert.False(DayParts.TryFind("midday", out _));
+
+    [Theory]
+    [InlineData("14", 14)]
+    [InlineData("0", 0)]
+    [InlineData("23", 23)]
+    [InlineData("2pm", 14)]
+    [InlineData("2 PM", 14)]
+    [InlineData("12pm", 12)]
+    [InlineData("12am", 0)]
+    [InlineData("1am", 1)]
+    [InlineData("11pm", 23)]
+    [InlineData(" 9am ", 9)]
+    public void TryParseHour_ReadsBothClocks(string text, int expected)
+    {
+        Assert.True(DayParts.TryParseHour(text, out var hour));
+        Assert.Equal(expected, hour);
+    }
+
+    [Theory]
+    [InlineData("24")]
+    [InlineData("-1")]
+    [InlineData("")]
+    [InlineData("noon")]
+    [InlineData("0am")]
+    [InlineData("13pm")]
+    [InlineData("pm")]
+    [InlineData("2:30")]
+    public void TryParseHour_RefusesAnythingElse(string text) =>
+        Assert.False(DayParts.TryParseHour(text, out _));
+
+    [Fact]
+    public void TryParseHour_RejectsNull() =>
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => DayParts.TryParseHour(null!, out _)).ParamName);
+
+    [Fact]
+    public void TryFind_RejectsNull() =>
+        Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => DayParts.TryFind(null!, out _)).ParamName);
+}
