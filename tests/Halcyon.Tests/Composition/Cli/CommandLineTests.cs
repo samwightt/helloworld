@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--at")]
     [InlineData("--template")]
     [InlineData("--language-for")]
     [InlineData("--tail")]
@@ -125,6 +126,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--at")]
     [InlineData("--template")]
     [InlineData("--language-for")]
     [InlineData("--tail")]
@@ -336,6 +338,22 @@ public class CommandLineTests
     [InlineData("--format", "json")]
     public void Parse_WithTemplateAndAClashingOption_IsRefused(string option, string value) =>
         Assert.Equal($"{option} has no effect with --template, which writes its own line; leave one out.", ProblemOf("--template", "{name}", option, value));
+
+    [Fact]
+    public void Parse_WithAt_OpensWithThatPartOfTheDay() =>
+        Assert.Equal("Good afternoon", GreetingOf("--at", "14")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithAtAndALanguage_LetsTheDayPartWin() =>
+        Assert.Equal("Good morning", GreetingOf("--language", "french", "--at", "9")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithAtAndASalutation_LetsTheSalutationWin() =>
+        Assert.Equal("Yo", GreetingOf("--salutation", "Yo", "--at", "9")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithABadAt_SaysSo() =>
+        Assert.Equal("--at needs an hour from 0 to 23, not '25'.", ProblemOf("--at", "25"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

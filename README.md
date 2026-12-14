@@ -29,7 +29,8 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 
 `--time-of-day morning|afternoon|evening|night|auto` opens with "Good morning" and
 so on; `auto` picks the part of the day from the local clock (morning 5-11,
-afternoon 12-16, evening 17-20, night otherwise). It beats `--language`, and an
+afternoon 12-16, evening 17-20, night otherwise). `--at <hour>` (0 to 23) picks the same words from an hour you choose
+(`--at 14` says `Good afternoon`) and beats `--time-of-day` (so it can override a default from a config file or the environment). It beats `--language`, and an
 explicit `--salutation` beats it.
 
 `--separator <text>` and `--terminator <text>` replace the punctuation a style

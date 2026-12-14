@@ -140,6 +140,9 @@ internal abstract class CommandLine
     /// <summary>The option that writes each line from a template with placeholders.</summary>
     public const string TemplateOption = "--template";
 
+    /// <summary>The option that picks the part of the day from an hour.</summary>
+    public const string AtOption = "--at";
+
     /// <summary>The option that lists the choices of another option.</summary>
     public const string ListOption = "--list";
 
@@ -204,7 +207,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -452,15 +455,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown language '{language}'. Choose one of: {string.Join(", ", GreetingLanguages.Names)}.");
         }
 
-        if (values.TryGetValue(TimeOfDayOption, out var dayPart))
+        if (!DayPartOptions.TryRead(values, out var dayWords, out var dayProblem))
         {
-            if (!GreetingDayParts.TryFind(dayPart, out var dayWords))
-            {
-                return Rejected($"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", GreetingDayParts.Names)}, {GreetingDayParts.AutoMarker}.");
-            }
-
-            opening = dayWords;
+            return Rejected(dayProblem!);
         }
+
+        opening = dayWords ?? opening;
 
         var format = LineFormat.Text;
         if (values.TryGetValue(FormatOption, out var formatName))
