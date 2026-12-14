@@ -128,6 +128,6 @@ public class WorkGateTests
         var error = Assert.Throws<InvalidOperationException>(
             () => guard.Compute(guard, outer => outer.Compute(1, n => n)));
 
-        Assert.Equal("nested", error.Message);
+        Assert.Equal("nested It is being re-entered on the thread that is already running it.", error.Message);
     }
 }

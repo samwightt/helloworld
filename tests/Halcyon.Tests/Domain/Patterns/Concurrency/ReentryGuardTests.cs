@@ -48,7 +48,7 @@ public class ReentryGuardTests
             }
         });
 
-        Assert.Equal("Re-entered.", refused?.Message);
+        Assert.Equal("Re-entered. It is being re-entered on the thread that is already running it.", refused?.Message);
     }
 
     [Fact]
@@ -113,10 +113,44 @@ public class ReentryGuardTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => guard.Admit("a", _ => guard.Admit("b", _ => { })));
 
-        Assert.Equal("Re-entered.", failure.Message);
+        Assert.Equal("Re-entered. It is being re-entered on the thread that is already running it.", failure.Message);
     }
 
     [Fact]
     public void Admit_RejectsNullWork() =>
         Assert.Throws<ArgumentNullException>(() => ReentryGuard.Reporting(Reentered).Admit("a", null!));
+
+    [Fact]
+    public void Run_BlamesAnotherThreadWhenAnotherThreadIsRunningTheWork()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        string? message = null;
+        var holder = Environment.CurrentManagedThreadId;
+        var refused = 0;
+
+        guard.Run(0, _ =>
+        {
+            var other = new Thread(() =>
+            {
+                refused = Environment.CurrentManagedThreadId;
+                message = Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => { })).Message;
+            });
+            other.Start();
+            other.Join();
+        });
+
+        Assert.Equal($"Re-entered. It is in use by thread {holder}, and this is thread {refused}.", message);
+    }
+
+    [Fact]
+    public void Run_ForgetsTheHolderOnceTheWorkEndsEvenWhenItFails()
+    {
+        var guard = ReentryGuard.Reporting(Reentered);
+        Assert.Throws<IOException>(() => guard.Run(0, _ => throw new IOException()));
+
+        var ran = false;
+        guard.Run(0, _ => ran = true);
+
+        Assert.True(ran);
+    }
 }

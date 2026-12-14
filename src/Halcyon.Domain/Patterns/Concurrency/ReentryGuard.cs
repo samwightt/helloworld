@@ -42,6 +42,9 @@ internal sealed class ReentryGuard : WorkGate
     /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, and the guard can be used again.</exception>
     protected override void Execute<TState>(TState state, Action<TState> work)
     {
-        _reentered.UnlessHolds(_running.TryHold(state, work));
+        if (!_running.TryHold(state, work))
+        {
+            throw Breach.Of($"{_reentered.Message} {_running.WhyRefused()}").ToException();
+        }
     }
 }

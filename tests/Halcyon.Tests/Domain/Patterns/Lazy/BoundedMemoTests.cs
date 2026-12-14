@@ -102,7 +102,7 @@ public class BoundedMemoTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => memo.GetOrCreate(1, key => memo.GetOrCreate(key + 1, k => new Box(k))));
 
-        Assert.Equal("A Box was requested from the memo while the memo was creating one.", failure.Message);
+        Assert.Equal("A Box was requested from the memo while the memo was creating one. It is being re-entered on the thread that is already running it.", failure.Message);
         Assert.Equal(3, memo.GetOrCreate(3, k => new Box(k)).Key);
     }
 }

@@ -142,4 +142,21 @@ public class ScopedFlagTests
 
         Assert.False(flag.IsRaised);
     }
+
+    [Fact]
+    public void WhyRefused_SaysItIsAReentryOnTheHoldingThread()
+    {
+        var flag = new ScopedFlag();
+        string? why = null;
+
+        flag.TryHold(0, _ => { Assert.False(flag.TryHold(0, _ => { })); why = flag.WhyRefused(); });
+
+        Assert.Equal("It is being re-entered on the thread that is already running it.", why);
+    }
+
+    [Fact]
+    public void WhyRefused_BlamesAnotherThreadWhenNothingIsHeldHere()
+    {
+        Assert.Equal("It is in use by another thread.", new ScopedFlag().WhyRefused());
+    }
 }

@@ -100,7 +100,7 @@ public class LineSinkLayersTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => sink.WriteLine("loop"));
 
-        Assert.Equal("The line sink was asked to write while it was already writing a line. [WritesBackIntoItself]", failure.Message);
+        Assert.Equal("The line sink was asked to write while it was already writing a line. [WritesBackIntoItself] It is being re-entered on the thread that is already running it.", failure.Message);
     }
 
     [Fact]

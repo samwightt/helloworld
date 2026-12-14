@@ -11,6 +11,12 @@ internal sealed class ScopedFlag
     /// <summary>The atomic state the scope raises and lowers.</summary>
     private readonly AtomicFlag _flag = new();
 
+    /// <summary>The value of <see cref="_holder"/> when nothing is running; no managed thread has this id.</summary>
+    private const int NoHolder = 0;
+
+    /// <summary>The managed id of the thread running the work that holds the flag, or <see cref="NoHolder"/>.</summary>
+    private volatile int _holder = NoHolder;
+
     /// <summary>Whether work is running under this flag right now.</summary>
     public bool IsRaised => _flag.IsRaised;
 
@@ -54,8 +60,37 @@ internal sealed class ScopedFlag
             return false;
         }
 
-        work(state);
+        _holder = Environment.CurrentManagedThreadId;
+        try
+        {
+            work(state);
+        }
+        finally
+        {
+            _holder = NoHolder;
+        }
+
         return true;
+    }
+
+    /// <summary>
+    /// Says why a <see cref="TryHold"/> was refused, from the point of view of the thread that was refused.
+    /// </summary>
+    /// <returns>
+    /// "It is being re-entered on the thread that is already running it." when the refused thread is the
+    /// holder (a call loop), otherwise that it is in use by another thread, naming both threads when the holder is known (a concurrent caller).
+    /// </returns>
+    public string WhyRefused()
+    {
+        var holder = _holder;
+        if (holder == Environment.CurrentManagedThreadId)
+        {
+            return "It is being re-entered on the thread that is already running it.";
+        }
+
+        return holder == NoHolder
+            ? "It is in use by another thread."
+            : $"It is in use by thread {holder}, and this is thread {Environment.CurrentManagedThreadId}.";
     }
 
     /// <summary>

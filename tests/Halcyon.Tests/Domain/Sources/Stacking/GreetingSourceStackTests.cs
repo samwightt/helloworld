@@ -40,7 +40,7 @@ public class GreetingSourceStackTests
         var ex = Assert.Throws<InvalidOperationException>(() => safe.Next());
 
         Assert.Contains("already producing one", ex.Message);
-        Assert.EndsWith("[CheckedGreetingSource]", ex.Message);
+        Assert.EndsWith("[CheckedGreetingSource] It is being re-entered on the thread that is already running it.", ex.Message);
     }
 
     [Fact]
