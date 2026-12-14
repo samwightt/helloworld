@@ -93,6 +93,7 @@ internal static class TransformSubcommands
         new MatrixSubcommand(),
         new ElectSubcommand(),
         new RateSubcommand(),
+        new CriticalSubcommand(),
         new MatchSubcommand(),
         new BoggleSubcommand(),
         new WordleSubcommand(),
