@@ -831,6 +831,36 @@ public class CommandLineTests
         Assert.Equal("--case-for needs comma-separated name=case pairs, not 'Ada'.", ProblemOf("--name", "Ada", "--group", "each", "--case-for", "Ada"));
 
     [Fact]
+    public void Parse_WithSalutationFor_OpensForThosePeopleWithTheirOwnWords()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--salutation-for", "grace=Ahoy")!;
+        Assert.Equal(["Hello", "Ahoy"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithSalutationForAndLanguageFor_LetsTheWordsWin()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--language-for", "Ada=french,Grace=german", "--salutation-for", "Ada=Howdy", "--salutation-case", "upper")!;
+        Assert.Equal(["HOWDY", "HALLO"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithSalutationForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--salutation-for needs --group each, to greet each person with their own words.", ProblemOf("--name", "Ada", "--salutation-for", "Ada=Howdy"));
+
+    [Fact]
+    public void Parse_WithSalutationForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--salutation-for names 'Bob', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Bob=Howdy"));
+
+    [Fact]
+    public void Parse_WithAMalformedSalutationFor_SaysSo() =>
+        Assert.Equal("--salutation-for needs comma-separated name=words pairs, not 'Ada'.", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Ada"));
+
+    [Fact]
+    public void Parse_WithUnusableSalutationForWords_SaysSo() =>
+        Assert.StartsWith("--salutation-for cannot use 'a\u0001b' for Ada: ", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Ada=a\u0001b"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

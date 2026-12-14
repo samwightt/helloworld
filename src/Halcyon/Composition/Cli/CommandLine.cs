@@ -153,6 +153,9 @@ internal abstract class CommandLine
     /// <summary>The option that greets particular people in a language of their own.</summary>
     public const string LanguageForOption = "--language-for";
 
+    /// <summary>The option that gives particular people opening words of their own.</summary>
+    public const string SalutationForOption = "--salutation-for";
+
     /// <summary>The option that writes each line from a template with placeholders.</summary>
     public const string TemplateOption = "--template";
 
@@ -226,7 +229,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -393,22 +396,9 @@ internal abstract class CommandLine
 
         layout = customised.Layout!;
 
-        Func<string, string> recase = text => text;
-        if (values.TryGetValue(CaseOption, out var caseName) && !GreetingCases.TryFind(caseName, out recase!))
+        if (!CaseOptions.TryRead(values, out var cases, out var caseProblem))
         {
-            return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
-        }
-
-        Func<string, string> nameCase = text => text;
-        if (values.TryGetValue(NameCaseOption, out var nameCaseName) && !GreetingCases.TryFind(nameCaseName, out nameCase!))
-        {
-            return Rejected($"Unknown case '{nameCaseName}' for {NameCaseOption}. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
-        }
-
-        Func<string, string> salutationCase = text => text;
-        if (values.TryGetValue(SalutationCaseOption, out var salutationCaseName) && !GreetingCases.TryFind(salutationCaseName, out salutationCase!))
-        {
-            return Rejected($"Unknown case '{salutationCaseName}' for {SalutationCaseOption}. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
+            return Rejected(caseProblem!);
         }
 
         IReadOnlyList<string> names = [Recipient.World.ToString()];
@@ -499,7 +489,7 @@ internal abstract class CommandLine
 
         var gap = gapRead ?? 0;
 
-        var opener = new Salutation(recase(salutationCase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening)));
+        var opener = new Salutation(cases.Opening(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
         if (!PrintableTextOptions.TryRead(values, [ConjunctionOption], out var conjunctionProblem))
         {
             return Rejected(conjunctionProblem!);
@@ -537,14 +527,14 @@ internal abstract class CommandLine
             }
         }
 
-        var casing = new NameCasing(nameCase, casesFor);
+        var casing = new NameCasing(cases.Name, casesFor);
         var unknown = casing.Unmatched(phrases);
         if (unknown.Count > 0)
         {
             return Rejected($"{CaseForOption} names '{unknown[0]}', who is not being greeted.");
         }
 
-        var recipients = phrases.Select(name => new Recipient(recase(casing.Apply(name)))).ToArray();
+        var recipients = phrases.Select(name => new Recipient(cases.Whole(casing.Apply(name)))).ToArray();
         IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
         if (values.TryGetValue(LanguageForOption, out var languageFor))
         {
@@ -553,18 +543,38 @@ internal abstract class CommandLine
                 return Rejected($"{LanguageForOption} needs {GroupOption} each, to greet each person in their own language.");
             }
 
-            if (!LanguageOverrides.TryRead(languageFor, text => recase(salutationCase(text)), out own, out var languageProblem))
+            if (!LanguageOverrides.TryRead(languageFor, cases.Opening, out own, out var languageProblem))
             {
                 return Rejected(languageProblem!);
             }
+
+            if (Absent(opener, own, recipients) is { } absentLanguage)
+            {
+                return Rejected($"{LanguageForOption} names '{absentLanguage}', who is not being greeted.");
+            }
+        }
+
+        if (values.TryGetValue(SalutationForOption, out var salutationFor))
+        {
+            if (!nameGrouping.EachPerson)
+            {
+                return Rejected($"{SalutationForOption} needs {GroupOption} each, to greet each person with their own words.");
+            }
+
+            if (!SalutationOverrides.TryRead(salutationFor, cases.Opening, out var worded, out var wordedProblem))
+            {
+                return Rejected(wordedProblem!);
+            }
+
+            if (Absent(opener, worded, recipients) is { } absentWords)
+            {
+                return Rejected($"{SalutationForOption} names '{absentWords}', who is not being greeted.");
+            }
+
+            own = [.. own, .. worded];
         }
 
         var plan = new SalutationPlan(opener, own);
-        var absent = plan.Unmatched(recipients);
-        if (absent.Count > 0)
-        {
-            return Rejected($"{LanguageForOption} names '{absent[0]}', who is not being greeted.");
-        }
 
         return new Accepted(new GreetingRequest(
             plan.Greet(recipients),
@@ -583,6 +593,14 @@ internal abstract class CommandLine
             Footer = values.GetValueOrDefault(FooterOption),
         });
     }
+
+    /// <summary>Finds the first person given their own salutation who is not being greeted.</summary>
+    /// <param name="opener">The salutation everyone else gets.</param>
+    /// <param name="own">The people with their own salutation.</param>
+    /// <param name="recipients">Who is greeted.</param>
+    /// <returns>The first name that matches no recipient, or <see langword="null"/> when every one is greeted.</returns>
+    private static string? Absent(Salutation opener, IReadOnlyList<KeyValuePair<string, Salutation>> own, IReadOnlyList<Recipient> recipients) =>
+        new SalutationPlan(opener, own).Unmatched(recipients).FirstOrDefault();
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>
     /// <param name="layout">The style's layout.</param>
