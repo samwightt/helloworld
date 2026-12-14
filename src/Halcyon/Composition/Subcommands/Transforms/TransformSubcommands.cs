@@ -45,6 +45,7 @@ internal static class TransformSubcommands
         new RoundRobinSubcommand(),
         new MarkdownSubcommand(),
         new FuzzySubcommand(),
+        new KwicSubcommand(),
         new SpellSubcommand(),
         new LadderSubcommand(),
         new GraphSubcommand(),
