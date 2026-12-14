@@ -50,6 +50,9 @@ internal sealed record LinePresentation
     /// <summary>Templates handed out to the people greeted in turn, in place of <see cref="Template"/>; empty for none.</summary>
     public IReadOnlyList<TemplateGreetingFormatter> TemplateCycle { get; init; } = [];
 
+    /// <summary>Layouts of particular people, by name or pattern, that punctuate their lines in place of the usual one; empty for none.</summary>
+    public IReadOnlyList<KeyValuePair<string, GreetingLayout>> PersonalStyles { get; init; } = [];
+
     /// <summary>Layouts handed out to the people greeted in turn, in place of <see cref="Layout"/>; empty for none.</summary>
     public IReadOnlyList<GreetingLayout> StyleCycle { get; init; } = [];
 
@@ -75,7 +78,9 @@ internal sealed record LinePresentation
         Indent == 0 ? formatter : new IndentedGreetingFormatter(formatter, Indent);
 
     /// <summary>The formatter that writes the line itself: a template when one was given, JSON, CSV, XML, HTML or YAML for those formats, otherwise the layout.</summary>
-    private IGreetingFormatter Own => PersonalTemplates.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual, PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value)));
+    private IGreetingFormatter Own => PersonalTemplates.Count + PersonalStyles.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual,
+        PersonalStyles.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value))
+            .Concat(PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value))));
 
     /// <summary>The formatter for everyone without a template of their own.</summary>
     private IGreetingFormatter Usual => TemplateCycle.Count > 0 ? new CyclingGreetingFormatter(TemplateCycle.Cast<IGreetingFormatter>().ToList()) : StyleCycle.Count > 0 ? new CyclingGreetingFormatter(StyleCycle.Cast<IGreetingFormatter>().ToList()) : Template is not null ? Template : Format switch
@@ -99,6 +104,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle, PersonalStyles = PersonalStyles };
     }
 }

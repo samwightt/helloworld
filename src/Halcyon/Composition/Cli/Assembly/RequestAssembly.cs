@@ -25,12 +25,15 @@ internal static class RequestAssembly
             return false;
         }
 
-        var absent = new PersonalRules<bool>(presentation.PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, true)))
-            .Unmatched(greetings.Select(greeting => greeting.Recipient.ToString())).FirstOrDefault();
-        if (absent is not null)
+        var recipients = greetings.Select(greeting => greeting.Recipient.ToString()).ToArray();
+        foreach (var (option, named) in new[] { (CommandLine.StyleForOption, presentation.PersonalStyles.Select(entry => entry.Key)), (CommandLine.TemplateForOption, presentation.PersonalTemplates.Select(entry => entry.Key)) })
         {
-            problem = $"{CommandLine.TemplateForOption} names '{absent}', who is not being greeted.";
-            return false;
+            var absent = new PersonalRules<bool>(named.Select(key => KeyValuePair.Create(key, true))).Unmatched(recipients).FirstOrDefault();
+            if (absent is not null)
+            {
+                problem = $"{option} names '{absent}', who is not being greeted.";
+                return false;
+            }
         }
 
         if (!TryFillBanner(values, CommandLine.HeaderOption, greetings, delivery, out var header, out problem)

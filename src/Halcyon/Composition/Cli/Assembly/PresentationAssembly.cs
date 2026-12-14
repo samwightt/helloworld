@@ -33,7 +33,8 @@ internal static class PresentationAssembly
             || !LineFormatOptions.TryRead(values, out var format, out var template, out problem)
             || !TryReadPersonalTemplates(values, out var personal, out problem)
             || !TryReadTemplateCycle(values, out var templateCycle, out problem)
-            || !TryReadStyleCycle(values, out var styleCycle, out problem))
+            || !TryReadStyleCycle(values, out var styleCycle, out problem)
+            || !TryReadPersonalStyles(values, out var personalStyles, out problem))
         {
             return false;
         }
@@ -42,7 +43,24 @@ internal static class PresentationAssembly
             values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
             values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
         var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
-        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle, StyleCycle = styleCycle };
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle, StyleCycle = styleCycle, PersonalStyles = personalStyles };
+        return true;
+    }
+
+    /// <summary>Reads <c>--style-for</c>, which needs <c>--group each</c> and cannot be mixed with <c>--format</c>, whose lines have no punctuation to change.</summary>
+    private static bool TryReadPersonalStyles(IReadOnlyDictionary<string, string> values, out IReadOnlyList<KeyValuePair<string, GreetingLayout>> personal, out string? problem)
+    {
+        if (!EachPersonOption.TryRead(values, CommandLine.StyleForOption, "to punctuate each person's line in their own style", EachPersonOption.IsEachPerson(values), StyleOverrides.TryRead, [], out personal, out problem))
+        {
+            return false;
+        }
+
+        if (personal.Count > 0 && values.ContainsKey(CommandLine.FormatOption))
+        {
+            problem = $"{CommandLine.FormatOption} cannot be combined with {CommandLine.StyleForOption}, because formatted lines have no punctuation to change; leave one out.";
+            return false;
+        }
+
         return true;
     }
 

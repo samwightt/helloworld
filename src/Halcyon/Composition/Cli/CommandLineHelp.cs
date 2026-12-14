@@ -61,6 +61,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.EchoForOption} <pairs>     Say chosen people's greetings a number of times of their own, e.g. Ada=3,B*=2; needs --group each; beats --echo.",
         $"  {CommandLine.EchoCycleOption} <list>    Say greetings a number of times in turn, e.g. 1,2,3; needs --group each; --echo-for beats it, and it beats --echo.",
         $"  {CommandLine.TitleForOption} <pairs>    Put a title before chosen people's names, e.g. Ada=Dr,G*=Prof; needs --group each.",
+        $"  {CommandLine.StyleForOption} <pairs>   Punctuate chosen people's lines in styles of their own, e.g. Ada=shout,G*=question; needs --group each; not with --format; --template-for beats it.",
         $"  {CommandLine.StyleCycleOption} <list>    Punctuate lines in these styles in turn, e.g. classic,shout,question; needs --group each; not with --style, --separator, --terminator, --format or a template.",
         $"  {CommandLine.TemplateCycleOption} <list> Write lines from these templates in turn, e.g. 'Hi {{name}};Dear {{name}}' (entries end at semicolons); needs --group each; --template-for beats it, and it beats --template.",
         $"  {CommandLine.TitleCycleOption} <list>   Put these titles before names in turn, e.g. Dr,Prof; needs --group each; --title-for beats it.",

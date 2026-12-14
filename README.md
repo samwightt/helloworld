@@ -100,6 +100,10 @@ same placeholders as `--template`; names may be patterns, the later entry wins; 
 while everyone else keeps the usual line. Names are matched as they are greeted, so after `--title-for` a
 title is part of the name.
 
+`--style-for 'Ada=shout,G*=question'` punctuates particular people's lines in styles of their own (names may be
+patterns, the later entry wins); everyone else keeps the usual style. It needs `--group each`, cannot be combined with
+`--format`, and `--template-for` beats it for the people it names.
+
 `--style-cycle classic,shout,question` punctuates people's lines in the named styles in turn
 (`Hello, Ada!`, `Hello, Grace!!`, `Hello, Linus?`, ...); it needs `--group each` and cannot be combined with
 `--style`, `--separator`, `--terminator`, `--format`, `--template` or `--template-cycle`, but `--template-for`

@@ -1318,6 +1318,37 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithStyleFor_PunctuatesThosePeoplesLinesInTheirStyles()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--style-for", "Ada=shout,G*=question", "--style", "formal")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["Hello, Ada!!", "Hello, Grace?", "Hello, Linus."], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithStyleForAndTemplateFor_LetsTheTemplateWin()
+    {
+        var request = RequestOf("--name", "Ada", "--group", "each", "--style-for", "Ada=shout", "--template-for", "Ada=!{name}")!;
+        Assert.Equal("!Ada", request.Presentation.Formatter.Format(request.Greetings[0]));
+    }
+
+    [Fact]
+    public void Parse_WithStyleForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--style-for needs --group each, to punctuate each person's line in their own style.", ProblemOf("--name", "Ada", "--style-for", "Ada=shout"));
+
+    [Fact]
+    public void Parse_WithStyleForAndAFormat_SaysSo() =>
+        Assert.Equal("--format cannot be combined with --style-for, because formatted lines have no punctuation to change; leave one out.", ProblemOf("--name", "Ada", "--group", "each", "--format", "json", "--style-for", "Ada=shout"));
+
+    [Fact]
+    public void Parse_WithStyleForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--style-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--style-for", "Z*=shout"));
+
+    [Fact]
+    public void Parse_WithAnUnknownStyleInStyleFor_NamesItAndThePerson() =>
+        Assert.StartsWith("--style-for does not know the style 'loud' for Ada. Choose from: classic,", ProblemOf("--name", "Ada", "--group", "each", "--style-for", "Ada=loud"));
+
+    [Fact]
     public void Parse_WithStyleCycleWithoutGroupEach_SaysSo() =>
         Assert.Equal("--style-cycle needs --group each, to punctuate each person's line in the next style.", ProblemOf("--name", "Ada", "--style-cycle", "shout"));
 
@@ -1991,7 +2022,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
