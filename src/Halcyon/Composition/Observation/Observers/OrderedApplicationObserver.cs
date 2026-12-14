@@ -18,13 +18,21 @@ namespace Halcyon.Composition.Observation.Observers;
 internal sealed class OrderedApplicationObserver : Decorator<IApplicationObserver>, IApplicationObserver
 {
     /// <summary>The breach of a run announced as starting while another is still running.</summary>
-    private static readonly Breach StartedTwice = Breach.Of("A run was announced as starting while the previous run had not finished.");
-
     /// <summary>The breach of a run announced as finished without having started.</summary>
-    private static readonly Breach FinishedUnstarted = Breach.Of("A run was announced as finished but it had not started.");
-
     /// <summary>Raised while a run is between its start and its finish.</summary>
     private readonly AtomicFlag _running = new();
+
+    /// <summary>How many runs have been announced as starting and accepted.</summary>
+    private int _started;
+
+    /// <summary>How many runs have been announced as finished and accepted.</summary>
+    private int _finished;
+
+    /// <summary>How many announcements of starting the wrapped observer failed on.</summary>
+    private int _failedStarts;
+
+    /// <summary>The exit code the latest finished run ended with, or <see langword="null"/> before any run finished.</summary>
+    private volatile ExitCode? _lastOutcome;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The observer to protect.</param>
@@ -43,13 +51,19 @@ internal sealed class OrderedApplicationObserver : Decorator<IApplicationObserve
     /// <exception cref="InvalidOperationException">The previous run has not finished.</exception>
     public void Starting()
     {
-        StartedTwice.UnlessHolds(_running.TryRaise());
+        if (!_running.TryRaise())
+        {
+            throw Breach.Of($"A run was announced as starting while the previous run had not finished. {Tally()}").ToException();
+        }
+
+        Interlocked.Increment(ref _started);
         try
         {
             Inner.Starting();
         }
         catch
         {
+            Interlocked.Increment(ref _failedStarts);
             _running.Lower();
             throw;
         }
@@ -59,8 +73,29 @@ internal sealed class OrderedApplicationObserver : Decorator<IApplicationObserve
     /// <exception cref="InvalidOperationException">No run has started.</exception>
     public void Finished(ExitCode outcome)
     {
-        FinishedUnstarted.UnlessHolds(_running.IsRaised);
+        if (!_running.IsRaised)
+        {
+            throw Breach.Of($"A run was announced as finished but it had not started. {Tally()}").ToException();
+        }
+
         _running.Lower();
+        Interlocked.Increment(ref _finished);
+        _lastOutcome = outcome;
         Inner.Finished(outcome);
+    }
+
+    /// <summary>Says how many runs have been announced, for messages.</summary>
+    /// <returns>"Runs started: 2, finished: 1." as counted so far, then " 1 could not be started." when the observer failed on a start, and when a run has finished, " The last one ended with 1 (failure)."</returns>
+    private string Tally()
+    {
+        var tally = $"Runs started: {Volatile.Read(ref _started)}, finished: {Volatile.Read(ref _finished)}.";
+        var failedStarts = Volatile.Read(ref _failedStarts);
+        if (failedStarts > 0)
+        {
+            tally += $" {failedStarts} could not be started.";
+        }
+
+        var last = _lastOutcome;
+        return last is null ? tally : $"{tally} The last one ended with {last.Describe()}.";
     }
 }

@@ -102,4 +102,57 @@ public class OrderedApplicationObserverTests
 
         Assert.Same(once, ApplicationObserverStack.Safe(once));
     }
+
+    [Fact]
+    public void Starting_WhileARunIsOpen_SaysHowManyRunsHaveBeenAnnounced()
+    {
+        var observer = OrderedApplicationObserver.Over(new Recorder());
+        observer.Starting();
+        observer.Finished(ExitCode.Success);
+        observer.Starting();
+
+        var failure = Assert.Throws<InvalidOperationException>(observer.Starting);
+
+        Assert.EndsWith("Runs started: 2, finished: 1. The last one ended with 0 (success).", failure.Message);
+    }
+
+    [Fact]
+    public void Finished_WithoutStarting_SaysHowManyRunsHaveBeenAnnounced()
+    {
+        var observer = OrderedApplicationObserver.Over(new Recorder());
+        observer.Starting();
+        observer.Finished(ExitCode.Success);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => observer.Finished(ExitCode.Success));
+
+        Assert.Contains("had not started", failure.Message);
+        Assert.EndsWith("Runs started: 1, finished: 1. The last one ended with 0 (success).", failure.Message);
+    }
+
+    [Fact]
+    public void Starting_CountsAnAnnouncementTheObserverFailedOn()
+    {
+        var recorder = new Recorder { FailOnStart = true };
+        var observer = OrderedApplicationObserver.Over(recorder);
+        Assert.Throws<IOException>(observer.Starting);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => observer.Finished(ExitCode.Success));
+
+        Assert.EndsWith("Runs started: 1, finished: 0. 1 could not be started.", failure.Message);
+    }
+
+    [Fact]
+    public void Starting_WhileARunIsOpen_NamesTheOutcomeOfTheLatestFinishedRun()
+    {
+        var observer = OrderedApplicationObserver.Over(new Recorder());
+        observer.Starting();
+        observer.Finished(ExitCode.Of(7));
+        observer.Starting();
+        observer.Finished(ExitCode.Failure);
+        observer.Starting();
+
+        var failure = Assert.Throws<InvalidOperationException>(observer.Starting);
+
+        Assert.EndsWith("Runs started: 3, finished: 2. The last one ended with 1 (failure).", failure.Message);
+    }
 }
