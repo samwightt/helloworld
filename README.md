@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -102,6 +102,12 @@ subcommand's usage on standard error and exits with code 2.
   `--only-matching` lists just the matches, one per line (rewritten by `--with` when given), and `--count` prints how
   many there are. A pattern that takes over a second is abandoned with an error:
   `halcyon pattern '{word} {int:1900-2000}' --count 5 | halcyon replace --find '\d+' --with '<$&>'`.
+- `halcyon life [<pattern-file> | -] [--width <n>] [--height <n>] [--density <percent>] [--seed <n>] [--generations <n>] [--frames]`
+  runs Conway's Game of Life and prints the last generation (`#` live, `.` dead), or with `--frames` every generation
+  separated by blank lines. The start is a pattern read from a file or standard input (`#`, `O` or `*` are live cells) or,
+  without one, a random grid (`--width` and `--height` 3 to 100, default 30 by 15; `--density` 0 to 100 percent, default
+  30; `--seed` makes it repeatable). `--generations` (0 to 1000, default 10) sets how many steps to run. The grid wraps
+  around at its edges, so a pattern drawn near an edge continues on the other side (leave a few empty rows and columns around small patterns: on a tiny grid every cell touches every other): `printf '.....\n..#..\n..#..\n..#..\n.....\n' | halcyon life - --generations 1`.
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
   `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.cipher(method, text [, shift-or-key [, decode]])`, `halcyon.madlib(story [, seed])`, `halcyon.words(text)`, `halcyon.sentences(text)`, `halcyon.table(csv)`, `halcyon.maze(width, height [, seed [, solve]])`, `halcyon.wordsearch(words, size [, seed])` (words separated by spaces), `halcyon.diff(before, after)`, `halcyon.grammar(grammar [, start [, seed]])`, `halcyon.wrap(text, width)`,
@@ -496,7 +502,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
