@@ -89,4 +89,62 @@ public class GuardedApplicationObserverTests
         Assert.Equal(ExitCode.Success, outcome);
         Assert.Equal(["starting", "finished 0"], inner.Events);
     }
+
+    private sealed class BrokenObserver(Exception failure) : IApplicationObserver
+    {
+        public void Starting() => throw failure;
+
+        public void Finished(ExitCode outcome) => throw failure;
+    }
+
+    [Fact]
+    public void Starting_NamesTheObserverWhenItFails()
+    {
+        var cause = new IOException("disk");
+
+        var failure = Assert.Throws<ObserverNotificationException>(GuardedApplicationObserver.Over(new BrokenObserver(cause)).Starting);
+
+        Assert.Equal("BrokenObserver", failure.ObserverName);
+        Assert.Equal("that the run was starting", failure.Notification);
+        Assert.Equal("The observer BrokenObserver failed when told that the run was starting", failure.Message);
+        Assert.Same(cause, failure.InnerException);
+    }
+
+    [Fact]
+    public void Finished_NamesTheOutcomeItWasToldAbout()
+    {
+        var failure = Assert.Throws<ObserverNotificationException>(() =>
+            GuardedApplicationObserver.Over(new BrokenObserver(new IOException())).Finished(ExitCode.Failure));
+
+        Assert.EndsWith("when told that the run finished with 1 (failure)", failure.Message);
+    }
+
+    [Fact]
+    public void Failures_NameTheObserverAtTheBottomOfTheLayers()
+    {
+        var safe = ApplicationObserverStack.Safe(new BrokenObserver(new IOException()));
+
+        var failure = Assert.Throws<ObserverNotificationException>(safe.Starting);
+
+        Assert.Equal("BrokenObserver", failure.ObserverName);
+    }
+
+    [Fact]
+    public void Failures_AreNotDressedTwiceOrWhenFatalOrCancelled()
+    {
+        var named = new ObserverNotificationException(new object(), "x", new IOException());
+
+        Assert.Same(named, Assert.Throws<ObserverNotificationException>(GuardedApplicationObserver.Over(new BrokenObserver(named)).Starting));
+        Assert.Throws<OutOfMemoryException>(GuardedApplicationObserver.Over(new BrokenObserver(new OutOfMemoryException())).Starting);
+        Assert.Throws<OperationCanceledException>(GuardedApplicationObserver.Over(new BrokenObserver(new OperationCanceledException())).Starting);
+    }
+
+    [Fact]
+    public void Constructor_RefusesNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(null!, "x", new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), null!, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), "x", null!));
+        Assert.Throws<ArgumentNullException>(() => ObserverNotificationException.Dresses(null!));
+    }
 }

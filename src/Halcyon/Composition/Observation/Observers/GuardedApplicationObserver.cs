@@ -28,13 +28,29 @@ internal sealed class GuardedApplicationObserver : Decorator<IApplicationObserve
     public static GuardedApplicationObserver Over(IApplicationObserver observer) => new(observer);
 
     /// <inheritdoc />
-    public void Starting() => Inner.Starting();
+    public void Starting() => Tell("that the run was starting", Inner.Starting);
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="outcome"/> is <see langword="null"/>.</exception>
     public void Finished(ExitCode outcome)
     {
         ArgumentNullException.ThrowIfNull(outcome);
-        Inner.Finished(outcome);
+        Tell($"that the run finished with {outcome.Describe()}", () => Inner.Finished(outcome));
+    }
+
+    /// <summary>Tells the wrapped observer something, naming it and the news if it fails.</summary>
+    /// <param name="notification">What is being told, in words for a message.</param>
+    /// <param name="tell">Passes the news to the wrapped observer.</param>
+    /// <exception cref="ObserverNotificationException">The observer, or a layer around it, failed, other than fatally or by being cancelled; the message names the observer at the bottom of the layers.</exception>
+    private void Tell(string notification, Action tell)
+    {
+        try
+        {
+            tell();
+        }
+        catch (Exception failure) when (ObserverNotificationException.Dresses(failure))
+        {
+            throw new ObserverNotificationException(Decorations.Through(Inner)[^1], notification, failure);
+        }
     }
 }

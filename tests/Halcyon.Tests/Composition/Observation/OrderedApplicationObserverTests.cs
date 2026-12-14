@@ -83,7 +83,7 @@ public class OrderedApplicationObserverTests
     {
         var safe = ApplicationObserverStack.Safe(new Recorder());
 
-        Assert.Throws<InvalidOperationException>(() => safe.Finished(ExitCode.Success));
+        Assert.ThrowsAny<InvalidOperationException>(() => safe.Finished(ExitCode.Success));
     }
 
     [Fact]
