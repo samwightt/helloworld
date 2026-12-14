@@ -18,6 +18,8 @@ internal static class LuaGeneratorFunctions
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("ulam", args => string.Join('\n', UlamSpiral.Render(CountOr(args, 0, 31), args.Count > 1 && args[1] is not null ? Count(args, 1) : 1, '#', '.'))),
+        new("voronoi", args => string.Join('\n', VoronoiDiagram.Create(CountOr(args, 0, 40), CountOr(args, 1, 12), CountOr(args, 2, 6), Choice(args, 4, VoronoiMetric.Euclidean), new Random(Seed(args, 3))).Render(Flag(args, 5)))),
+        new("turing", args => Turing(args)),
         new("montecarlo", args => Guard(() => MonteCarlo(args))),
         new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
         new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
@@ -36,6 +38,14 @@ internal static class LuaGeneratorFunctions
         new("calendar", args => MonthCalendar.Render(Count(args, 0), Count(args, 1), DayOfWeek.Monday)),
         new("greeting", Greeting),
     ];
+
+    private static object? Turing(IReadOnlyList<object?> args)
+    {
+        var run = TuringMachine.Parse(Text(args, 0)).Run(TextOr(args, 1, string.Empty), CountOr(args, 2, 100_000));
+        return run.Outcome == TuringMachine.Outcome.Halted
+            ? run.Tape
+            : throw new ArgumentException($"the machine did not halt ({(run.Outcome == TuringMachine.Outcome.Stuck ? $"stuck in state '{run.State}'" : "step limit reached")} after {run.Steps} steps).");
+    }
 
     private static object? LSystemFunction(IReadOnlyList<object?> args)
     {

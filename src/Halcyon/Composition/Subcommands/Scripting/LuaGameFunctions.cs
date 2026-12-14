@@ -23,6 +23,8 @@ internal static class LuaGameFunctions
         new("queens", args => NQueens.Solution(Count(args, 0), CountOr(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
         new("lightsout", args => LightsOutPresses(Text(args, 0))),
         new("slide", args => SlidingPuzzle.Solve(SlidingPuzzle.Parse(Text(args, 0)))),
+        new("mastermind", args => MastermindGame(Text(args, 0), CountOr(args, 1, 6))),
+        new("mastermind_score", args => Mastermind.Score(Text(args, 0).ToUpperInvariant(), Text(args, 1).ToUpperInvariant()) is var (exact, misplaced) ? $"{exact} {misplaced}" : null),
         new("roundrobin", RoundRobinFixtures),
         new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("bingo", BingoCards),
@@ -33,6 +35,12 @@ internal static class LuaGameFunctions
         new("brainfuck", Brainfuck),
         new("brainfuck_emit", args => BrainfuckEmitter.Emit(Text(args, 0))),
     ];
+
+    private static object? MastermindGame(string secret, int colors)
+    {
+        var code = Mastermind.Normalize(secret, colors, secret.Length) ?? throw new ArgumentException($"the secret must be letters from A to {(char)('A' + colors - 1)}.");
+        return string.Join('\n', Mastermind.Solve(code, colors, code.Length).Select(turn => $"{turn.Guess} {turn.Exact} {turn.Misplaced}"));
+    }
 
     private static object? LightsOutPresses(string board)
     {
