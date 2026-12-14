@@ -34,5 +34,6 @@ internal static class TransformSubcommands
         new HaikuSubcommand(),
         new PassphraseSubcommand(),
         new DigestSubcommand(),
+        new BracketSubcommand(),
     ];
 }
