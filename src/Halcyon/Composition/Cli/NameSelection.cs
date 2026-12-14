@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--exclude</c>, <c>--order</c>, <c>--skip</c> and <c>--limit</c>, in that order.
+/// <c>--unique</c>, then <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--limit</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -78,8 +78,21 @@ internal static class NameSelection
             names = names.Take(keep).ToArray();
         }
 
+        if (values.TryGetValue(CommandLine.TruncateOption, out var truncateText))
+        {
+            if (!TryCount(truncateText, out var longest))
+            {
+                return Failed(names, CountProblem(CommandLine.TruncateOption, truncateText));
+            }
+
+            names = names.Select(name => name.Length > longest ? name[..longest] + Ellipsis : name).ToArray();
+        }
+
         return new Selected(names, null);
     }
+
+    /// <summary>What marks a name that <c>--truncate</c> cut short.</summary>
+    public const string Ellipsis = "...";
 
     /// <summary>Reads a whole number from 1 to <see cref="CommandLine.MostNames"/>.</summary>
     private static bool TryCount(string text, out int count) =>

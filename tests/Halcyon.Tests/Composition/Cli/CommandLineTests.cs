@@ -64,6 +64,7 @@ public class CommandLineTests
     [InlineData("--limit")]
     [InlineData("--exclude")]
     [InlineData("--skip")]
+    [InlineData("--truncate")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -219,6 +220,16 @@ public class CommandLineTests
     [InlineData("many")]
     public void Parse_WithABadSkip_SaysWhatIsAllowed(string value) =>
         Assert.Equal($"--skip needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--skip", value));
+
+    [Fact]
+    public void Parse_WithTruncate_ShortensOnlyLongNames() =>
+        Assert.Equal(GreetingOf("--name", "Alex...,Ada"), GreetingOf("--name", "Alexander,Ada", "--truncate", "4"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("x")]
+    public void Parse_WithABadTruncate_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--truncate needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--truncate", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

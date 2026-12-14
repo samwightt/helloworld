@@ -80,6 +80,8 @@ greets only the first n names, after `--unique` and `--order` have been applied.
 `--exclude Ada,Bob` leaves those names out (ignoring case) before ordering and
 limiting; leaving out everyone is a usage error. `--skip <n>` drops the first n
 names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window.
+`--truncate <n>` cuts each name longer than n characters and adds `...`:
+`--name Alexander --truncate 4` greets `Alex...`.
 
 `--name -` reads the names from standard input, one per line, so
 `printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints

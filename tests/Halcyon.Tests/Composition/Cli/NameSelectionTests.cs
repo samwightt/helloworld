@@ -40,6 +40,14 @@ public class NameSelectionTests
         Assert.Equal(problem, Run(["a", "b"], options).Problem);
 
     [Fact]
+    public void Apply_Truncates_LastAfterTheOtherSteps() =>
+        Assert.Equal(["Gra..."], Run(["Ada", "Grace", "Zed"], "--order", "ascending", "--skip", "1", "--limit", "1", "--truncate", "3").Names);
+
+    [Fact]
+    public void Apply_Truncate_LeavesNamesAtTheLengthAlone() =>
+        Assert.Equal(["Ada"], Run(["Ada"], "--truncate", "3").Names);
+
+    [Fact]
     public void Apply_WithNullArguments_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => NameSelection.Apply(null!, ["a"]));
