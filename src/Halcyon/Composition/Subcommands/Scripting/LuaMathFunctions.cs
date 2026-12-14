@@ -67,6 +67,7 @@ internal static class LuaMathFunctions
         new("kde_bandwidth", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 1, 0)).Bandwidth)),
         new("ttest", args => Guard(() => TTestStatistic(args))),
         new("ranktest", args => Guard(() => RankTestStatistic(args))),
+        new("permtest", args => Guard(() => PermutationStatistic(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -164,6 +165,25 @@ internal static class LuaMathFunctions
             "superiority" => result.ProbabilityOfSuperiority,
             "rank-biserial" => result.RankBiserial,
             _ => throw new ArgumentException("The statistic must be p, u, z, superiority or rank-biserial."),
+        };
+    }
+
+    private static object? PermutationStatistic(IReadOnlyList<object?> args)
+    {
+        var samples = TTest.Parse(Text(args, 0));
+        if (samples.Count != 2)
+        {
+            throw new ArgumentException($"Give 2 lines of numbers, not {samples.Count}.");
+        }
+
+        var result = PermutationTest.Run(samples[0], samples[1], CountOr(args, 1, 10_000), new Random(Seed(args, 2)));
+        return TextOr(args, 3, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "difference" => result.Observed,
+            "low" => result.NullLow,
+            "high" => result.NullHigh,
+            _ => throw new ArgumentException("The statistic must be p, difference, low or high."),
         };
     }
 
