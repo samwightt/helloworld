@@ -387,25 +387,7 @@ internal abstract class CommandLine
     private static readonly string[] PerPersonOptions = [CaseForOption, CaseCycleOption, LanguageForOption, TimeForOption, OnForOption, SalutationForOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TemplateForOption, TemplateCycleOption, StyleCycleOption, StyleForOption, MarkForOption, MarkCycleOption, TagForOption, TagCycleOption];
 
     /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
-    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
-        ("styles", GreetingStyles.Names),
-        ("cases", GreetingCases.Names),
-        ("languages", Languages.Names),
-        ("times", DayParts.Names),
-        ("days", Weekdays.Names),
-        ("groups", GreetingGroupings.Names),
-        ("orders", GreetingOrders.Names),
-        ("alignments", GreetingAlignments.Names),
-        ("output-modes", GreetingOutputModes.Names),
-        ("numberings", GreetingNumberings.Names),
-        ("formats", GreetingFormats.Names),
-        ("options", Options),
-        ("timestamps", GreetingTimestamps.Names),
-        ("variables", EnvironmentDefaults.Variables),
-        ("placeholders", [TemplateGreetingFormatter.SalutationPlaceholder, TemplateGreetingFormatter.NamePlaceholder]),
-        ("modifiers", GreetingCases.Names),
-        ("codes", Languages.CodeLines),
-        ("per-person", PerPersonOptions));
+    private static readonly ListingTopics Listings = new(Options, PerPersonOptions);
 
     /// <summary>
     /// Reads the arguments, filling in any value-taking option they leave out from its environment

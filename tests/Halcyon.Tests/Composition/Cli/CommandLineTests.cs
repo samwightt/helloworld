@@ -2180,7 +2180,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, days, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers, codes, per-person.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, days, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers, codes, round-orders, per-person.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>
