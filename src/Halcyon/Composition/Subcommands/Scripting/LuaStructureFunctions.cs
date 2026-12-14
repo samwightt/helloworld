@@ -50,8 +50,14 @@ internal static class LuaStructureFunctions
                 var found = graph.ShortestPath(Text(args, 2), Text(args, 3), Flag(args, 4))
                     ?? throw new ArgumentException($"there is no route from '{Text(args, 2)}' to '{Text(args, 3)}'.");
                 return string.Create(CultureInfo.InvariantCulture, $"{string.Join(" -> ", found.Route)} (cost {found.Cost:0.##})");
+            case "rank":
+                return string.Join('\n', graph.RankReport(RealOr(args, 2, 0.85)));
+            case "mst":
+                return string.Join('\n', graph.SpanningReport());
+            case "flow":
+                return string.Join('\n', graph.FlowReport(Text(args, 2), Text(args, 3)));
             case var other:
-                throw new ArgumentException($"unknown mode '{other}'. Choose one of: sort, path, components, color.");
+                throw new ArgumentException($"unknown mode '{other}'. Choose one of: sort, path, components, color, rank, mst, flow.");
         }
     }
 

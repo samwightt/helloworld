@@ -100,30 +100,11 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
 
                     return ExitCode.Success;
                 case "rank":
-                    foreach (var (node, score) in graph.PageRank(options.Damping))
-                    {
-                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{score:0.0000}  {node}"));
-                    }
-
-                    return ExitCode.Success;
+                    return Print(io, graph.RankReport(options.Damping));
                 case "mst":
-                    var (tree, total) = graph.MinimumSpanningForest();
-                    foreach (var (a, b, weight) in tree)
-                    {
-                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{a} -- {b} : {weight:0.##}"));
-                    }
-
-                    io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"total weight {total:0.##}"));
-                    return ExitCode.Success;
+                    return Print(io, graph.SpanningReport());
                 case "flow":
-                    var (flow, carrying) = graph.MaximumFlow(options.From!, options.To!);
-                    foreach (var (from, to, carried, capacity) in carrying)
-                    {
-                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{from} -> {to} : {carried:0.##}/{capacity:0.##}"));
-                    }
-
-                    io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"maximum flow {flow:0.##}"));
-                    return ExitCode.Success;
+                    return Print(io, graph.FlowReport(options.From!, options.To!));
                 case "color":
                     var colors = graph.Coloring();
                     io.Out.WriteLine($"{colors.Count} {(colors.Count == 1 ? "color" : "colors")}");
@@ -149,5 +130,15 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
             io.Error.WriteLine($"halcyon graph: {failure.Message}");
             return ExitCode.Failure;
         }
+    }
+
+    private static ExitCode Print(SubcommandIo io, IReadOnlyList<string> lines)
+    {
+        foreach (var line in lines)
+        {
+            io.Out.WriteLine(line);
+        }
+
+        return ExitCode.Success;
     }
 }

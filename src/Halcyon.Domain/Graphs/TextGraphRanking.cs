@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Halcyon.Domain.Graphs;
 
 internal sealed partial class TextGraph
@@ -50,4 +52,10 @@ internal sealed partial class TextGraph
 
         return [.. _nodes.Select((name, i) => (name, rank[i])).OrderByDescending(pair => pair.Item2)];
     }
+
+    /// <summary>Describes the PageRank of every node.</summary>
+    /// <param name="damping">The damping, as for <see cref="PageRank" />.</param>
+    /// <returns>One line per node, highest first: a four-decimal score, two spaces and the name.</returns>
+    public IReadOnlyList<string> RankReport(double damping) =>
+        [.. PageRank(damping).Select(rank => string.Create(CultureInfo.InvariantCulture, $"{rank.Score:0.0000}  {rank.Node}"))];
 }

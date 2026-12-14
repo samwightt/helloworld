@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Halcyon.Domain.Graphs;
 
 internal sealed partial class TextGraph
@@ -99,5 +101,24 @@ internal sealed partial class TextGraph
             .Where(edge => edge.Carried > 1e-12)
             .ToList();
         return (total, carrying);
+    }
+
+    /// <summary>Describes the minimum spanning forest.</summary>
+    /// <returns>One <c>a -- b : weight</c> line per edge, then the total weight.</returns>
+    public IReadOnlyList<string> SpanningReport()
+    {
+        var (tree, total) = MinimumSpanningForest();
+        return [.. tree.Select(edge => string.Create(CultureInfo.InvariantCulture, $"{edge.A} -- {edge.B} : {edge.Weight:0.##}")), string.Create(CultureInfo.InvariantCulture, $"total weight {total:0.##}")];
+    }
+
+    /// <summary>Describes the maximum flow between two nodes.</summary>
+    /// <param name="source">The node the flow starts at.</param>
+    /// <param name="sink">The node the flow ends at.</param>
+    /// <returns>One <c>from -&gt; to : carried/capacity</c> line per edge carrying flow, then the total.</returns>
+    /// <exception cref="ArgumentException">As for <see cref="MaximumFlow" />.</exception>
+    public IReadOnlyList<string> FlowReport(string source, string sink)
+    {
+        var (flow, edges) = MaximumFlow(source, sink);
+        return [.. edges.Select(edge => string.Create(CultureInfo.InvariantCulture, $"{edge.From} -> {edge.To} : {edge.Carried:0.##}/{edge.Capacity:0.##}")), string.Create(CultureInfo.InvariantCulture, $"maximum flow {flow:0.##}")];
     }
 }
