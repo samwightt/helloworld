@@ -14,7 +14,8 @@ internal static class GreetingNumberings
         ("hash", LineNumbering.Hash),
         ("colon", LineNumbering.Colon),
         ("upper-roman", LineNumbering.UpperRoman),
-        ("upper-letter", LineNumbering.UpperLetter));
+        ("upper-letter", LineNumbering.UpperLetter),
+        ("padded", LineNumbering.Padded));
 
     /// <summary>The numbering names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

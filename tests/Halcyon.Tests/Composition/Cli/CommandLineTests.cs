@@ -1836,16 +1836,17 @@ public class CommandLineTests
     [InlineData("colon", LineNumbering.Colon)]
     [InlineData("upper-roman", LineNumbering.UpperRoman)]
     [InlineData("upper-letter", LineNumbering.UpperLetter)]
+    [InlineData("padded", LineNumbering.Padded)]
     public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
         Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
 
     [Fact]
     public void Parse_WithAnUnknownNumbering_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter.", ProblemOf("--number", "hex"));
+        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter, padded.", ProblemOf("--number", "hex"));
 
     [Fact]
     public void Parse_WithListNumberings_ListsThem() =>
-        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithNoFormat_IsText() =>

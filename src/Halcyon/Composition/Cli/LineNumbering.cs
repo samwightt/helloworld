@@ -34,6 +34,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>C. Hello</c>, in upper-case letters (<c>A</c> to <c>Z</c>, then <c>AA</c> and so on).</summary>
     UpperLetter,
+
+    /// <summary>Lines read <c>07. Hello</c>: the number is padded with zeros to two digits so a list up to 99 lines lines up.</summary>
+    Padded,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -64,6 +67,7 @@ internal static class LineNumberings
             LineNumbering.Colon => digits + ": ",
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
+            LineNumbering.Padded => number.ToString("D2", CultureInfo.InvariantCulture) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
     }
