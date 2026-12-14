@@ -1,6 +1,6 @@
-using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calculation.Signals;
 
-namespace Halcyon.Tests.Domain.Calculation;
+namespace Halcyon.Tests.Domain.Calculation.Signals;
 
 public class SignalSynthesizerTests
 {

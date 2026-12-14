@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Signals;
 
 /// <summary>The autocorrelation of a series: how strongly it resembles itself shifted by each lag. A repeating series correlates strongly with itself shifted by its period, so the first peak reveals the period.</summary>
 internal sealed class Autocorrelation

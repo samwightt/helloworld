@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Signals;
 
 /// <summary>The waveform of a tone.</summary>
 internal enum Waveform

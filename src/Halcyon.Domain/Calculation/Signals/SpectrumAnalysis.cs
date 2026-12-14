@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Signals;
 
 /// <summary>How a signal is tapered before it is analysed: a window reduces the "leakage" that blurs a tone which does not fit a whole number of cycles.</summary>
 internal enum SpectrumWindow

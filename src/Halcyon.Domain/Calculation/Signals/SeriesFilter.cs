@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Calculation;
+namespace Halcyon.Domain.Calculation.Signals;
 
 /// <summary>What to do to a series of numbers.</summary>
 internal enum FilterMethod

@@ -1,4 +1,5 @@
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calculation.Signals;
 using Halcyon.Domain.Charts;
 using Halcyon.Domain.Logic;
 using Halcyon.Scripting.Lua;

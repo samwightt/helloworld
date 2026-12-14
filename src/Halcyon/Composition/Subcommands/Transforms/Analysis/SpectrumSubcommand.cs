@@ -1,5 +1,5 @@
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calculation.Signals;
 
 namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
