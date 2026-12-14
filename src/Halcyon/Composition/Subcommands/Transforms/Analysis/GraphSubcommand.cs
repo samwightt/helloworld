@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
 /// <summary>
 /// <c>halcyon graph</c>: reads a graph written as text (<c>A -&gt; B</c>, <c>A -- B : 3</c>) and puts it in dependency order, finds the cheapest
-/// route between two nodes, groups the connected nodes, colours it, or ranks its nodes by PageRank.
+/// route between two nodes, groups the connected nodes, colours it, ranks its nodes by PageRank, finds its minimum spanning tree or its maximum flow.
 /// </summary>
 internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string? From, string? To, bool Undirected, double Damping)>
 {
@@ -16,13 +16,13 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
     private const string Undirected = "--undirected";
     private const string Damping = "--damping";
 
-    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components", "color", "rank");
+    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components", "color", "rank", "mst", "flow");
 
     /// <inheritdoc />
     public override string Name => "graph";
 
     /// <inheritdoc />
-    public override string Summary => "Order, route through, group or rank (PageRank) a graph written as 'A -> B' lines.";
+    public override string Summary => "Order, route through, group, rank, span or push flow through a graph written as 'A -> B' lines.";
 
     /// <inheritdoc />
     public override string Usage => $"Usage: halcyon graph [<file> | -] [{Mode} {Modes.Usage}] [{From} <node> {To} <node> [{Undirected}]] [{Damping} <0-0.99>]";
@@ -44,15 +44,21 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
             return false;
         }
 
-        if (mode == "path" && (from is null || to is null))
+        if (mode is "path" or "flow" && (from is null || to is null))
         {
-            problem = $"The path mode needs {From} <node> and {To} <node>.";
+            problem = $"The {mode} mode needs {From} <node> and {To} <node>.";
             return false;
         }
 
-        if (mode != "path" && (from is not null || to is not null || parsed.Has(Undirected)))
+        if (mode is not ("path" or "flow") && (from is not null || to is not null))
         {
-            problem = $"{From}, {To} and {Undirected} only apply to the path mode.";
+            problem = $"{From} and {To} only apply to the path and flow modes.";
+            return false;
+        }
+
+        if (mode != "path" && parsed.Has(Undirected))
+        {
+            problem = $"{Undirected} only applies to the path mode.";
             return false;
         }
 
@@ -99,6 +105,24 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
                         io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{score:0.0000}  {node}"));
                     }
 
+                    return ExitCode.Success;
+                case "mst":
+                    var (tree, total) = graph.MinimumSpanningForest();
+                    foreach (var (a, b, weight) in tree)
+                    {
+                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{a} -- {b} : {weight:0.##}"));
+                    }
+
+                    io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"total weight {total:0.##}"));
+                    return ExitCode.Success;
+                case "flow":
+                    var (flow, carrying) = graph.MaximumFlow(options.From!, options.To!);
+                    foreach (var (from, to, carried, capacity) in carrying)
+                    {
+                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{from} -> {to} : {carried:0.##}/{capacity:0.##}"));
+                    }
+
+                    io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"maximum flow {flow:0.##}"));
                     return ExitCode.Success;
                 case "color":
                     var colors = graph.Coloring();

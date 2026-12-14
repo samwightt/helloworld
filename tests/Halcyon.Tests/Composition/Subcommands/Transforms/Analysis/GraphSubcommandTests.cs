@@ -78,6 +78,28 @@ public class GraphSubcommandTests
     public void ItReadsAFile() => Assert.Equal(["x", "y"], Lines(Run(["g.txt"], "", new() { ["g.txt"] = "x -> y" }).Out));
 
     [Fact]
+    public void MstModeListsTheTreeAndItsWeight()
+    {
+        var (code, output, _) = Run(["--mode", "mst"], "a -- b : 4\na -- c : 1\nb -- c : 2\nc -- d : 5\nb -- d : 3");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(["a -- c : 1", "b -- c : 2", "b -- d : 3", "total weight 6"], Lines(output));
+    }
+
+    [Fact]
+    public void FlowModeListsTheCarryingEdgesAndTheTotal()
+    {
+        var (code, output, _) = Run(["--mode", "flow", "--from", "s", "--to", "t"], "s -> a : 10\ns -> b : 5\na -> b : 15\na -> t : 5\nb -> t : 10");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Contains("a -> b : 5/15", Lines(output));
+        Assert.Equal("maximum flow 15", Lines(output)[^1]);
+    }
+
+    [Fact]
+    public void FlowModeFailsOnAnUnknownNode() => Assert.Equal(ExitCode.Failure, Run(["--mode", "flow", "--from", "s", "--to", "zz"], "s -> t").Code);
+
+    [Fact]
     public void RankModeListsNodesByPageRank()
     {
         var (code, output, _) = Run(["--mode", "rank"], "A -> B\nB -> C\nC -> A\nD -> C\nE -> C\nC -> F");
@@ -93,6 +115,9 @@ public class GraphSubcommandTests
     [Theory]
     [InlineData("--mode", "path")]
     [InlineData("--damping", "0.5")]
+    [InlineData("--mode", "flow")]
+    [InlineData("--mode", "flow", "--from", "a", "--to", "b", "--undirected")]
+    [InlineData("--mode", "mst", "--from", "a", "--to", "b")]
     [InlineData("--mode", "rank", "--damping", "1")]
     [InlineData("--mode", "rank", "--damping", "x")]
     [InlineData("--from", "a")]

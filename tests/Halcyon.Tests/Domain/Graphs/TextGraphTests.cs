@@ -165,4 +165,59 @@ public class TextGraphTests
         Assert.Throws<ArgumentOutOfRangeException>(() => TextGraph.Parse("A -> B").PageRank(-0.1));
         Assert.Throws<ArgumentOutOfRangeException>(() => TextGraph.Parse(string.Empty).PageRank(0.85));
     }
+
+    [Fact]
+    public void TheMinimumSpanningForestPicksTheCheapestConnectingEdges()
+    {
+        var (edges, total) = TextGraph.Parse("a -- b : 4\na -- c : 1\nb -- c : 2\nc -- d : 5\nb -- d : 3").MinimumSpanningForest();
+
+        Assert.Equal(6, total);
+        Assert.Equal([("a", "c", 1.0), ("b", "c", 2.0), ("b", "d", 3.0)], edges.Select(edge => (edge.A, edge.B, edge.Weight)));
+    }
+
+    [Fact]
+    public void ADisconnectedGraphGetsOneTreePerComponent()
+    {
+        var (edges, total) = TextGraph.Parse("a -- b : 2\nc -- d : 3\nd -- c : 1\ne").MinimumSpanningForest();
+
+        Assert.Equal(3, total);
+        Assert.Equal(2, edges.Count);
+    }
+
+    [Fact]
+    public void ASpanningForestIgnoresSelfLoops() => Assert.Empty(TextGraph.Parse("a -> a : 1").MinimumSpanningForest().Edges);
+
+    [Fact]
+    public void MaximumFlowFollowsTheTextbookExample()
+    {
+        var (flow, edges) = TextGraph.Parse("s -> a : 10\ns -> b : 5\na -> b : 15\na -> t : 5\nb -> t : 10").MaximumFlow("s", "t");
+
+        Assert.Equal(15, flow);
+        Assert.Contains(("a", "b", 5.0, 15.0), edges);
+        Assert.Equal(15, edges.Where(edge => edge.To == "t").Sum(edge => edge.Carried));
+    }
+
+    [Fact]
+    public void FlowIsLimitedByTheNarrowestCut() => Assert.Equal(2, TextGraph.Parse("s -> m : 100\nm -> t : 2").MaximumFlow("s", "t").Flow);
+
+    [Fact]
+    public void ParallelEdgesAddTheirCapacities() => Assert.Equal(7, TextGraph.Parse("s -> t : 3\ns -> t : 4").MaximumFlow("s", "t").Flow);
+
+    [Fact]
+    public void NoRouteMeansNoFlow()
+    {
+        var (flow, edges) = TextGraph.Parse("s -> a\nb -> t").MaximumFlow("s", "t");
+
+        Assert.Equal(0, flow);
+        Assert.Empty(edges);
+    }
+
+    [Fact]
+    public void FlowRefusesUnknownOrIdenticalNodes()
+    {
+        var graph = TextGraph.Parse("s -> t");
+
+        Assert.Throws<ArgumentException>(() => graph.MaximumFlow("s", "x"));
+        Assert.Throws<ArgumentException>(() => graph.MaximumFlow("s", "s"));
+    }
 }
