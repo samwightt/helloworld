@@ -93,7 +93,7 @@ internal sealed class TextRuleSet
         var result = text;
         for (var position = 0; position < _rules.Links.Count; position++)
         {
-            result = Step(result, _rules.Links[position], Place(position));
+            result = Step(result, position);
         }
 
         ArgumentNullException.ThrowIfNull(result, "value");
@@ -119,16 +119,26 @@ internal sealed class TextRuleSet
 
     /// <summary>Applies one rule and checks it kept the text it was given.</summary>
     /// <param name="current">The text so far.</param>
-    /// <param name="rule">The rule to apply.</param>
-    /// <param name="place">Where the rule stands in the set, such as "rule 2 of 3", for the failure message.</param>
-    /// <returns>The text after <paramref name="rule"/>.</returns>
-    /// <exception cref="InvalidOperationException"><paramref name="rule"/> returns nothing for present text.</exception>
-    private string? Step(string? current, ITextRule rule, string place)
+    /// <param name="position">Which rule to apply, counted from zero; the rule's place in the set is only worded if it fails.</param>
+    /// <returns>The text after the rule at <paramref name="position"/>.</returns>
+    /// <exception cref="ArgumentException">The rule refuses the text; the message says which rule, where it stands, and why, and the rule's own failure is the cause.</exception>
+    /// <exception cref="InvalidOperationException">The rule returns nothing for present text.</exception>
+    private string? Step(string? current, int position)
     {
-        var next = rule.Apply(current);
+        var rule = _rules.Links[position];
+        string? next;
+        try
+        {
+            next = rule.Apply(current);
+        }
+        catch (ArgumentException failure) when (failure is not ArgumentNullException)
+        {
+            throw new ArgumentException($"The text rule {Explanations.Of(rule)} ({Place(position)}) refused the text: {ArgumentFailures.Reason(failure)}", failure.ParamName, failure);
+        }
+
         if (current is not null && next is null)
         {
-            throw Breach.Of($"The text rule {Explanations.Of(rule)} ({place}) dropped the text it was given. Rules: {Describe()}.").ToException();
+            throw Breach.Of($"The text rule {Explanations.Of(rule)} ({Place(position)}) dropped the text it was given. Rules: {Describe()}.").ToException();
         }
 
         return next;

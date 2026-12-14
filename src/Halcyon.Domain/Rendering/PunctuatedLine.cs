@@ -60,7 +60,7 @@ internal sealed record PunctuatedLine
         }
         catch (ArgumentException failure) when (failure is not ArgumentNullException)
         {
-            throw new ArgumentException($"The line made from {Describe()} cannot be a greeting text: {failure.Message}", failure.ParamName, failure);
+            throw new ArgumentException($"The line made from {Describe()} cannot be a greeting text: {Halcyon.Domain.Patterns.Diagnostics.ArgumentFailures.Reason(failure)}", failure.ParamName, failure);
         }
     }
 

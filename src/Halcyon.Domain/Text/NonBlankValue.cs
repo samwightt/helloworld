@@ -50,7 +50,7 @@ public abstract record NonBlankValue
     private static ArgumentException Rejected(Type type, string value, ArgumentException cause)
     {
         var size = value.Length > QuotedLength ? $" ({value.Length} characters)" : string.Empty;
-        return new ArgumentException($"A {TypeNames.Of(type)} cannot be made from \"{Lines.LineText.Safely(value, QuotedLength)}\"{size}: {cause.Message}", cause.ParamName, cause);
+        return new ArgumentException($"A {TypeNames.Of(type)} cannot be made from \"{Lines.LineText.Safely(value, QuotedLength)}\"{size}: {Halcyon.Domain.Patterns.Diagnostics.ArgumentFailures.Reason(cause)}", cause.ParamName, cause);
     }
 
     /// <summary>The most visible characters of the rejected text a message quotes.</summary>

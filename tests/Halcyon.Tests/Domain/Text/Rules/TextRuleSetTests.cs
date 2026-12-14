@@ -162,4 +162,23 @@ public class TextRuleSetTests
     public void Of_AcceptsExactlyTheLimit() =>
         Assert.NotNull(TextRuleSet.Of(
             [TextRules.NotBlank, TextRules.Trimmed, TextRules.Composed, TextRules.SingleLine, TextRules.Printable, TextRules.Bounded, new UpperRule(), new Called("One")]));
+
+    [Fact]
+    public void Apply_ARefusalNamesTheRuleAndWhereItStandsAndKeepsTheCause()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => TextRuleSet.Standard.Apply("  "));
+
+        Assert.Contains("(rule 1 of 5) refused the text:", failure.Message);
+        Assert.IsAssignableFrom<ArgumentException>(failure.InnerException);
+        Assert.DoesNotContain("(Parameter", failure.Message.Replace($"(Parameter '{failure.ParamName}')", string.Empty));
+    }
+
+    [Fact]
+    public void Apply_ARefusalByALaterRuleSaysWhichOne()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => TextRuleSet.Standard.Apply("a\u001bb"));
+
+        Assert.Contains("(rule 5 of 5) refused the text:", failure.Message);
+        Assert.Contains("U+001B (escape) at position 2", failure.Message);
+    }
 }
