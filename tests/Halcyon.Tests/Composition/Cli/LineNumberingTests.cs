@@ -50,6 +50,22 @@ public class LineNumberingTests
     public void Prefix_RefusesAnUnknownNumbering() =>
         Assert.Equal("numbering", Assert.Throws<ArgumentOutOfRangeException>(() => ((LineNumbering)99).Prefix(1)).ParamName);
 
+    [Theory]
+    [InlineData(LineNumbering.Dot, 7, 3, "007. ")]
+    [InlineData(LineNumbering.Bracket, 7, 2, "[07] ")]
+    [InlineData(LineNumbering.Hash, 12, 4, "#0012 ")]
+    [InlineData(LineNumbering.Padded, 7, 4, "0007. ")]
+    [InlineData(LineNumbering.Padded, 7, 1, "07. ")]
+    [InlineData(LineNumbering.Roman, 4, 5, "iv. ")]
+    [InlineData(LineNumbering.Letter, 3, 5, "c. ")]
+    [InlineData(LineNumbering.Dot, 1234, 2, "1234. ")]
+    public void Prefix_WithAWidth_PadsDigitsWithZeros(LineNumbering numbering, int number, int width, string expected) =>
+        Assert.Equal(expected, numbering.Prefix(number, width));
+
+    [Fact]
+    public void Prefix_WithAWidthBelowOne_Throws() =>
+        Assert.Equal("width", Assert.Throws<ArgumentOutOfRangeException>(() => LineNumbering.Dot.Prefix(1, 0)).ParamName);
+
     [Fact]
     public void EveryNumbering_EndsWithASpaceAndNoneAddsNothing()
     {

@@ -49,6 +49,7 @@ internal static class RequestAssembly
             RoundGap = delivery.RoundGap,
             NumberFrom = delivery.NumberFrom,
             NumberStep = delivery.NumberStep,
+            NumberWidth = delivery.NumberWidth,
             ToStandardError = delivery.ToStandardError,
             Header = header,
             Footer = footer,

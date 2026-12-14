@@ -71,6 +71,41 @@ public class NumberingOptionsTests
     public void TryReadStep_WithABadStep_IsRefused(string step) =>
         Assert.Equal($"--number-step needs a whole number from 1 to {GreetingRequest.MostNumberStep}, not '{step}'.", ReadStep(LineNumbering.Dot, "--number-step", step).Problem);
 
+    private static (bool Ok, int Width, string? Problem) ReadWidth(LineNumbering numbering, params string[] pairs)
+    {
+        var values = new Dictionary<string, string>();
+        for (var i = 0; i < pairs.Length; i += 2)
+        {
+            values[pairs[i]] = pairs[i + 1];
+        }
+
+        var ok = NumberingOptions.TryReadWidth(values, numbering, out var width, out var problem);
+        return (ok, width, problem);
+    }
+
+    [Fact]
+    public void TryReadWidth_WithoutTheOption_DoesNotPad() =>
+        Assert.Equal((true, 1, (string?)null), ReadWidth(LineNumbering.Dot));
+
+    [Fact]
+    public void TryReadWidth_WithAWidth_UsesIt() =>
+        Assert.Equal((true, 3, (string?)null), ReadWidth(LineNumbering.Dot, "--number-width", "3"));
+
+    [Fact]
+    public void TryReadWidth_WithoutNumbering_IsRefused() =>
+        Assert.Equal("--number-width needs --number, to say how the lines are numbered.", ReadWidth(LineNumbering.None, "--number-width", "3").Problem);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("7")]
+    [InlineData("x")]
+    public void TryReadWidth_WithABadWidth_IsRefused(string width) =>
+        Assert.Equal($"--number-width needs a whole number from 1 to {GreetingRequest.MostNumberWidth}, not '{width}'.", ReadWidth(LineNumbering.Dot, "--number-width", width).Problem);
+
+    [Fact]
+    public void TryReadWidth_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadWidth(null!, LineNumbering.Dot, out _, out _));
+
     [Fact]
     public void TryReadStep_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadStep(null!, LineNumbering.Dot, out _, out _));

@@ -4,7 +4,7 @@ using Halcyon.Composition.Cli.Choices;
 
 namespace Halcyon.Composition.Cli.Options;
 
-/// <summary>Reads the options that number the lines: <c>--number</c>, <c>--number-from</c> and <c>--number-step</c>.</summary>
+/// <summary>Reads the options that number the lines: <c>--number</c>, <c>--number-from</c>, <c>--number-step</c> and <c>--number-width</c>.</summary>
 internal static class NumberingOptions
 {
     /// <summary>Reads the numbering options from the scanned values.</summary>
@@ -74,6 +74,40 @@ internal static class NumberingOptions
             || step is < 1 or > GreetingRequest.MostNumberStep)
         {
             problem = $"{CommandLine.NumberStepOption} needs a whole number from 1 to {GreetingRequest.MostNumberStep}, not '{stepText}'.";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads how many digits the numbers are padded to.</summary>
+    /// <param name="values">The scanned option values.</param>
+    /// <param name="numbering">How lines are numbered, as read by <see cref="TryRead"/>.</param>
+    /// <param name="width">The digits each number is padded to with zeros; 1 (no padding) when <c>--number-width</c> was not given.</param>
+    /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the width is valid: a whole number from 1 to <see cref="GreetingRequest.MostNumberWidth"/>, given only when lines are numbered.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    public static bool TryReadWidth(IReadOnlyDictionary<string, string> values, LineNumbering numbering, out int width, out string? problem)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        width = 1;
+        problem = null;
+        if (!values.TryGetValue(CommandLine.NumberWidthOption, out var widthText))
+        {
+            return true;
+        }
+
+        if (numbering == LineNumbering.None)
+        {
+            problem = $"{CommandLine.NumberWidthOption} needs {CommandLine.NumberOption}, to say how the lines are numbered.";
+            return false;
+        }
+
+        if (!int.TryParse(widthText, NumberStyles.None, CultureInfo.InvariantCulture, out width)
+            || width is < 1 or > GreetingRequest.MostNumberWidth)
+        {
+            problem = $"{CommandLine.NumberWidthOption} needs a whole number from 1 to {GreetingRequest.MostNumberWidth}, not '{widthText}'.";
             return false;
         }
 

@@ -89,16 +89,22 @@ internal static class LineNumberings
     /// <summary>Words the number of a line in a numbering.</summary>
     /// <param name="numbering">How lines are numbered.</param>
     /// <param name="number">The line's number, counting from 1.</param>
-    /// <returns>For example <c>3. </c>; nothing when lines are not numbered.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="number"/> is less than 1, or <paramref name="numbering"/> is not a known numbering.</exception>
-    public static string Prefix(this LineNumbering numbering, int number)
+    /// <param name="width">How many digits the number is padded to with leading zeros, for the styles that write the number in digits (1 means no padding); Roman numerals and letters ignore it.</param>
+    /// <returns>For example <c>3. </c>, or <c>003. </c> with a width of 3; nothing when lines are not numbered.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="number"/> or <paramref name="width"/> is less than 1, or <paramref name="numbering"/> is not a known numbering.</exception>
+    public static string Prefix(this LineNumbering numbering, int number, int width = 1)
     {
         if (number < 1)
         {
             throw new ArgumentOutOfRangeException(nameof(number), number, "Lines are numbered from 1.");
         }
 
-        var digits = number.ToString(CultureInfo.InvariantCulture);
+        if (width < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), width, "Numbers are at least one digit wide.");
+        }
+
+        var digits = number.ToString("D" + width.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         if (AfterDigits.TryGetValue(numbering, out var suffix))
         {
             return digits + suffix;
@@ -113,7 +119,7 @@ internal static class LineNumberings
             LineNumbering.Hash => "#" + digits + " ",
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
-            LineNumbering.Padded => number.ToString("D2", CultureInfo.InvariantCulture) + ". ",
+            LineNumbering.Padded => number.ToString("D" + Math.Max(2, width).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
     }

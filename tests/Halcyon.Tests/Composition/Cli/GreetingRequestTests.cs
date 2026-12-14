@@ -127,6 +127,24 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Singles_PadTheNumbersToNumberWidth()
+    {
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Paren) { NumberWidth = 3 };
+
+        Assert.Equal(["001) ", "002) "], request.Singles().Select(single => single.Frame.Prefix));
+    }
+
+    [Fact]
+    public void Equality_ComparesNumberWidth()
+    {
+        var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var wide = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberWidth = 2 };
+
+        Assert.NotEqual(one, wide);
+        Assert.NotEqual(one.GetHashCode(), wide.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesNumberStep()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

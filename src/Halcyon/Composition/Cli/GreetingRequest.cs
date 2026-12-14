@@ -109,6 +109,12 @@ internal sealed record GreetingRequest
     /// <summary>The gap between the numbers of neighbouring lines when lines are numbered (1 by default).</summary>
     public int NumberStep { get; init; } = 1;
 
+    /// <summary>The digits each number is padded to with leading zeros when lines are numbered (1, meaning no padding, by default).</summary>
+    public int NumberWidth { get; init; } = 1;
+
+    /// <summary>The widest padding <c>--number-width</c> may ask for.</summary>
+    public const int MostNumberWidth = 6;
+
     /// <summary>The largest gap <c>--number-step</c> may give.</summary>
     public const int MostNumberStep = 100;
 
@@ -167,7 +173,7 @@ internal sealed record GreetingRequest
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (index * NumberStep))), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (index * NumberStep), NumberWidth)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -183,6 +189,7 @@ internal sealed record GreetingRequest
         && RoundGap == other.RoundGap
         && NumberFrom == other.NumberFrom
         && NumberStep == other.NumberStep
+        && NumberWidth == other.NumberWidth
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -205,6 +212,7 @@ internal sealed record GreetingRequest
         hash.Add(RoundGap);
         hash.Add(NumberFrom);
         hash.Add(NumberStep);
+        hash.Add(NumberWidth);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
