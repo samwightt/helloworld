@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text;
+
 namespace Halcyon.Output.Sinks;
 
 /// <summary>An <see cref="ILineSink"/> that appends each line to a <see cref="TextWriter"/> (console, file, string, ...).</summary>
@@ -24,9 +26,17 @@ internal sealed class TextWriterLineSink : ILineSink
     public static TextWriterLineSink Over(TextWriter writer) => new(writer);
 
     /// <inheritdoc />
+    /// <exception cref="LineWriteException">The writer failed with an <see cref="IOException"/>; the line and the writer are named and the original is the cause. Other exceptions (a disposed writer, say) are not wrapped.</exception>
     public void WriteLine(string line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        _writer.WriteLine(line);
+        try
+        {
+            _writer.WriteLine(line);
+        }
+        catch (IOException failure) when (failure is not LineWriteException)
+        {
+            throw new LineWriteException(line, _writer, failure);
+        }
     }
 }

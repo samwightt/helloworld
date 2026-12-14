@@ -1,0 +1,42 @@
+using Halcyon.Domain.Text;
+
+namespace Halcyon.Output.Sinks;
+
+/// <summary>
+/// A line could not be written to its destination. A raw <see cref="IOException"/> from a writer
+/// says only that a write failed ("The pipe is being closed"); this one says it was a line, how
+/// long it was and what kind of writer refused it, with the writer's own exception kept as the
+/// cause, so a failure reported to a person is traceable without a debugger.
+/// </summary>
+internal sealed class LineWriteException : IOException
+{
+    /// <summary>Creates the exception.</summary>
+    /// <param name="line">The line that was being written.</param>
+    /// <param name="writer">The writer that refused it.</param>
+    /// <param name="cause">What the writer threw.</param>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public LineWriteException(string line, TextWriter writer, IOException cause)
+        : base(Wording(line, writer, cause), Argument.NotNull(cause))
+    {
+        LineLength = line.Length;
+    }
+
+    /// <summary>How many characters the line had, not counting its line terminator.</summary>
+    public int LineLength { get; }
+
+    /// <summary>The most characters of the line quoted in the message; a long line is cut with an ellipsis.</summary>
+    private const int Quoted = 40;
+
+    /// <summary>Words the failure.</summary>
+    /// <param name="line">The line that was being written.</param>
+    /// <param name="writer">The writer that refused it.</param>
+    /// <param name="cause">What the writer threw.</param>
+    /// <returns>"Could not write a line of 13 characters (\"Hello, World!\") to a StreamWriter: The pipe is being closed."</returns>
+    private static string Wording(string line, TextWriter writer, IOException cause) =>
+        $"Could not write a line of {Argument.NotNull(line).Length} characters (\"{Preview(line)}\") to a {TypeNames.Of(Argument.NotNull(writer))}: {Argument.NotNull(cause).Message}";
+
+    /// <summary>Shortens a line to something that fits in a message.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The line, or its first characters and an ellipsis when longer than the limit.</returns>
+    private static string Preview(string line) => line.Length <= Quoted ? line : $"{line[..(Quoted - 1)]}…";
+}

@@ -62,4 +62,63 @@ public class TextWriterLineSinkTests
         Assert.Equal("one\n", output.ToString());
         Assert.Equal(1, output.Flushes);
     }
+
+    private sealed class FailingWriter(Exception failure) : StringWriter
+    {
+        public override void WriteLine(string? value) => throw failure;
+    }
+
+    [Fact]
+    public void WriteLine_UsesTheWritersOwnLineTerminator()
+    {
+        var output = new StringWriter { NewLine = "\r\n" };
+
+        new TextWriterLineSink(output).WriteLine("one");
+
+        Assert.Equal("one\r\n", output.ToString());
+    }
+
+    [Fact]
+    public void WriteLine_WritesAnEmptyLineAsJustATerminator()
+    {
+        var output = new StringWriter { NewLine = "\n" };
+
+        new TextWriterLineSink(output).WriteLine("");
+
+        Assert.Equal("\n", output.ToString());
+    }
+
+    [Fact]
+    public void WriteLine_NamesTheLineAndTheWriterWhenTheWriterFailsWithAnIOException()
+    {
+        var cause = new IOException("The pipe is being closed.");
+
+        var failure = Assert.Throws<LineWriteException>(() => new TextWriterLineSink(new FailingWriter(cause)).WriteLine("Hello, World!"));
+
+        Assert.Equal("Could not write a line of 13 characters (\"Hello, World!\") to a FailingWriter: The pipe is being closed.", failure.Message);
+        Assert.Equal(13, failure.LineLength);
+        Assert.Same(cause, failure.InnerException);
+    }
+
+    [Fact]
+    public void WriteLine_QuotesOnlyTheStartOfALongLine()
+    {
+        var failure = Assert.Throws<LineWriteException>(() => new TextWriterLineSink(new FailingWriter(new IOException("no"))).WriteLine(new string('x', 100)));
+
+        Assert.Contains($"({'"'}{new string('x', 39)}…{'"'})", failure.Message);
+        Assert.Contains("100 characters", failure.Message);
+    }
+
+    [Fact]
+    public void WriteLine_DoesNotWrapOtherFailures() =>
+        Assert.Throws<ObjectDisposedException>(() => new TextWriterLineSink(new FailingWriter(new ObjectDisposedException("writer"))).WriteLine("x"));
+
+    [Fact]
+    public void LineWriteException_IsAnIOExceptionAndRefusesNulls()
+    {
+        Assert.IsAssignableFrom<IOException>(new LineWriteException("x", new StringWriter(), new IOException("no")));
+        Assert.Throws<ArgumentNullException>(() => new LineWriteException(null!, new StringWriter(), new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new LineWriteException("x", null!, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new LineWriteException("x", new StringWriter(), null!));
+    }
 }
