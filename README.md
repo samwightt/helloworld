@@ -266,8 +266,10 @@ GitHub Actions (`.github/workflows/test.yml`).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and
+[GOVERNANCE.md](GOVERNANCE.md). To report a vulnerability, see [SECURITY.md](SECURITY.md);
+for help, see [SUPPORT.md](SUPPORT.md); for behaviour changes between commits, see
+[UPGRADING.md](UPGRADING.md); credits are in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 
 ## License
 
