@@ -22,13 +22,13 @@ public class PrintableTextTests
     {
         var failure = Assert.Throws<ArgumentException>(() => PrintableText.Require("ab\u001bc", "who"));
 
-        Assert.Contains("Found U+001B at position 3.", failure.Message);
+        Assert.Contains("Found U+001B (escape) at position 3.", failure.Message);
         Assert.Equal("who", failure.ParamName);
     }
 
     [Fact]
     public void ProblemWith_CountsTheOthers() =>
-        Assert.Equal("U+0007 at position 1 and 2 more", PrintableText.ProblemWith("\a​x‮"));
+        Assert.Equal("U+0007 (bell) at position 1 and 2 more", PrintableText.ProblemWith("\a​x‮"));
 
     [Fact]
     public void ProblemWith_IsNullForPrintableText() => Assert.Null(PrintableText.ProblemWith("fine"));
@@ -62,7 +62,31 @@ public class PrintableTextTests
     public void ProblemWith_CanLeaveLineBreaksToTheSingleLineCheck()
     {
         Assert.Null(PrintableText.ProblemWith("a\r\nb", ignoreLineBreaks: true));
-        Assert.Equal("U+001B at position 3", PrintableText.ProblemWith("\n\n\u001b", ignoreLineBreaks: true));
+        Assert.Equal("U+001B (escape) at position 3", PrintableText.ProblemWith("\n\n\u001b", ignoreLineBreaks: true));
         Assert.NotNull(PrintableText.ProblemWith("a\nb"));
     }
+
+    [Theory]
+    [InlineData('\0', "U+0000 (null)")]
+    [InlineData('\a', "U+0007 (bell)")]
+    [InlineData('\b', "U+0008 (backspace)")]
+    [InlineData('\t', "U+0009 (tab)")]
+    [InlineData('\n', "U+000A (line feed)")]
+    [InlineData('\f', "U+000C (form feed)")]
+    [InlineData('\r', "U+000D (carriage return)")]
+    [InlineData('\u001B', "U+001B (escape)")]
+    [InlineData('\u007F', "U+007F (delete)")]
+    [InlineData('\u200B', "U+200B (zero width space)")]
+    [InlineData('\u200E', "U+200E (left-to-right mark)")]
+    [InlineData('\u202E', "U+202E (right-to-left override)")]
+    [InlineData('\uFEFF', "U+FEFF (byte order mark)")]
+    public void ProblemWith_NamesFamiliarCharacters(char character, string expected) =>
+        Assert.Equal($"{expected} at position 2", PrintableText.ProblemWith($"a{character}"));
+
+    [Theory]
+    [InlineData('\u0085')]
+    [InlineData('\u009B')]
+    [InlineData('\u2060')]
+    public void ProblemWith_GivesOnlyTheCodeForUnfamiliarCharacters(char character) =>
+        Assert.Equal($"U+{(int)character:X4} at position 1", PrintableText.ProblemWith($"{character}"));
 }

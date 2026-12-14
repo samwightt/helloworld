@@ -11,13 +11,13 @@ public class LineTextTests
 
     [Fact]
     public void ProblemsWith_ListsLineBreaksBeforeUnprintableCharacters() =>
-        Assert.Equal(["a line feed at position 2", "U+001B at position 3"], LineText.ProblemsWith("a\n\u001b"));
+        Assert.Equal(["a line feed at position 2", "U+001B (escape) at position 3"], LineText.ProblemsWith("a\n\u001b"));
 
     [Fact]
     public void ProblemsWith_ReportsOneKindWhenOnlyOneIsPresent()
     {
         Assert.Equal(["a carriage return at position 1"], LineText.ProblemsWith("\r"));
-        Assert.Equal(["U+200B at position 2"], LineText.ProblemsWith("a​"));
+        Assert.Equal(["U+200B (zero width space) at position 2"], LineText.ProblemsWith("a​"));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class LineTextTests
         var failure = Assert.Throws<ArgumentException>(() => LineText.Require("a\n\u001b", "who"));
 
         Assert.Equal("who", failure.ParamName);
-        Assert.Contains("Found a line feed at position 2 and also U+001B at position 3.", failure.Message);
+        Assert.Contains("Found a line feed at position 2 and also U+001B (escape) at position 3.", failure.Message);
     }
 
     [Fact]

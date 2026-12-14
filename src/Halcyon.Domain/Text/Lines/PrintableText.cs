@@ -62,13 +62,40 @@ internal static class PrintableText
             return null;
         }
 
-        var found = $"U+{(int)text[first]:X4} at position {first + 1}";
+        var found = $"{Describe(text[first])} at position {first + 1}";
         return others == 0 ? found : $"{found} and {others} more";
     }
 
     /// <summary>Tells whether a character would be acted on or hidden by a terminal rather than shown.</summary>
     /// <param name="character">The character to judge.</param>
     /// <returns><see langword="true"/> for control characters and for the Unicode "format" category.</returns>
+    /// <summary>The control and invisible characters people meet most, by the name they would look them up under.</summary>
+    private static readonly IReadOnlyDictionary<char, string> KnownNames = new Dictionary<char, string>
+    {
+        ['\0'] = "null",
+        ['\a'] = "bell",
+        ['\b'] = "backspace",
+        ['\t'] = "tab",
+        ['\n'] = "line feed",
+        ['\f'] = "form feed",
+        ['\r'] = "carriage return",
+        ['\u001B'] = "escape",
+        ['\u007F'] = "delete",
+        ['\u200B'] = "zero width space",
+        ['\u200E'] = "left-to-right mark",
+        ['\u202E'] = "right-to-left override",
+        ['\uFEFF'] = "byte order mark",
+    };
+
+    /// <summary>Words a character for a message: its code point and, when it is a familiar one, its name.</summary>
+    /// <param name="character">The character to describe.</param>
+    /// <returns>"U+001B (escape)", or just "U+0090" for a character without a familiar name.</returns>
+    private static string Describe(char character)
+    {
+        var code = $"U+{(int)character:X4}";
+        return KnownNames.TryGetValue(character, out var name) ? $"{code} ({name})" : code;
+    }
+
     private static bool IsUnprintable(char character) =>
         char.IsControl(character) || char.GetUnicodeCategory(character) == UnicodeCategory.Format;
 }

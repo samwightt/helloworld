@@ -27,8 +27,8 @@ public class PrintableLineSinkTests
     }
 
     [Theory]
-    [InlineData("\u001b[31mred", "U+001B at position 1")]
-    [InlineData("a‮b", "U+202E at position 2")]
+    [InlineData("\u001b[31mred", "U+001B (escape) at position 1")]
+    [InlineData("a‮b", "U+202E (right-to-left override) at position 2")]
     public void WriteLine_RefusesUnprintableTextWithoutWritingIt(string line, string expected)
     {
         var inner = new RecordingSink();

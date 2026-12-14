@@ -24,10 +24,10 @@ public class PunctuationMarkTests
         Assert.Throws<ArgumentException>(() => new Separator("\t"));
 
     [Theory]
-    [InlineData("\u001b[31m", "U+001B at position 1")]
-    [InlineData("ok\a", "U+0007 at position 3")]
-    [InlineData("x\u0000", "U+0000 at position 2")]
-    [InlineData("\u007f", "U+007F at position 1")]
+    [InlineData("\u001b[31m", "U+001B (escape) at position 1")]
+    [InlineData("ok\a", "U+0007 (bell) at position 3")]
+    [InlineData("x\u0000", "U+0000 (null) at position 2")]
+    [InlineData("\u007f", "U+007F (delete) at position 1")]
     [InlineData("a\u009bb", "U+009B at position 2")]
     public void ControlCharactersAreRefusedWithTheirCodeAndPosition(string text, string expected)
     {
@@ -39,9 +39,9 @@ public class PunctuationMarkTests
     }
 
     [Theory]
-    [InlineData("\u202e", "U+202E at position 1")]
-    [InlineData("a\u200bb", "U+200B at position 2")]
-    [InlineData("!\ufeff", "U+FEFF at position 2")]
+    [InlineData("\u202e", "U+202E (right-to-left override) at position 1")]
+    [InlineData("a\u200bb", "U+200B (zero width space) at position 2")]
+    [InlineData("!\ufeff", "U+FEFF (byte order mark) at position 2")]
     public void InvisibleFormattingCharactersAreRefused(string text, string expected) =>
         Assert.Contains(expected, Assert.Throws<ArgumentException>(() => new Terminator(text)).Message);
 

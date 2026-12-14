@@ -55,8 +55,8 @@ public class CheckedTextFormatterTests
     }
 
     [Theory]
-    [InlineData("a\u001bb", "U+001B at position 2")]
-    [InlineData("\u202e", "U+202E at position 1")]
+    [InlineData("a\u001bb", "U+001B (escape) at position 2")]
+    [InlineData("\u202e", "U+202E (right-to-left override) at position 1")]
     public void Format_RefusesUnprintableTextAndSaysWhatAndWhere(string text, string expected)
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter(text)).Format(1));
@@ -70,7 +70,7 @@ public class CheckedTextFormatterTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter("a\nb\u001b")).Format(1));
 
-        Assert.Contains("a line feed at position 2 and also U+001B at position 4", failure.Message);
+        Assert.Contains("a line feed at position 2 and also U+001B (escape) at position 4", failure.Message);
     }
 
     [Fact]
