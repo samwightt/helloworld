@@ -134,6 +134,7 @@ public class ConfigFileTests
         Assert.DoesNotContain("--summary", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--check", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--initials", CommandLine.ConfigurableOptions);
+        Assert.DoesNotContain("--first-names", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--oxford-comma", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--config", CommandLine.ConfigurableOptions);
         Assert.DoesNotContain("--help", CommandLine.ConfigurableOptions);

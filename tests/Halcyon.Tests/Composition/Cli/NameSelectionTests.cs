@@ -10,7 +10,7 @@ public class NameSelectionTests
         var values = new Dictionary<string, string>();
         for (var i = 0; i < options.Length; i++)
         {
-            var flag = options[i] is "--unique" or "--initials";
+            var flag = options[i] is "--unique" or "--initials" or "--first-names";
             values[options[i]] = flag ? "" : options[++i];
         }
 
@@ -39,6 +39,18 @@ public class NameSelectionTests
     [InlineData("-1")]
     public void Apply_WithABadEvery_IsAProblem(string value) =>
         Assert.Equal($"--every needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--every", value).Problem);
+
+    [Theory]
+    [InlineData("Ada Lovelace", "Ada")]
+    [InlineData("Ada", "Ada")]
+    [InlineData("Mary Ann Evans", "Mary")]
+    [InlineData(" Ada", " Ada")]
+    public void Apply_WithFirstNames_KeepsTheFirstWord(string name, string expected) =>
+        Assert.Equal([expected], Run([name], "--first-names").Names);
+
+    [Fact]
+    public void Apply_WithFirstNamesAndInitials_ShortensTheFirstNameToo() =>
+        Assert.Equal(["A."], Run(["Ada Lovelace"], "--first-names", "--initials").Names);
 
     [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()

@@ -134,6 +134,9 @@ and names file are read and checked as usual, but nothing is printed or written.
 It exits 0 when everything is valid and 2 with the usual message when not, so
 scripts can test a command line first.
 
+`--first-names` is a flag that greets each name by its first word (`Ada Lovelace`
+becomes `Ada`), before `--initials` and `--truncate`.
+
 `--initials` is a flag that greets each name by its initials (`Ada Lovelace`
 becomes `A.L.`), before `--truncate` is applied.
 

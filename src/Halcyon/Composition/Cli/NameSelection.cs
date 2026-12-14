@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -102,6 +102,11 @@ internal static class NameSelection
             names = names.Take(keep).ToArray();
         }
 
+        if (values.ContainsKey(CommandLine.FirstNamesOption))
+        {
+            names = names.Select(FirstName).ToArray();
+        }
+
         if (values.ContainsKey(CommandLine.InitialsOption))
         {
             names = names.Select(Initials).ToArray();
@@ -118,6 +123,15 @@ internal static class NameSelection
         }
 
         return new Selected(names, null);
+    }
+
+    /// <summary>Reduces a name to its first word: <c>Ada Lovelace</c> becomes <c>Ada</c>.</summary>
+    /// <param name="name">The name; words are separated by spaces.</param>
+    /// <returns>The text before the first space; the name as it is when it has no space or starts with one.</returns>
+    private static string FirstName(string name)
+    {
+        var space = name.IndexOf(' ');
+        return space <= 0 ? name : name[..space];
     }
 
     /// <summary>Reduces a name to its initials: <c>Ada Lovelace</c> becomes <c>A.L.</c>.</summary>

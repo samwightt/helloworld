@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--every <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--every <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--list <topic>] [--help] [--examples] [--version]";
 
     /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
     public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
@@ -88,13 +88,14 @@ internal static class CommandLineHelp
         $"  {CommandLine.SummaryOption}              Say on standard error how many lines were printed; a flag with no value.",
         $"  {CommandLine.OxfordCommaOption}        Put a comma before the conjunction of three or more names (Ada, Grace, and Linus); a flag with no value.",
         $"  {CommandLine.CheckOption}               Only check the arguments, config file and environment: print and write nothing, exit 0 when they are valid; a flag with no value.",
+        $"  {CommandLine.FirstNamesOption}        Greet each name by its first word only (Ada Lovelace becomes Ada), before --initials; a flag with no value.",
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options (every option), timestamps or variables (every environment variable), one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {CommandLine.ExamplesOption}              Show worked examples and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
         "",
-        "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run, --unique, --summary, --oxford-comma, --check and --initials are not settings.",
+        "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run, --unique, --summary, --oxford-comma, --check, --initials and --first-names are not settings.",
         "Precedence, highest first: arguments, the config file, environment variables, the defaults.",
         "",
         $"Environment: {string.Join(", ", CommandLine.EnvironmentVariables)}",

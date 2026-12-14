@@ -333,6 +333,14 @@ public class CommandLineTests
         Assert.Equal("A.L. and G.H.", GreetingOf("--name", "Ada Lovelace,Grace Hopper", "--initials")!.Recipient.ToString());
 
     [Fact]
+    public void Parse_WithFirstNames_GreetsByFirstName() =>
+        Assert.Equal("Ada and Grace", GreetingOf("--name", "Ada Lovelace,Grace Hopper", "--first-names")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithFirstNamesTwice_SaysSo() =>
+        Assert.Equal("--first-names was given more than once.", ProblemOf("--first-names", "--first-names"));
+
+    [Fact]
     public void Parse_WithInitialsTwice_SaysSo() =>
         Assert.Equal("--initials was given more than once.", ProblemOf("--initials", "--initials"));
 
