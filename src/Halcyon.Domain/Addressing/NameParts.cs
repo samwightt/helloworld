@@ -29,6 +29,16 @@ internal static class NameParts
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public static string Surname(string name) => Argument.NotNull(name, typeof(NameParts))[(name.LastIndexOf(' ') + 1)..];
 
+    /// <summary>Writes a name surname first, as in a list: <c>Ada Lovelace</c> becomes <c>Lovelace, Ada</c>.</summary>
+    /// <param name="name">The name; words are separated by spaces.</param>
+    /// <returns>The last word, a comma and the other words; the name as it is when it has a single word or ends with a space.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static string SurnameFirst(string name)
+    {
+        var space = Argument.NotNull(name, typeof(NameParts)).LastIndexOf(' ');
+        return space <= 0 || space == name.Length - 1 ? name : name[(space + 1)..] + ", " + name[..space].TrimEnd();
+    }
+
     /// <summary>Reduces a name to its initials: <c>Ada Lovelace</c> becomes <c>A.L.</c>.</summary>
     /// <param name="name">The name; its parts are the pieces between spaces and hyphens.</param>
     /// <returns>The first letter of each part, upper-cased, each followed by a full stop; the name as it is when no part starts with a letter.</returns>

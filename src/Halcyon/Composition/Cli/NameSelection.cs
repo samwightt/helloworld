@@ -61,6 +61,7 @@ internal static class NameSelection
         Count(CommandLine.EveryOption, NameSteps.Every),
         Count(CommandLine.LimitOption, NameSteps.First),
         Count(CommandLine.TailOption, NameSteps.Last),
+        Flag(CommandLine.SurnameFirstOption, NameSteps.SurnameFirst),
         Flag(CommandLine.LastNamesOption, NameSteps.LastWords),
         Flag(CommandLine.FirstNamesOption, NameSteps.FirstWords),
         Flag(CommandLine.InitialsOption, NameSteps.Initials),

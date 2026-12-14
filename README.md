@@ -69,6 +69,9 @@ and it needs `--group each`); everyone else keeps `--echo`.
 `--unaccent` writes names without accents (`José Ångström` becomes `Jose Angstrom`, `ß` becomes `ss`); it
 runs after `--rename` and before the length filters, so `--max-length` sees the plain spelling.
 
+`--surname-first` writes each name surname first (`Ada Lovelace` becomes `Lovelace, Ada`), after
+`--order` and before `--first-names`, `--last-names` and `--initials`.
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by

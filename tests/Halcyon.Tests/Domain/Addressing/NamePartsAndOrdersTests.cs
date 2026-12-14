@@ -64,4 +64,18 @@ public class NamePartsAndOrdersTests
     [Fact]
     public void Unaccented_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => NameParts.Unaccented(null!));
+
+    [Theory]
+    [InlineData("Ada Lovelace", "Lovelace, Ada")]
+    [InlineData("Ada King Lovelace", "Lovelace, Ada King")]
+    [InlineData("Ada", "Ada")]
+    [InlineData(" Ada", " Ada")]
+    [InlineData("Ada ", "Ada ")]
+    [InlineData("", "")]
+    public void SurnameFirst_WritesTheLastWordFirst(string name, string expected) =>
+        Assert.Equal(expected, NameParts.SurnameFirst(name));
+
+    [Fact]
+    public void SurnameFirst_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => NameParts.SurnameFirst(null!));
 }

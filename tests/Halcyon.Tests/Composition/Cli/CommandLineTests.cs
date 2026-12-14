@@ -1027,6 +1027,21 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithSurnameFirst_WritesNamesSurnameFirst() =>
+        Assert.Equal("Lovelace, Ada", GreetingOf("--name", "Ada Lovelace", "--surname-first")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithSurnameFirstAndOrder_SortsBySurnameThenWrites()
+    {
+        var request = RequestOf("--name", "Ada Lovelace,Grace Hopper", "--group", "each", "--order", "surname", "--surname-first")!;
+        Assert.Equal(["Hopper, Grace", "Lovelace, Ada"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithSurnameFirstTwice_SaysSo() =>
+        Assert.Equal("--surname-first was given more than once.", ProblemOf("--surname-first", "--surname-first"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

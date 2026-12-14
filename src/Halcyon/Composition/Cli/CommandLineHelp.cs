@@ -116,6 +116,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.FirstNamesOption}        Greet each name by its first word only (Ada Lovelace becomes Ada), before --initials; a flag with no value.",
         $"  {CommandLine.LastNamesOption}         Greet each name by its last word only (Ada Lovelace becomes Lovelace), before --initials; not with --first-names; a flag with no value.",
         $"  {CommandLine.UnaccentOption}            Write names without accents (Jos\u00e9 becomes Jose), after --rename and before the length filters; a flag with no value.",
+        $"  {CommandLine.SurnameFirstOption}       Write each name surname first (Ada Lovelace becomes Lovelace, Ada), before --first-names, --last-names and --initials; a flag with no value.",
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options (every option), timestamps, variables (every environment variable), placeholders or modifiers (what a --template can use), codes (the two-letter language codes) or per-person (the options that take name=value pairs), one per line.",
         "  -h, --help               Show this help and exit.",
