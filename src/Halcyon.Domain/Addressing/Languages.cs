@@ -42,6 +42,11 @@ internal static class Languages
     /// <summary>The language names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names { get; } = Table.Select(language => language.Name).ToArray();
 
+    /// <summary>The language codes, one line each in the language order, written <c>fr = french</c>.</summary>
+    public static IReadOnlyList<string> CodeLines { get; } = Table
+        .Select(language => $"{Codes.First(code => code.Value == language.Name).Key} = {language.Name}")
+        .ToArray();
+
     /// <summary>Finds a language's word for "hello" by its name or its two-letter code.</summary>
     /// <param name="nameOrCode">The language name (<c>french</c>) or code (<c>fr</c>), in any case.</param>
     /// <param name="word">The opening word, when the language is known.</param>

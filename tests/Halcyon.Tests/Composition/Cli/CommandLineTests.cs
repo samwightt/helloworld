@@ -501,7 +501,7 @@ public class CommandLineTests
     [Fact]
     public void Help_MentionsEveryListTopic()
     {
-        foreach (var topic in new[] { "styles", "cases", "languages", "times", "groups", "orders", "alignments", "output-modes", "numberings", "formats", "options", "timestamps", "variables", "placeholders", "modifiers" })
+        foreach (var topic in new[] { "styles", "cases", "languages", "times", "groups", "orders", "alignments", "output-modes", "numberings", "formats", "options", "timestamps", "variables", "placeholders", "modifiers", "codes" })
         {
             Assert.Contains(topic, CommandLineHelp.HelpText);
         }
@@ -1416,8 +1416,17 @@ public class CommandLineTests
         Assert.Equal(string.Join(Environment.NewLine, Languages.Names), InformationOf("--list", "languages"));
 
     [Fact]
+    public void Parse_WithListCodes_PairsEveryCodeWithItsLanguage()
+    {
+        var lines = InformationOf("--list", "codes")!.Split(Environment.NewLine);
+        Assert.Equal(Languages.Names.Count, lines.Length);
+        Assert.Equal("en = english", lines[0]);
+        Assert.Contains("fr = french", lines);
+    }
+
+    [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers, codes.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

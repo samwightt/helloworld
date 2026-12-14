@@ -113,4 +113,16 @@ public class LanguagesTests
     [Fact]
     public void TryFindByLocale_RejectsNull() =>
         Assert.Equal("locale", Assert.Throws<ArgumentNullException>(() => Languages.TryFindByLocale(null!, out _)).ParamName);
+
+    [Fact]
+    public void CodeLines_PairEveryLanguageWithItsCodeInOrder()
+    {
+        Assert.Equal(Languages.Names.Count, Languages.CodeLines.Count);
+        for (var index = 0; index < Languages.Names.Count; index++)
+        {
+            var code = Languages.CodeLines[index][..2];
+            Assert.Equal($"{code} = {Languages.Names[index]}", Languages.CodeLines[index]);
+            Assert.True(Languages.TryFind(code, out _), code);
+        }
+    }
 }
