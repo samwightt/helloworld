@@ -969,6 +969,22 @@ public class CommandLineTests
     public void Parse_WithAsciiOnlyAndUnaccent_KeepsTheUnaccentedName() =>
         Assert.Equal(["Ada", "Jose"], RequestOf("--name", "Ada,Jos\u00e9", "--group", "each", "--unaccent", "--ascii-only")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
 
+    [Theory]
+    [InlineData("french", "friday", "Bon vendredi")]
+    [InlineData("de", "2026-12-25", "Sch\u00f6nen Freitag")]
+    [InlineData("japanese", "friday", "Happy Friday")]
+    public void Parse_WithALanguageAndADay_UsesTheLanguagesDayWords(string language, string day, string expected) =>
+        Assert.Equal(expected, GreetingOf("--language", language, "--on", day)!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageAndOnForAndOnCycle_UsesTheLanguagesDayWords()
+    {
+        var forPeople = RequestOf("--name", "A,B", "--group", "each", "--language", "es", "--on-for", "A=monday")!;
+        Assert.Equal(["Feliz lunes", "Hola"], forPeople.Greetings.Select(greeting => greeting.Salutation.ToString()));
+        var cycle = RequestOf("--name", "A,B", "--group", "each", "--language", "it", "--on-cycle", "monday,sunday")!;
+        Assert.Equal(["Buon luned\u00ec", "Buona domenica"], cycle.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
     [Fact]
     public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
     {
@@ -1361,7 +1377,7 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithOn_BeatsTheDayPartAndLanguageButNotSalutation()
     {
-        Assert.Equal("Happy Monday", GreetingOf("--on", "monday", "--at", "9", "--language", "french")!.Salutation.ToString());
+        Assert.Equal("Happy Monday", GreetingOf("--on", "monday", "--at", "9", "--language", "japanese")!.Salutation.ToString());
         Assert.Equal("Yo", GreetingOf("--on", "monday", "--salutation", "Yo")!.Salutation.ToString());
     }
 

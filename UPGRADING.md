@@ -63,6 +63,9 @@ offers `text`, `json`, `csv`, `xml` and `yaml`.
 `norwegian`, `finnish`, `czech`, `russian`, `indonesian` and `turkish` they now combine: `--language french --time-of-day evening` says `Bonsoir`.
 Other languages still get the English words. Pass `--salutation` to pin exact words.
 
+The same goes for days of the week: `--language french --on friday` (and `--on-for`, `--on-cycle`) now says
+`Bon vendredi` instead of `Happy Friday` for `spanish`, `french`, `german`, `italian` and `portuguese`.
+
 ## `--summary` wording
 
 `--summary` used to say only `halcyon: printed 4 lines.` Runs of more than one line

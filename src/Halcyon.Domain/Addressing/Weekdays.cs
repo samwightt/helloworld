@@ -6,12 +6,30 @@ internal static class Weekdays
     /// <summary>The day names, Monday first, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names { get; } = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
+    /// <summary>What is said on each day, Monday first, in the languages that have their own day greetings.</summary>
+    private static readonly Dictionary<string, string[]> Local = new()
+    {
+        ["spanish"] = ["Feliz lunes", "Feliz martes", "Feliz mi\u00e9rcoles", "Feliz jueves", "Feliz viernes", "Feliz s\u00e1bado", "Feliz domingo"],
+        ["french"] = ["Bon lundi", "Bon mardi", "Bon mercredi", "Bon jeudi", "Bon vendredi", "Bon samedi", "Bon dimanche"],
+        ["german"] = ["Sch\u00f6nen Montag", "Sch\u00f6nen Dienstag", "Sch\u00f6nen Mittwoch", "Sch\u00f6nen Donnerstag", "Sch\u00f6nen Freitag", "Sch\u00f6nen Samstag", "Sch\u00f6nen Sonntag"],
+        ["italian"] = ["Buon luned\u00ec", "Buon marted\u00ec", "Buon mercoled\u00ec", "Buon gioved\u00ec", "Buon venerd\u00ec", "Buon sabato", "Buona domenica"],
+        ["portuguese"] = ["Boa segunda-feira", "Boa ter\u00e7a-feira", "Boa quarta-feira", "Boa quinta-feira", "Boa sexta-feira", "Bom s\u00e1bado", "Bom domingo"],
+    };
+
     /// <summary>Finds the words that open a greeting on a day of the week.</summary>
     /// <param name="name">The day's name, in any case, or a calendar date written <c>yyyy-MM-dd</c> (which stands for its day of the week).</param>
     /// <param name="words">The opening words, such as <c>Happy Friday</c>, when the day is known.</param>
     /// <returns><see langword="true"/> when <paramref name="name"/> names a day of the week or is a valid date.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
-    public static bool TryFind(string name, out string words)
+    public static bool TryFind(string name, out string words) => TryFind(name, null, out words);
+
+    /// <summary>Finds the words that open a greeting on a day of the week, in a language's own words when it has them.</summary>
+    /// <param name="name">The day's name, in any case, or a calendar date written <c>yyyy-MM-dd</c>.</param>
+    /// <param name="language">A language name or two-letter code, or <see langword="null"/> for English ("Happy Friday"); languages without day greetings also give English.</param>
+    /// <param name="words">The opening words, such as <c>Bon vendredi</c>, when the day is known.</param>
+    /// <returns><see langword="true"/> when <paramref name="name"/> names a day of the week or is a valid date.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static bool TryFind(string name, string? language, out string words)
     {
         Argument.NotNull(name, typeof(Weekdays));
         var wanted = name.Trim();
@@ -20,11 +38,14 @@ internal static class Weekdays
             wanted = date.DayOfWeek.ToString();
         }
 
-        foreach (var day in Names)
+        for (var index = 0; index < Names.Count; index++)
         {
+            var day = Names[index];
             if (string.Equals(day, wanted, StringComparison.OrdinalIgnoreCase))
             {
-                words = "Happy " + char.ToUpperInvariant(day[0]) + day[1..];
+                words = language is not null && Languages.TryFindName(language, out var known) && Local.TryGetValue(known, out var local)
+                    ? local[index]
+                    : "Happy " + char.ToUpperInvariant(day[0]) + day[1..];
                 return true;
             }
         }

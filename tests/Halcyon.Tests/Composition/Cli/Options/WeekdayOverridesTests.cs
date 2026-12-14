@@ -36,4 +36,11 @@ public class WeekdayOverridesTests
         Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => WeekdayOverrides.TryRead(null!, t => t, out _, out _)).ParamName);
         Assert.Equal("recase", Assert.Throws<ArgumentNullException>(() => WeekdayOverrides.TryRead("", null!, out _, out _)).ParamName);
     }
+
+    [Fact]
+    public void TryRead_InALanguage_UsesItsWords()
+    {
+        Assert.True(WeekdayOverrides.TryRead("Ada=friday", text => text, "fr", out var own, out _));
+        Assert.Equal(["Bon vendredi"], own.Select(pair => pair.Value.ToString()));
+    }
 }

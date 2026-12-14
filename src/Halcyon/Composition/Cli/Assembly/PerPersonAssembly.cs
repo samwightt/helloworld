@@ -67,7 +67,7 @@ internal static class PerPersonAssembly
 
         if (values.TryGetValue(CommandLine.OnForOption, out var onFor))
         {
-            if (!TryReadOverrides(CommandLine.OnForOption, "to greet each person for their own day", onFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => WeekdayOverrides.TryRead(text, cases.Opening, out read, out failure), out var dated, out problem))
+            if (!TryReadOverrides(CommandLine.OnForOption, "to greet each person for their own day", onFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => WeekdayOverrides.TryRead(text, cases.Opening, LanguageOf(values), out read, out failure), out var dated, out problem))
             {
                 return false;
             }
@@ -184,7 +184,7 @@ internal static class PerPersonAssembly
         (CommandLine.LanguageCycleOption, "language", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => LanguageCycle.TryRead(text, recase, out cycle, out problem)),
         (CommandLine.SalutationCycleOption, "opening", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => SalutationCycle.TryRead(text, recase, out cycle, out problem)),
         (CommandLine.TimeCycleOption, "time of day", DayPartCycle.TryRead),
-        (CommandLine.OnCycleOption, "day", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => WeekdayCycle.TryRead(text, recase, out cycle, out problem)),
+        (CommandLine.OnCycleOption, "day", WeekdayCycle.TryRead),
     ];
 
     /// <summary>Reads <c>--language-cycle</c>, <c>--salutation-cycle</c>, <c>--time-cycle</c> or <c>--on-cycle</c>, the opening words handed out in turn.</summary>

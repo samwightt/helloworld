@@ -33,4 +33,11 @@ public class WeekdayCycleTests
         Assert.Throws<ArgumentNullException>(() => WeekdayCycle.TryRead(null!, t => t, out _, out _));
         Assert.Throws<ArgumentNullException>(() => WeekdayCycle.TryRead("monday", null!, out _, out _));
     }
+
+    [Fact]
+    public void TryRead_InALanguage_UsesItsWords()
+    {
+        Assert.True(WeekdayCycle.TryRead("monday,friday", text => text, "german", out var cycle, out _));
+        Assert.Equal(["Sch\u00f6nen Montag", "Sch\u00f6nen Freitag"], cycle.Select(salutation => salutation.ToString()));
+    }
 }

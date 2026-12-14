@@ -52,4 +52,36 @@ public class WeekdaysTests
     [InlineData("2026-12")]
     public void TryFind_RejectsAnInvalidDate(string date) =>
         Assert.False(Weekdays.TryFind(date, out _));
+
+    [Theory]
+    [InlineData("friday", "french", "Bon vendredi")]
+    [InlineData("monday", "FR", "Bon lundi")]
+    [InlineData("friday", "de", "Sch\u00f6nen Freitag")]
+    [InlineData("wednesday", "spanish", "Feliz mi\u00e9rcoles")]
+    [InlineData("sunday", "italian", "Buona domenica")]
+    [InlineData("saturday", "pt", "Bom s\u00e1bado")]
+    [InlineData("2026-12-25", "french", "Bon vendredi")]
+    [InlineData("friday", "japanese", "Happy Friday")]
+    [InlineData("friday", "klingon", "Happy Friday")]
+    [InlineData("friday", null, "Happy Friday")]
+    public void TryFind_InALanguage_UsesItsWordsOrFallsBackToEnglish(string day, string? language, string expected)
+    {
+        Assert.True(Weekdays.TryFind(day, language, out var words));
+        Assert.Equal(expected, words);
+    }
+
+    [Fact]
+    public void TryFind_InALanguage_RefusesAnUnknownDay() =>
+        Assert.False(Weekdays.TryFind("funday", "french", out _));
+
+    [Fact]
+    public void EveryLocalLanguage_HasAGreetingForEveryDay()
+    {
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese" })
+        {
+            var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
+            Assert.Equal(7, greetings.Distinct().Count());
+            Assert.DoesNotContain(greetings, words => words.StartsWith("Happy"));
+        }
+    }
 }
