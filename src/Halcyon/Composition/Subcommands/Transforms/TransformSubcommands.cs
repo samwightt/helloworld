@@ -35,6 +35,7 @@ internal static class TransformSubcommands
         new RotateSubcommand(),
         new TypoSubcommand(),
         new RleSubcommand(),
+        new BwtSubcommand(),
         new GrepSubcommand(),
         new InspectSubcommand(),
         new HashSubcommand(),
