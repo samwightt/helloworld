@@ -15,6 +15,7 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Dash, 4, "4 - ")]
     [InlineData(LineNumbering.Slash, 4, "4/ ")]
     [InlineData(LineNumbering.Arrow, 4, "4> ")]
+    [InlineData(LineNumbering.Pipe, 4, "4| ")]
     [InlineData(LineNumbering.Padded, 7, "07. ")]
     [InlineData(LineNumbering.Padded, 12, "12. ")]
     [InlineData(LineNumbering.Padded, 123, "123. ")]
