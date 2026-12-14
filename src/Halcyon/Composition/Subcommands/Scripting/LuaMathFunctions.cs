@@ -29,6 +29,9 @@ internal static class LuaMathFunctions
         new("abtest_p", args => Guard(() => Abtest(args).PValue)),
         new("abtest_lift", args => Guard(() => Abtest(args).Lift)),
         new("abtest_chance", args => Guard(() => Abtest(args).ChanceBBeatsA)),
+        new("sampsize", args => Guard(() => (double)SampleSizePlanner.PerGroup(Real(args, 0), Real(args, 1), RealOr(args, 2, 0.05), RealOr(args, 3, 0.8)))),
+        new("normal_quantile", args => Guard(() => Distributions.NormalQuantile(Real(args, 0)))),
+        new("normal_cdf", args => Guard(() => Distributions.NormalCdf(Real(args, 0)))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
