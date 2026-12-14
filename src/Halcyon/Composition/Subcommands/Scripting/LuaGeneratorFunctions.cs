@@ -1,0 +1,44 @@
+using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Calendars;
+using Halcyon.Domain.Dice;
+using Halcyon.Domain.Generation;
+using Halcyon.Scripting.Lua;
+using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
+
+namespace Halcyon.Composition.Subcommands.Scripting;
+
+/// <summary>The <c>halcyon.*</c> functions that make text from a seed: the Lua counterparts of the generator subcommands.</summary>
+internal static class LuaGeneratorFunctions
+{
+    /// <summary>Gets the functions, in the order they are documented.</summary>
+    public static IReadOnlyList<LuaFunction> All { get; } =
+    [
+        new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
+        new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
+        new("lorem_paragraphs", args => LoremIpsum.Paragraphs(Count(args, 0), Seed(args, 1))),
+        new("markov", args => MarkovChain.Learn(Text(args, 0), args.Count > 3 && args[3] is not null ? Count(args, 3) : 2).Generate(Count(args, 1), Seed(args, 2))),
+        new("pattern", args => Pattern.Parse(Text(args, 0)).Generate(new Random(Seed(args, 1)))),
+        new("banner", args => BlockLetters.Draw(Text(args, 0), '#', 1, 0)),
+        new("madlib", args => MadLib.Parse(Text(args, 0)).Fill(new Random(Seed(args, 1)))),
+        new("maze", args => Maze.Create(Count(args, 0), Count(args, 1), new Random(Seed(args, 2))).Render(Flag(args, 3))),
+        new("wordsearch", args => WordSearch.Create(Text(args, 0).Split(' ', StringSplitOptions.RemoveEmptyEntries), Count(args, 1), new Random(Seed(args, 2))).Render(false)),
+        new("grammar", Grammar),
+        new("dice", args => DiceExpression.Parse(Text(args, 0)).Roll(new Random(Seed(args, 1))).Total),
+        new("calendar", args => MonthCalendar.Render(Count(args, 0), Count(args, 1), DayOfWeek.Monday)),
+        new("greeting", Greeting),
+    ];
+
+    private static object? Grammar(IReadOnlyList<object?> args)
+    {
+        var grammar = Domain.Generation.Grammar.Parse(Text(args, 0));
+        return grammar.Generate(TextOr(args, 1, grammar.Rules[0]), new Random(Seed(args, 2)));
+    }
+
+    private static object? Greeting(IReadOnlyList<object?> args)
+    {
+        var language = TextOr(args, 0, "english");
+        return Languages.TryFind(language, out var word)
+            ? word
+            : throw new ArgumentException($"unknown language '{language}'.");
+    }
+}

@@ -132,6 +132,38 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheDiceFunction_ReturnsASeededTotal()
+    {
+        var first = Run(["-e", "print(halcyon.dice('2d6+3', 4))"]).Out;
+
+        Assert.Equal(first, Run(["-e", "print(halcyon.dice('2d6+3', 4))"]).Out);
+        Assert.InRange(int.Parse(first), 5, 15);
+        Assert.Equal("7\n", Run(["-e", "print(halcyon.dice('7'))"]).Out);
+    }
+
+    [Fact]
+    public void TheCalendarFunction_DrawsAMonth() =>
+        Assert.StartsWith("     March 2024\nMo Tu We", Run(["-e", "print(halcyon.calendar(2024, 3))"]).Out);
+
+    [Fact]
+    public void TheTreeFunction_DrawsAnOutline()
+    {
+        Assert.Equal("a\n`-- b\n", Run(["-e", "print(halcyon.tree('a\\n  b', true))"]).Out);
+        Assert.Equal("a\n\u2514\u2500\u2500 b\n", Run(["-e", "print(halcyon.tree('a\\n  b'))"]).Out);
+    }
+
+    [Fact]
+    public void TheJsonFunction_PicksAValueAsText()
+    {
+        Assert.Equal("Ada\n", Run(["-e", "print(halcyon.json('{\"u\":[{\"n\":\"Ada\"}]}', 'u[0].n'))"]).Out);
+        Assert.Equal("{\"a\":1}\n", Run(["-e", "print(halcyon.json('{ \"a\": 1 }'))"]).Out);
+    }
+
+    [Fact]
+    public void TheReplaceFunction_RewritesWithARegex() =>
+        Assert.Equal("1815: Ada\n", Run(["-e", "print(halcyon.replace('Ada 1815', '(\\\\w+) (\\\\d+)', '$2: $1'))"]).Out);
+
+    [Fact]
     public void TheDiffFunction_MarksTheLines() =>
         Assert.Equal("  a\n- b\n+ c\n", Run(["-e", "print(halcyon.diff('a\\nb', 'a\\nc'))"]).Out);
 
@@ -161,6 +193,13 @@ public class LuaSubcommandTests
     [InlineData("halcyon.wordsearch('', 5)", "Give between 1 and 50 words.")]
     [InlineData("halcyon.grammar('top: {nope}')", "there is no rule named 'nope'.")]
     [InlineData("halcyon.grammar('a: b', 'zzz')", "There is no rule named 'zzz'.")]
+    [InlineData("halcyon.dice('2d')", "after 'd'")]
+    [InlineData("halcyon.dice(6)", "argument 1 must be a string.")]
+    [InlineData("halcyon.calendar(2024, 13)", "month")]
+    [InlineData("halcyon.tree('')", "nothing to draw")]
+    [InlineData("halcyon.json('{')", "Not valid JSON")]
+    [InlineData("halcyon.json('{}', 'a')", "nothing at 'a'")]
+    [InlineData("halcyon.replace('a', '(', 'b')", "halcyon.replace")]
     [InlineData("halcyon.diff('a')", "argument 2 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
