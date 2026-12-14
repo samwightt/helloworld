@@ -15,13 +15,14 @@ dotnet run --project src/Halcyon
 ## What it does
 
 Halcyon prints a greeting to standard output: `Hello, World!` by default. Use
-`--name` to greet someone else:
+`--name` to greet someone else and `--salutation` to change the opening word:
 
 ```sh
-dotnet run --project src/Halcyon -- --name Ada   # Hello, Ada!
+dotnet run --project src/Halcyon -- --name Ada                      # Hello, Ada!
+dotnet run --project src/Halcyon -- --salutation Howdy --name Ada   # Howdy, Ada!
 ```
 
-An unknown option, or a missing or blank name, prints the problem and a usage
+An unknown option, a missing or blank value, or an option given twice prints the problem and a usage
 line on standard error and exits with code 2.
 
 ## Testing

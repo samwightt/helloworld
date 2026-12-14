@@ -21,13 +21,13 @@ internal sealed class ConsoleApplicationFactory : DelegatingApplicationFactory
     {
     }
 
-    /// <summary>Creates a factory over the given terminal that greets a chosen recipient.</summary>
+    /// <summary>Creates a factory over the given terminal that delivers a chosen greeting.</summary>
     /// <param name="terminal">Receives the greeting on its output and failure reports on its error sink.</param>
-    /// <param name="recipient">Whom to greet.</param>
+    /// <param name="greeting">The greeting to deliver.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public ConsoleApplicationFactory(Terminal terminal, Recipient recipient)
+    public ConsoleApplicationFactory(Terminal terminal, Greeting greeting)
         : base(ApplicationProfile.Production.BuilderOn(Require.NotNull(terminal))
-            .Delivering(Salutation.Hello.Greet(Require.NotNull(recipient)).ToSource())
+            .Delivering(Require.NotNull(greeting).ToSource())
             .AsFactory())
     {
     }
@@ -39,9 +39,9 @@ internal sealed class ConsoleApplicationFactory : DelegatingApplicationFactory
     /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
     public static ConsoleApplicationFactory Standard() => new(Terminal.Standard());
 
-    /// <summary>Creates the factory for the real process, greeting a chosen recipient instead of the default.</summary>
-    /// <param name="recipient">Whom to greet.</param>
-    /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/> that greets <paramref name="recipient"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
-    public static ConsoleApplicationFactory Standard(Recipient recipient) => new(Terminal.Standard(), recipient);
+    /// <summary>Creates the factory for the real process, delivering a chosen greeting instead of the default.</summary>
+    /// <param name="greeting">The greeting to deliver.</param>
+    /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/> that delivers <paramref name="greeting"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    public static ConsoleApplicationFactory Standard(Greeting greeting) => new(Terminal.Standard(), greeting);
 }

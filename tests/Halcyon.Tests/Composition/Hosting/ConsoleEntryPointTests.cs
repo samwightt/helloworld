@@ -137,12 +137,22 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithASalutationAndAName_PrintsBoth()
+    {
+        var (code, output, error) = RunWithArgs("--salutation", "Howdy", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Howdy, Ada!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>]\n", error);
     }
 }

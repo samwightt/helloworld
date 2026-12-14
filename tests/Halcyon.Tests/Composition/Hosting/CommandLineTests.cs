@@ -8,26 +8,36 @@ public class CommandLineTests
     private static string? ProblemOf(params string[] args) =>
         CommandLine.Parse(args).Match<string?>(_ => null, problem => problem);
 
-    private static Recipient? RecipientOf(params string[] args) =>
-        CommandLine.Parse(args).Match<Recipient?>(recipient => recipient, _ => null);
+    private static Greeting? GreetingOf(params string[] args) =>
+        CommandLine.Parse(args).Match<Greeting?>(greeting => greeting, _ => null);
 
     [Fact]
-    public void Parse_WithNoArguments_GreetsTheWorld()
+    public void Parse_WithNoArguments_IsHelloWorld()
     {
         Assert.Null(ProblemOf());
-        Assert.Equal(Recipient.World, RecipientOf());
+        Assert.Equal(Greeting.HelloWorld, GreetingOf());
     }
 
     [Fact]
-    public void Parse_WithAName_GreetsThatName()
+    public void Parse_WithAName_GreetsThatName() =>
+        Assert.Equal(Greeting.Of(Salutation.Hello, new Recipient("Ada")), GreetingOf("--name", "Ada"));
+
+    [Fact]
+    public void Parse_WithASalutation_KeepsTheDefaultRecipient() =>
+        Assert.Equal(Greeting.Of(new Salutation("Howdy"), Recipient.World), GreetingOf("--salutation", "Howdy"));
+
+    [Fact]
+    public void Parse_WithBothInEitherOrder_BuildsTheSameGreeting()
     {
-        Assert.Null(ProblemOf("--name", "Ada"));
-        Assert.Equal(new Recipient("Ada"), RecipientOf("--name", "Ada"));
+        var expected = Greeting.Of(new Salutation("Howdy"), new Recipient("Ada"));
+
+        Assert.Equal(expected, GreetingOf("--name", "Ada", "--salutation", "Howdy"));
+        Assert.Equal(expected, GreetingOf("--salutation", "Howdy", "--name", "Ada"));
     }
 
     [Fact]
     public void Parse_WithANameWithSpaces_KeepsItWhole() =>
-        Assert.Equal(new Recipient("Ada Lovelace"), RecipientOf("--name", "Ada Lovelace"));
+        Assert.Equal(new Recipient("Ada Lovelace"), GreetingOf("--name", "Ada Lovelace")!.Recipient);
 
     [Theory]
     [InlineData("--bogus", "Unknown argument '--bogus'.")]
@@ -35,24 +45,30 @@ public class CommandLineTests
     public void Parse_WithAnUnknownArgument_SaysSo(string arg, string problem) =>
         Assert.Equal(problem, ProblemOf(arg));
 
-    [Fact]
-    public void Parse_WithNameButNoValue_SaysTheNameIsNeeded() =>
-        Assert.Equal("--name needs a name.", ProblemOf("--name"));
+    [Theory]
+    [InlineData("--name")]
+    [InlineData("--salutation")]
+    public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
+        Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
     [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Parse_WithABlankName_SaysItMustNotBeBlank(string name) =>
-        Assert.Equal("--name needs a name that is not blank.", ProblemOf("--name", name));
+    [InlineData("--name", "")]
+    [InlineData("--name", "   ")]
+    [InlineData("--salutation", "")]
+    [InlineData("--salutation", " ")]
+    public void Parse_WithABlankValue_SaysItMustNotBeBlank(string option, string value) =>
+        Assert.Equal($"{option} needs a value that is not blank.", ProblemOf(option, value));
 
-    [Fact]
-    public void Parse_WithTheNameTwice_SaysSo() =>
-        Assert.Equal("--name was given more than once.", ProblemOf("--name", "A", "--name", "B"));
+    [Theory]
+    [InlineData("--name")]
+    [InlineData("--salutation")]
+    public void Parse_WithAnOptionTwice_SaysSo(string option) =>
+        Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
-        Assert.Null(RecipientOf("--bogus"));
+        Assert.Null(GreetingOf("--bogus"));
         Assert.Null(ProblemOf());
     }
 
