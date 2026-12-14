@@ -43,8 +43,19 @@ internal sealed record FailureMessage
     /// <summary>Words a failure whose handling failed as well: both causes, the run's first.</summary>
     /// <param name="doubled">The failure holding the run's failure and the policy's.</param>
     /// <returns>The run's message followed by the policy's, so a reader sees what failed and that reporting it failed too.</returns>
-    private static string Describe(DoubleFailureException doubled) =>
-        $"{Say(doubled.Original)} (and handling it failed: {Say(doubled.Handling)})";
+    private static string Describe(DoubleFailureException doubled)
+    {
+        var text = $"{Say(doubled.Original)} (and handling it failed: {Say(doubled.Handling)})";
+        return doubled.Depth > 1 ? $"{text} {Lineage(doubled)}" : text;
+    }
+
+    /// <summary>Says how many handlers failed in turn and what the run first failed with.</summary>
+    /// <param name="doubled">A double failure whose original was itself a double failure.</param>
+    /// <returns>"[2 handlers failed in turn, after: the run's message]".</returns>
+    private static string Lineage(DoubleFailureException doubled)
+    {
+        return $"[{doubled.Depth} handlers failed in turn, after: {Plain(doubled.Root)}]";
+    }
 
     /// <summary>How many causes are followed down a failure's chain of inner exceptions.</summary>
     private const int CausesFollowed = 3;

@@ -95,4 +95,16 @@ public class FailureMessageTests
     {
         public override string Message => "  \n ";
     }
+
+    [Fact]
+    public void From_ANestedDoubleFailure_SaysHowManyHandlersFailedAndWhatStartedIt()
+    {
+        var once = new DoubleFailureException(new IOException("the run"), new InvalidOperationException("handler 1"));
+        var twice = new DoubleFailureException(once, new TimeoutException("handler 2"));
+
+        var text = FailureMessage.From(twice).Text;
+
+        Assert.EndsWith("[2 handlers failed in turn, after: the run]", text);
+        Assert.DoesNotContain("handlers failed in turn", FailureMessage.From(once).Text);
+    }
 }
