@@ -18,6 +18,7 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Pipe, 4, "4| ")]
     [InlineData(LineNumbering.Star, 4, "4* ")]
     [InlineData(LineNumbering.Plus, 4, "4+ ")]
+    [InlineData(LineNumbering.Equals, 4, "4= ")]
     [InlineData(LineNumbering.Padded, 7, "07. ")]
     [InlineData(LineNumbering.Padded, 12, "12. ")]
     [InlineData(LineNumbering.Padded, 123, "123. ")]
