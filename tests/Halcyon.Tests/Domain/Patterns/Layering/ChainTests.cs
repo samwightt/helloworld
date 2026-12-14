@@ -3,6 +3,7 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Layering;
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Tests.Domain.Patterns.Layering;
 
 public class ChainTests
@@ -279,6 +280,8 @@ public class ChainTests
         Assert.IsType<ArgumentException>(failure.InnerException);
         Assert.StartsWith("Layer 2 of 3 (String) failed: bad layer", failure.Message);
         Assert.Contains("Stack:", failure.Message);
+        Assert.Equal("Tag", failure.Built);
+        Assert.Contains("Built so far: Tag. Stack:", failure.Message);
         Assert.DoesNotContain('\n', failure.Message);
     }
 
@@ -288,7 +291,7 @@ public class ChainTests
         var chain = Chain<string>.Of(["a", "b"]);
 
         var failure = Assert.Throws<LayerFailure>(() =>
-            chain.Wrapped(new Tag("seed"), static (subject, link) => link == "a" ? throw new LayerFailure(9, 9, "X", "Y", new Exception("q")) : subject));
+            chain.Wrapped(new Tag("seed"), static (subject, link) => link == "a" ? throw new LayerFailure(9, 9, "X", "Y", "Z", new Exception("q")) : subject));
 
         Assert.Equal(9, failure.Position);
     }
@@ -301,10 +304,10 @@ public class ChainTests
     [Fact]
     public void LayerFailure_NamesTheExceptionWhenItsMessageIsBlankAndCutsLongOnes()
     {
-        var blank = new LayerFailure(1, 1, "L", "S", new InvalidOperationException(" "));
-        var longer = new LayerFailure(1, 1, "L", "S", new Exception(new string('z', 400)));
+        var blank = new LayerFailure(1, 1, "L", "S", "B", new InvalidOperationException(" "));
+        var longer = new LayerFailure(1, 1, "L", "S", "B", new Exception(new string('z', 400)));
 
-        Assert.Contains("failed: InvalidOperationException Stack: S.", blank.Message);
+        Assert.Contains("failed: InvalidOperationException Built so far: B. Stack: S.", blank.Message);
         Assert.Contains("…", longer.Message);
         Assert.True(longer.Message.Length < 230);
     }
@@ -358,7 +361,7 @@ public class ChainTests
     [InlineData(3, 3, "Layer 3 of 3 outermost (L)")]
     [InlineData(1, 1, "Layer 1 of 1 (L)")]
     public void LayerFailure_MarksTheEndsOfTheStack(int position, int layers, string expected) =>
-        Assert.StartsWith(expected, new LayerFailure(position, layers, "L", "S", new Exception("x")).Message);
+        Assert.StartsWith(expected, new LayerFailure(position, layers, "L", "S", "B", new Exception("x")).Message);
 
     private interface INode;
 
@@ -406,7 +409,7 @@ public class ChainTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => Apply(new Leaf(), (_, _) => new Wrapper(new Leaf())));
 
-        Assert.Contains("Layer 1 of 1 (String) returned a Wrapper that does not wrap what it was given, a Leaf.", failure.Message);
+        Assert.Contains("Layer 1 of 1 (String) returned a Wrapper > Leaf that does not wrap what it was given, a Leaf.", failure.Message);
     }
 
     [Fact]
@@ -428,5 +431,18 @@ public class ChainTests
 
             return nested;
         }));
+    }
+
+    [Fact]
+    public void Wrapped_ALayerFailingAfterOthersHaveWrapped_SaysWhatHadBeenBuilt()
+    {
+        var chain = Chain<string>.Of(["a", "b", "c"]);
+
+        var failure = Assert.Throws<LayerFailure>(() =>
+            chain.Wrapped<INode>(new Leaf(), (subject, link) => link == "c" ? throw new InvalidOperationException("late") : new Wrapper(subject)));
+
+        Assert.Equal("Wrapper ×2 > Leaf", failure.Built);
+        Assert.Equal(3, failure.Position);
+        Assert.Contains("Built so far: Wrapper ×2 > Leaf.", failure.Message);
     }
 }

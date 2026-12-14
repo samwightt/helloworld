@@ -1,0 +1,72 @@
+using Halcyon.Domain.Text;
+
+namespace Halcyon.Domain.Patterns.Decoration;
+
+/// <summary>
+/// Questions about a stack of decorators once it is built, asked of the outermost object alone: what
+/// does it wrap, all the way down, and does it still contain a given object. Written once here
+/// because assembly checks and failure messages for every role (sinks, writers, renderers, ...) need
+/// the same walk, and a walk that is repeated is a walk that is bounded differently each time.
+/// </summary>
+internal static class Decorations
+{
+    /// <summary>The most decorators the walk looks through, so a loop of wrappers cannot hang it.</summary>
+    public const int MostNesting = 16;
+
+    /// <summary>Lists an object and everything it wraps, outermost first.</summary>
+    /// <param name="subject">The outermost object.</param>
+    /// <returns>
+    /// <paramref name="subject"/>, then what it wraps, then what that wraps, and so on until an object that is not a
+    /// decorator or <see cref="MostNesting"/> objects have been listed.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<object> Through(object subject)
+    {
+        ArgumentNullException.ThrowIfNull(subject);
+        var seen = new List<object> { subject };
+        while (seen.Count < MostNesting && seen[^1] is IWrapping wrapping)
+        {
+            seen.Add(wrapping.Wrapped);
+        }
+
+        return seen;
+    }
+
+    /// <summary>Says whether an outer object is, or wraps at any depth, a given object.</summary>
+    /// <param name="outer">The outermost object.</param>
+    /// <param name="target">The object to look for, by identity.</param>
+    /// <returns><see langword="true"/> when <paramref name="target"/> is among <see cref="Through"/> of <paramref name="outer"/>.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static bool Reaches(object outer, object target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return Through(outer).Any(layer => ReferenceEquals(layer, target));
+    }
+
+    /// <summary>Names a stack of decorators for a message.</summary>
+    /// <param name="subject">The outermost object.</param>
+    /// <returns>
+    /// The readable type names, outermost first, joined with " > "; a run of the same type is written once with a
+    /// count ("Guard ×3"), and "…" ends the list when it was cut at <see cref="MostNesting"/>.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
+    public static string Describe(object subject)
+    {
+        var layers = Through(subject);
+        var runs = new List<(string Name, int Count)>();
+        foreach (var name in layers.Select(TypeNames.Of))
+        {
+            if (runs.Count > 0 && runs[^1].Name == name)
+            {
+                runs[^1] = (name, runs[^1].Count + 1);
+            }
+            else
+            {
+                runs.Add((name, 1));
+            }
+        }
+
+        var text = string.Join(" > ", runs.Select(run => run.Count == 1 ? run.Name : $"{run.Name} ×{run.Count}"));
+        return layers.Count == MostNesting && layers[^1] is IWrapping ? $"{text} > …" : text;
+    }
+}

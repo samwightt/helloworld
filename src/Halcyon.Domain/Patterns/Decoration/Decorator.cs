@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Decoration;
 
 /// <summary>
 /// The part every decorator shares (the Decorator pattern): it wraps one other object that plays

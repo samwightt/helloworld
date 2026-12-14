@@ -4,6 +4,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Domain.Patterns.Rules;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>

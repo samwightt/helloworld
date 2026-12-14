@@ -3,6 +3,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Application.ExitCodes;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Tests.Application.ExitCodes.Policies;
 
 public class ExitCodePolicyDecoratorTests

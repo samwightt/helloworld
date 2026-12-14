@@ -29,6 +29,7 @@ using Halcyon.Composition.Decoration;
 using Halcyon.Output.Writers.Assembly;
 using Halcyon.Domain.Patterns.Diagnostics;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Tests;
 
 /// <summary>Pins down which types are part of the public surface and which are hidden implementation details.</summary>

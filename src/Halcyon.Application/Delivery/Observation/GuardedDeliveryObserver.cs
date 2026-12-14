@@ -1,6 +1,7 @@
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.Delivery.Observation;
 
 /// <summary>

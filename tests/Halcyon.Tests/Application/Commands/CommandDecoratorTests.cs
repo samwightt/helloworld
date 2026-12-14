@@ -2,6 +2,7 @@ using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Application.Commands;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Tests.Application.Commands;
 
 public class CommandDecoratorTests

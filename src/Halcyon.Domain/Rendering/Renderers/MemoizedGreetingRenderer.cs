@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Lazy;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Domain.Rendering.Renderers;
 
 /// <summary>

@@ -20,12 +20,14 @@ internal sealed class LayerFailure : InvalidOperationException
     /// <param name="layers">How many layers the stack has.</param>
     /// <param name="layer">The readable name of the failing layer's type.</param>
     /// <param name="stack">The described stack.</param>
+    /// <param name="built">The decorators built so far, outermost first, as <see cref="Decoration.Decorations.Describe"/> words them.</param>
     /// <param name="cause">What the layer threw.</param>
-    public LayerFailure(int position, int layers, string layer, string stack, Exception cause)
-        : base(Word(position, layers, layer, stack, cause), cause)
+    public LayerFailure(int position, int layers, string layer, string stack, string built, Exception cause)
+        : base(Word(position, layers, layer, stack, built, cause), cause)
     {
         Position = position;
         Layers = layers;
+        Built = built;
     }
 
     /// <summary>The one-based position of the failing layer, from the innermost.</summary>
@@ -34,17 +36,21 @@ internal sealed class LayerFailure : InvalidOperationException
     /// <summary>How many layers the stack has.</summary>
     public int Layers { get; }
 
+    /// <summary>What had been built when the layer failed, outermost first.</summary>
+    public string Built { get; }
+
     /// <summary>Words the failure on one line.</summary>
     /// <param name="position">The one-based position of the failing layer.</param>
     /// <param name="layers">How many layers the stack has.</param>
     /// <param name="layer">The readable name of the failing layer's type.</param>
     /// <param name="stack">The described stack.</param>
+    /// <param name="built">The decorators built so far, outermost first, as <see cref="Decoration.Decorations.Describe"/> words them.</param>
     /// <param name="cause">What the layer threw.</param>
-    /// <returns>"Layer 2 of 5 (Name) failed: reason Stack: A > B."</returns>
-    private static string Word(int position, int layers, string layer, string stack, Exception cause)
+    /// <returns>"Layer 2 of 5 (Name) failed: reason Built so far: X > Y. Stack: A > B."</returns>
+    private static string Word(int position, int layers, string layer, string stack, string built, Exception cause)
     {
         var reason = LineText.Squeeze(cause.Message ?? string.Empty, LongestReason);
-        return $"Layer {position} of {layers}{Place(position, layers)} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Stack: {stack}.";
+        return $"Layer {position} of {layers}{Place(position, layers)} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Built so far: {built}. Stack: {stack}.";
     }
 
     /// <summary>Says when a layer is at an end of its stack, where a failure is most telling.</summary>

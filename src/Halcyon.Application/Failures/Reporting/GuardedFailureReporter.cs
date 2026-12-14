@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.Failures.Reporting;
 
 /// <summary>

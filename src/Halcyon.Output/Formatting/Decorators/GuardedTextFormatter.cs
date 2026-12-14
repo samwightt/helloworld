@@ -1,6 +1,7 @@
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Output.Formatting.Decorators;
 
 /// <summary>

@@ -4,7 +4,8 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Sources;
 using Halcyon.Output.Writers.Decorators;
 
-namespace Halcyon.Tests.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
+namespace Halcyon.Tests.Domain.Patterns.Decoration;
 
 public class DecoratorTests
 {

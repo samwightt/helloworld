@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.Delivery.Pipeline.Factories;
 
 /// <summary>

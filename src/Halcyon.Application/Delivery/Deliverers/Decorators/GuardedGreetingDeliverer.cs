@@ -2,6 +2,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.Delivery.Deliverers.Decorators;
 
 using Halcyon.Application.Delivery.Deliverers;

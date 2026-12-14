@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns;
+namespace Halcyon.Domain.Patterns.Decoration;
 
 /// <summary>
 /// What every <see cref="Decorator{TInner}"/> can say without knowing its role: which object it wraps.

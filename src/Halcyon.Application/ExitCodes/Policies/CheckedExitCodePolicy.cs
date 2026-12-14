@@ -2,6 +2,7 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>

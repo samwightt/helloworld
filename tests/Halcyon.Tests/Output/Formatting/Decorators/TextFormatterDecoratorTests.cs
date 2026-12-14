@@ -1,6 +1,7 @@
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Output.Formatting;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Tests.Output.Formatting.Decorators;
 
 public class TextFormatterDecoratorTests

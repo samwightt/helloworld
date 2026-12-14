@@ -1,6 +1,7 @@
 using Halcyon.Output.Terminals;
 using Halcyon.Domain.Patterns;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Output.Terminals.Sources;
 
 /// <summary>

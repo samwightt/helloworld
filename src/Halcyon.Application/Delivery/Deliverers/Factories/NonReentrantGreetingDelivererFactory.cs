@@ -4,6 +4,7 @@ using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Writers;
 using Halcyon.Domain.Patterns.Diagnostics;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.Delivery.Deliverers.Factories;
 
 /// <summary>

@@ -2,6 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Sinks;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Output.Writers.Factories;
 
 /// <summary>

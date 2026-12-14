@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Output.Terminals.Streams;
 
 /// <summary>

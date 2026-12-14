@@ -1,4 +1,5 @@
 using Halcyon.Application.ExitCodes;
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.ExitCodes.Policies;
 
 /// <summary>

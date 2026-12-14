@@ -3,6 +3,7 @@ using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Layering;
 using Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Domain.Patterns.Layering;
 
 /// <summary>
@@ -187,7 +188,7 @@ internal sealed class Chain<TLink>
         }
 
         var wrapped = Wrapped(seed, wrap);
-        Breach.Of($"The outermost layer of the chain made a {TypeNames.Of(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped. Stack: {Describe()}.")
+        Breach.Of($"The outermost layer of the chain made a {Decorations.Describe(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped. Stack: {Describe()}.")
             .UnlessHolds(wrapped is TOutermost);
         return wrapped;
     }
@@ -240,7 +241,7 @@ internal sealed class Chain<TLink>
             position++;
             var wrapped = WrapOne(subject, link, context, wrap, position)
                 ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
-            Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned a {TypeNames.Of(wrapped)} that does not wrap what it was given, a {TypeNames.Of(subject)}. Stack: {Describe()}.")
+            Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned a {Decorations.Describe(wrapped)} that does not wrap what it was given, a {Decorations.Describe(subject)}. Stack: {Describe()}.")
                 .UnlessHolds(Keeps(wrapped, subject));
             subject = wrapped;
         }
@@ -267,12 +268,9 @@ internal sealed class Chain<TLink>
         }
         catch (Exception failure) when (failure is not LayerFailure && !FatalFailures.Includes(failure))
         {
-            throw new LayerFailure(position, Links.Count, TypeNames.Of(link), Describe(), failure);
+            throw new LayerFailure(position, Links.Count, TypeNames.Of(link), Describe(), Decorations.Describe(subject), failure);
         }
     }
-
-    /// <summary>The most decorators <see cref="Keeps"/> looks through, so a loop of wrappers cannot hang it.</summary>
-    private const int MostNesting = 16;
 
     /// <summary>
     /// Says whether what a layer returned still contains what it was given: it is the same object, or a decorator
@@ -282,30 +280,11 @@ internal sealed class Chain<TLink>
     /// <param name="made">What the layer returned.</param>
     /// <param name="given">What the layer was handed.</param>
     /// <returns>
-    /// <see langword="false"/> only when <paramref name="made"/> is a decorator whose chain of wrapped objects,
-    /// followed up to <see cref="MostNesting"/> deep, never reaches <paramref name="given"/>; a result that is not a
-    /// decorator at all is not judged, since a layer may legitimately produce a different kind of object.
+    /// <see langword="false"/> only when <paramref name="made"/> is a decorator whose wrapped objects never reach
+    /// <paramref name="given"/>; a result that is not a decorator at all is not judged, since a layer may
+    /// legitimately produce a different kind of object.
     /// </returns>
-    private static bool Keeps(object made, object given)
-    {
-        var current = made;
-        for (var depth = 0; depth < MostNesting; depth++)
-        {
-            if (ReferenceEquals(current, given))
-            {
-                return true;
-            }
-
-            if (current is not IWrapping wrapping)
-            {
-                return depth == 0;
-            }
-
-            current = wrapping.Wrapped;
-        }
-
-        return false;
-    }
+    private static bool Keeps(object made, object given) => made is not IWrapping || Decorations.Reaches(made, given);
 
     /// <summary>Says where in the chain a repeated link stands.</summary>
     /// <param name="repeated">A link that occurs more than once.</param>
