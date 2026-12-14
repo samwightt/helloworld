@@ -91,4 +91,34 @@ internal static class LuaArguments
             throw new ArgumentException(failure.Message);
         }
     }
+
+    /// <summary>Reads a required string argument and splits it into its whitespace-separated words.</summary>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <returns>The words; empty when the string is blank.</returns>
+    /// <exception cref="ArgumentException">The argument is missing or not a string.</exception>
+    public static string[] Words(IReadOnlyList<object?> args, int index) =>
+        Text(args, index).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Reads a required string argument as a whitespace-separated list and parses every word.</summary>
+    /// <typeparam name="T">What each word becomes.</typeparam>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <param name="parse">Turns one word into a value; it may throw <see cref="FormatException" /> for a bad word.</param>
+    /// <returns>The values, in order.</returns>
+    /// <exception cref="ArgumentException">The argument is missing or not a string.</exception>
+    /// <exception cref="FormatException">A word could not be parsed.</exception>
+    public static List<T> ParsedWords<T>(IReadOnlyList<object?> args, int index, Func<string, T> parse) => [.. Words(args, index).Select(parse)];
+
+    /// <summary>Reads a required string argument as a whitespace-separated list of whole numbers.</summary>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <param name="noun">What a bad word is called in the error, such as <c>heap size</c>.</param>
+    /// <param name="signed">Whether a leading sign is allowed.</param>
+    /// <returns>The numbers, in order.</returns>
+    /// <exception cref="ArgumentException">The argument is missing, not a string, or holds a word that is not a whole number.</exception>
+    public static List<int> WholeWords(IReadOnlyList<object?> args, int index, string noun, bool signed = false) =>
+        ParsedWords(args, index, word => int.TryParse(word, signed ? System.Globalization.NumberStyles.AllowLeadingSign : System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new ArgumentException($"'{word}' is not {noun}."));
 }

@@ -86,9 +86,7 @@ internal static class LuaGameFunctions
 
     private static string Nim(IReadOnlyList<object?> args)
     {
-        var heaps = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a heap size."))
-            .ToList();
+        var heaps = WholeWords(args, 0, "a heap size");
         return string.Join('\n', NimGame.WinningMoves(heaps, Flag(args, 1)).Select(move => $"take {move.Take} from heap {move.Heap}"));
     }
 }

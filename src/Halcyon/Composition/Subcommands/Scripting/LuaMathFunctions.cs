@@ -24,7 +24,7 @@ internal static class LuaMathFunctions
         new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), CountOr(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
-            [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+            [.. ParsedWords(args, 0, Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
         new("is_prime", args => Guard(() => PrimeTest.IsPrime(ParseBig(args, 0)))),
         new("next_prime", args => Guard(() => PrimeTest.Next(ParseBig(args, 0)).ToString())),
         new("prev_prime", args => Guard(() => PrimeTest.Previous(ParseBig(args, 0))?.ToString())),
@@ -42,7 +42,7 @@ internal static class LuaMathFunctions
 
     private static object? Permute(IReadOnlyList<object?> args)
     {
-        var words = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var words = Words(args, 0);
         var size = CountOr(args, 1, words.Length);
         var limit = CountOr(args, 3, 100);
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
@@ -77,9 +77,7 @@ internal static class LuaMathFunctions
 
     private static string Subset(IReadOnlyList<object?> args)
     {
-        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a positive whole number."))
-            .ToList();
+        var numbers = WholeWords(args, 0, "a positive whole number");
         var limit = CountOr(args, 2, 20);
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
         return string.Join('\n', SubsetSum.Find(numbers, Count(args, 1)).Take(limit).Select(found => string.Join(" + ", found)));
@@ -87,16 +85,14 @@ internal static class LuaMathFunctions
 
     private static string Tsp(IReadOnlyList<object?> args)
     {
-        var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TravellingSalesman.Parse).ToList();
+        var points = ParsedWords(args, 0, TravellingSalesman.Parse);
         var tour = TravellingSalesman.Solve(points, !Flag(args, 1));
         return $"{string.Join(" -> ", tour.Order.Select(point => point.Name))}\n{tour.Length.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}";
     }
 
     private static string Sorting(IReadOnlyList<object?> args)
     {
-        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a whole number."))
-            .ToList();
+        var numbers = WholeWords(args, 0, "a whole number", signed: true);
         var algorithm = TextOr(args, 1, "bubble").ToLowerInvariant() switch
         {
             "bubble" => SortTrace.Algorithm.Bubble,
@@ -110,7 +106,7 @@ internal static class LuaMathFunctions
 
     private static object? Hull(IReadOnlyList<object?> args)
     {
-        var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ConvexHull.Parse).ToList();
+        var points = ParsedWords(args, 0, ConvexHull.Parse);
         var corners = ConvexHull.Hull(points);
         var area = ConvexHull.Area(corners).ToString("0.##", CultureInfo.InvariantCulture);
         return $"{string.Join(' ', corners.Select(point => $"{point.X}:{point.Y}"))}\n{area}";
@@ -118,7 +114,7 @@ internal static class LuaMathFunctions
 
     private static object? Crt(IReadOnlyList<object?> args)
     {
-        var congruences = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ChineseRemainder.Parse).ToList();
+        var congruences = ParsedWords(args, 0, ChineseRemainder.Parse);
         return ChineseRemainder.Solve(congruences) is { } solution ? $"{solution.Remainder} {solution.Modulus}" : null;
     }
 
