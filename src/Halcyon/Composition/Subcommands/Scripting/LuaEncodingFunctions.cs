@@ -20,6 +20,8 @@ internal static class LuaEncodingFunctions
         new("rle", args => Convert(() => Flag(args, 1) ? RunLengthCodec.Decode(Text(args, 0)) : RunLengthCodec.Encode(Text(args, 0)))),
         new("bwt", args => Convert(() => Flag(args, 1) ? Unbwt(Text(args, 0)) : Bwt(Text(args, 0)))),
         new("mtf", args => Convert(() => Flag(args, 1) ? Unmtf(Text(args, 0)) : Mtf(Text(args, 0)))),
+        new("lzw", args => Convert(() => Flag(args, 1) ? Unlzw(Text(args, 0)) : string.Join(' ', LzwCodec.Encode(System.Text.Encoding.UTF8.GetBytes(Text(args, 0))).Select(step => step.Code)))),
+        new("hamming", args => Convert(() => Flag(args, 1) ? Unhamming(Text(args, 0)) : Hamming(args))),
         new("cryptogram", Cryptogram),
         new("barcode", args => Convert(() => string.Join('\n', Code39.Render(Text(args, 0), CountOr(args, 1, 1), CountOr(args, 2, 5), Flag(args, 3) ? '#' : '█')))),
         new("barcode_read", args => Convert(() => Code39Reader.Read(Text(args, 0)))),
@@ -44,6 +46,20 @@ internal static class LuaEncodingFunctions
     private static string Unmtf(string text) =>
         System.Text.Encoding.UTF8.GetString(MoveToFront.Decode([.. text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var position) ? position : throw new FormatException($"'{word}' is not a number from 0 to 255"))]));
+
+    private static string Unlzw(string text) =>
+        System.Text.Encoding.UTF8.GetString(LzwCodec.Decode([.. text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var code) ? code : throw new FormatException($"'{word}' is not a code"))]));
+
+    private static string Hamming(IReadOnlyList<object?> args)
+    {
+        var words = HammingCode.Encode(System.Text.Encoding.UTF8.GetBytes(Text(args, 0)));
+        var damaged = CountOr(args, 2, 0);
+        return string.Join(' ', damaged > 0 ? HammingCode.Damage(words, damaged, new Random(Seed(args, 3))) : words);
+    }
+
+    private static string Unhamming(string text) =>
+        System.Text.Encoding.UTF8.GetString(HammingCode.Decode(text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Data);
 
     private static object? Cryptogram(IReadOnlyList<object?> args)
     {
