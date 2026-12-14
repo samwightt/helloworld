@@ -49,6 +49,7 @@ internal static class TransformSubcommands
         new TfidfSubcommand(),
         new FitSubcommand(),
         new RegressSubcommand(),
+        new RanktestSubcommand(),
         new InterpolateSubcommand(),
         new SpectrumSubcommand(),
         new FilterSubcommand(),
