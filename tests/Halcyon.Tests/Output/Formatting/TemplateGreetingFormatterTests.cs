@@ -50,6 +50,42 @@ public class TemplateGreetingFormatterTests
         Assert.Equal("{name}!", formatter!.Template);
     }
 
+    private static readonly Func<string, Func<string, string>?> Modifiers = name => name switch
+    {
+        "upper" => text => text.ToUpperInvariant(),
+        "lower" => text => text.ToLowerInvariant(),
+        _ => null,
+    };
+
+    [Fact]
+    public void Format_AppliesAModifierToJustThatPart()
+    {
+        Assert.True(TemplateGreetingFormatter.TryParse("{salutation:lower}, {name:upper}! {name}", out var formatter, out var problem, Modifiers), problem);
+
+        Assert.Equal("hi, ADA! Ada", formatter!.Format(Ada));
+    }
+
+    [Fact]
+    public void TryParse_WithAnUnknownModifier_SaysSo()
+    {
+        Assert.False(TemplateGreetingFormatter.TryParse("{name:shout}", out _, out var problem, Modifiers));
+        Assert.Equal("The template has an unknown modifier 'shout' in {name:shout}.", problem);
+    }
+
+    [Fact]
+    public void TryParse_WithAModifierButNoneAllowed_SaysSo()
+    {
+        Assert.False(TemplateGreetingFormatter.TryParse("{name:upper}", out _, out var problem));
+        Assert.Equal("The template has an unknown modifier 'upper' in {name:upper}.", problem);
+    }
+
+    [Fact]
+    public void TryParse_WithAModifierOnAnUnknownPlaceholder_StillNamesThePlaceholder()
+    {
+        Assert.False(TemplateGreetingFormatter.TryParse("{name} {nick:upper}", out _, out var problem, Modifiers));
+        Assert.Equal("The template has an unknown placeholder {nick:upper}; use {salutation} or {name}.", problem);
+    }
+
     [Fact]
     public void Equality_FollowsTheTemplateText()
     {

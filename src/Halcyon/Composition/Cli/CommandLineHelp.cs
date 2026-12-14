@@ -51,7 +51,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.NameOption} <name>         Whom to greet; separate several with commas, use - to read names from input, @file to read them from a file, one per line, or :user / :host for you / this computer (default: World).",
         $"  {CommandLine.SalutationOption} <word>   The opening word (default: Hello).",
         $"  {CommandLine.StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
-        $"  {CommandLine.TemplateOption} <text>     Write each line from a template: {{salutation}} and {{name}} are filled in, {{{{ and }}}} write braces ('{{salutation}}, dear {{name}}!'); not with --style, --separator, --terminator or --format.",
+        $"  {CommandLine.TemplateOption} <text>     Write each line from a template: {{salutation}} and {{name}} are filled in (add :upper, :title... from --case, as in {{name:upper}}), {{{{ and }}}} write braces ('{{salutation}}, dear {{name}}!'); not with --style, --separator, --terminator or --format.",
         $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CommandLine.RoundGapOption} <n>        Blank lines between the rounds of --repeat, 0 to {GreetingRequest.MostRoundGap} (default: 0).",
         $"  {CommandLine.HeaderOption} <text>       A line written once before the first greeting; may be empty for a blank line.",

@@ -314,6 +314,18 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithATemplateModifier_UsesTheCaseRule()
+    {
+        var request = RequestOf("--name", "ada lovelace", "--template", "{salutation:upper}, {name:title}!")!;
+
+        Assert.Equal("HELLO, Ada Lovelace!", request.Presentation.Formatter.Format(request.Greeting));
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownTemplateModifier_IsRefused() =>
+        Assert.Equal("--template cannot be used: The template has an unknown modifier 'loud' in {name:loud}.", ProblemOf("--template", "{name:loud}"));
+
+    [Fact]
     public void Parse_WithTemplateAndCase_FillsInTheRecasedParts()
     {
         var request = RequestOf("--name", "ada", "--case", "upper", "--template", "<{name}|{salutation}>")!;

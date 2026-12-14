@@ -205,7 +205,8 @@ the variable, and a blank variable is ignored.
 (`halcyon 1.0.0`); both exit successfully without greeting anyone.
 
 `--template <text>` writes each line from your own template: `{salutation}` and `{name}`
-are filled in and `{{`/`}}` write braces, so `--template "{salutation}, dear {name}!"`
+are filled in (a colon and a `--case` name rewrites a part: `{name:upper}`) and
+`{{`/`}}` write braces, so `--template "{salutation}, dear {name}!"`
 prints `Hello, dear Ada!`. It must contain `{name}`, and cannot be combined with
 `--style`, `--separator`, `--terminator` or `--format`; `--case`, `--prefix`, `--align`
 and the other line options still apply.

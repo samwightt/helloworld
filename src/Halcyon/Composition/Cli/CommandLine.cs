@@ -461,7 +461,7 @@ internal abstract class CommandLine
         TemplateGreetingFormatter? template = null;
         if (values.TryGetValue(TemplateOption, out var templateText))
         {
-            if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem))
+            if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem, modifier => GreetingCases.TryFind(modifier, out var rule) ? rule : null))
             {
                 return Rejected($"{TemplateOption} cannot be used: {templateProblem}");
             }

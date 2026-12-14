@@ -6,7 +6,9 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// Writes a greeting from a template the user supplied, such as <c>{salutation}, dear {name}!</c>.
 /// <c>{salutation}</c> and <c>{name}</c> stand for the two parts of the greeting; <c>{{</c> and
-/// <c>}}</c> write a brace. A template must mention <c>{name}</c> so the line says who is greeted.
+/// <c>}}</c> write a brace. A placeholder may carry a modifier after a colon, <c>{name:upper}</c>, which
+/// rewrites that part (the caller decides which modifiers exist). A template must mention <c>{name}</c>
+/// so the line says who is greeted.
 /// </summary>
 internal sealed class TemplateGreetingFormatter : IGreetingFormatter
 {
@@ -32,9 +34,10 @@ internal sealed class TemplateGreetingFormatter : IGreetingFormatter
     /// <param name="template">The template text.</param>
     /// <param name="formatter">The formatter, when the template is valid.</param>
     /// <param name="problem">A sentence saying what is wrong with the template, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when every placeholder is known, every brace is matched or doubled, and <c>{name}</c> appears.</returns>
+    /// <param name="modifiers">Finds the rewrite a modifier name stands for, or <see langword="null"/> when there is none; <see langword="null"/> when no modifiers are allowed.</param>
+    /// <returns><see langword="true"/> when every placeholder and modifier is known, every brace is matched or doubled, and <c>{name}</c> appears.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="template"/> is <see langword="null"/>.</exception>
-    public static bool TryParse(string template, out TemplateGreetingFormatter? formatter, out string? problem)
+    public static bool TryParse(string template, out TemplateGreetingFormatter? formatter, out string? problem, Func<string, Func<string, string>?>? modifiers = null)
     {
         ArgumentNullException.ThrowIfNull(template);
 
@@ -54,7 +57,10 @@ internal sealed class TemplateGreetingFormatter : IGreetingFormatter
             {
                 var close = template.IndexOf('}', i);
                 var placeholder = close < 0 ? template[i..] : template[i..(close + 1)];
-                Func<Greeting, string>? part = placeholder switch
+                var inner = close < 0 ? "" : placeholder[1..^1];
+                var colon = inner.IndexOf(':');
+                var basePlaceholder = colon < 0 ? placeholder : "{" + inner[..colon] + "}";
+                Func<Greeting, string>? part = basePlaceholder switch
                 {
                     SalutationPlaceholder => greeting => greeting.Salutation.ToString(),
                     NamePlaceholder => greeting => greeting.Recipient.ToString(),
@@ -68,7 +74,21 @@ internal sealed class TemplateGreetingFormatter : IGreetingFormatter
                     return false;
                 }
 
-                mentionsName |= placeholder == NamePlaceholder;
+                if (colon >= 0)
+                {
+                    var modifierName = inner[(colon + 1)..];
+                    var rewrite = modifiers?.Invoke(modifierName);
+                    if (rewrite is null)
+                    {
+                        problem = $"The template has an unknown modifier '{modifierName}' in {placeholder}.";
+                        return false;
+                    }
+
+                    var unmodified = part;
+                    part = greeting => rewrite(unmodified(greeting));
+                }
+
+                mentionsName |= basePlaceholder == NamePlaceholder;
                 Flush(literal, parts);
                 parts.Add(part);
                 i = close;
