@@ -25,6 +25,14 @@ internal static class GreetingLanguages
         ("turkish", "Merhaba"),
         ("swahili", "Jambo"));
 
+    /// <summary>The two-letter locale codes (ISO 639-1) of the languages, by language name.</summary>
+    private static readonly Dictionary<string, string> Codes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
+        ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili",
+    };
+
     /// <summary>The language names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;
 
@@ -34,4 +42,18 @@ internal static class GreetingLanguages
     /// <returns><see langword="true"/> when <paramref name="name"/> names a language.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public static bool TryFind(string name, out string word) => Table.TryFind(name, out word);
+
+    /// <summary>Finds the language a locale such as <c>fr_FR.UTF-8</c> or <c>pt-BR</c> speaks.</summary>
+    /// <param name="locale">The locale, as an environment variable such as <c>LANG</c> holds it.</param>
+    /// <param name="name">The language's name, when the locale's language is known.</param>
+    /// <returns><see langword="true"/> when the part of <paramref name="locale"/> before any <c>_</c>, <c>-</c>, <c>.</c> or <c>@</c> is a known two-letter code.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="locale"/> is <see langword="null"/>.</exception>
+    public static bool TryFindByLocale(string locale, out string name)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+
+        var code = locale.Split('_', '-', '.', '@')[0].Trim();
+        name = "";
+        return Codes.TryGetValue(code, out name!);
+    }
 }

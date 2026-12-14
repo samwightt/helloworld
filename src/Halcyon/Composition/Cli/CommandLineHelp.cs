@@ -29,7 +29,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
-        $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
+        $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} or auto for your locale (default: english).",
         $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", GreetingDayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",

@@ -47,6 +47,35 @@ public class GreetingLanguagesTests
     }
 
     [Fact]
+    public void EveryLanguage_HasALocaleCode()
+    {
+        var found = new List<string>();
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw" })
+        {
+            Assert.True(GreetingLanguages.TryFindByLocale(code, out var name), code);
+            found.Add(name);
+        }
+
+        Assert.Equal(GreetingLanguages.Names.OrderBy(name => name), found.OrderBy(name => name));
+    }
+
+    [Theory]
+    [InlineData("fr_FR.UTF-8", "french")]
+    [InlineData("pt-BR", "portuguese")]
+    public void TryFindByLocale_ReadsTheLanguagePart(string locale, string expected)
+    {
+        Assert.True(GreetingLanguages.TryFindByLocale(locale, out var name));
+        Assert.Equal(expected, name);
+    }
+
+    [Theory]
+    [InlineData("C")]
+    [InlineData("")]
+    [InlineData("xx_YY")]
+    public void TryFindByLocale_RefusesAnUnknownLocale(string locale) =>
+        Assert.False(GreetingLanguages.TryFindByLocale(locale, out _));
+
+    [Fact]
     public void TryFind_IgnoresCase()
     {
         Assert.True(GreetingLanguages.TryFind("FrEnCh", out var word));
