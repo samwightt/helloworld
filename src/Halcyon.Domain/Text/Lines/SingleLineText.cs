@@ -33,7 +33,10 @@ internal static class SingleLineText
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static string? ProblemWith(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "Looking for a line break needs the text, and 'text' was null.");
+        }
         var at = text.AsSpan().IndexOfAny('\r', '\n');
         return at < 0 ? null : $"{Describe(text[at])} at position {at + 1}";
     }

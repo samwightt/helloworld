@@ -23,7 +23,10 @@ internal static class Explanations
     /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
     public static string Of(object subject)
     {
-        ArgumentNullException.ThrowIfNull(subject);
+        if (subject is null)
+        {
+            throw new ArgumentNullException(nameof(subject), "Explaining a subject needs the subject, and 'subject' was null.");
+        }
         if (subject is not IExplained explained)
         {
             return TypeNames.Of(subject);

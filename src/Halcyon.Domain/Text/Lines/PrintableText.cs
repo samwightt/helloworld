@@ -37,7 +37,10 @@ internal static class PrintableText
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static string? ProblemWith(string text, bool ignoreLineBreaks = false)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "Looking for unprintable characters needs the text, and 'text' was null.");
+        }
         var first = -1;
         var others = 0;
         for (var at = 0; at < text.Length; at++)

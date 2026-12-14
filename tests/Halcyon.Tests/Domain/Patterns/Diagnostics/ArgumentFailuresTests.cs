@@ -19,4 +19,12 @@ public class ArgumentFailuresTests
     [Fact]
     public void Reason_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => ArgumentFailures.Reason(null!));
+
+    [Fact]
+    public void Reason_NamesTheMissingFailure()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ArgumentFailures.Reason(null!));
+        Assert.Equal("failure", failure.ParamName);
+        Assert.Contains("reason out of an argument failure", failure.Message);
+    }
 }

@@ -166,4 +166,16 @@ public class BreachTests
 
         Assert.Same(once, once.About(new object()));
     }
+
+    [Fact]
+    public void UnlessNone_NamesWhichInputWasMissing()
+    {
+        var breach = Breach.Of("breach");
+        var offenders = Assert.Throws<ArgumentNullException>(() => breach.UnlessNone(null!, "things"));
+        var label = Assert.Throws<ArgumentNullException>(() => breach.UnlessNone([], null!));
+        Assert.Equal("offenders", offenders.ParamName);
+        Assert.Contains("without the offenders", offenders.Message);
+        Assert.Equal("label", label.ParamName);
+        Assert.Contains("without saying what they are", label.Message);
+    }
 }

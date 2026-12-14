@@ -34,7 +34,10 @@ internal static class FatalFailures
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static bool Includes(Exception failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), "Deciding whether a failure is fatal needs the failure, and 'failure' was null.");
+        }
         return Includes(failure, DepthLooked);
     }
 

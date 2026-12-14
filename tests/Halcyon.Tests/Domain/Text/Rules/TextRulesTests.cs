@@ -213,4 +213,12 @@ public class TextRulesTests
 
         Assert.Contains("no text to measure", failure.Message);
     }
+
+    [Fact]
+    public void Explanations_NameTheMissingSubject()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Halcyon.Domain.Patterns.Diagnostics.Explanations.Of(null!));
+        Assert.Equal("subject", failure.ParamName);
+        Assert.Contains("needs the subject", failure.Message);
+    }
 }

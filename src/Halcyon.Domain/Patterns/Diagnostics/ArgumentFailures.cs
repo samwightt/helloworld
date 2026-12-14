@@ -14,7 +14,10 @@ internal static class ArgumentFailures
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static string Reason(ArgumentException failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), "Taking the reason out of an argument failure needs the failure, and 'failure' was null.");
+        }
         var suffix = $" (Parameter '{failure.ParamName}')";
         return !string.IsNullOrEmpty(failure.ParamName) && failure.Message.EndsWith(suffix, StringComparison.Ordinal)
             ? failure.Message[..^suffix.Length]

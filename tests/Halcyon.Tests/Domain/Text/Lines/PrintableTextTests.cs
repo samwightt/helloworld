@@ -89,4 +89,12 @@ public class PrintableTextTests
     [InlineData('\u2060')]
     public void ProblemWith_GivesOnlyTheCodeForUnfamiliarCharacters(char character) =>
         Assert.Equal($"U+{(int)character:X4} at position 1", PrintableText.ProblemWith($"{character}"));
+
+    [Fact]
+    public void ProblemWith_SaysWhatWasBeingLookedFor()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => PrintableText.ProblemWith(null!));
+        Assert.Equal("text", failure.ParamName);
+        Assert.Contains("unprintable characters", failure.Message);
+    }
 }

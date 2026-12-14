@@ -133,4 +133,12 @@ public class LineTextTests
         Assert.Throws<ArgumentNullException>(() => LineText.Verbatim(null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Verbatim("a", 0));
     }
+
+    [Fact]
+    public void NullInputs_SayWhatWasBeingDone()
+    {
+        Assert.Contains("what is wrong with a line", Assert.Throws<ArgumentNullException>(() => LineText.ProblemsWith(null!)).Message);
+        Assert.Contains("Squeezing a line", Assert.Throws<ArgumentNullException>(() => LineText.Squeeze(null!)).Message);
+        Assert.Contains("list of problems", Assert.Throws<ArgumentNullException>(() => LineText.Say(null!)).Message);
+    }
 }

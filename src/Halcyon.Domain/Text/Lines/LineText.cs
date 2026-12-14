@@ -18,7 +18,10 @@ internal static class LineText
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<string> ProblemsWith(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "Listing what is wrong with a line needs the text, and 'text' was null.");
+        }
         var problems = new List<string>(2);
         if (SingleLineText.ProblemWith(text) is { } lineBreak)
         {
@@ -77,7 +80,10 @@ internal static class LineText
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
     public static string Squeeze(string text, int longest = int.MaxValue)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "Squeezing a line needs the text, and 'text' was null.");
+        }
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
         var squeezed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         var visible = new System.Globalization.StringInfo(squeezed);
@@ -121,7 +127,10 @@ internal static class LineText
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     private static string Hidden(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "Making control characters visible needs the text, and 'text' was null.");
+        }
         return string.Create(text.Length, text, static (span, source) =>
         {
             for (var i = 0; i < span.Length; i++)
@@ -140,7 +149,10 @@ internal static class LineText
     /// <exception cref="ArgumentNullException"><paramref name="problems"/> is <see langword="null"/>.</exception>
     public static string Say(IReadOnlyList<string> problems)
     {
-        ArgumentNullException.ThrowIfNull(problems);
+        if (problems is null)
+        {
+            throw new ArgumentNullException(nameof(problems), "Saying what is wrong with a line needs the list of problems, and 'problems' was null.");
+        }
         return problems.Count == 0 ? "nothing wrong" : string.Join(" and also ", problems);
     }
 }

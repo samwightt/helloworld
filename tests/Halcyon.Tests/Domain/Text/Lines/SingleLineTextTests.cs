@@ -75,4 +75,12 @@ public class SingleLineTextTests
     [Fact]
     public void ProblemWith_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => SingleLineText.ProblemWith(null!));
+
+    [Fact]
+    public void ProblemWith_SaysWhatWasBeingLookedFor()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => SingleLineText.ProblemWith(null!));
+        Assert.Equal("text", failure.ParamName);
+        Assert.Contains("a line break", failure.Message);
+    }
 }

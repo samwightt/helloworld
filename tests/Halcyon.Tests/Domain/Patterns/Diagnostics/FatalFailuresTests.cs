@@ -107,4 +107,12 @@ public class FatalFailuresTests
 
         Assert.Throws<DoubleFailureException>(() => attempt.Resolve(new ThrowingPolicy(new IOException("report"))));
     }
+
+    [Fact]
+    public void Includes_NamesTheMissingFailure()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => FatalFailures.Includes(null!));
+        Assert.Equal("failure", failure.ParamName);
+        Assert.Contains("whether a failure is fatal", failure.Message);
+    }
 }

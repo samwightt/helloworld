@@ -66,8 +66,14 @@ internal sealed record Breach
     /// <exception cref="InvalidOperationException"><paramref name="offenders"/> is not empty; the message names them.</exception>
     public void UnlessNone(IReadOnlyCollection<string> offenders, string label, string note = "")
     {
-        ArgumentNullException.ThrowIfNull(offenders);
-        ArgumentNullException.ThrowIfNull(label);
+        if (offenders is null)
+        {
+            throw new ArgumentNullException(nameof(offenders), "A breach cannot be raised without the offenders to list, and 'offenders' was null.");
+        }
+        if (label is null)
+        {
+            throw new ArgumentNullException(nameof(label), "A breach cannot list offenders without saying what they are, and 'label' was null.");
+        }
         if (offenders.Count == 0)
         {
             return;
