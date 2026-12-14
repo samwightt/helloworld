@@ -50,6 +50,7 @@ internal static class TransformSubcommands
         new FitSubcommand(),
         new SpectrumSubcommand(),
         new FilterSubcommand(),
+        new EntropySubcommand(),
         new AutocorrelateSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
