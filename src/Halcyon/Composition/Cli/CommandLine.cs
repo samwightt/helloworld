@@ -141,6 +141,9 @@ internal abstract class CommandLine
     /// <summary>The name of the option that sets the letter case of the names alone.</summary>
     public const string NameCaseOption = "--name-case";
 
+    /// <summary>The name of the option that sets the letter case of the opening words alone.</summary>
+    public const string SalutationCaseOption = "--salutation-case";
+
     /// <summary>The option that picks the opening word by language.</summary>
     public const string LanguageOption = "--language";
 
@@ -220,7 +223,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, SalutationCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -399,6 +402,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown case '{nameCaseName}' for {NameCaseOption}. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
         }
 
+        Func<string, string> salutationCase = text => text;
+        if (values.TryGetValue(SalutationCaseOption, out var salutationCaseName) && !GreetingCases.TryFind(salutationCaseName, out salutationCase!))
+        {
+            return Rejected($"Unknown case '{salutationCaseName}' for {SalutationCaseOption}. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
+        }
+
         IReadOnlyList<string> names = [Recipient.World.ToString()];
         if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TrySplit(typedNames, out names))
         {
@@ -487,7 +496,7 @@ internal abstract class CommandLine
 
         var gap = gapRead ?? 0;
 
-        var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
+        var opener = new Salutation(recase(salutationCase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening)));
         if (!PrintableTextOptions.TryRead(values, [ConjunctionOption], out var conjunctionProblem))
         {
             return Rejected(conjunctionProblem!);
@@ -520,7 +529,7 @@ internal abstract class CommandLine
                 return Rejected($"{LanguageForOption} needs {GroupOption} each, to greet each person in their own language.");
             }
 
-            if (!LanguageOverrides.TryRead(languageFor, recase, out own, out var languageProblem))
+            if (!LanguageOverrides.TryRead(languageFor, text => recase(salutationCase(text)), out own, out var languageProblem))
             {
                 return Rejected(languageProblem!);
             }

@@ -60,6 +60,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.FooterOption} <text>       A line written once after the last greeting of a successful run; may be empty.",
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {CommandLine.NameCaseOption} <case>    Letter case of the names alone, applied before --case (default: as typed).",
+        $"  {CommandLine.SalutationCaseOption} <case> Letter case of the opening words alone, applied before --case (default: as typed).",
         $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", Languages.Names)} or auto for your locale (default: english).",
         $"  {CommandLine.LanguageForOption} <pairs> Greet some people in their own language: comma-separated name=language pairs (Ada=french); needs --group each; beats --language and --salutation.",
         $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", DayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",

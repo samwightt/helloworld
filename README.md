@@ -188,6 +188,9 @@ your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
 `french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
 same when no `--language` is given.
 
+`--salutation-case <case>` is the mirror image: it rewrites only the opening words, including
+those from `--language-for` (`--salutation-case upper --name Ada` prints `HELLO, Ada!`), before `--case`.
+
 `--name-case <case>` takes the same names but rewrites only the people's names, leaving the
 opening words alone (`--name-case upper --name Ada` prints `Hello, ADA!`); with `--case` too, the name
 case is applied first.

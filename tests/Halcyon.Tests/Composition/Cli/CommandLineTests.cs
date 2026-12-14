@@ -778,6 +778,28 @@ public class CommandLineTests
     public void Parse_WithANameCaseAndACase_AppliesTheNameCaseFirst() =>
         Assert.Equal(("hELLO", "ADA"), (GreetingOf("--name", "Ada", "--name-case", "lower", "--case", "swap")!.Salutation.ToString(), GreetingOf("--name", "Ada", "--name-case", "lower", "--case", "swap")!.Recipient.ToString()));
 
+    [Theory]
+    [InlineData("upper", "HELLO")]
+    [InlineData("lower", "hello")]
+    [InlineData("train", "Hello")]
+    public void Parse_WithASalutationCase_RewritesOnlyTheOpening(string rule, string expected)
+    {
+        var greeting = GreetingOf("--name", "Ada", "--salutation-case", rule)!;
+        Assert.Equal(expected, greeting.Salutation.ToString());
+        Assert.Equal("Ada", greeting.Recipient.ToString());
+    }
+
+    [Fact]
+    public void Parse_WithASalutationCaseAndALanguageFor_RewritesEachPersonsOpening()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--language-for", "Grace=french", "--salutation-case", "upper")!;
+        Assert.Equal(["HELLO", "BONJOUR"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownSalutationCase_SaysSo() =>
+        Assert.Equal("Unknown case 'bogus' for --salutation-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--salutation-case", "bogus"));
+
     [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
