@@ -11,7 +11,31 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
+
+    /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
+    public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
+    [
+        ("Greet two people, each on a numbered line", ["--name", "Ada,Grace", "--group", "each", "--number", "dot"]),
+        ("Greet in another language, in capitals", ["--language", "spanish", "--case", "upper", "--name", "Ada"]),
+        ("Greet whoever is on a guest list, sorted, once each", ["--name", "@guests.txt", "--unique", "--order", "ascending"]),
+        ("Greet the first three names, joined with an ampersand", ["--name", "Ada,Grace,Linus,Alan", "--limit", "3", "--conjunction", "&", "--oxford-comma"]),
+        ("Centre a greeting in a 40-wide box of dots", ["--align", "center", "--width", "40", "--fill", "."]),
+        ("Write JSON lines to a file, appending to it", ["--format", "json", "--name", "Ada,Grace", "--group", "each", "--output", "greetings.jsonl", "--output-mode", "append"]),
+        ("See what would be written without writing it", ["--dry-run", "--output", "out.txt", "--summary"]),
+        ("Check a command line before relying on it", ["--check", "--style", "formal", "--name", "Ada"]),
+    ];
+
+    /// <summary>The examples as <c>--examples</c> prints them: a comment for each, then the command.</summary>
+    public static string ExamplesText { get; } = string.Join(
+        Environment.NewLine,
+        Examples.Select(example => $"# {example.Description}{Environment.NewLine}halcyon {string.Join(' ', example.Args.Select(Quote))}"));
+
+    /// <summary>Quotes an argument for display when it has characters a shell would treat specially.</summary>
+    /// <param name="arg">The argument.</param>
+    /// <returns>The argument, in double quotes when it holds anything but letters, digits and <c>-_.,@/:</c>.</returns>
+    private static string Quote(string arg) =>
+        arg.All(character => char.IsLetterOrDigit(character) || "-_.,@/:".Contains(character)) ? arg : $"\"{arg}\"";
 
     /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
     public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
@@ -61,6 +85,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options (every option), timestamps or variables (every environment variable), one per line.",
         "  -h, --help               Show this help and exit.",
+        $"  {CommandLine.ExamplesOption}              Show worked examples and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
         "",
         "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run, --unique, --summary, --oxford-comma, --check and --initials are not settings.",

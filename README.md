@@ -144,6 +144,9 @@ with `_` or `-` (`good_morning, ada!`).
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
+`--examples` prints worked examples (each is checked by the tests to be a valid
+command line) and exits.
+
 `--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables` prints the valid choices for an option (`options` lists every option, `variables` every environment variable), one
 per line.
 

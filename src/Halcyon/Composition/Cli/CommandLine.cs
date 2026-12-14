@@ -97,6 +97,9 @@ internal abstract class CommandLine
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
+    /// <summary>The flag that shows worked examples and exits.</summary>
+    public const string ExamplesOption = "--examples";
+
     /// <summary>The option that chooses the letter case of the greeting's words.</summary>
     public const string CaseOption = "--case";
 
@@ -262,6 +265,11 @@ internal abstract class CommandLine
         if (args.Any(arg => HelpOptions.Contains(arg)))
         {
             return new Informing(CommandLineHelp.HelpText);
+        }
+
+        if (args.Contains(ExamplesOption))
+        {
+            return new Informing(CommandLineHelp.ExamplesText);
         }
 
         if (args.Contains(VersionOption))
