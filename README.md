@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -34,9 +34,14 @@ subcommand's usage on standard error and exits with code 2.
   `--count` writes up to 100000 lines, `--seed` makes them repeatable and `--unique` makes every line different (it fails
   with exit code 1 when the pattern cannot make enough different lines).
   `halcyon pattern 'user-{alpha:4}-{int:10-99}@{pick:example|test}.com' --count 3`
+- `halcyon banner (<text>... | -) [--fill <char>] [--spacing <n>] [--width <columns>]` draws text as big block letters,
+  five rows tall: letters (either case), digits, spaces and `!` `?` `.` `-`. `--fill` picks the drawing character
+  (default `#`), `--spacing` the blank columns between letters (0 to 10, default 1), and `--width` wraps whole words onto
+  further rows, separated by a blank line, so none is wider than that many columns (a single longer word is not split).
+  With `-` it draws each line of standard input. `halcyon banner hi --fill '*'`
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
-  `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.wrap(text, width)`,
+  `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.wrap(text, width)`,
   `halcyon.case(case, text)` and `halcyon.greeting([language])`. Scripts run in a sandbox with no file, operating-system or
   module access; a script error prints its message and exits with code 1.
   `halcyon lua -e 'for i = 1, 3 do print(halcyon.case("upper", halcyon.lorem_words(2, i))) end'`
@@ -428,7 +433,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 

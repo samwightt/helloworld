@@ -71,6 +71,15 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheBannerFunction_DrawsBigLetters()
+    {
+        var (code, output, _) = Run(["-e", "print(halcyon.banner('i'))"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("#####\n  #\n  #\n  #\n#####\n", output);
+    }
+
+    [Fact]
     public void ThePatternFunction_FillsInTheGenerators()
     {
         var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
@@ -86,6 +95,7 @@ public class LuaSubcommandTests
     [InlineData("halcyon.markov('one two', 5, 1)", "The sample needs more than 2 words to learn from.")]
     [InlineData("halcyon.markov('a b c d', 0, 1)", "Ask for between 1 and 100000 words.")]
     [InlineData("halcyon.pattern('{nope}')", "Unknown generator '{nope}' at position 1.")]
+    [InlineData("halcyon.banner('@')", "Cannot draw '@'")]
     [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
