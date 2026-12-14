@@ -63,6 +63,7 @@ internal static class TransformSubcommands
         new ClusterSubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),
+        new KnnSubcommand(),
         new ViterbiSubcommand(),
         new PcaSubcommand(),
         new ChainSubcommand(),
