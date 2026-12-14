@@ -1,6 +1,7 @@
+using Halcyon.Composition.Cli.Options;
 using Halcyon.Composition.Cli;
 
-namespace Halcyon.Tests.Composition.Cli;
+namespace Halcyon.Tests.Composition.Cli.Options;
 
 public class PairListTests
 {

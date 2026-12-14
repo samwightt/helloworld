@@ -1,8 +1,9 @@
+using Halcyon.Composition.Cli;
 using System.Globalization;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Options;
 
 /// <summary>Reads the options that place a line in a width: <c>--align</c>, <c>--width</c> and <c>--fill</c>.</summary>
 internal static class AlignmentOptions

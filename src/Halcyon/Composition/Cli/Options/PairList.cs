@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Options;
 
 /// <summary>Reads the comma-separated <c>left=right</c> pairs that options such as <c>--rename</c> and <c>--language-for</c> take.</summary>
 internal static class PairList

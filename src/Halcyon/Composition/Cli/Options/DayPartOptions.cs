@@ -1,7 +1,8 @@
+using Halcyon.Composition.Cli;
 using System.Globalization;
 using Halcyon.Composition.Cli.Choices;
 
-namespace Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Options;
 
 /// <summary>Reads the options that open the greeting with the words of a part of the day: <c>--time-of-day</c> and <c>--at</c>.</summary>
 internal static class DayPartOptions

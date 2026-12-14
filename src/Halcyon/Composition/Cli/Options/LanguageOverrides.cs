@@ -1,7 +1,8 @@
+using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
 
-namespace Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Options;
 
 /// <summary>Reads the value of <c>--language-for</c>: <c>name=language</c> pairs saying which people are greeted in which language.</summary>
 internal static class LanguageOverrides

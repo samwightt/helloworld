@@ -1,7 +1,8 @@
+using Halcyon.Composition.Cli.Options;
 using Halcyon.Composition.Cli;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Tests.Composition.Cli;
+namespace Halcyon.Tests.Composition.Cli.Options;
 
 public class AlignmentOptionsTests
 {

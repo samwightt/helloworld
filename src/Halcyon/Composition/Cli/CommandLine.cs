@@ -1,3 +1,4 @@
+using Halcyon.Composition.Cli.Options;
 using Halcyon.Domain.Addressing;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
@@ -424,32 +425,9 @@ internal abstract class CommandLine
             return Rejected($"{IndentOption} needs a whole number from 0 to {MostIndent}, not '{indentText}'.");
         }
 
-        var append = false;
-        if (values.TryGetValue(OutputModeOption, out var outputMode))
+        if (!OutputOptions.TryRead(values, out var destination, out var outputProblem))
         {
-            if (!GreetingOutputModes.TryFind(outputMode, out append))
-            {
-                return Rejected($"Unknown output mode '{outputMode}'. Choose one of: {string.Join(", ", GreetingOutputModes.Names)}.");
-            }
-
-            if (!values.TryGetValue(OutputOption, out var target) || target == StandardOutputMarker)
-            {
-                return Rejected($"{OutputModeOption} needs {OutputOption} with a file, to say which file to {outputMode}.");
-            }
-        }
-
-        var toError = false;
-        if (values.TryGetValue(StreamOption, out var streamName))
-        {
-            if (!GreetingStreams.TryFind(streamName, out toError))
-            {
-                return Rejected($"Unknown stream '{streamName}'. Choose one of: {string.Join(", ", GreetingStreams.Names)}.");
-            }
-
-            if (values.TryGetValue(OutputOption, out var streamTarget) && streamTarget != StandardOutputMarker && !values.ContainsKey(DryRunOption))
-            {
-                return Rejected($"{StreamOption} picks a screen stream, but {OutputOption} sends the greetings to a file; leave one out.");
-            }
+            return Rejected(outputProblem!);
         }
 
         var opening = Salutation.Hello.ToString();
@@ -495,25 +473,9 @@ internal abstract class CommandLine
             }
         }
 
-        var numbering = LineNumbering.None;
-        if (values.TryGetValue(NumberOption, out var numberName) && !GreetingNumberings.TryFind(numberName, out numbering))
+        if (!NumberingOptions.TryRead(values, out var numbering, out var numberFrom, out var numberingProblem))
         {
-            return Rejected($"Unknown numbering '{numberName}'. Choose one of: {string.Join(", ", GreetingNumberings.Names)}.");
-        }
-
-        var numberFrom = 1;
-        if (values.TryGetValue(NumberFromOption, out var fromText))
-        {
-            if (numbering == LineNumbering.None)
-            {
-                return Rejected($"{NumberFromOption} needs {NumberOption}, to say how the lines are numbered.");
-            }
-
-            if (!int.TryParse(fromText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out numberFrom)
-                || numberFrom is < 1 or > GreetingRequest.MostNumberFrom)
-            {
-                return Rejected($"{NumberFromOption} needs a whole number from 1 to {GreetingRequest.MostNumberFrom}, not '{fromText}'.");
-            }
+            return Rejected(numberingProblem!);
         }
 
         var times = 1;
@@ -589,7 +551,7 @@ internal abstract class CommandLine
             plan.Greet(recipients),
             new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent) { Template = template },
             times,
-            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
+            destination.Target,
             numbering,
             values.ContainsKey(DryRunOption))
         {
@@ -597,7 +559,7 @@ internal abstract class CommandLine
             Check = values.ContainsKey(CheckOption),
             RoundGap = gap,
             NumberFrom = numberFrom,
-            ToStandardError = toError,
+            ToStandardError = destination.ToStandardError,
             Header = values.GetValueOrDefault(HeaderOption),
             Footer = values.GetValueOrDefault(FooterOption),
         });

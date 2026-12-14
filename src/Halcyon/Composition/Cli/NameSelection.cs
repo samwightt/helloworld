@@ -1,3 +1,4 @@
+using Halcyon.Composition.Cli.Options;
 using System.Globalization;
 using Halcyon.Composition.Cli.Choices;
 
