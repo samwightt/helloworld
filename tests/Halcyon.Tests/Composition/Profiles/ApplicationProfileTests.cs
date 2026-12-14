@@ -28,7 +28,7 @@ public class ApplicationProfileTests
         var code = ApplicationProfile.Production.Configure(builder).Create().Run();
 
         Assert.Equal(ExitCode.Failure, code);
-        Assert.Equal("error: boom\n", error.ToString());
+        Assert.Equal("error: Could not write the greeting \"Hello World\" (caused by: boom)\n", error.ToString());
     }
 
     [Fact]

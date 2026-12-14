@@ -1,4 +1,5 @@
 using Halcyon.Domain;
+using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Output.Writers.Decorators;
 
@@ -27,9 +28,28 @@ internal sealed class GuardedGreetingWriter : GreetingWriterDecorator
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    /// <exception cref="GreetingWriteException">A layer or the destination beneath failed, other than fatally; the failure is the cause.</exception>
     public override void Write(Greeting greeting)
     {
         ArgumentNullException.ThrowIfNull(greeting);
-        Inner.Write(greeting);
+        try
+        {
+            Inner.Write(greeting);
+        }
+        catch (Exception failure) when (Wraps(failure))
+        {
+            throw new GreetingWriteException(greeting, failure);
+        }
     }
+
+    /// <summary>Decides whether a failure from beneath is dressed in the greeting that was being written.</summary>
+    /// <param name="failure">What the writer beneath threw.</param>
+    /// <returns>
+    /// <see langword="false"/> for a failure already dressed, a fatal failure, or a cancellation (which is a
+    /// request to stop, not a fault in the greeting); <see langword="true"/> otherwise.
+    /// </returns>
+    private static bool Wraps(Exception failure) =>
+        failure is not GreetingWriteException
+        && failure is not OperationCanceledException
+        && !FatalFailures.Includes(failure);
 }

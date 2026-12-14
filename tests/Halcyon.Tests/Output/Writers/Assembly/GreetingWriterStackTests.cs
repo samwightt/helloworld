@@ -45,7 +45,7 @@ public class GreetingWriterStackTests
         var stack = GreetingWriterStack.Around(text);
         text.Outer = stack;
 
-        Assert.Throws<InvalidOperationException>(() => stack.Write(Greeting.HelloWorld));
+        Assert.ThrowsAny<InvalidOperationException>(() => stack.Write(Greeting.HelloWorld));
     }
 
     [Fact]
