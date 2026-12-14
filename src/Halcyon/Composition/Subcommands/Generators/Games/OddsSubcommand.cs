@@ -1,4 +1,3 @@
-using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Dice;
 
@@ -47,21 +46,11 @@ internal sealed class OddsSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, failure);
         }
 
-        Print(distribution, width, parsed.Has(AtLeast), io);
-        return ExitCode.Success;
-    }
-
-    private static void Print(DiceDistribution distribution, int width, bool atLeast, SubcommandIo io)
-    {
-        var chances = distribution.Chances;
-        var shown = atLeast ? chances.Keys.ToDictionary(total => total, total => chances.Where(pair => pair.Key >= total).Sum(pair => pair.Value)) : chances.ToDictionary(pair => pair.Key, pair => pair.Value);
-        var tallest = shown.Values.Max();
-        var labelWidth = chances.Keys.Max(total => total.ToString(CultureInfo.InvariantCulture).Length);
-        io.Out.WriteLine($"average {distribution.Mean.ToString("0.##", CultureInfo.InvariantCulture)}, range {chances.Keys.Min()} to {chances.Keys.Max()}{(distribution.Exact ? "" : " (estimated)")}");
-        foreach (var (total, chance) in shown.OrderBy(pair => pair.Key))
+        foreach (var line in distribution.Render(width, parsed.Has(AtLeast)))
         {
-            var bar = new string('#', (int)Math.Round(chance / tallest * width));
-            io.Out.WriteLine($"{(atLeast ? ">=" : "")}{total.ToString(CultureInfo.InvariantCulture).PadLeft(labelWidth)} {(chance * 100).ToString("0.0", CultureInfo.InvariantCulture).PadLeft(5)}% {bar}".TrimEnd());
+            io.Out.WriteLine(line);
         }
+
+        return ExitCode.Success;
     }
 }

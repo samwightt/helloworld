@@ -1,10 +1,13 @@
 using System.Globalization;
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Dice;
+using Halcyon.Domain.Generation;
 using Halcyon.Domain.Elections;
 using Halcyon.Domain.Graphs;
 using Halcyon.Domain.Text.Alignment;
 using Halcyon.Domain.Text.Concordance;
 using Halcyon.Domain.Text.Huffman;
+using Halcyon.Domain.Text.Symmetry;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
@@ -23,6 +26,9 @@ internal static class LuaStructureFunctions
         new("kwic", args => Guard(() => string.Join('\n', KeywordInContext.Find(Text(args, 0), Text(args, 1), CountOr(args, 2, 30), Flag(args, 3))))),
         new("align", args => Guard(() => Align(args))),
         new("factor", args => Guard(() => Factor(args))),
+        new("palindrome", args => Guard(() => string.Join('\n', PalindromeFinder.Find(Text(args, 0), CountOr(args, 1, 5), CountOr(args, 2, 5)).Select(found => $"{found.Letters} {found.Text.ReplaceLineEndings(" ")}")))),
+        new("odds", args => Guard(() => string.Join('\n', DiceExpression.Parse(Text(args, 0)).Distribution().Render(CountOr(args, 1, 40), Flag(args, 2))))),
+        new("life_fate", args => Guard(() => LifeFateFinder.Find(Life.Parse(Text(args, 0)), CountOr(args, 1, 500)).Describe())),
     ];
 
     private static object? Graph(IReadOnlyList<object?> args)

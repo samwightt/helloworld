@@ -1,4 +1,5 @@
 using Halcyon.Domain.Ciphers;
+using Halcyon.Domain.Generation;
 using Halcyon.Domain.Text.Boggle;
 using Halcyon.Domain.Text.Spelling;
 using Halcyon.Domain.Text.Wordle;
@@ -20,7 +21,17 @@ internal static class LuaSolverFunctions
         new("wordle_score", args => WordleFeedback.Score(Text(args, 0), Text(args, 1))),
         new("boggle", Boggle),
         new("spell", Spell),
+        new("sudoku_solve", SudokuSolve),
+        new("maze_solve", MazeSolve),
     ];
+
+    private static object? SudokuSolve(IReadOnlyList<object?> args) =>
+        Try(() => SudokuSolver.Solve(SudokuSolver.Parse(Text(args, 0))).Solution) is { } solution
+            ? Sudoku.Render(solution)
+            : throw new ArgumentException("this puzzle has no solution.");
+
+    private static object? MazeSolve(IReadOnlyList<object?> args) =>
+        Try(() => MazeSolver.Solve(Text(args, 0))) ?? throw new ArgumentException("there is no way from the way in to the way out.");
 
     private static object? Crack(IReadOnlyList<object?> args)
     {

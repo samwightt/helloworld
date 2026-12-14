@@ -37,13 +37,7 @@ internal sealed class LifeFateSubcommand : TextInputSubcommand<int>
             return SubcommandCatalog.Refuse(this, io, failure);
         }
 
-        io.Out.WriteLine(fate.Outcome switch
-        {
-            LifeOutcome.Extinct => $"extinct: everything is dead by generation {fate.Generation}",
-            LifeOutcome.StillLife => $"still life from generation {fate.Generation} ({fate.Population} cells)",
-            LifeOutcome.Cycle => $"repeats every {fate.Period} generations from generation {fate.Generation} ({fate.Population} cells)",
-            _ => $"undecided after {fate.Generation} generations ({fate.Population} cells alive)",
-        });
+        io.Out.WriteLine(fate.Describe());
         return fate.Outcome == LifeOutcome.Undecided ? ExitCode.Failure : ExitCode.Success;
     }
 }

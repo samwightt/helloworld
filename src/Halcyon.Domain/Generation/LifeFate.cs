@@ -21,7 +21,18 @@ internal enum LifeOutcome
 /// <param name="Generation">The generation where the end state is first reached: when everything is dead, or when the repeating sequence begins; the number of generations tried when undecided.</param>
 /// <param name="Period">How many generations the repeat takes (1 for a still life); 0 when extinct or undecided.</param>
 /// <param name="Population">How many cells are alive in the generation reached.</param>
-internal sealed record LifeFate(LifeOutcome Outcome, int Generation, int Period, int Population);
+internal sealed record LifeFate(LifeOutcome Outcome, int Generation, int Period, int Population)
+{
+    /// <summary>Puts the fate into words.</summary>
+    /// <returns>A one-line report such as <c>repeats every 2 generations from generation 0 (3 cells)</c>.</returns>
+    public string Describe() => Outcome switch
+    {
+        LifeOutcome.Extinct => $"extinct: everything is dead by generation {Generation}",
+        LifeOutcome.StillLife => $"still life from generation {Generation} ({Population} cells)",
+        LifeOutcome.Cycle => $"repeats every {Period} generations from generation {Generation} ({Population} cells)",
+        _ => $"undecided after {Generation} generations ({Population} cells alive)",
+    };
+}
 
 /// <summary>Runs a Game of Life pattern until it dies out or repeats, and says which.</summary>
 internal static class LifeFateFinder
