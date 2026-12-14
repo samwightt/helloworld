@@ -73,6 +73,7 @@ internal static class GeneratorSubcommands
         new DyckSubcommand(),
         new GraySubcommand(),
         new ZeckendorfSubcommand(),
+        new CheckdigitSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
