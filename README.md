@@ -67,8 +67,8 @@ number, prefix and alignment (`   1. Hello, Ada!`).
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 
-`--number dot|paren|bracket|roman|letter` numbers the lines of each round (`1. Hello, Ada!`,
-`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, or letters: `c. Hello, Ada!`); the number comes before any `--prefix`, and a `--repeat`
+`--number dot|paren|bracket|roman|letter|hash|colon` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, letters: `c. Hello, Ada!`, `#5 Hello, Ada!` or `6: Hello, Ada!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round. `--number-from <n>` (1 to 1000) starts the count
 at n instead of 1.
 

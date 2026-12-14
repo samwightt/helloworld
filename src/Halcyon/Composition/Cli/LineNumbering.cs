@@ -22,6 +22,12 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>c. Hello</c>, in lower-case letters (<c>a</c> to <c>z</c>, then <c>aa</c>, <c>ab</c> and so on, like a spreadsheet's columns).</summary>
     Letter,
+
+    /// <summary>Lines read <c>#1 Hello</c>.</summary>
+    Hash,
+
+    /// <summary>Lines read <c>1: Hello</c>.</summary>
+    Colon,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -48,6 +54,8 @@ internal static class LineNumberings
             LineNumbering.Bracket => "[" + digits + "] ",
             LineNumbering.Roman => ToRoman(number) + ". ",
             LineNumbering.Letter => ToLetters(number) + ". ",
+            LineNumbering.Hash => "#" + digits + " ",
+            LineNumbering.Colon => digits + ": ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
     }

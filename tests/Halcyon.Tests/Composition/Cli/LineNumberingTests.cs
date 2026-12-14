@@ -10,6 +10,8 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Dot, 12, "12. ")]
     [InlineData(LineNumbering.Paren, 3, "3) ")]
     [InlineData(LineNumbering.Bracket, 7, "[7] ")]
+    [InlineData(LineNumbering.Hash, 7, "#7 ")]
+    [InlineData(LineNumbering.Colon, 12, "12: ")]
     [InlineData(LineNumbering.Letter, 1, "a. ")]
     [InlineData(LineNumbering.Letter, 26, "z. ")]
     [InlineData(LineNumbering.Letter, 27, "aa. ")]

@@ -10,7 +10,9 @@ internal static class GreetingNumberings
         ("paren", LineNumbering.Paren),
         ("bracket", LineNumbering.Bracket),
         ("roman", LineNumbering.Roman),
-        ("letter", LineNumbering.Letter));
+        ("letter", LineNumbering.Letter),
+        ("hash", LineNumbering.Hash),
+        ("colon", LineNumbering.Colon));
 
     /// <summary>The numbering names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;
