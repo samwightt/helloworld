@@ -75,6 +75,7 @@ public class NameStepsTests
         Assert.Equal(["Ada"], Apply(NameSteps.FirstWords("f"), "Ada Lovelace"));
         Assert.Equal(["Lovelace"], Apply(NameSteps.LastWords("l"), "Ada Lovelace"));
         Assert.Equal(["A.L."], Apply(NameSteps.Initials("i"), "Ada Lovelace"));
+        Assert.Equal(["Jose"], Apply(NameSteps.Unaccented("u"), "Jos\u00e9"));
     }
 
     [Fact]

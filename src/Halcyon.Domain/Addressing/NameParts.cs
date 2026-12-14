@@ -42,4 +42,31 @@ internal static class NameParts
         var text = string.Concat(initials);
         return text.Length == 0 ? name : text;
     }
+
+    /// <summary>Letters that do not decompose into a base letter and an accent, with the plain letters they are written as.</summary>
+    private static readonly Dictionary<char, string> Plain = new()
+    {
+        ['\u00df'] = "ss", ['\u00f8'] = "o", ['\u00d8'] = "O", ['\u00e6'] = "ae", ['\u00c6'] = "AE",
+        ['\u0111'] = "d", ['\u0110'] = "D", ['\u0142'] = "l", ['\u0141'] = "L", ['\u0153'] = "oe", ['\u0152'] = "OE",
+    };
+
+    /// <summary>Writes a name without accents: <c>Jos\u00e9 \u00c5ngstr\u00f6m</c> becomes <c>Jose Angstrom</c>.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The name with combining accents removed and letters such as <c>\u00df</c>, <c>\u00f8</c> and <c>\u00e6</c> written as plain letters; other characters, including letters of other scripts, are kept.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static string Unaccented(string name)
+    {
+        var plain = new System.Text.StringBuilder();
+        foreach (var character in Argument.NotNull(name, typeof(NameParts)).Normalize(System.Text.NormalizationForm.FormD))
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(character) == System.Globalization.UnicodeCategory.NonSpacingMark)
+            {
+                continue;
+            }
+
+            plain.Append(Plain.TryGetValue(character, out var replacement) ? replacement : character);
+        }
+
+        return plain.ToString().Normalize(System.Text.NormalizationForm.FormC);
+    }
 }

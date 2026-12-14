@@ -1008,6 +1008,18 @@ public class CommandLineTests
         Assert.Contains("--title-for", InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithUnaccent_WritesNamesWithoutAccents() =>
+        Assert.Equal("Jose Angstrom", GreetingOf("--name", "Jos\u00e9 \u00c5ngstr\u00f6m", "--unaccent")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithUnaccent_RunsBeforeTheLengthFilters() =>
+        Assert.Equal("Eve", GreetingOf("--name", "\u00c8ve,Alexandra", "--unaccent", "--max-length", "3")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithUnaccentTwice_SaysSo() =>
+        Assert.Equal("--unaccent was given more than once.", ProblemOf("--unaccent", "--unaccent"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

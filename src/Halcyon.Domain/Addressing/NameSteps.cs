@@ -130,6 +130,11 @@ internal static class NameSteps
     /// <returns>The step.</returns>
     public static INameStep Initials(string label) => NameStep.Rewriting(label, NameParts.Initials);
 
+    /// <summary>Writes each name without accents.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Unaccented(string label) => NameStep.Rewriting(label, NameParts.Unaccented);
+
     /// <summary>Cuts long names short, counting visible characters.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="longest">The most visible characters kept before the <see cref="Ellipsis"/>.</param>

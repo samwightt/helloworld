@@ -48,4 +48,20 @@ public class NamePartsAndOrdersTests
     [Fact]
     public void Orders_RejectNull() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Ascending(null!));
+
+    [Theory]
+    [InlineData("Jos\u00e9", "Jose")]
+    [InlineData("\u00c5ngstr\u00f6m", "Angstrom")]
+    [InlineData("Stra\u00dfe", "Strasse")]
+    [InlineData("\u00d8rsted \u00c6", "Orsted AE")]
+    [InlineData("Jose\u0301", "Jose")]
+    [InlineData("\u4f60\u597d", "\u4f60\u597d")]
+    [InlineData("Ada", "Ada")]
+    [InlineData("", "")]
+    public void Unaccented_RemovesAccentsAndSpellsOutSpecialLetters(string name, string expected) =>
+        Assert.Equal(expected, NameParts.Unaccented(name));
+
+    [Fact]
+    public void Unaccented_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => NameParts.Unaccented(null!));
 }

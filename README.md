@@ -66,6 +66,9 @@ takes patterns, and the title is written in `--case` but not in `--name-case` or
 `--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
 and it needs `--group each`); everyone else keeps `--echo`.
 
+`--unaccent` writes names without accents (`José Ångström` becomes `Jose Angstrom`, `ß` becomes `ss`); it
+runs after `--rename` and before the length filters, so `--max-length` sees the plain spelling.
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by
