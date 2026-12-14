@@ -20,6 +20,7 @@ internal static class Weekdays
         ["catalan"] = ["Bon dilluns", "Bon dimarts", "Bon dimecres", "Bon dijous", "Bon divendres", "Bon dissabte", "Bon diumenge"],
         ["slovak"] = ["Pekn\u00fd pondelok", "Pekn\u00fd utorok", "Pekn\u00e1 streda", "Pekn\u00fd \u0161tvrtok", "Pekn\u00fd piatok", "Pekn\u00e1 sobota", "Pekn\u00e1 nede\u013ea"],
         ["icelandic"] = ["G\u00f3\u00f0an m\u00e1nudag", "G\u00f3\u00f0an \u00feri\u00f0judag", "G\u00f3\u00f0an mi\u00f0vikudag", "G\u00f3\u00f0an fimmtudag", "G\u00f3\u00f0an f\u00f6studag", "G\u00f3\u00f0an laugardag", "G\u00f3\u00f0an sunnudag"],
+        ["bulgarian"] = ["\u0425\u0443\u0431\u0430\u0432 \u043f\u043e\u043d\u0435\u0434\u0435\u043b\u043d\u0438\u043a", "\u0425\u0443\u0431\u0430\u0432 \u0432\u0442\u043e\u0440\u043d\u0438\u043a", "\u0425\u0443\u0431\u0430\u0432\u0430 \u0441\u0440\u044f\u0434\u0430", "\u0425\u0443\u0431\u0430\u0432 \u0447\u0435\u0442\u0432\u044a\u0440\u0442\u044a\u043a", "\u0425\u0443\u0431\u0430\u0432 \u043f\u0435\u0442\u044a\u043a", "\u0425\u0443\u0431\u0430\u0432\u0430 \u0441\u044a\u0431\u043e\u0442\u0430", "\u0425\u0443\u0431\u0430\u0432\u0430 \u043d\u0435\u0434\u0435\u043b\u044f"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     };
 
