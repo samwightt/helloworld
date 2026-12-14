@@ -362,7 +362,7 @@ and the other line options still apply.
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
 `formal` (`Hello, World.`), `excited` (`Hello, World!!!`), `casual`
 (`Hello World`), `question` (`Hello, World?`), `dramatic` (`Hello, World...`) or
-`dash` (`Hello - World`), `colon` (`Hello: World`), `shout` (`Hello, World!!`), `surprised` (`Hello, World?!`), `cheerful` (`Hello, World! :)`), `wavy` (`Hello, World~`) or `sparkle` (`Hello, World! *`).
+`dash` (`Hello - World`), `colon` (`Hello: World`), `shout` (`Hello, World!!`), `surprised` (`Hello, World?!`), `cheerful` (`Hello, World! :)`), `wavy` (`Hello, World~`), `sparkle` (`Hello, World! *`) or `hearty` (`Hello, World! <3`).
 
 An unknown option or style, a missing or blank value, or an option given twice prints the problem and a usage
 line on standard error and exits with code 2.
