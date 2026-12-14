@@ -33,6 +33,7 @@ internal static class DayParts
         ["danish"] = ["God morgen", "God eftermiddag", "God aften", "Godnat"],
         ["romanian"] = ["Bun\u0103 diminea\u021ba", "Bun\u0103 ziua", "Bun\u0103 seara", "Noapte bun\u0103"],
         ["icelandic"] = ["G\u00f3\u00f0an daginn", "G\u00f3\u00f0an daginn", "Gott kv\u00f6ld", "G\u00f3\u00f0a n\u00f3tt"],
+        ["catalan"] = ["Bon dia", "Bona tarda", "Bon vespre", "Bona nit"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     };
 
