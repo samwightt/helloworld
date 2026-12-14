@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon pascal`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -147,6 +147,10 @@ subcommand's usage on standard error and exits with code 2.
   bottom and left to right as evenly as it can, and joins them side by side with `--gap` spaces (1 to 20, default 4),
   with `--divider` drawn in the middle of each gap. Paragraph breaks stay in the columns; a word longer than the
   width stretches only its own column: `halcyon pipe "lorem --paragraphs 3 --seed 1" "columns --columns 3 --divider |"`.
+- `halcyon pascal [--rows <n>] [--mod <m>]` draws Pascal's triangle with the numbers centred (8 rows by default, up
+  to 60, where the biggest entry still fits in 64 bits). With `--mod m` (2 to 1000) it instead marks each entry that
+  is not divisible by `m` with `*`, up to 128 rows (32 by default): `halcyon pascal --mod 2` is the Sierpinski
+  triangle, `--mod 3` a sparser cousin.
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
   `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.cipher(method, text [, shift-or-key [, decode]])`, `halcyon.madlib(story [, seed])`, `halcyon.words(text)`, `halcyon.sentences(text)`, `halcyon.table(csv)`, `halcyon.maze(width, height [, seed [, solve]])`, `halcyon.wordsearch(words, size [, seed])` (words separated by spaces), `halcyon.diff(before, after)`, `halcyon.grammar(grammar [, start [, seed]])`, `halcyon.dice(expression [, seed])` (the total), `halcyon.calendar(year, month)`, `halcyon.tree(outline [, ascii])`, `halcyon.json(json [, path])` (the value as text), `halcyon.replace(text, regex, replacement)`, `halcyon.wrap(text, width)`,
@@ -541,7 +545,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`, `pascal`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
