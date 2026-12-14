@@ -120,7 +120,7 @@ internal static class GreetingAssembly
         return true;
     }
 
-    /// <summary>Reads the opening words: <c>--salutation</c> over <c>--at</c>/<c>--time-of-day</c> over <c>--language</c>, written in the chosen case.</summary>
+    /// <summary>Reads the opening words: <c>--salutation</c> over <c>--on</c> over <c>--at</c>/<c>--time-of-day</c> over <c>--language</c>, written in the chosen case.</summary>
     private static bool TryReadOpening(IReadOnlyDictionary<string, string> values, CaseRules cases, out Salutation opener, out string? problem)
     {
         opener = Salutation.Hello;
@@ -136,7 +136,14 @@ internal static class GreetingAssembly
             return false;
         }
 
-        opener = new Salutation(cases.Opening(values.TryGetValue(CommandLine.SalutationOption, out var chosen) ? chosen : dayWords ?? opening));
+        string? dayOfWeek = null;
+        if (values.TryGetValue(CommandLine.OnOption, out var day) && !Weekdays.TryFind(day, out dayOfWeek))
+        {
+            problem = $"Unknown day '{day}'. Choose one of: {string.Join(", ", Weekdays.Names)}.";
+            return false;
+        }
+
+        opener = new Salutation(cases.Opening(values.TryGetValue(CommandLine.SalutationOption, out var chosen) ? chosen : dayOfWeek ?? dayWords ?? opening));
         return true;
     }
 

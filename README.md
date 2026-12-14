@@ -33,6 +33,9 @@ afternoon 12-16, evening 17-20, night otherwise). `--at <hour>` (0 to 23, or 1 t
 (`--at 14` or `--at 2pm` says `Good afternoon`) and beats `--time-of-day` (so it can override a default from a config file or the environment). It beats `--language`, and an
 explicit `--salutation` beats it.
 
+`--on <day>` opens for a day of the week (`--on friday` says `Happy Friday`; `--list days` shows them). It beats
+`--time-of-day`, `--at` and `--language` for the opening words, and an explicit `--salutation` beats it.
+
 `--separator <text>` and `--terminator <text>` replace the punctuation a style
 supplies (`--separator " - " --terminator "?"` prints `Hello - World?`); either
 may be empty.
@@ -266,7 +269,7 @@ letters (`goodMorning` or `GoodMorning`); `sentence` capitalises only the first 
 `--examples` prints worked examples (each is checked by the tests to be a valid
 command line) and exits.
 
-`--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables|placeholders|modifiers|codes|per-person` prints the valid choices for an option (`options` lists every option, `variables` every environment variable, `placeholders` and `modifiers` what a `--template` can use, `codes` the two-letter language codes as `fr = french`, `per-person` the options that take `name=value` pairs), one
+`--list styles|cases|languages|times|days|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables|placeholders|modifiers|codes|per-person` prints the valid choices for an option (`options` lists every option, `variables` every environment variable, `placeholders` and `modifiers` what a `--template` can use, `codes` the two-letter language codes as `fr = french`, `per-person` the options that take `name=value` pairs), one
 per line.
 
 These options can also be set with an environment variable named

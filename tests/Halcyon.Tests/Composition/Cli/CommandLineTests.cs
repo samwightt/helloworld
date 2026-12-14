@@ -501,7 +501,7 @@ public class CommandLineTests
     [Fact]
     public void Help_MentionsEveryListTopic()
     {
-        foreach (var topic in new[] { "styles", "cases", "languages", "times", "groups", "orders", "alignments", "output-modes", "numberings", "formats", "options", "timestamps", "variables", "placeholders", "modifiers", "codes", "per-person" })
+        foreach (var topic in new[] { "styles", "cases", "languages", "times", "days", "groups", "orders", "alignments", "output-modes", "numberings", "formats", "options", "timestamps", "variables", "placeholders", "modifiers", "codes", "per-person" })
         {
             Assert.Contains(topic, CommandLineHelp.HelpText);
         }
@@ -1131,6 +1131,27 @@ public class CommandLineTests
     public void Parse_WithoutALanguage_StillJoinsWithAnd() =>
         Assert.Equal("Ada and Grace", GreetingOf("--name", "Ada,Grace")!.Recipient.ToString());
 
+    [Theory]
+    [InlineData("friday", "Happy Friday")]
+    [InlineData("SUNDAY", "Happy Sunday")]
+    public void Parse_WithOn_OpensForThatDay(string day, string expected) =>
+        Assert.Equal(expected, GreetingOf("--name", "Ada", "--on", day)!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithOn_BeatsTheDayPartAndLanguageButNotSalutation()
+    {
+        Assert.Equal("Happy Monday", GreetingOf("--on", "monday", "--at", "9", "--language", "french")!.Salutation.ToString());
+        Assert.Equal("Yo", GreetingOf("--on", "monday", "--salutation", "Yo")!.Salutation.ToString());
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownDay_SaysSo() =>
+        Assert.Equal("Unknown day 'funday'. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday.", ProblemOf("--on", "funday"));
+
+    [Fact]
+    public void Parse_WithListDays_ListsTheDays() =>
+        Assert.Equal(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], InformationOf("--list", "days")!.Split(Environment.NewLine));
+
     [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
@@ -1675,7 +1696,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers, codes, per-person.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, days, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers, codes, per-person.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>
