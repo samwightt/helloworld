@@ -1,11 +1,13 @@
+using System.Globalization;
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Charts;
 using Halcyon.Domain.Generation.Simulations;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions for dynamical systems, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c> and <c>epidemic</c>.</summary>
+/// <summary>The <c>halcyon.*</c> functions for dynamical systems, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c>, <c>epidemic</c>, <c>orbit</c>, <c>flock</c>, <c>pendulum</c> and <c>bezier</c> (the last one lives in <c>Mathematics</c> but is a curve evaluated like the rest).</summary>
 internal static class LuaDynamicsFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
@@ -16,7 +18,41 @@ internal static class LuaDynamicsFunctions
         new("logistic", args => Guard(() => string.Join('\n', BifurcationDiagram.Compute(RealOr(args, 0, 2.5), RealOr(args, 1, 4), CountOr(args, 2, 78), CountOr(args, 3, 28), 500, 400).Render()))),
         new("logistic_period", args => Guard(() => BifurcationDiagram.Period(Real(args, 0)))),
         new("epidemic", args => Guard(() => string.Join('\n', EpidemicModel.Run(Real(args, 0), Real(args, 1), RealOr(args, 2, 0.001), RealOr(args, 3, 0), CountOr(args, 4, 160)).Report()))),
+        new("orbit", args => Guard(() => string.Join('\n', OrbitSimulation.Run(CountOr(args, 0, 4), CountOr(args, 1, 30), CountOr(args, 2, 1), new Random(Seed(args, 3))).Render(CountOr(args, 4, 80), CountOr(args, 5, 30))))),
+        new("flock", args => Guard(() => Flock(args))),
+        new("pendulum", args => Guard(() => Pendulum(args))),
+        new("pendulum_divergence", args => Guard(() => DivergenceOf(args))),
+        new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
+        new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
+
+    private static BezierCurve Curve(IReadOnlyList<object?> args) => BezierCurve.Of(ParsedWords(args, 0, BezierCurve.ParsePoint));
+
+    private static object? BezierAt(IReadOnlyList<object?> args)
+    {
+        var (x, y) = Curve(args).At(Real(args, 1));
+        return string.Create(CultureInfo.InvariantCulture, $"{x:G10},{y:G10}");
+    }
+
+    private static object? Flock(IReadOnlyList<object?> args)
+    {
+        var flock = FlockSimulation.Scatter(CountOr(args, 0, 60), CountOr(args, 3, 70), CountOr(args, 4, 24), new Random(Seed(args, 2)));
+        flock.Advance(CountOr(args, 1, 150));
+        return string.Join('\n', flock.Render());
+    }
+
+    private static object? Pendulum(IReadOnlyList<object?> args)
+    {
+        var pendulum = DoublePendulum.Release(Real(args, 0), Real(args, 1), RealOr(args, 2, 20));
+        var twin = args.Count > 3 && args[3] is not null ? DoublePendulum.Release(Real(args, 0) + Real(args, 3), Real(args, 1), RealOr(args, 2, 20)) : null;
+        return string.Join('\n', pendulum.Render(70, 28, twin));
+    }
+
+    private static object? DivergenceOf(IReadOnlyList<object?> args)
+    {
+        var pendulum = DoublePendulum.Release(Real(args, 0), Real(args, 1), Real(args, 2));
+        return pendulum.DivergenceTime(DoublePendulum.Release(Real(args, 0) + Real(args, 3), Real(args, 1), Real(args, 2)), RealOr(args, 4, 1));
+    }
 
     private static object? Ode(IReadOnlyList<object?> args)
     {
