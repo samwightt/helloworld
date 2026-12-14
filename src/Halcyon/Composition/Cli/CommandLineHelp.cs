@@ -62,7 +62,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.EchoCycleOption} <list>    Say greetings a number of times in turn, e.g. 1,2,3; needs --group each; --echo-for beats it, and it beats --echo.",
         $"  {CommandLine.TitleForOption} <pairs>    Put a title before chosen people's names, e.g. Ada=Dr,G*=Prof; needs --group each.",
         $"  {CommandLine.TitleCycleOption} <list>   Put these titles before names in turn, e.g. Dr,Prof; needs --group each; --title-for beats it.",
-        $"  {CommandLine.HeaderOption} <text>       A line written once before the first greeting; may be empty for a blank line; {{count}}, {{rounds}} and {{total}} count the greetings; {{first}}, {{last}} and {{names}} name the people greeted.",
+        $"  {CommandLine.HeaderOption} <text>       A line written once before the first greeting; may be empty for a blank line; {{count}}, {{rounds}} and {{total}} count the greetings; {{first}}, {{last}} and {{names}} name the people greeted; {{date}} and {{time}} give the moment of the run.",
         $"  {CommandLine.FooterOption} <text>       A line written once after the last greeting of a successful run; may be empty; takes the same counting placeholders.",
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {CommandLine.NameCaseOption} <case>    Letter case of the names alone, applied before --case (default: as typed).",

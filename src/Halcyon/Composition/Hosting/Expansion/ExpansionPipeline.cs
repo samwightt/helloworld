@@ -43,6 +43,7 @@ internal sealed class ExpansionPipeline
         }),
         new DelegateExpander((args, context) => ExpansionResult.Of(StandardInputNames.Expand(args, context.Input))),
         new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticDayPart.Expand(WithAutoFromEnvironment(args, context, CommandLine.TimeOfDayOption, AutomaticDayPart.Marker), context.Now))),
+        new DelegateExpander((args, context) => ExpansionResult.Of(BannerClock.Expand(args, context.Now))),
         new DelegateExpander((args, context) => ExpansionResult.Of(AutomaticWeekday.Expand(WithAutoFromEnvironment(args, context, CommandLine.OnOption, AutomaticWeekday.Marker), context.Now))),
     ]);
 

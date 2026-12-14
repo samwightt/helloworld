@@ -100,7 +100,8 @@ title is part of the name.
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by
 `--summary`. They can count what is printed: `{count}` (greetings in a round), `{rounds}` (the
-`--repeat` count), `{total}`, and the people greeted, `{first}` and `{last}`, and everyone greeted, `{names}` (one comma-separated list with `--group each`; the single phrased line otherwise); `--footer "Greeted {count}"` prints `Greeted 3` after three
+`--repeat` count), `{total}`, and the people greeted, `{first}` and `{last}`, and everyone greeted, `{names}` (one comma-separated list with `--group each`; the single phrased line otherwise); `{date}` (`2026-12-14`) and `{time}` (`09:30`) give the moment of the run;
+`--footer "Greeted {count}"` prints `Greeted 3` after three
 names with `--group each`, and `{{` and `}}` write braces (any other brace is an error).
 
 `--indent <n>` (0 to 40) puts that many spaces before every line, outside the
