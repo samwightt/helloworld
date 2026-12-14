@@ -24,6 +24,8 @@ internal static class LuaGameFunctions
         new("roundrobin", RoundRobinFixtures),
         new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("bingo", BingoCards),
+        new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
+        new("subset", args => Subset(args)),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
         new("brainfuck", Brainfuck),
@@ -80,5 +82,15 @@ internal static class LuaGameFunctions
         }
 
         return string.Join('\n', TournamentBracket.Render(entrants));
+    }
+
+    private static string Subset(IReadOnlyList<object?> args)
+    {
+        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a positive whole number."))
+            .ToList();
+        var limit = CountOr(args, 2, 20);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        return string.Join('\n', SubsetSum.Find(numbers, Count(args, 1)).Take(limit).Select(found => string.Join(" + ", found)));
     }
 }
