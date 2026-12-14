@@ -139,6 +139,14 @@ public class NameSelectionTests
         Assert.Equal("--starts-with leaves no one to greet.", Run(["Grace"], "--starts-with", "ra").Problem);
 
     [Fact]
+    public void Apply_WithInitialIn_KeepsNamesBeginningWithAnyOfTheLettersIgnoringCase() =>
+        Assert.Equal(["Ada", "olga", "Ian"], Run(["Ada", "Grace", "olga", "Ian", "Hugo"], "--initial-in", "AEIOU").Names);
+
+    [Fact]
+    public void Apply_WithInitialInThatLeavesNoOne_IsAProblem() =>
+        Assert.Equal("--initial-in leaves no one to greet.", Run(["Grace"], "--initial-in", "xyz").Problem);
+
+    [Fact]
     public void Apply_WithEndsWith_KeepsNamesThatEndWithTheTextIgnoringCase() =>
         Assert.Equal(["Grace", "Alice"], Run(["Ada", "Grace", "Hugo", "Alice"], "--ends-with", "CE").Names);
 

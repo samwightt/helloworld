@@ -91,6 +91,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.MaxWordsOption} <n>       Leave out names with more than n words, 1 to {CommandLine.MostNames} (1 keeps single-word names).",
         $"  {CommandLine.ContainsOption} <text>   Keep only names containing the text, ignoring case, after --max-length; leaving out everyone is an error.",
         $"  {CommandLine.StartsWithOption} <text> Keep only names starting with the text, ignoring case, after --contains; leaving out everyone is an error.",
+        $"  {CommandLine.InitialInOption} <letters> Keep only names whose first letter is one of these, ignoring case (e.g. AEIOU), after --starts-with; leaving out everyone is an error.",
         $"  {CommandLine.EndsWithOption} <text>   Keep only names ending with the text, ignoring case, after --starts-with; leaving out everyone is an error.",
         $"  {CommandLine.EveryOption} <n>           Keep every nth name, 1 to {CommandLine.MostNames}, starting with the first; after --skip, before --limit.",
         $"  {CommandLine.ShuffleOption} <seed>      Shuffle the names; the same seed (0 to {int.MaxValue}) always gives the same order; after --order.",

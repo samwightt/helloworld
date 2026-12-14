@@ -33,6 +33,10 @@ public class NameStepsTests
         Assert.Equal(["Robert", "Ada"], Apply(NameSteps.Rename("r", [("bob", "Rob"), ("BOB", "Robert")]), "Bob", "Ada"));
 
     [Fact]
+    public void InitialIn_MatchesTheFirstLetterIgnoringCase() =>
+        Assert.Equal(["Ada", "eve"], Apply(NameSteps.InitialIn("i", "AE"), "Ada", "Bob", "eve", "Dae"));
+
+    [Fact]
     public void MinAndMaxWords_CountWordsIgnoringExtraSpaces()
     {
         Assert.Equal(["Ada Lovelace", "  Grace   Brewster  Hopper"], Apply(NameSteps.MinWords("w", 2), "Ada", "Ada Lovelace", "  Grace   Brewster  Hopper"));

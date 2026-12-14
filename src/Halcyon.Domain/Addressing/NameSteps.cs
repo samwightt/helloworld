@@ -90,6 +90,13 @@ internal static class NameSteps
     public static INameStep StartingWith(string label, string prefix) =>
         NameStep.Filtering(label, Specification<string>.Where("starting with", name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)));
 
+    /// <summary>Keeps names whose first letter is one of some letters, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="letters">The letters a name may begin with, such as <c>AEI</c>.</param>
+    /// <returns>The step.</returns>
+    public static INameStep InitialIn(string label, string letters) =>
+        NameStep.Filtering(label, Specification<string>.Where("beginning with one of the letters", name => name.Length > 0 && letters.Contains(name[0], StringComparison.OrdinalIgnoreCase)));
+
     /// <summary>Keeps names that end with some text, ignoring case.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="suffix">The text a name must end with.</param>
