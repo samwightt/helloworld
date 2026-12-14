@@ -66,6 +66,7 @@ internal static class GeneratorSubcommands
         new CfracSubcommand(),
         new AliquotSubcommand(),
         new PellSubcommand(),
+        new PartitionSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
