@@ -6,7 +6,7 @@ namespace Halcyon.Tests.Composition.Hosting;
 public class ProcessContextTests
 {
     private static ProcessContext Sample() =>
-        new(_ => null, TextReader.Null, () => DateTime.MinValue, (_, _) => TextWriter.Null);
+        new(_ => null, TextReader.Null, () => DateTime.MinValue, (_, _) => TextWriter.Null, _ => TextReader.Null);
 
     [Fact]
     public void WithEnvironment_ChangesOnlyTheEnvironment()
@@ -38,6 +38,32 @@ public class ProcessContextTests
         var writer = new StringWriter();
 
         Assert.Same(writer, Sample().WithOutputOpener((_, _) => writer).OpenOutput("any", false));
+    }
+
+    [Fact]
+    public void WithFileReader_ChangesOnlyTheFileReader()
+    {
+        var reader = new StringReader("style=formal");
+
+        Assert.Same(reader, Sample().WithFileReader(_ => reader).OpenInputFile("any"));
+        Assert.Same(TextReader.Null, Sample().WithFileReader(_ => reader).Input);
+    }
+
+    [Fact]
+    public void Real_ReadsFilesFromDisk()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"halcyon-{Guid.NewGuid():N}.cfg");
+        try
+        {
+            File.WriteAllText(path, "name=Ada");
+            using var reader = ProcessContext.Real.OpenInputFile(path);
+
+            Assert.Equal("name=Ada", reader.ReadToEnd());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]

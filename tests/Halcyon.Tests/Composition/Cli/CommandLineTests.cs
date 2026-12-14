@@ -507,6 +507,24 @@ public class CommandLineTests
         Assert.Equal(["text", "json"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
 
     [Fact]
+    public void WithProblemSuffix_AddsToARefusedCommandLinesProblem() =>
+        Assert.Equal("Unknown argument '--bogus'. (more)", ProblemOfLine(CommandLine.Parse(["--bogus"]).WithProblemSuffix(" (more)")));
+
+    [Fact]
+    public void WithProblemSuffix_LeavesAnAcceptedCommandLineAlone()
+    {
+        var accepted = CommandLine.Parse([]);
+
+        Assert.Same(accepted, accepted.WithProblemSuffix(" (more)"));
+    }
+
+    [Fact]
+    public void WithProblemSuffix_RejectsNull() =>
+        Assert.Equal("suffix", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse([]).WithProblemSuffix(null!)).ParamName);
+
+    private static string? ProblemOfLine(CommandLine line) => line.Match<string?>(_ => null, problem => problem, _ => null);
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -550,7 +568,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--number", "--format", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--number", "--format", "--config", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }

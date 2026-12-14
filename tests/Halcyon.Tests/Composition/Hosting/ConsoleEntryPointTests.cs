@@ -634,6 +634,94 @@ public class ConsoleEntryPointTests
         Assert.StartsWith("halcyon: --style has no effect on --format json", error);
     }
 
+    private static (ExitCode Code, string Out, string Err) RunWithConfig(string? file, Func<string, string?>? environment, params string[] args)
+    {
+        var context = ProcessContext.Real
+            .WithEnvironment(environment ?? (_ => null))
+            .WithInput(TextReader.Null)
+            .WithFileReader(path => file is null ? throw new FileNotFoundException($"no {path}") : new StringReader(file));
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+            Console.SetError(error);
+            return (ConsoleEntryPoint.Run(args, context), output.ToString(), error.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
+    [Fact]
+    public void Run_WithAConfigFile_UsesItsSettings()
+    {
+        var (code, output, _) = RunWithConfig("name = Ada\nstyle = excited\n# comment", null, "--config", "my.cfg");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!!!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAConfigFile_ArgumentsBeatTheFileAndTheFileBeatsTheEnvironment()
+    {
+        var (_, output, _) = RunWithConfig("name=Ada\nlanguage=spanish", name => name is "HALCYON_LANGUAGE" ? "french" : name is "HALCYON_STYLE" ? "formal" : null, "--config", "c", "--name", "Grace");
+
+        Assert.Equal("Hola, Grace.\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAConfigFileThatCannotBeRead_ReportsUsage()
+    {
+        var (code, output, error) = RunWithConfig(null, null, "--config", "missing.cfg");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: cannot read the config file 'missing.cfg': no missing.cfg\n", error);
+    }
+
+    [Fact]
+    public void Run_WithABadLineInTheConfigFile_NamesTheLine()
+    {
+        var (code, _, error) = RunWithConfig("name=Ada\ncolour=red", null, "--config", "c");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.StartsWith("halcyon: c line 2: 'colour' is not a setting a config file can give.", error);
+    }
+
+    [Fact]
+    public void Run_WithABadValueInTheConfigFile_BlamesTheFile()
+    {
+        var (code, output, error) = RunWithConfig("style=loud", null, "--config", "my.cfg");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.Contains("Unknown style 'loud'.", error);
+        Assert.Contains("(Check the config file: my.cfg.)", error);
+    }
+
+    [Fact]
+    public void Run_WithABadArgumentAlongsideAConfigFile_DoesNotBlameTheFile()
+    {
+        var (_, _, error) = RunWithConfig("name=Ada", null, "--config", "my.cfg", "--bogus");
+
+        Assert.StartsWith("halcyon: Unknown argument '--bogus'.", error);
+        Assert.DoesNotContain("config file", error.Split('\n')[0]);
+    }
+
+    [Fact]
+    public void Run_WithHelpAndAConfigFile_StillShowsHelp()
+    {
+        var (code, output, _) = RunWithConfig("style=loud", null, "--config", "c", "--help");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.StartsWith("Usage: halcyon", output);
+    }
+
     [Fact]
     public void Run_WithABadArgumentAndAnOutput_NeverOpensTheFile()
     {
@@ -684,6 +772,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

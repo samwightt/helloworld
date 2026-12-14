@@ -54,6 +54,13 @@ text is escaped, so the line is plain ASCII). `--style`, `--separator` and
 `--terminator` do nothing to it and are refused alongside it; `--prefix`,
 `--number` and `--align` still apply.
 
+`--config <file>` reads options from a file of `name=value` lines (`style = formal`;
+blank lines and `#` comments are skipped). Any option but `--list` can be set
+this way, written without its dashes. Precedence, highest first: arguments,
+the config file, environment variables, the defaults. A file that cannot be
+read, a line that is not `name=value`, or a bad value (which is blamed on the
+file) is a usage error with exit code 2.
+
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
 on standard error and exits with code 1. `--output-mode append` adds to the

@@ -64,6 +64,9 @@ internal abstract class CommandLine
     /// <summary>The option that chooses what kind of line is written.</summary>
     public const string FormatOption = "--format";
 
+    /// <summary>The option that reads more options from a file; it is read and removed before parsing (see <see cref="ConfigFile"/>).</summary>
+    public const string ConfigOption = "--config";
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -113,6 +116,9 @@ internal abstract class CommandLine
     /// <returns>Whatever the chosen path returned.</returns>
     /// <exception cref="ArgumentNullException">Any path is <see langword="null"/>.</exception>
     public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed);
+
+    /// <summary>The options a config file may set: every option that takes a value except <c>--list</c>.</summary>
+    public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption).ToArray();
 
     /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
     private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
@@ -417,6 +423,20 @@ internal abstract class CommandLine
             reason = failure.Message.Split('\n')[0].TrimEnd('.');
             return false;
         }
+    }
+
+    /// <summary>Adds words to the problem of a refused command line.</summary>
+    /// <param name="suffix">What to add after the problem.</param>
+    /// <returns>A refused command line with the longer problem; an accepted or informing one is returned as it is.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is <see langword="null"/>.</exception>
+    public CommandLine WithProblemSuffix(string suffix)
+    {
+        if (suffix is null)
+        {
+            throw new ArgumentNullException(nameof(suffix), "There is nothing to add to the problem.");
+        }
+
+        return Match(_ => this, problem => Rejected(problem + suffix), _ => this);
     }
 
     /// <summary>Creates the command line that says what was wrong.</summary>

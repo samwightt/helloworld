@@ -73,11 +73,40 @@ internal static class ConsoleEntryPoint
             throw new ArgumentNullException(nameof(context), "The console entry point has no process context to run in.");
         }
 
-        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(args, context.Input), context.Now);
-        return CommandLine.Parse(expanded, context.Environment).Match(
+        var configured = ConfigFile.Expand(args, context.OpenInputFile);
+        if (configured.Problem is not null)
+        {
+            return ReportUsage(configured.Problem);
+        }
+
+        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(configured.Args!, context.Input), context.Now);
+        return Blamed(CommandLine.Parse(expanded, context.Environment), args, configured, context).Match(
             request => Print(request, context),
             ReportUsage,
             Show);
+    }
+
+    /// <summary>
+    /// Points a refusal at the config file when the file is what caused it: when the command line is fine
+    /// without the file's settings, a problem that appears with them is the file's.
+    /// </summary>
+    /// <param name="parsed">What the command line, with the file's settings, parsed to.</param>
+    /// <param name="args">The arguments as typed, with <c>--config</c> still in them.</param>
+    /// <param name="configured">What reading the config file gave.</param>
+    /// <param name="context">The process's surroundings.</param>
+    /// <returns><paramref name="parsed"/>, with the file named in its problem when the file is to blame.</returns>
+    private static CommandLine Blamed(CommandLine parsed, string[] args, ConfigFile.Result configured, ProcessContext context)
+    {
+        if (configured.Path is null || parsed.Match(_ => true, _ => false, _ => true))
+        {
+            return parsed;
+        }
+
+        var withoutFile = args.Where((arg, index) => arg != CommandLine.ConfigOption && (index == 0 || args[index - 1] != CommandLine.ConfigOption)).ToArray();
+        var alone = CommandLine.Parse(withoutFile, context.Environment);
+        return alone.Match(_ => true, _ => false, _ => true)
+            ? parsed.WithProblemSuffix($" (Check the config file: {configured.Path}.)")
+            : parsed;
     }
 
     /// <summary>Prints a request to the standard output, or to the file it names.</summary>
