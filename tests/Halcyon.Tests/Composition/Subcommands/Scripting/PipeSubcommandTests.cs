@@ -1,6 +1,9 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Subcommands;
-using Halcyon.Composition.Subcommands.Generators;
+using Halcyon.Composition.Subcommands.Generators.Prose;
+using Halcyon.Composition.Subcommands.Generators.Games;
+using Halcyon.Composition.Subcommands.Generators.Simulations;
+using Halcyon.Composition.Subcommands.Generators.Utilities;
 using Halcyon.Composition.Subcommands.Scripting;
 using Halcyon.Composition.Subcommands.Transforms;
 using Halcyon.Composition.Subcommands.Transforms.Layout;

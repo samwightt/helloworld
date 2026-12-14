@@ -1,3 +1,8 @@
+using Halcyon.Composition.Subcommands.Generators.Prose;
+using Halcyon.Composition.Subcommands.Generators.Games;
+using Halcyon.Composition.Subcommands.Generators.Simulations;
+using Halcyon.Composition.Subcommands.Generators.Utilities;
+
 namespace Halcyon.Composition.Subcommands.Generators;
 
 /// <summary>The subcommands that make text from nothing (or from numbers and seeds), in the order the help lists them.</summary>
