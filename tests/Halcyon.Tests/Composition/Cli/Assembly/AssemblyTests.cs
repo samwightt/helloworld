@@ -51,14 +51,14 @@ public class AssemblyTests
     public void Delivery_WithNothingGiven_PrintsOnceToTheScreen()
     {
         Assert.True(Delivery.TryRead(Values(), out var delivery, out _));
-        Assert.Equal(new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, 0, false, null, null), delivery with { Target = null });
+        Assert.Equal(new Delivery(1, 0, null, false, LineNumbering.None, NumberSequence.Plain, null, null), delivery with { Target = null });
     }
 
     [Fact]
     public void Delivery_ReadsRepeatGapAndBanners()
     {
         Assert.True(Delivery.TryRead(Values("--repeat", "3", "--round-gap", "2", "--header", "Top", "--footer", "End", "--number", "dot", "--number-from", "5"), out var delivery, out _));
-        Assert.Equal((3, 2, "Top", "End", 5), (delivery.Times, delivery.RoundGap, delivery.Header, delivery.Footer, delivery.NumberFrom));
+        Assert.Equal((3, 2, "Top", "End", 5), (delivery.Times, delivery.RoundGap, delivery.Header, delivery.Footer, delivery.Numbers.From));
         Assert.NotEqual(LineNumbering.None, delivery.Numbering);
     }
 

@@ -113,7 +113,7 @@ public class GreetingRequestTests
     [Fact]
     public void Singles_CountFromNumberFrom()
     {
-        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 9 };
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { Numbers = new NumberSequence(From: 9) };
 
         Assert.Equal(["9. ", "10. "], request.Singles().Select(single => single.Frame.Prefix));
     }
@@ -121,7 +121,7 @@ public class GreetingRequestTests
     [Fact]
     public void Singles_CountInStepsOfNumberStep()
     {
-        var request = new GreetingRequest([To("Ada"), To("Grace"), To("Linus")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 5, NumberStep = 5 };
+        var request = new GreetingRequest([To("Ada"), To("Grace"), To("Linus")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { Numbers = new NumberSequence(From: 5, Step: 5) };
 
         Assert.Equal(["5. ", "10. ", "15. "], request.Singles().Select(single => single.Frame.Prefix));
     }
@@ -129,7 +129,7 @@ public class GreetingRequestTests
     [Fact]
     public void Singles_PadTheNumbersToNumberWidth()
     {
-        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Paren) { NumberWidth = 3 };
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Paren) { Numbers = new NumberSequence(Width: 3) };
 
         Assert.Equal(["001) ", "002) "], request.Singles().Select(single => single.Frame.Prefix));
     }
@@ -137,7 +137,7 @@ public class GreetingRequestTests
     [Fact]
     public void Singles_StartTheCountOverAfterNumberRestartLines()
     {
-        var request = new GreetingRequest([To("A"), To("B"), To("C"), To("D"), To("E")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 10, NumberStep = 5, NumberRestart = 2 };
+        var request = new GreetingRequest([To("A"), To("B"), To("C"), To("D"), To("E")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { Numbers = new NumberSequence(From: 10, Step: 5, Restart: 2) };
 
         Assert.Equal(["10. ", "15. ", "10. ", "15. ", "10. "], request.Singles().Select(single => single.Frame.Prefix));
     }
@@ -150,7 +150,7 @@ public class GreetingRequestTests
     public void Singles_WithNumberDown_CountDownWithinEachBlock(int restart, int count, string expected)
     {
         var names = Enumerable.Range(0, count).Select(index => To("N" + index)).ToArray();
-        var request = new GreetingRequest(names, new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberRestart = restart, NumberDown = true };
+        var request = new GreetingRequest(names, new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { Numbers = new NumberSequence(Restart: restart, Down: true) };
 
         Assert.Equal(expected, string.Concat(request.Singles().Select(single => single.Frame.Prefix)));
     }
@@ -159,7 +159,7 @@ public class GreetingRequestTests
     public void Equality_ComparesNumberDown()
     {
         var up = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var down = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberDown = true };
+        var down = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Numbers = new NumberSequence(Down: true) };
 
         Assert.NotEqual(up, down);
         Assert.NotEqual(up.GetHashCode(), down.GetHashCode());
@@ -169,7 +169,7 @@ public class GreetingRequestTests
     public void Equality_ComparesNumberRestart()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var restarting = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberRestart = 3 };
+        var restarting = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Numbers = new NumberSequence(Restart: 3) };
 
         Assert.NotEqual(one, restarting);
         Assert.NotEqual(one.GetHashCode(), restarting.GetHashCode());
@@ -179,7 +179,7 @@ public class GreetingRequestTests
     public void Equality_ComparesNumberWidth()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var wide = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberWidth = 2 };
+        var wide = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Numbers = new NumberSequence(Width: 2) };
 
         Assert.NotEqual(one, wide);
         Assert.NotEqual(one.GetHashCode(), wide.GetHashCode());
@@ -189,7 +189,7 @@ public class GreetingRequestTests
     public void Equality_ComparesNumberStep()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var two = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberStep = 2 };
+        var two = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Numbers = new NumberSequence(Step: 2) };
 
         Assert.NotEqual(one, two);
         Assert.NotEqual(one.GetHashCode(), two.GetHashCode());
@@ -199,7 +199,7 @@ public class GreetingRequestTests
     public void Equality_ComparesNumberFrom()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var five = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberFrom = 5 };
+        var five = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Numbers = new NumberSequence(From: 5) };
 
         Assert.NotEqual(one, five);
         Assert.NotEqual(one.GetHashCode(), five.GetHashCode());

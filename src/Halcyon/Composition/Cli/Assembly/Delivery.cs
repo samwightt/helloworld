@@ -8,14 +8,10 @@ namespace Halcyon.Composition.Cli.Assembly;
 /// <param name="Target">Where the greetings go; <see langword="null"/> for the screen.</param>
 /// <param name="ToStandardError">Whether the screen output goes to the error stream.</param>
 /// <param name="Numbering">How the lines are numbered.</param>
-/// <param name="NumberFrom">The first number.</param>
-/// <param name="NumberStep">The gap between the numbers of neighbouring lines.</param>
-/// <param name="NumberWidth">The digits each number is padded to.</param>
-/// <param name="NumberRestart">After how many lines the numbering starts over; 0 for never.</param>
-/// <param name="NumberDown">Whether the lines are numbered from the last to the first.</param>
+/// <param name="Numbers">How the numbers run: start, step, width, restart and direction.</param>
 /// <param name="Header">A line before the greetings, if any.</param>
 /// <param name="Footer">A line after the greetings, if any.</param>
-internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, bool ToStandardError, LineNumbering Numbering, int NumberFrom, int NumberStep, int NumberWidth, int NumberRestart, bool NumberDown, string? Header, string? Footer)
+internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, bool ToStandardError, LineNumbering Numbering, NumberSequence Numbers, string? Header, string? Footer)
 {
     /// <summary>Reads the delivery options from the scanned values.</summary>
     /// <param name="values">The scanned option values.</param>
@@ -27,7 +23,7 @@ internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, b
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        delivery = new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, 0, false, null, null);
+        delivery = new Delivery(1, 0, null, false, LineNumbering.None, NumberSequence.Plain, null, null);
         if (!OutputOptions.TryRead(values, out var destination, out problem)
             || !NumberingOptions.TryRead(values, out var numbering, out var numberFrom, out problem)
             || !NumberingOptions.TryReadStep(values, numbering, out var numberStep, out problem)
@@ -47,11 +43,7 @@ internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, b
             destination.Target,
             destination.ToStandardError,
             numbering,
-            numberFrom,
-            numberStep,
-            numberWidth,
-            numberRestart,
-            numberDown,
+            new NumberSequence(numberFrom, numberStep, numberWidth, numberRestart, numberDown),
             values.GetValueOrDefault(CommandLine.HeaderOption),
             values.GetValueOrDefault(CommandLine.FooterOption));
         return true;

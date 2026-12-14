@@ -38,7 +38,7 @@ public class NumberingOptionsTests
     [InlineData("1001")]
     [InlineData("x")]
     public void TryRead_WithABadStart_IsRefused(string start) =>
-        Assert.Equal($"--number-from needs a whole number from 1 to {GreetingRequest.MostNumberFrom}, not '{start}'.", Read("--number", "dot", "--number-from", start).Problem);
+        Assert.Equal($"--number-from needs a whole number from 1 to {NumberSequence.MostFrom}, not '{start}'.", Read("--number", "dot", "--number-from", start).Problem);
 
     private static (bool Ok, int Step, string? Problem) ReadStep(LineNumbering numbering, params string[] pairs)
     {
@@ -69,7 +69,7 @@ public class NumberingOptionsTests
     [InlineData("101")]
     [InlineData("x")]
     public void TryReadStep_WithABadStep_IsRefused(string step) =>
-        Assert.Equal($"--number-step needs a whole number from 1 to {GreetingRequest.MostNumberStep}, not '{step}'.", ReadStep(LineNumbering.Dot, "--number-step", step).Problem);
+        Assert.Equal($"--number-step needs a whole number from 1 to {NumberSequence.MostStep}, not '{step}'.", ReadStep(LineNumbering.Dot, "--number-step", step).Problem);
 
     private static (bool Ok, int Width, string? Problem) ReadWidth(LineNumbering numbering, params string[] pairs)
     {
@@ -100,7 +100,7 @@ public class NumberingOptionsTests
     [InlineData("7")]
     [InlineData("x")]
     public void TryReadWidth_WithABadWidth_IsRefused(string width) =>
-        Assert.Equal($"--number-width needs a whole number from 1 to {GreetingRequest.MostNumberWidth}, not '{width}'.", ReadWidth(LineNumbering.Dot, "--number-width", width).Problem);
+        Assert.Equal($"--number-width needs a whole number from 1 to {NumberSequence.MostWidth}, not '{width}'.", ReadWidth(LineNumbering.Dot, "--number-width", width).Problem);
 
     private static (bool Ok, int Every, string? Problem) ReadRestart(LineNumbering numbering, params string[] pairs)
     {
@@ -131,7 +131,7 @@ public class NumberingOptionsTests
     [InlineData("1001")]
     [InlineData("x")]
     public void TryReadRestart_WithABadCount_IsRefused(string count) =>
-        Assert.Equal($"--number-restart needs a whole number from 1 to {GreetingRequest.MostNumberRestart}, not '{count}'.", ReadRestart(LineNumbering.Dot, "--number-restart", count).Problem);
+        Assert.Equal($"--number-restart needs a whole number from 1 to {NumberSequence.MostRestart}, not '{count}'.", ReadRestart(LineNumbering.Dot, "--number-restart", count).Problem);
 
     [Fact]
     public void TryReadDown_WithoutTheFlag_CountsUp()

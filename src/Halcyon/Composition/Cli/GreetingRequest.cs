@@ -103,32 +103,8 @@ internal sealed record GreetingRequest
     /// <summary>Whether this is a dry run: the lines are shown on the screen and nothing is written to a file.</summary>
     public bool DryRun { get; }
 
-    /// <summary>The number the first line of each round gets when lines are numbered (1 by default).</summary>
-    public int NumberFrom { get; init; } = 1;
-
-    /// <summary>The gap between the numbers of neighbouring lines when lines are numbered (1 by default).</summary>
-    public int NumberStep { get; init; } = 1;
-
-    /// <summary>The digits each number is padded to with leading zeros when lines are numbered (1, meaning no padding, by default).</summary>
-    public int NumberWidth { get; init; } = 1;
-
-    /// <summary>After how many lines of a round the numbering starts over at <see cref="NumberFrom"/> (0, meaning never, by default).</summary>
-    public int NumberRestart { get; init; }
-
-    /// <summary>Whether the lines are numbered from the last to the first, so the first line of a round carries the highest number.</summary>
-    public bool NumberDown { get; init; }
-
-    /// <summary>The most lines <c>--number-restart</c> may count before starting over.</summary>
-    public const int MostNumberRestart = 1000;
-
-    /// <summary>The widest padding <c>--number-width</c> may ask for.</summary>
-    public const int MostNumberWidth = 6;
-
-    /// <summary>The largest gap <c>--number-step</c> may give.</summary>
-    public const int MostNumberStep = 100;
-
-    /// <summary>The largest number <c>--number-from</c> may start at.</summary>
-    public const int MostNumberFrom = 1000;
+    /// <summary>How the numbers of numbered lines run: where they start, their spacing and width, and when they start over or count down.</summary>
+    public NumberSequence Numbers { get; init; } = NumberSequence.Plain;
 
     /// <summary>Whether the greetings that go to the screen are written to the standard error stream instead of the standard output.</summary>
     public bool ToStandardError { get; init; }
@@ -177,30 +153,13 @@ internal sealed record GreetingRequest
 
     /// <summary>
     /// Splits the request into one request per greeting, each printed once, in order. Each carries
-    /// its number in front of its line (when lines are numbered), counting from <see cref="NumberFrom"/> in steps of <see cref="NumberStep"/> within a round.
+    /// its number in front of its line (when lines are numbered), following <see cref="Numbers"/> within a round.
     /// </summary>
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + PositionOf(index) * NumberStep, NumberWidth)), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbers.Prefix(Numbering, index, Greetings.Count)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
-
-    /// <summary>Works out how many steps from <see cref="NumberFrom"/> a line's number is.</summary>
-    /// <param name="index">The line's place in the round, from 0.</param>
-    /// <returns>The place within its block of lines (the whole round, or <see cref="NumberRestart"/> lines), counted from the end instead when <see cref="NumberDown"/> is set.</returns>
-    private int PositionOf(int index)
-    {
-        var blockSize = NumberRestart == 0 ? Greetings.Count : NumberRestart;
-        var position = index % blockSize;
-        if (!NumberDown)
-        {
-            return position;
-        }
-
-        var blockStart = index - position;
-        var length = Math.Min(blockSize, Greetings.Count - blockStart);
-        return length - 1 - position;
-    }
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
     /// <param name="other">The request to compare with.</param>
@@ -213,11 +172,7 @@ internal sealed record GreetingRequest
         && Summary == other.Summary
         && Check == other.Check
         && RoundGap == other.RoundGap
-        && NumberFrom == other.NumberFrom
-        && NumberStep == other.NumberStep
-        && NumberWidth == other.NumberWidth
-        && NumberRestart == other.NumberRestart
-        && NumberDown == other.NumberDown
+        && Numbers == other.Numbers
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -238,11 +193,7 @@ internal sealed record GreetingRequest
         hash.Add(Summary);
         hash.Add(Check);
         hash.Add(RoundGap);
-        hash.Add(NumberFrom);
-        hash.Add(NumberStep);
-        hash.Add(NumberWidth);
-        hash.Add(NumberRestart);
-        hash.Add(NumberDown);
+        hash.Add(Numbers);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);

@@ -12,7 +12,7 @@ internal static class NumberingOptions
     /// <param name="numbering">How lines are numbered; <see cref="LineNumbering.None"/> when <c>--number</c> was not given.</param>
     /// <param name="from">The number of the first line; 1 when <c>--number-from</c> was not given.</param>
     /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the options are valid: a known numbering, and a start from 1 to <see cref="GreetingRequest.MostNumberFrom"/> only when lines are numbered.</returns>
+    /// <returns><see langword="true"/> when the options are valid: a known numbering, and a start from 1 to <see cref="NumberSequence.MostFrom"/> only when lines are numbered.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     public static bool TryRead(IReadOnlyDictionary<string, string> values, out LineNumbering numbering, out int from, out string? problem)
     {
@@ -36,9 +36,9 @@ internal static class NumberingOptions
             }
 
             if (!int.TryParse(fromText, NumberStyles.None, CultureInfo.InvariantCulture, out from)
-                || from is < 1 or > GreetingRequest.MostNumberFrom)
+                || from is < 1 or > NumberSequence.MostFrom)
             {
-                problem = $"{CommandLine.NumberFromOption} needs a whole number from 1 to {GreetingRequest.MostNumberFrom}, not '{fromText}'.";
+                problem = $"{CommandLine.NumberFromOption} needs a whole number from 1 to {NumberSequence.MostFrom}, not '{fromText}'.";
                 return false;
             }
         }
@@ -51,7 +51,7 @@ internal static class NumberingOptions
     /// <param name="numbering">How lines are numbered, as read by <see cref="TryRead"/>.</param>
     /// <param name="step">The gap between one line's number and the next; 1 when <c>--number-step</c> was not given.</param>
     /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the step is valid: a whole number from 1 to <see cref="GreetingRequest.MostNumberStep"/>, given only when lines are numbered.</returns>
+    /// <returns><see langword="true"/> when the step is valid: a whole number from 1 to <see cref="NumberSequence.MostStep"/>, given only when lines are numbered.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     public static bool TryReadStep(IReadOnlyDictionary<string, string> values, LineNumbering numbering, out int step, out string? problem)
     {
@@ -71,9 +71,9 @@ internal static class NumberingOptions
         }
 
         if (!int.TryParse(stepText, NumberStyles.None, CultureInfo.InvariantCulture, out step)
-            || step is < 1 or > GreetingRequest.MostNumberStep)
+            || step is < 1 or > NumberSequence.MostStep)
         {
-            problem = $"{CommandLine.NumberStepOption} needs a whole number from 1 to {GreetingRequest.MostNumberStep}, not '{stepText}'.";
+            problem = $"{CommandLine.NumberStepOption} needs a whole number from 1 to {NumberSequence.MostStep}, not '{stepText}'.";
             return false;
         }
 
@@ -85,7 +85,7 @@ internal static class NumberingOptions
     /// <param name="numbering">How lines are numbered, as read by <see cref="TryRead"/>.</param>
     /// <param name="width">The digits each number is padded to with zeros; 1 (no padding) when <c>--number-width</c> was not given.</param>
     /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the width is valid: a whole number from 1 to <see cref="GreetingRequest.MostNumberWidth"/>, given only when lines are numbered.</returns>
+    /// <returns><see langword="true"/> when the width is valid: a whole number from 1 to <see cref="NumberSequence.MostWidth"/>, given only when lines are numbered.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     public static bool TryReadWidth(IReadOnlyDictionary<string, string> values, LineNumbering numbering, out int width, out string? problem)
     {
@@ -105,9 +105,9 @@ internal static class NumberingOptions
         }
 
         if (!int.TryParse(widthText, NumberStyles.None, CultureInfo.InvariantCulture, out width)
-            || width is < 1 or > GreetingRequest.MostNumberWidth)
+            || width is < 1 or > NumberSequence.MostWidth)
         {
-            problem = $"{CommandLine.NumberWidthOption} needs a whole number from 1 to {GreetingRequest.MostNumberWidth}, not '{widthText}'.";
+            problem = $"{CommandLine.NumberWidthOption} needs a whole number from 1 to {NumberSequence.MostWidth}, not '{widthText}'.";
             return false;
         }
 
@@ -119,7 +119,7 @@ internal static class NumberingOptions
     /// <param name="numbering">How lines are numbered, as read by <see cref="TryRead"/>.</param>
     /// <param name="every">How many lines are numbered before the count starts again; 0 (never) when <c>--number-restart</c> was not given.</param>
     /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the count is valid: a whole number from 1 to <see cref="GreetingRequest.MostNumberRestart"/>, given only when lines are numbered.</returns>
+    /// <returns><see langword="true"/> when the count is valid: a whole number from 1 to <see cref="NumberSequence.MostRestart"/>, given only when lines are numbered.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     public static bool TryReadRestart(IReadOnlyDictionary<string, string> values, LineNumbering numbering, out int every, out string? problem)
     {
@@ -139,9 +139,9 @@ internal static class NumberingOptions
         }
 
         if (!int.TryParse(everyText, NumberStyles.None, CultureInfo.InvariantCulture, out every)
-            || every is < 1 or > GreetingRequest.MostNumberRestart)
+            || every is < 1 or > NumberSequence.MostRestart)
         {
-            problem = $"{CommandLine.NumberRestartOption} needs a whole number from 1 to {GreetingRequest.MostNumberRestart}, not '{everyText}'.";
+            problem = $"{CommandLine.NumberRestartOption} needs a whole number from 1 to {NumberSequence.MostRestart}, not '{everyText}'.";
             return false;
         }
 

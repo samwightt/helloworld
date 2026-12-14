@@ -640,8 +640,8 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithNumberFrom_StartsCountingThere()
     {
-        Assert.Equal(1, RequestOf()!.NumberFrom);
-        Assert.Equal(5, RequestOf("--number", "dot", "--number-from", "5")!.NumberFrom);
+        Assert.Equal(1, RequestOf()!.Numbers.From);
+        Assert.Equal(5, RequestOf("--number", "dot", "--number-from", "5")!.Numbers.From);
     }
 
     [Fact]
