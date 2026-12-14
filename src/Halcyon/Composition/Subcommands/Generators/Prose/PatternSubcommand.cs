@@ -1,5 +1,5 @@
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Prose;
 
 namespace Halcyon.Composition.Subcommands.Generators.Prose;
 

@@ -1,7 +1,9 @@
 using Halcyon.Domain.Addressing;
 using Halcyon.Domain.Calendars;
 using Halcyon.Domain.Dice;
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Prose;
+using Halcyon.Domain.Generation.Puzzles;
+using Halcyon.Domain.Generation.Simulations;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
@@ -52,7 +54,7 @@ internal static class LuaGeneratorFunctions
 
     private static object? Grammar(IReadOnlyList<object?> args)
     {
-        var grammar = Domain.Generation.Grammar.Parse(Text(args, 0));
+        var grammar = Domain.Generation.Prose.Grammar.Parse(Text(args, 0));
         return grammar.Generate(TextOr(args, 1, grammar.Rules[0]), new Random(Seed(args, 2)));
     }
 

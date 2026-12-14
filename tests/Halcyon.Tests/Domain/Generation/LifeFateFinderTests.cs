@@ -1,4 +1,5 @@
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Simulations;
+
 
 namespace Halcyon.Tests.Domain.Generation;
 

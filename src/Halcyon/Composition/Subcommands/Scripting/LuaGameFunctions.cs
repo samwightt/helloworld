@@ -1,6 +1,7 @@
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Cards;
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Puzzles;
+using Halcyon.Domain.Generation.Simulations;
 using Halcyon.Domain.Text.Brackets;
 using Halcyon.Domain.Text.Brainfuck;
 using Halcyon.Scripting.Lua;

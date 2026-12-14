@@ -5,7 +5,6 @@ using Halcyon.Composition.Subcommands.Transforms.Analysis;
 using Halcyon.Composition.Subcommands.Transforms.Encoding;
 using Halcyon.Composition.Subcommands.Transforms.Editing;
 using Halcyon.Domain.Analysis;
-using Halcyon.Domain.Generation;
 using Halcyon.Domain.Json;
 using Halcyon.Domain.Lines;
 using Halcyon.Domain.Tables;

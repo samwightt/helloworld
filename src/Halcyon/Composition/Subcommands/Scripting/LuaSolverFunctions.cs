@@ -1,5 +1,5 @@
 using Halcyon.Domain.Ciphers;
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Puzzles;
 using Halcyon.Domain.Text.Boggle;
 using Halcyon.Domain.Text.Spelling;
 using Halcyon.Domain.Text.Wordle;

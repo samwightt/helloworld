@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
-using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Subcommands.Generators.Games;
-using Halcyon.Domain.Generation;
+using Halcyon.Composition.Subcommands;
+using Halcyon.Domain.Generation.Puzzles;
 
 namespace Halcyon.Tests.Composition.Subcommands.Generators.Games;
 

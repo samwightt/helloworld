@@ -1,4 +1,4 @@
-using Halcyon.Domain.Generation;
+using Halcyon.Domain.Generation.Prose;
 using Halcyon.Domain.Text.Casing;
 
 namespace Halcyon.Domain.Templating;

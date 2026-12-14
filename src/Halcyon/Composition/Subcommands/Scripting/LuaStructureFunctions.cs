@@ -1,8 +1,8 @@
 using System.Globalization;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Dice;
-using Halcyon.Domain.Generation;
 using Halcyon.Domain.Elections;
+using Halcyon.Domain.Generation.Simulations;
 using Halcyon.Domain.Graphs;
 using Halcyon.Domain.Text.Alignment;
 using Halcyon.Domain.Text.Concordance;

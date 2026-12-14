@@ -1,7 +1,7 @@
 using Halcyon.Application.ExitCodes;
-using Halcyon.Composition.Subcommands;
-using Halcyon.Domain.Generation;
 using Halcyon.Composition.Subcommands.Generators.Prose;
+using Halcyon.Composition.Subcommands;
+using Halcyon.Domain.Generation.Prose;
 
 namespace Halcyon.Tests.Composition.Subcommands.Generators.Prose;
 
