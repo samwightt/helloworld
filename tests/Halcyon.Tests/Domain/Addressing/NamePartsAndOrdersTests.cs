@@ -87,6 +87,21 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.ShortAndLongAlternating(names));
     }
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Al", "Al")]
+    [InlineData("Al Bo Cy Di", "Bo Cy Di Al")]
+    public void Rotated_MovesTheFirstNameToTheEnd(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.Rotated(names));
+    }
+
+    [Fact]
+    public void Rotated_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.Rotated(null!));
+
     [Fact]
     public void ShortAndLongAlternating_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.ShortAndLongAlternating(null!));

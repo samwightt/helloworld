@@ -55,6 +55,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> ShortAndLongAlternating(IReadOnlyList<string> names) =>
         OutsideIn(Shortest(names));
 
+    /// <summary>Moves the first name to the end, so the second is greeted first.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names turned one place to the left: <c>A B C D</c> becomes <c>B C D A</c>; fewer than two names are unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> Rotated(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).Skip(1).Concat(names.Take(1)).ToArray();
+
     /// <summary>Weaves the first half of the given order with the second, like riffling two halves of a deck.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the first of the second half, the second name, the second of the second half, and so on; with an odd count the first half is the longer one and ends the list.</returns>
