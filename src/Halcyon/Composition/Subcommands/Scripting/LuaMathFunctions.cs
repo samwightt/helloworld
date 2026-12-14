@@ -45,6 +45,7 @@ internal static class LuaMathFunctions
                 _ => throw new ArgumentException("The method must be pearson or spearman."),
             };
         })),
+        new("histogram", args => Guard(() => string.Join(' ', Histogram.Of(SeriesFilter.Parse(Text(args, 0)), args.Count > 1 && args[1] is not null ? Count(args, 1) : null).Select(bin => bin.Count)))),
         new("forecast", args => Guard(() => string.Join(' ', HoltWintersForecast.Of(SeriesFilter.Parse(Text(args, 0)), CountOr(args, 1, 5), args.Count > 2 && args[2] is not null ? Count(args, 2) : null).Values.Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))))),
         new("outliers", args => Guard(() =>
         {

@@ -100,18 +100,11 @@ internal sealed class BootstrapEstimate
     /// <summary>Counts the resampled statistics into equal-width bins.</summary>
     /// <param name="bins">How many bins, at least 1.</param>
     /// <returns>For each bin, its low edge and how many resamples fell in it.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="bins" /> is less than 1.</exception>
     public IReadOnlyList<(double Edge, int Count)> Histogram(int bins)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(bins, 1);
-        var min = Resampled[0];
-        var width = (Resampled[^1] - min) / bins;
-        var counts = new int[bins];
-        foreach (var value in Resampled)
-        {
-            counts[width == 0 ? 0 : Math.Min(bins - 1, (int)((value - min) / width))]++;
-        }
-
-        return counts.Select((count, i) => (min + (i * width), count)).ToList();
+        return Signals.Histogram.Of(Resampled, bins).Select(bin => (bin.Low, bin.Count)).ToList();
     }
 
     private static double Measure(double[] values, BootstrapStatistic statistic)
