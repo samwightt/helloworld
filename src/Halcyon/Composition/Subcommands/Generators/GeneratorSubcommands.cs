@@ -36,6 +36,7 @@ internal static class GeneratorSubcommands
         new SandpileSubcommand(),
         new NonogramSubcommand(),
         new QueensSubcommand(),
+        new HanoiSubcommand(),
         new BrainfuckSubcommand(),
         new SequenceSubcommand(),
     ];
