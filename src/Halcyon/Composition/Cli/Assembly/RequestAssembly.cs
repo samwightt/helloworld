@@ -26,7 +26,7 @@ internal static class RequestAssembly
         }
 
         var recipients = greetings.Select(greeting => greeting.Recipient.ToString()).ToArray();
-        foreach (var (option, named) in new[] { (CommandLine.StyleForOption, presentation.PersonalStyles.Select(entry => entry.Key)), (CommandLine.TemplateForOption, presentation.PersonalTemplates.Select(entry => entry.Key)), (CommandLine.MarkForOption, presentation.PersonalMarks.Select(entry => entry.Key)), (CommandLine.TagForOption, presentation.PersonalTags.Select(entry => entry.Key)) })
+        foreach (var (option, named) in presentation.Personal.Named())
         {
             var absent = new PersonalRules<bool>(named.Select(key => KeyValuePair.Create(key, true))).Unmatched(recipients).FirstOrDefault();
             if (absent is not null)
