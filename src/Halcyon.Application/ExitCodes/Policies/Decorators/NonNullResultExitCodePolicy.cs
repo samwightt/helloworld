@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns.Decoration;
 namespace Halcyon.Application.ExitCodes.Policies.Decorators;
@@ -28,7 +29,11 @@ internal sealed class NonNullResultExitCodePolicy<TResult> : ExitCodePolicyDecor
     /// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
     protected override TResult Vet(TResult result)
     {
-        ArgumentNullException.ThrowIfNull(result);
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result), $"{TypeNames.Of(Inner)} was asked for an exit code for a missing {TypeNames.Of(typeof(TResult))} result.");
+        }
+
         return result;
     }
 }

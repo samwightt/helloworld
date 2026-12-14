@@ -45,8 +45,16 @@ internal sealed class ReentryGuard : WorkGate
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public static ReentryGuard Beneath(Breach reentered, object inner)
     {
-        ArgumentNullException.ThrowIfNull(reentered);
-        ArgumentNullException.ThrowIfNull(inner);
+        if (reentered is null)
+        {
+            throw new ArgumentNullException(nameof(reentered), "A re-entry guard needs the breach to raise when it is re-entered.");
+        }
+
+        if (inner is null)
+        {
+            throw new ArgumentNullException(nameof(inner), "A re-entry guard needs the object it guards, to name it when it is re-entered.");
+        }
+
         var about = reentered.About(inner);
         var layers = Decorations.Through(inner).Count;
         return Reporting(Breach.Of($"{about.Message} {Decorations.Blame(inner, "called back into the stack", "called back into it")}{Depth(layers)}"));

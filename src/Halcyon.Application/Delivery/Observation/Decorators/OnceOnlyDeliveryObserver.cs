@@ -51,7 +51,11 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
     /// <exception cref="InvalidOperationException">The receipt has already been announced to this observer.</exception>
     public void Delivered(DeliveryReceipt receipt)
     {
-        ArgumentNullException.ThrowIfNull(receipt);
+        if (receipt is null)
+        {
+            throw new ArgumentNullException(nameof(receipt), $"{TypeNames.Of(Inner)} cannot be told about a missing receipt, so it cannot be recorded as announced.");
+        }
+
         if (_gate.Compute(receipt, Remember) is { } recent)
         {
             throw Breach.Of(

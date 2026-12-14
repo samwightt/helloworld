@@ -120,4 +120,12 @@ public class OnceOnlyDeliveryObserverTests
         Assert.EndsWith("1 receipt announced so far.", one.Message);
         Assert.EndsWith("2 receipts announced so far.", two.Message);
     }
+
+    [Fact]
+    public void Delivered_NamesTheObserverWhenTheReceiptIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => OnceOnlyDeliveryObserver.Over(new RecordingObserver()).Delivered(null!));
+
+        Assert.Contains("RecordingObserver cannot be told about a missing receipt, so it cannot be recorded as announced.", failure.Message);
+    }
 }

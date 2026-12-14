@@ -455,4 +455,18 @@ public class ChainTests
         Assert.Equal(3, failure.Position);
         Assert.Contains("Built so far: Wrapper ×2 > Leaf.", failure.Message);
     }
+
+    [Fact]
+    public void NullArguments_SayWhatTheChainNeeded()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+        string Message(Action act) => Assert.Throws<ArgumentNullException>(act).Message;
+
+        Assert.Contains("needs the layer that must be outside", Message(() => chain.RequireOutside(null!, "a", "why")));
+        Assert.Contains("needs the layer that must be inside", Message(() => chain.RequireOutside("b", null!, "why")));
+        Assert.Contains("needs the reason it exists", Message(() => chain.RequireOutside("b", "a", null!)));
+        Assert.Contains("cannot wrap a missing subject", Message(() => chain.Wrapped<Tag>(null!, static (subject, link) => subject)));
+        Assert.Contains("without a function to wrap it with", Message(() => chain.Wrapped(new Tag("x"), (Func<Tag, string, Tag?>)null!)));
+        Assert.Contains("without the subject to wrap", Message(() => chain.WrappedOnce<Tag, LoudTag>(null!, static (subject, link) => subject)));
+    }
 }

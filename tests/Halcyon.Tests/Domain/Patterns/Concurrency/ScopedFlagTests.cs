@@ -159,4 +159,14 @@ public class ScopedFlagTests
     {
         Assert.Equal("It is in use by another thread.", new ScopedFlag().WhyRefused());
     }
+
+    [Fact]
+    public void MissingWork_IsNamedForHoldAndTryHold()
+    {
+        var hold = Assert.Throws<ArgumentNullException>(() => new ScopedFlag().Hold("x", null!));
+        var tryHold = Assert.Throws<ArgumentNullException>(() => new ScopedFlag().TryHold("x", null!));
+
+        Assert.Contains("cannot be held without the work", hold.Message);
+        Assert.Contains("cannot be tried without the work", tryHold.Message);
+    }
 }

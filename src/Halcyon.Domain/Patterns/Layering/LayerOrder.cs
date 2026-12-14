@@ -37,7 +37,11 @@ internal static class LayerOrder
     public static Chain<TLayer> LockOutsideGuard<TLayer>(this Chain<TLayer> layers, TLayer synchronized, TLayer nonReentrant)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "A lock-outside-guard rule needs a chain to apply to.");
+        }
+
         return layers.RequireOutside(synchronized, nonReentrant, LockOutsideGuardReason);
     }
 
@@ -99,8 +103,16 @@ internal static class LayerOrder
     private static Chain<TLayer> Outermost<TLayer>(Chain<TLayer> layers, TLayer layer, string why)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
-        ArgumentNullException.ThrowIfNull(layer);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "An outermost-layer rule needs a chain to apply to.");
+        }
+
+        if (layer is null)
+        {
+            throw new ArgumentNullException(nameof(layer), "An outermost-layer rule needs the layer that must be outermost.");
+        }
+
         if (!ReferenceEquals(layers.Outermost, layer))
         {
             throw Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}. {Whereabouts(layers, layer)} Stack: {layers.Describe()}.").ToException();
@@ -122,8 +134,16 @@ internal static class LayerOrder
     public static Chain<TLayer> ValidatorInnermost<TLayer>(this Chain<TLayer> layers, TLayer validator)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
-        ArgumentNullException.ThrowIfNull(validator);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "A validator-innermost rule needs a chain to apply to.");
+        }
+
+        if (validator is null)
+        {
+            throw new ArgumentNullException(nameof(validator), "A validator-innermost rule needs the validator layer.");
+        }
+
         if (!ReferenceEquals(layers.Innermost, validator))
         {
             throw Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject. {Whereabouts(layers, validator)} Stack: {layers.Describe()}.").ToException();
@@ -146,8 +166,16 @@ internal static class LayerOrder
     public static Chain<TLayer> ValidatorsInnermost<TLayer>(this Chain<TLayer> layers, params TLayer[] validators)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
-        ArgumentNullException.ThrowIfNull(validators);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "A validators-innermost rule needs a chain to apply to.");
+        }
+
+        if (validators is null)
+        {
+            throw new ArgumentNullException(nameof(validators), "A validators-innermost rule needs the validator layers.");
+        }
+
         for (var place = 0; place < validators.Length; place++)
         {
             var found = place < layers.Links.Count ? layers.Links[place] : null;
@@ -174,7 +202,11 @@ internal static class LayerOrder
     public static Chain<TLayer> DistinctLayerTypes<TLayer>(this Chain<TLayer> layers)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "A distinct-layer-types rule needs a chain to apply to.");
+        }
+
         var repeated = new Offenders();
         repeated.AddEach(
             layers.Links.GroupBy(layer => layer.GetType()).Where(group => group.Count() > 1).Select(group => group.Key),
@@ -196,7 +228,11 @@ internal static class LayerOrder
     public static Chain<TLayer> DistinctLayerNames<TLayer>(this Chain<TLayer> layers)
         where TLayer : class
     {
-        ArgumentNullException.ThrowIfNull(layers);
+        if (layers is null)
+        {
+            throw new ArgumentNullException(nameof(layers), "A distinct-layer-names rule needs a chain to apply to.");
+        }
+
         var repeated = new Offenders();
         repeated.AddEach(
             layers.Links.GroupBy(layer => Explanations.Of(layer)).Where(group => group.Count() > 1).Select(group => group.Key),

@@ -197,4 +197,14 @@ public class ReentryGuardTests
 
         Assert.True(ran);
     }
+
+    [Fact]
+    public void Beneath_SaysWhatTheGuardNeeds()
+    {
+        var breach = Assert.Throws<ArgumentNullException>(() => ReentryGuard.Beneath(null!, new Inner()));
+        var inner = Assert.Throws<ArgumentNullException>(() => ReentryGuard.Beneath(Reentered, null!));
+
+        Assert.Contains("needs the breach to raise when it is re-entered", breach.Message);
+        Assert.Contains("needs the object it guards", inner.Message);
+    }
 }

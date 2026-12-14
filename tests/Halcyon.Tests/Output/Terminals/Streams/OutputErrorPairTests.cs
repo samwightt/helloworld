@@ -230,4 +230,14 @@ public class OutputErrorPairTests
 
         Assert.Contains("not side 7", ex.Message);
     }
+
+    [Fact]
+    public void MissingFunctions_NameThePairType()
+    {
+        var map = Assert.Throws<ArgumentNullException>(() => new OutputErrorPair<string>("a", "b").Map<string>(null!));
+        var build = Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Build(null!));
+
+        Assert.Contains("A pair of String cannot be converted without a function to convert each half.", map.Message);
+        Assert.Contains("A pair of String cannot be built without a function to make each half.", build.Message);
+    }
 }

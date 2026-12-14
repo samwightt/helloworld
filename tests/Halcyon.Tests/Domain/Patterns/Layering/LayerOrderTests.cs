@@ -269,4 +269,21 @@ public class LayerOrderTests
     {
         public string Execute() => "x";
     }
+
+    [Fact]
+    public void NullArguments_NameTheRuleThatNeededThem()
+    {
+        string Message(Action act) => Assert.Throws<ArgumentNullException>(act).Message;
+        var chain = Chain<string>.Of(["a"]);
+
+        Assert.Contains("lock-outside-guard rule needs a chain", Message(() => ((Chain<string>)null!).LockOutsideGuard("a", "b")));
+        Assert.Contains("outermost-layer rule needs a chain", Message(() => ((Chain<string>)null!).ArgumentGuardOutermost("a")));
+        Assert.Contains("needs the layer that must be outermost", Message(() => chain.ArgumentGuardOutermost(null!)));
+        Assert.Contains("validator-innermost rule needs a chain", Message(() => ((Chain<string>)null!).ValidatorInnermost("a")));
+        Assert.Contains("needs the validator layer", Message(() => chain.ValidatorInnermost(null!)));
+        Assert.Contains("validators-innermost rule needs a chain", Message(() => ((Chain<object>)null!).ValidatorsInnermost()));
+        Assert.Contains("needs the validator layers", Message(() => Chain<object>.Of([]).ValidatorsInnermost(null!)));
+        Assert.Contains("distinct-layer-types rule needs a chain", Message(() => ((Chain<object>)null!).DistinctLayerTypes()));
+        Assert.Contains("distinct-layer-names rule needs a chain", Message(() => ((Chain<object>)null!).DistinctLayerNames()));
+    }
 }

@@ -133,9 +133,21 @@ internal sealed class Chain<TLink>
     /// <exception cref="InvalidOperationException">Either link is missing, or <paramref name="outer"/> is not after <paramref name="inner"/>.</exception>
     public Chain<TLink> RequireOutside(TLink outer, TLink inner, string reason)
     {
-        ArgumentNullException.ThrowIfNull(outer);
-        ArgumentNullException.ThrowIfNull(inner);
-        ArgumentNullException.ThrowIfNull(reason);
+        if (outer is null)
+        {
+            throw new ArgumentNullException(nameof(outer), "An ordering rule needs the layer that must be outside.");
+        }
+
+        if (inner is null)
+        {
+            throw new ArgumentNullException(nameof(inner), "An ordering rule needs the layer that must be inside.");
+        }
+
+        if (reason is null)
+        {
+            throw new ArgumentNullException(nameof(reason), "An ordering rule needs the reason it exists, so a violation can explain it.");
+        }
+
         if (ReferenceEquals(outer, inner))
         {
             throw new ArgumentException("A link cannot be outside itself.", nameof(inner));
@@ -196,7 +208,11 @@ internal sealed class Chain<TLink>
         where TSubject : class
         where TOutermost : TSubject
     {
-        ArgumentNullException.ThrowIfNull(seed);
+        if (seed is null)
+        {
+            throw new ArgumentNullException(nameof(seed), "A chain cannot be applied once without the subject to wrap.");
+        }
+
         if (seed is TOutermost)
         {
             return seed;
@@ -225,7 +241,11 @@ internal sealed class Chain<TLink>
     public TSubject Wrapped<TSubject>(TSubject seed, Func<TSubject, TLink, TSubject?> wrap)
         where TSubject : class
     {
-        ArgumentNullException.ThrowIfNull(wrap);
+        if (wrap is null)
+        {
+            throw new ArgumentNullException(nameof(wrap), "A chain cannot wrap a subject without a function to wrap it with.");
+        }
+
         return Wrapped(seed, wrap, static (subject, link, wrapper) => wrapper(subject, link));
     }
 
@@ -244,8 +264,16 @@ internal sealed class Chain<TLink>
     public TSubject Wrapped<TSubject, TContext>(TSubject seed, TContext context, Func<TSubject, TLink, TContext, TSubject?> wrap)
         where TSubject : class
     {
-        ArgumentNullException.ThrowIfNull(seed);
-        ArgumentNullException.ThrowIfNull(wrap);
+        if (seed is null)
+        {
+            throw new ArgumentNullException(nameof(seed), "A chain cannot wrap a missing subject.");
+        }
+
+        if (wrap is null)
+        {
+            throw new ArgumentNullException(nameof(wrap), "A chain cannot wrap a subject without a function to wrap it with.");
+        }
+
         var repeated = Repeated();
         if (repeated.Count > 0)
         {

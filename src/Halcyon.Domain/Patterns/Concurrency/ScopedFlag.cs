@@ -28,7 +28,11 @@ internal sealed class ScopedFlag
     /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, after the flag is lowered.</exception>
     public void Hold<TState>(TState state, Action<TState> work)
     {
-        ArgumentNullException.ThrowIfNull(work);
+        if (work is null)
+        {
+            throw new ArgumentNullException(nameof(work), "A scoped flag cannot be held without the work to do while it is raised.");
+        }
+
         using var scope = Raise();
         work(state);
     }
@@ -53,7 +57,11 @@ internal sealed class ScopedFlag
     /// <exception cref="Exception">Whatever <paramref name="work"/> throws propagates, after the flag is lowered.</exception>
     public bool TryHold<TState>(TState state, Action<TState> work)
     {
-        ArgumentNullException.ThrowIfNull(work);
+        if (work is null)
+        {
+            throw new ArgumentNullException(nameof(work), "A scoped flag cannot be tried without the work to do while it is raised.");
+        }
+
         using var scope = TryRaise();
         if (scope is null)
         {

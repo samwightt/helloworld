@@ -49,4 +49,12 @@ public class NonNullResultExitCodePolicyTests
         Assert.Equal(new ExitCode(7), policy.CodeFor(DeliveryReceipt.For(Halcyon.Domain.Greeting.HelloWorld)));
         Assert.Throws<ArgumentNullException>(() => policy.CodeFor(null!));
     }
+
+    [Fact]
+    public void CodeFor_NamesTheWrappedPolicyAndResultTypeWhenTheResultIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => NonNullResultExitCodePolicy<string>.Over(new LengthPolicy()).CodeFor(null!));
+
+        Assert.Contains("LengthPolicy was asked for an exit code for a missing String result.", failure.Message);
+    }
 }

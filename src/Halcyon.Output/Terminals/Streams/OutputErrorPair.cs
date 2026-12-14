@@ -71,7 +71,11 @@ internal sealed record OutputErrorPair<T>
     public OutputErrorPair<TResult> Map<TResult>(Func<T, TResult> convert)
         where TResult : class
     {
-        ArgumentNullException.ThrowIfNull(convert);
+        if (convert is null)
+        {
+            throw new ArgumentNullException(nameof(convert), $"A pair of {TypeNames.Of(typeof(T))} cannot be converted without a function to convert each half.");
+        }
+
         return OutputErrorPair<TResult>.Build(side => convert(Half(side)));
     }
 
@@ -97,7 +101,11 @@ internal sealed record OutputErrorPair<T>
     /// <exception cref="InvalidOperationException"><paramref name="make"/> made nothing for a half; the message names the half.</exception>
     public static OutputErrorPair<T> Build(Func<StreamSide, T> make)
     {
-        ArgumentNullException.ThrowIfNull(make);
+        if (make is null)
+        {
+            throw new ArgumentNullException(nameof(make), $"A pair of {TypeNames.Of(typeof(T))} cannot be built without a function to make each half.");
+        }
+
         var output = Made(StreamSide.Output, make, null);
         return Of(output, Made(StreamSide.Error, make, output));
     }

@@ -130,4 +130,16 @@ public class WorkGateTests
 
         Assert.Equal("nested It is being re-entered on the thread that is already running it.", error.Message);
     }
+
+    [Fact]
+    public void MissingWork_IsNamedPerOperation()
+    {
+        var gate = new RecordingGate();
+
+        Assert.Contains("cannot compute without the work", Assert.Throws<ArgumentNullException>(() => gate.Compute<int, int>(1, null!)).Message);
+        Assert.Contains("cannot run without the work", Assert.Throws<ArgumentNullException>(() => gate.Run<int>(1, null!)).Message);
+        Assert.Contains("cannot admit a missing value", Assert.Throws<ArgumentNullException>(() => gate.Admit<string>(null!, _ => { })).Message);
+        Assert.Contains("cannot run without the work", Assert.Throws<ArgumentNullException>(() => gate.Admit("a", null!)).Message);
+        Assert.Contains("cannot admit a value without the work", Assert.Throws<ArgumentNullException>(() => gate.Admitting<string>(null!)).Message);
+    }
 }

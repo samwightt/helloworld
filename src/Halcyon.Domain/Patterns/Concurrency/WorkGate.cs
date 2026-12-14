@@ -22,7 +22,11 @@ internal abstract class WorkGate
     /// <exception cref="Exception">Whatever the gate refuses with, or <paramref name="work"/> throws, propagates.</exception>
     public TResult Compute<TState, TResult>(TState state, Func<TState, TResult> work)
     {
-        ArgumentNullException.ThrowIfNull(work);
+        if (work is null)
+        {
+            throw new ArgumentNullException(nameof(work), "A gate cannot compute without the work to compute.");
+        }
+
         var computation = new Computation<TResult>();
         Run((computation, state, work), static pending => pending.computation.Value = pending.work(pending.state));
         return computation.Value!;
@@ -48,7 +52,11 @@ internal abstract class WorkGate
     /// <exception cref="Exception">Whatever <paramref name="work"/> or the gate's rule throws propagates, and the gate stays usable.</exception>
     public void Run<TState>(TState state, Action<TState> work)
     {
-        ArgumentNullException.ThrowIfNull(work);
+        if (work is null)
+        {
+            throw new ArgumentNullException(nameof(work), "A gate cannot run without the work to run.");
+        }
+
         Execute(state, work);
     }
 
@@ -72,7 +80,11 @@ internal abstract class WorkGate
     public void Admit<TValue>(TValue value, Action<TValue> work)
         where TValue : class
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value), "A gate cannot admit a missing value.");
+        }
+
         Run(value, work);
     }
 
@@ -89,7 +101,11 @@ internal abstract class WorkGate
     public Action<TValue> Admitting<TValue>(Action<TValue> work)
         where TValue : class
     {
-        ArgumentNullException.ThrowIfNull(work);
+        if (work is null)
+        {
+            throw new ArgumentNullException(nameof(work), "A gate cannot admit a value without the work to do with it.");
+        }
+
         return value => Admit(value, work);
     }
 }
