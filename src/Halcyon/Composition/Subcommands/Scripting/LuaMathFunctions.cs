@@ -73,6 +73,7 @@ internal static class LuaMathFunctions
         new("power", args => Guard(() => args.Count > 3 && args[3] is not null
             ? TTestPower.Power(Count(args, 3), Real(args, 0), RealOr(args, 1, 0.05), !Flag(args, 4))
             : (double)TTestPower.Plan(Real(args, 0), RealOr(args, 1, 0.05), RealOr(args, 2, 0.8), !Flag(args, 4)).PerGroup)),
+        new("kruskal", args => Guard(() => KruskalStatistic(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -192,6 +193,18 @@ internal static class LuaMathFunctions
             "skewness" => result.Skewness,
             "kurtosis" => result.ExcessKurtosis,
             _ => throw new ArgumentException("The statistic must be p, statistic, skewness or kurtosis."),
+        };
+    }
+
+    private static object? KruskalStatistic(IReadOnlyList<object?> args)
+    {
+        var result = KruskalWallis.Test(GroupComparison.ParseGroups(Text(args, 0)));
+        return TextOr(args, 1, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "h" => result.H,
+            "epsilon" => result.EpsilonSquared,
+            _ => throw new ArgumentException("The statistic must be p, h or epsilon."),
         };
     }
 
