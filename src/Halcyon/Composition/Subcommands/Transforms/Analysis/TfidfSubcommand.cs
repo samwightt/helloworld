@@ -1,4 +1,3 @@
-using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Analysis;
 
@@ -46,38 +45,18 @@ internal sealed class TfidfSubcommand : TextInputSubcommand<(bool Paragraphs, in
     /// <inheritdoc />
     protected override ExitCode Execute((bool Paragraphs, int Top, string? Query) options, string text, SubcommandIo io)
     {
-        var chunks = (options.Paragraphs
-            ? text.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
-            : text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries))
-            .Select(chunk => chunk.Trim()).Where(chunk => TermWeights.Tokenize(chunk).Count > 0).ToList();
-        if (chunks.Count == 0)
+        try
         {
-            return SubcommandCatalog.Refuse(this, io, "Give some text with words in it.");
-        }
-
-        var weights = TermWeights.Create([.. chunks.Select(chunk => TermWeights.Tokenize(chunk))]);
-        if (options.Query is { } query)
-        {
-            foreach (var (document, similarity) in weights.Rank(TermWeights.Tokenize(query)).Take(options.Top))
+            foreach (var line in TermWeights.Report(text, options.Paragraphs, options.Top, options.Query))
             {
-                io.Out.WriteLine($"{similarity.ToString("0.000", CultureInfo.InvariantCulture)}  {document + 1}: {Preview(chunks[document])}");
+                io.Out.WriteLine(line);
             }
 
             return ExitCode.Success;
         }
-
-        for (var document = 0; document < chunks.Count; document++)
+        catch (ArgumentException failure)
         {
-            var terms = weights.TopTerms(document, options.Top).Select(term => $"{term.Term} ({term.Weight.ToString("0.000", CultureInfo.InvariantCulture)})");
-            io.Out.WriteLine($"{document + 1}: {string.Join(", ", terms)}");
+            return SubcommandCatalog.Refuse(this, io, failure.Message.Split(" (Parameter")[0]);
         }
-
-        return ExitCode.Success;
-    }
-
-    private static string Preview(string chunk)
-    {
-        var single = string.Join(' ', chunk.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        return single.Length <= 60 ? single : single[..57] + "...";
     }
 }

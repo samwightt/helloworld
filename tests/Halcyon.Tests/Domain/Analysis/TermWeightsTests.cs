@@ -58,4 +58,21 @@ public class TermWeightsTests
 
     [Fact]
     public void CountIsTheNumberOfDocuments() => Assert.Equal(3, Make("a", "b", "c").Count);
+
+    [Fact]
+    public void ReportListsTermsPerLineOrRanksAQuery()
+    {
+        var terms = TermWeights.Report("cats purr\ndogs bark", false, 1, null);
+        var ranked = TermWeights.Report("cats purr\ndogs bark", false, 1, "dogs");
+
+        Assert.Equal(["1: cats (0.703)", "2: bark (0.703)"], terms);
+        Assert.Equal(["0.707  2: dogs bark"], ranked);
+    }
+
+    [Fact]
+    public void ReportSplitsParagraphsAndRefusesTextWithoutWords()
+    {
+        Assert.Equal(2, TermWeights.Report("a b\nc\n\nd e", true, 3, null).Count);
+        Assert.Throws<ArgumentException>(() => TermWeights.Report("?? !!", false, 3, null));
+    }
 }

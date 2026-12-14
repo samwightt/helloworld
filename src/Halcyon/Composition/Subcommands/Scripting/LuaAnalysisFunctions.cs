@@ -22,6 +22,7 @@ internal static class LuaAnalysisFunctions
         new("crc", args => Guard(() => CrcModel.Named(TextOr(args, 1, "crc32")) is var model ? model.Format(model.Compute(System.Text.Encoding.UTF8.GetBytes(Text(args, 0))), Flag(args, 2)) : null)),
         new("soundex", args => Guard(() => PhoneticCode.Encode(Text(args, 0), Choice(args, 1, PhoneticAlgorithm.Soundex)))),
         new("soundex_groups", args => Guard(() => string.Join('\n', PhoneticCode.Group(Words(args, 0), Choice(args, 1, PhoneticAlgorithm.Soundex)).Select(group => $"{group.Code}: {string.Join(' ', group.Words)}")))),
+        new("tfidf", args => Guard(() => string.Join('\n', TermWeights.Report(Text(args, 0), TextOr(args, 1, "lines") == "paragraphs", CountOr(args, 2, 5), args.Count > 3 && args[3] is not null ? Text(args, 3) : null)))),
         new("trie", args => Guard(() => Trie(args))),
         new("bloom", args => Guard(() => Bloom(args))),
         new("hash", args => TextHasher.Hash(Text(args, 0), Choice(args, 1, HashKind.Sha256))),

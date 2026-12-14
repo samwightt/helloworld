@@ -19,6 +19,8 @@ internal static class LuaGeneratorFunctions
     [
         new("ulam", args => string.Join('\n', UlamSpiral.Render(CountOr(args, 0, 31), args.Count > 1 && args[1] is not null ? Count(args, 1) : 1, '#', '.'))),
         new("voronoi", args => string.Join('\n', VoronoiDiagram.Create(CountOr(args, 0, 40), CountOr(args, 1, 12), CountOr(args, 2, 6), Choice(args, 4, VoronoiMetric.Euclidean), new Random(Seed(args, 3))).Render(Flag(args, 5)))),
+        new("dla", args => string.Join('\n', DiffusionAggregation.Grow(CountOr(args, 0, 41), CountOr(args, 1, 21), CountOr(args, 2, 300), CountOr(args, 3, 100), new Random(Seed(args, 4))).Render(!Flag(args, 5)))),
+        new("chaos", args => string.Join('\n', ChaosGame.Play(CountOr(args, 0, 3), CountOr(args, 1, 50), CountOr(args, 2, 20_000), CountOr(args, 3, 61), CountOr(args, 4, 30), Flag(args, 6), new Random(Seed(args, 5))).Render())),
         new("turing", args => Turing(args)),
         new("montecarlo", args => Guard(() => MonteCarlo(args))),
         new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
