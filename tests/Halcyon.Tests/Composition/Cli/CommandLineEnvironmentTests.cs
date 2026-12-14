@@ -26,6 +26,7 @@ public class CommandLineEnvironmentTests
     [InlineData("--language", "HALCYON_LANGUAGE")]
     [InlineData("--list", "HALCYON_LIST")]
     [InlineData("--time-of-day", "HALCYON_TIME_OF_DAY")]
+    [InlineData("--on", "HALCYON_ON")]
     public void VariableFor_NamesTheVariableAfterTheOption(string option, string variable) =>
         Assert.Equal(variable, CommandLine.VariableFor(option));
 
@@ -135,7 +136,7 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void HelpText_NamesTheEnvironmentVariables()
     {
-        Assert.Equal(17, CommandLine.EnvironmentVariables.Count);
+        Assert.Equal(18, CommandLine.EnvironmentVariables.Count);
         foreach (var variable in CommandLine.EnvironmentVariables)
         {
             Assert.Contains(variable, CommandLineHelp.HelpText);

@@ -294,7 +294,7 @@ internal abstract class CommandLine
     public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption && !FlagOptions.Contains(option)).ToArray();
 
     /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
-    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, OrderOption, NumberOption, FormatOption, TimeOfDayOption, AlignOption, WidthOption, PrefixOption, SuffixOption, SeparatorOption, TerminatorOption];
+    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, GroupOption, OrderOption, NumberOption, FormatOption, TimeOfDayOption, OnOption, AlignOption, WidthOption, PrefixOption, SuffixOption, SeparatorOption, TerminatorOption];
 
     /// <summary>The environment variables that supply defaults, in the order the options are listed.</summary>
     public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();

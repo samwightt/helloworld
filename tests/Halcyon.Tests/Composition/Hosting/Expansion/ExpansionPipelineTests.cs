@@ -64,6 +64,22 @@ public class ExpansionPipelineTests
         Assert.Equal(["--on", "monday"], ExpansionPipeline.Standard.Run(["--on", "auto"], Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0))).Args);
 
     [Fact]
+    public void Standard_ResolvesOnAutoFromTheEnvironmentToo()
+    {
+        var context = Context(now: () => new DateTime(2026, 12, 14, 9, 0, 0)).WithEnvironment(name => name == "HALCYON_ON" ? "Auto" : null);
+
+        Assert.Equal(["--name", "Ada", "--on", "monday"], ExpansionPipeline.Standard.Run(["--name", "Ada"], context).Args);
+    }
+
+    [Fact]
+    public void Standard_LetsAnExplicitDayBeatTheEnvironment()
+    {
+        var context = Context().WithEnvironment(name => name == "HALCYON_ON" ? "auto" : null);
+
+        Assert.Equal(["--on", "friday"], ExpansionPipeline.Standard.Run(["--on", "friday"], context).Args);
+    }
+
+    [Fact]
     public void Standard_LetsAnExplicitTimeOfDayBeatTheEnvironment()
     {
         var context = Context().WithEnvironment(name => name == "HALCYON_TIME_OF_DAY" ? "auto" : null);
