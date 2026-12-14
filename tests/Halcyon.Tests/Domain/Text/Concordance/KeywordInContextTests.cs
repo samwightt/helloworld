@@ -22,7 +22,7 @@ public class KeywordInContextTests
 
     [Fact]
     public void ItMatchesWholeWordsOnly() =>
-        Assert.All(KeywordInContext.Find(Text, "cat", 5, true), line => Assert.DoesNotContain("Concat", line.Substring(0, 5) + line.Substring(5, 3)));
+        Assert.All(KeywordInContext.Find("concatenate cat catalog", "cat", 0, true), line => Assert.Equal("cat", line));
 
     [Fact]
     public void IgnoreCaseFindsEveryCase()
