@@ -89,6 +89,14 @@ public class NameSelectionTests
         Assert.Equal($"--max-length needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--max-length", value).Problem);
 
     [Fact]
+    public void Apply_WithContains_KeepsMatchingNamesIgnoringCase() =>
+        Assert.Equal(["Ana", "Grant"], Run(["Ana", "Bo", "Grant"], "--contains", "AN").Names);
+
+    [Fact]
+    public void Apply_WithContainsThatMatchesNoOne_IsAProblem() =>
+        Assert.Equal("--contains leaves no one to greet.", Run(["Ada"], "--contains", "zz").Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

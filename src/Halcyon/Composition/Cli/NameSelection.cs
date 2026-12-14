@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -60,29 +60,32 @@ internal static class NameSelection
 
         if (values.TryGetValue(CommandLine.MinLengthOption, out var minText))
         {
-            if (!TryCount(minText, out var shortest))
+            var kept2 = KeepWhere(names, CommandLine.MinLengthOption, minText, shortest => name => name.Length >= shortest);
+            if (kept2.Problem is not null)
             {
-                return Failed(names, CountProblem(CommandLine.MinLengthOption, minText));
+                return kept2;
             }
 
-            names = names.Where(name => name.Length >= shortest).ToArray();
-            if (names.Count == 0)
-            {
-                return Failed(names, $"{CommandLine.MinLengthOption} leaves no one to greet.");
-            }
+            names = kept2.Names;
         }
 
         if (values.TryGetValue(CommandLine.MaxLengthOption, out var maxText))
         {
-            if (!TryCount(maxText, out var longestAllowed))
+            var kept3 = KeepWhere(names, CommandLine.MaxLengthOption, maxText, longest => name => name.Length <= longest);
+            if (kept3.Problem is not null)
             {
-                return Failed(names, CountProblem(CommandLine.MaxLengthOption, maxText));
+                return kept3;
             }
 
-            names = names.Where(name => name.Length <= longestAllowed).ToArray();
+            names = kept3.Names;
+        }
+
+        if (values.TryGetValue(CommandLine.ContainsOption, out var part))
+        {
+            names = names.Where(name => name.Contains(part, StringComparison.OrdinalIgnoreCase)).ToArray();
             if (names.Count == 0)
             {
-                return Failed(names, $"{CommandLine.MaxLengthOption} leaves no one to greet.");
+                return Failed(names, $"{CommandLine.ContainsOption} leaves no one to greet.");
             }
         }
 
@@ -151,6 +154,23 @@ internal static class NameSelection
         }
 
         return new Selected(names, null);
+    }
+
+    /// <summary>Keeps the names a length-style filter accepts, after reading its count.</summary>
+    /// <param name="names">The names so far.</param>
+    /// <param name="option">The option, named in any problem.</param>
+    /// <param name="text">The option's value, a count from 1 to <see cref="CommandLine.MostNames"/>.</param>
+    /// <param name="filterFor">Makes the test for a name from the count.</param>
+    /// <returns>The names that pass, or the problem when the count is bad or nobody passes.</returns>
+    private static Selected KeepWhere(IReadOnlyList<string> names, string option, string text, Func<int, Func<string, bool>> filterFor)
+    {
+        if (!TryCount(text, out var count))
+        {
+            return Failed(names, CountProblem(option, text));
+        }
+
+        var passed = names.Where(filterFor(count)).ToArray();
+        return passed.Length == 0 ? Failed(names, $"{option} leaves no one to greet.") : new Selected(passed, null);
     }
 
     /// <summary>Reduces a name to its first word: <c>Ada Lovelace</c> becomes <c>Ada</c>.</summary>
