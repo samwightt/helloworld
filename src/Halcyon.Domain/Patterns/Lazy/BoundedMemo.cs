@@ -35,7 +35,7 @@ internal sealed class BoundedMemo<TKey, TValue>
     private readonly ReentryGuard _creating = ReentryGuard.Reporting(CreatedWithinCreation);
 
     /// <summary>Makes looking a key up, creating its value on a miss, and keeping it one step.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(BoundedMemo<TKey, TValue>));
 
     /// <summary>The most entries kept.</summary>
     private readonly int _capacity;

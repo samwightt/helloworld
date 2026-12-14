@@ -15,7 +15,7 @@ namespace Halcyon.Application.Stacking;
 internal sealed class SynchronizedApplication : ApplicationDecorator
 {
     /// <summary>Makes callers take turns.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(SynchronizedApplication));
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The application to serialise.</param>

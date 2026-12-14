@@ -2,8 +2,9 @@ using Halcyon.Output.Sinks.Stacking;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Decorators;
+using Halcyon.Output.Sinks.Decorators.Gating;
 
-namespace Halcyon.Tests.Output.Sinks.Decorators;
+namespace Halcyon.Tests.Output.Sinks.Decorators.Gating;
 
 public class SynchronizedLineSinkTests
 {

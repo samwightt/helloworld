@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Requests;
 
-namespace Halcyon.Output.Sinks.Decorators;
+namespace Halcyon.Output.Sinks.Decorators.Validation;
 
 /// <summary>
 /// The shared shape of the sinks that vet a line before passing it on (Template Method): the subclass

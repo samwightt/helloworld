@@ -15,7 +15,7 @@ namespace Halcyon.Output.Terminals.Streams.Decorators;
 internal sealed class SynchronizedStreamSource : Decorator<IStreamSource>, IStreamSource
 {
     /// <summary>Lets one thread at a time through.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(SynchronizedStreamSource));
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The stream source to share between threads.</param>

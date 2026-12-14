@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Guarding;
 
@@ -30,6 +31,9 @@ internal sealed class ExclusiveGate : WorkGate
 
     /// <summary>When the holding thread went in, as a <see cref="System.Diagnostics.Stopwatch"/> timestamp; read by callers that are kept waiting.</summary>
     private long _enteredAt;
+
+    /// <summary>How many callers are waiting to enter right now, the one that is asking included while it waits.</summary>
+    private int _waiting;
 
     /// <summary>Creates a gate that makes callers wait <see cref="DefaultPatience"/>.</summary>
     public ExclusiveGate() : this("gate", DefaultPatience)
@@ -70,9 +74,12 @@ internal sealed class ExclusiveGate : WorkGate
     /// <exception cref="Exception">Whatever <paramref name="action"/> throws propagates, and the gate is released.</exception>
     protected override void Execute<TState>(TState state, Action<TState> action)
     {
-        if (!Monitor.TryEnter(_lock, _patience))
+        Interlocked.Increment(ref _waiting);
+        var entered = Monitor.TryEnter(_lock, _patience);
+        var others = Interlocked.Decrement(ref _waiting);
+        if (!entered)
         {
-            throw Breach.Of($"The {_subject} could not be entered within {_patience.TotalSeconds:0.###} seconds; it is held by {_holder ?? "another thread"}{HeldFor()}. This is likely a deadlock.").ToException();
+            throw Refusal(others);
         }
 
         try
@@ -113,5 +120,41 @@ internal sealed class ExclusiveGate : WorkGate
         var name = Thread.CurrentThread.Name;
         var id = Environment.CurrentManagedThreadId;
         return string.IsNullOrWhiteSpace(name) ? $"thread {id}" : $"thread {id} ({name.Trim()})";
+    }
+
+    /// <summary>Says how many other callers were queued behind the gate when one gave up, to tell one unlucky caller from a pile-up.</summary>
+    /// <param name="others">How many other callers were still waiting.</param>
+    /// <returns>An empty string for none, else ", with 1 other caller waiting" or ", with 3 other callers waiting".</returns>
+    private static string Crowd(int others) => others switch
+    {
+        <= 0 => string.Empty,
+        1 => ", with 1 other caller waiting",
+        _ => $", with {others} other callers waiting",
+    };
+
+    /// <summary>Creates a gate named after the type that owns it, for owners with no better name for what they guard.</summary>
+    /// <param name="owner">The type of the object that holds the gate.</param>
+    /// <param name="patience">How long a caller waits; <see cref="DefaultPatience"/> when omitted.</param>
+    /// <returns>A gate whose failure reads "The SynchronizedCommand could not be entered...".</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="patience"/> is given and is not positive.</exception>
+    public static ExclusiveGate For(Type owner, TimeSpan? patience = null)
+    {
+        if (owner is null)
+        {
+            throw new ArgumentNullException(nameof(owner), "A gate cannot be named after an owner that was not given, and 'owner' was null.");
+        }
+
+        return new ExclusiveGate(TypeNames.Of(owner), patience ?? DefaultPatience);
+    }
+
+    /// <summary>Makes the failure for a caller that waited the whole patience without getting in.</summary>
+    /// <param name="others">How many other callers were still waiting when this one gave up.</param>
+    /// <returns>An exception naming the gate's subject, how long it waited, and who holds it and for how long.</returns>
+    private InvalidOperationException Refusal(int others)
+    {
+        var waited = $"{_patience.TotalSeconds:0.###} seconds";
+        var holder = _holder ?? "another thread";
+        return Breach.Of($"The {_subject} could not be entered within {waited}; it is held by {holder}{HeldFor()}{Crowd(others)}. This is likely a deadlock.").ToException();
     }
 }

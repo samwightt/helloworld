@@ -14,7 +14,7 @@ namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 internal sealed class SynchronizedGreetingRenderer : Decorator<IGreetingRenderer>, IGreetingRenderer
 {
     /// <summary>Lets one thread at a time through.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(SynchronizedGreetingRenderer));
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The renderer to share between threads.</param>

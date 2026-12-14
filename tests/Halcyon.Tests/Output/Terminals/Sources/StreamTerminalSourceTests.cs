@@ -3,6 +3,7 @@ using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Sinks.Decorators;
+using Halcyon.Output.Sinks.Decorators.Gating;
 
 namespace Halcyon.Tests.Output.Terminals.Sources;
 

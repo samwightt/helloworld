@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Concurrency;
 
-namespace Halcyon.Output.Sinks.Decorators;
+namespace Halcyon.Output.Sinks.Decorators.Gating;
 
 /// <summary>
 /// Base for line sink decorators whose whole job is to pass each line through a

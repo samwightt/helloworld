@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Output.Sinks.Decorators;
+namespace Halcyon.Output.Sinks.Decorators.Gating;
 
 /// <summary>
 /// Decorates an <see cref="ILineSink"/> so a write that triggers another write on the same sink (a

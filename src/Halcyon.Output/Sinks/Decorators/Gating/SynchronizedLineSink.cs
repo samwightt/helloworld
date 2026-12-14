@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Concurrency;
 
-namespace Halcyon.Output.Sinks.Decorators;
+namespace Halcyon.Output.Sinks.Decorators.Gating;
 
 /// <summary>
 /// Decorates an <see cref="ILineSink"/> so lines are written one at a time: concurrent callers

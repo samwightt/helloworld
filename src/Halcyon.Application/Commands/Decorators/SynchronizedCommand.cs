@@ -16,7 +16,7 @@ internal sealed class SynchronizedCommand<TResult> : ICommand<TResult>
     private readonly ICommand<TResult> _inner;
 
     /// <summary>Admits one execution at a time.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(SynchronizedCommand<TResult>));
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The command to serialise.</param>

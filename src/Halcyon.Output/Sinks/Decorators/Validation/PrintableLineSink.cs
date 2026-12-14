@@ -1,7 +1,7 @@
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Output.Sinks.Decorators;
+namespace Halcyon.Output.Sinks.Decorators.Validation;
 
 /// <summary>
 /// Decorates an <see cref="ILineSink"/> so it only ever receives text that a terminal shows rather

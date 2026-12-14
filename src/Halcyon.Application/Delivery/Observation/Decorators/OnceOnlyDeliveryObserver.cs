@@ -32,7 +32,7 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
     private const int RecentListed = 3;
 
     /// <summary>Makes announcing a receipt and remembering it one step.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(OnceOnlyDeliveryObserver));
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The observer to protect.</param>

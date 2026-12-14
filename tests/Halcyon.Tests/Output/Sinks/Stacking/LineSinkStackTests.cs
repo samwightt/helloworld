@@ -4,6 +4,7 @@ using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Sinks.Factories;
 
 using Halcyon.Domain.Patterns.Layering;
+using Halcyon.Output.Sinks.Decorators.Gating;
 namespace Halcyon.Tests.Output.Sinks;
 
 public class LineSinkStackTests

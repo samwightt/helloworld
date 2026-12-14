@@ -26,7 +26,7 @@ internal sealed class Assembled<T>
     private readonly Func<T?> _assembly;
 
     /// <summary>Guards the single run of the assembly.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(Assembled<T>));
 
     /// <summary>Refuses an assembly that asks for the very value it is assembling, which would otherwise recurse forever.</summary>
     private readonly ReentryGuard _assembling = ReentryGuard.Reporting(SelfReferential);

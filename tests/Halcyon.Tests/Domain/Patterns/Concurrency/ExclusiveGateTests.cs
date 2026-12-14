@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Concurrency;
 
 namespace Halcyon.Tests.Domain.Patterns.Concurrency;
@@ -244,4 +245,79 @@ public class ExclusiveGateTests
         release.Set();
         holder.Join();
     }
+
+    [Fact]
+    public void Run_CountsTheOtherCallersStillQueuedWhenOneGivesUp()
+    {
+        var gate = new ExclusiveGate("gate", TimeSpan.FromMilliseconds(600));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        }));
+        holder.Start();
+        inside.Wait();
+
+        // A later caller joins the queue while the test thread, which started waiting first, is still waiting.
+        Exception? lateFailure = null;
+        var late = new Thread(() =>
+        {
+            Thread.Sleep(200);
+            lateFailure = Record.Exception(() => gate.Run(0, _ => { }));
+        });
+        late.Start();
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.Contains(", with 1 other caller waiting", failure.Message);
+        release.Set();
+        holder.Join();
+        late.Join();
+        Assert.Null(lateFailure);
+    }
+
+    [Fact]
+    public async Task Run_SaysNothingAboutQueuedCallersWhenItWaitedAlone()
+    {
+        var gate = new ExclusiveGate("gate", TimeSpan.FromMilliseconds(60));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = Task.Run(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        }));
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.DoesNotContain("other caller", failure.Message);
+        release.Set();
+        await holder;
+    }
+
+    [Fact]
+    public async Task For_NamesTheGateAfterItsOwnerType()
+    {
+        var gate = ExclusiveGate.For(typeof(List<string>), TimeSpan.FromMilliseconds(40));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = Task.Run(() => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        }));
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.StartsWith($"The {TypeNames.Of(typeof(List<string>))} could not be entered", failure.Message);
+        release.Set();
+        await holder;
+    }
+
+    [Fact]
+    public void For_RefusesAMissingOwner() =>
+        Assert.Contains("owner that was not given", Assert.Throws<ArgumentNullException>(() => ExclusiveGate.For(null!)).Message);
 }

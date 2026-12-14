@@ -1,5 +1,6 @@
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;
+using Halcyon.Output.Sinks.Decorators.Gating;
 
 namespace Halcyon.Tests.Output.Sinks.Decorators;
 

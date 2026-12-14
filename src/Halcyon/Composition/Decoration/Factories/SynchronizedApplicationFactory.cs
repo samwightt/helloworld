@@ -17,7 +17,7 @@ internal sealed class SynchronizedApplicationFactory : IApplicationFactory
     private readonly IApplicationFactory _inner;
 
     /// <summary>Makes callers take turns.</summary>
-    private readonly ExclusiveGate _gate = new();
+    private readonly ExclusiveGate _gate = ExclusiveGate.For(typeof(SynchronizedApplicationFactory));
 
     /// <summary>Creates a factory serialising the given one.</summary>
     /// <param name="inner">The factory that does the creating.</param>

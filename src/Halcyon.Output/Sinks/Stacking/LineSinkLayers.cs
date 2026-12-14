@@ -3,6 +3,8 @@ using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Output.Writers.Assembly;
 using Halcyon.Output.Sinks.Decorators;
+using Halcyon.Output.Sinks.Decorators.Validation;
+using Halcyon.Output.Sinks.Decorators.Gating;
 
 namespace Halcyon.Output.Sinks.Stacking;
 

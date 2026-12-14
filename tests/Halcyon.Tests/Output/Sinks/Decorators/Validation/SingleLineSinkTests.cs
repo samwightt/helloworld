@@ -1,8 +1,9 @@
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Sinks.Stacking;
+using Halcyon.Output.Sinks.Decorators.Validation;
 
-namespace Halcyon.Tests.Output.Sinks.Decorators;
+namespace Halcyon.Tests.Output.Sinks.Decorators.Validation;
 
 public class SingleLineSinkTests
 {
