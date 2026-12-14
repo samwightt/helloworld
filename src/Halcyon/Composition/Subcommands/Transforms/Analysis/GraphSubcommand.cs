@@ -6,34 +6,35 @@ namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
 /// <summary>
 /// <c>halcyon graph</c>: reads a graph written as text (<c>A -&gt; B</c>, <c>A -- B : 3</c>) and puts it in dependency order, finds the cheapest
-/// route between two nodes, or groups the connected nodes.
+/// route between two nodes, groups the connected nodes, colours it, or ranks its nodes by PageRank.
 /// </summary>
-internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string? From, string? To, bool Undirected)>
+internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string? From, string? To, bool Undirected, double Damping)>
 {
     private const string Mode = "--mode";
     private const string From = "--from";
     private const string To = "--to";
     private const string Undirected = "--undirected";
+    private const string Damping = "--damping";
 
-    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components", "color");
+    private static readonly NamedChoices<string> Modes = NamedChoices.Of("mode", "sort", "path", "components", "color", "rank");
 
     /// <inheritdoc />
     public override string Name => "graph";
 
     /// <inheritdoc />
-    public override string Summary => "Order, route through or group a graph written as 'A -> B' lines.";
+    public override string Summary => "Order, route through, group or rank (PageRank) a graph written as 'A -> B' lines.";
 
     /// <inheritdoc />
-    public override string Usage => $"Usage: halcyon graph [<file> | -] [{Mode} {Modes.Usage}] [{From} <node> {To} <node> [{Undirected}]]";
+    public override string Usage => $"Usage: halcyon graph [<file> | -] [{Mode} {Modes.Usage}] [{From} <node> {To} <node> [{Undirected}]] [{Damping} <0-0.99>]";
 
     /// <inheritdoc />
-    protected override IReadOnlyList<string> ValueOptions => [Mode, From, To];
+    protected override IReadOnlyList<string> ValueOptions => [Mode, From, To, Damping];
 
     /// <inheritdoc />
     protected override IReadOnlyList<string> FlagOptions => [Undirected];
 
     /// <inheritdoc />
-    protected override bool TryReadOptions(SubcommandArguments parsed, out (string Mode, string? From, string? To, bool Undirected) options, out string? problem)
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (string Mode, string? From, string? To, bool Undirected, double Damping) options, out string? problem)
     {
         options = default;
         parsed.TryGet(From, out var from);
@@ -55,12 +56,23 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
             return false;
         }
 
-        options = (mode, from, to, parsed.Has(Undirected));
+        if (mode != "rank" && parsed.TryGet(Damping, out _))
+        {
+            problem = $"{Damping} only applies to the rank mode.";
+            return false;
+        }
+
+        if (!parsed.TryGetBoundedDouble(Damping, 0, 0.99, 0.85, out var damping, out problem))
+        {
+            return false;
+        }
+
+        options = (mode, from, to, parsed.Has(Undirected), damping);
         return true;
     }
 
     /// <inheritdoc />
-    protected override ExitCode Execute((string Mode, string? From, string? To, bool Undirected) options, string text, SubcommandIo io)
+    protected override ExitCode Execute((string Mode, string? From, string? To, bool Undirected, double Damping) options, string text, SubcommandIo io)
     {
         try
         {
@@ -78,6 +90,13 @@ internal sealed class GraphSubcommand : TextInputSubcommand<(string Mode, string
                     foreach (var group in graph.Components())
                     {
                         io.Out.WriteLine(string.Join(' ', group));
+                    }
+
+                    return ExitCode.Success;
+                case "rank":
+                    foreach (var (node, score) in graph.PageRank(options.Damping))
+                    {
+                        io.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{score:0.0000}  {node}"));
                     }
 
                     return ExitCode.Success;

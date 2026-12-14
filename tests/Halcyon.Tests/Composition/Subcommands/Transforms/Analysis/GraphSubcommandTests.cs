@@ -77,8 +77,24 @@ public class GraphSubcommandTests
     [Fact]
     public void ItReadsAFile() => Assert.Equal(["x", "y"], Lines(Run(["g.txt"], "", new() { ["g.txt"] = "x -> y" }).Out));
 
+    [Fact]
+    public void RankModeListsNodesByPageRank()
+    {
+        var (code, output, _) = Run(["--mode", "rank"], "A -> B\nB -> C\nC -> A\nD -> C\nE -> C\nC -> F");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(["0.3165  C", "0.2093  B", "0.1858  A", "0.1858  F", "0.0513  D", "0.0513  E"], Lines(output));
+    }
+
+    [Fact]
+    public void DampingChangesTheScores() =>
+        Assert.StartsWith("0.1667", Lines(Run(["--mode", "rank", "--damping", "0"], "A -> B\nB -> C\nC -> A\nD -> A\nE -> A\nF -> A").Out)[0]);
+
     [Theory]
     [InlineData("--mode", "path")]
+    [InlineData("--damping", "0.5")]
+    [InlineData("--mode", "rank", "--damping", "1")]
+    [InlineData("--mode", "rank", "--damping", "x")]
     [InlineData("--from", "a")]
     [InlineData("--mode", "sort", "--from", "a", "--to", "b")]
     [InlineData("--mode", "components", "--undirected")]

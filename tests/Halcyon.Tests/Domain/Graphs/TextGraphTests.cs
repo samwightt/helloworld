@@ -130,4 +130,39 @@ public class TextGraphTests
         Assert.Empty(TextGraph.Parse(string.Empty).Coloring());
         Assert.Throws<InvalidOperationException>(() => TextGraph.Parse("a -> a\n").Coloring());
     }
+
+    [Fact]
+    public void PageRankScoresAddUpToOneAndFavourTheMostLinkedNode()
+    {
+        var ranks = TextGraph.Parse("A -> B\nB -> C\nC -> A\nD -> C\nE -> C\nC -> F").PageRank(0.85);
+
+        Assert.Equal(1, ranks.Sum(rank => rank.Score), 9);
+        Assert.Equal("C", ranks[0].Node);
+        Assert.Equal(ranks.First(rank => rank.Node == "A").Score, ranks.First(rank => rank.Node == "F").Score, 9);
+        Assert.Equal(ranks.First(rank => rank.Node == "D").Score, ranks.First(rank => rank.Node == "E").Score, 9);
+    }
+
+    [Fact]
+    public void ASymmetricCycleRanksEveryNodeEqually() =>
+        Assert.All(TextGraph.Parse("A -> B\nB -> C\nC -> A").PageRank(0.85), rank => Assert.Equal(1.0 / 3, rank.Score, 9));
+
+    [Fact]
+    public void ZeroDampingIgnoresTheEdges() =>
+        Assert.All(TextGraph.Parse("A -> B\nB -> B\nC").PageRank(0), rank => Assert.Equal(1.0 / 3, rank.Score, 9));
+
+    [Fact]
+    public void WeightsSteerTheSurfer()
+    {
+        var ranks = TextGraph.Parse("A -> B : 9\nA -> C : 1\nB -> A\nC -> A").PageRank(0.85);
+
+        Assert.True(ranks.First(rank => rank.Node == "B").Score > 2 * ranks.First(rank => rank.Node == "C").Score);
+    }
+
+    [Fact]
+    public void PageRankRefusesBadDampingAndEmptyGraphs()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => TextGraph.Parse("A -> B").PageRank(1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => TextGraph.Parse("A -> B").PageRank(-0.1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => TextGraph.Parse(string.Empty).PageRank(0.85));
+    }
 }
