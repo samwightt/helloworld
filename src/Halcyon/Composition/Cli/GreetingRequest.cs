@@ -1,4 +1,5 @@
 using Halcyon.Domain;
+using Halcyon.Domain.Addressing;
 using Halcyon.Output.Formatting;
 
 namespace Halcyon.Composition.Cli;
@@ -118,6 +119,9 @@ internal sealed record GreetingRequest
     /// <summary>The line written before each round of greetings, one per round, or none when <c>--round-header</c> was not given.</summary>
     public IReadOnlyList<string> RoundHeaders { get; init; } = [];
 
+    /// <summary>How the order of the people greeted changes from one round to the next (not at all by default).</summary>
+    public RoundOrder RoundOrder { get; init; }
+
     /// <summary>The line written between one round and the next, one per round (the entry of round n is written just before round n), or none when <c>--round-divider</c> was not given.</summary>
     public IReadOnlyList<string> RoundDividers { get; init; } = [];
 
@@ -165,9 +169,29 @@ internal sealed record GreetingRequest
     /// its number in front of its line (when lines are numbered), following <see cref="Numbers"/> within a round.
     /// </summary>
     /// <returns>The single-greeting requests, in print order.</returns>
-    public IReadOnlyList<GreetingRequest> Singles() =>
-        Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbers.Prefix(Numbering, index, Greetings.Count)), 1, Target, LineNumbering.None, DryRun))
+    public IReadOnlyList<GreetingRequest> Singles() => SinglesOf(Greetings);
+
+    /// <summary>
+    /// Splits the request into the single-greeting requests of every round, in print order. When the order of
+    /// the names does not change between rounds every round is the same list (the very same instance), so the
+    /// caller can build what it needs once; otherwise each round has its own list, numbered by place in that round.
+    /// </summary>
+    /// <returns>One list of single-greeting requests for each of the <see cref="Times"/> rounds.</returns>
+    public IReadOnlyList<IReadOnlyList<GreetingRequest>> SinglesByRound()
+    {
+        if (RoundOrder == RoundOrder.Same)
+        {
+            var singles = Singles();
+            return Enumerable.Repeat(singles, Times).ToArray();
+        }
+
+        return Enumerable.Range(0, Times).Select(round => SinglesOf(RoundOrders.Apply(RoundOrder, Greetings, round))).ToArray();
+    }
+
+    /// <summary>Builds the single-greeting requests for some greetings, numbering them by place.</summary>
+    private IReadOnlyList<GreetingRequest> SinglesOf(IReadOnlyList<Greeting> greetings) =>
+        greetings
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbers.Prefix(Numbering, index, greetings.Count)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -182,6 +206,7 @@ internal sealed record GreetingRequest
         && Check == other.Check
         && RoundGap == other.RoundGap
         && Numbers == other.Numbers
+        && RoundOrder == other.RoundOrder
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -206,6 +231,7 @@ internal sealed record GreetingRequest
         hash.Add(Check);
         hash.Add(RoundGap);
         hash.Add(Numbers);
+        hash.Add(RoundOrder);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);

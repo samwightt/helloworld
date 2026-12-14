@@ -156,6 +156,37 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesRoundOrder()
+    {
+        var same = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var rotating = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundOrder = Halcyon.Domain.Addressing.RoundOrder.Rotate };
+
+        Assert.NotEqual(same, rotating);
+        Assert.NotEqual(same.GetHashCode(), rotating.GetHashCode());
+    }
+
+    [Fact]
+    public void SinglesByRound_WithTheSameOrder_SharesOneListBetweenRounds()
+    {
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 3);
+        var rounds = request.SinglesByRound();
+
+        Assert.Equal(3, rounds.Count);
+        Assert.Same(rounds[0], rounds[2]);
+    }
+
+    [Fact]
+    public void SinglesByRound_WithRotation_NumbersByPlaceInEachRound()
+    {
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 2, null, LineNumbering.Dot) { RoundOrder = Halcyon.Domain.Addressing.RoundOrder.Rotate };
+        var rounds = request.SinglesByRound();
+
+        Assert.Equal(["Ada", "Grace"], rounds[0].Select(single => single.Greetings[0].Recipient.ToString()));
+        Assert.Equal(["Grace", "Ada"], rounds[1].Select(single => single.Greetings[0].Recipient.ToString()));
+        Assert.Equal(["1. ", "2. "], rounds[1].Select(single => single.Frame.Prefix));
+    }
+
+    [Fact]
     public void Equality_ComparesRoundDividers()
     {
         var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

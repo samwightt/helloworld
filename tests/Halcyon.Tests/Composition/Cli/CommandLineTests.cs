@@ -105,6 +105,7 @@ public class CommandLineTests
     [InlineData("--round-header")]
     [InlineData("--round-footer")]
     [InlineData("--round-divider")]
+    [InlineData("--round-order")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -669,6 +670,20 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithABadRoundDivider_NamesTheOption() =>
         Assert.StartsWith("--round-divider cannot be used: {nope} is not a placeholder;", ProblemOf("--round-divider", "{nope}"));
+
+    [Theory]
+    [InlineData("same", RoundOrder.Same)]
+    [InlineData("ROTATE", RoundOrder.Rotate)]
+    [InlineData("alternate", RoundOrder.Alternate)]
+    public void Parse_WithARoundOrder_SetsIt(string name, RoundOrder expected)
+    {
+        Assert.Equal(expected, RequestOf("--round-order", name)!.RoundOrder);
+        Assert.Equal(RoundOrder.Same, RequestOf()!.RoundOrder);
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownRoundOrder_ListsTheChoices() =>
+        Assert.Equal("Unknown round order 'zigzag'. Choose one of: same, rotate, alternate.", ProblemOf("--round-order", "zigzag"));
 
     [Fact]
     public void Parse_WithABadRoundHeader_SaysSo() =>
