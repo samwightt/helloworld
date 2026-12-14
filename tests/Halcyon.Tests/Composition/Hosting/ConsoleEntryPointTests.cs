@@ -254,12 +254,32 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithList_PrintsTheChoicesOnOutputAndSucceeds()
+    {
+        var (code, output, error) = RunWithArgs("--list", "styles");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("classic\nformal\nexcited\ncasual\n", output.Replace("\r\n", "\n"));
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithAnUnknownList_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--list", "colours");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: Unknown list 'colours'.", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

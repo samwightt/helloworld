@@ -32,6 +32,15 @@ internal abstract class CommandLine
     /// <summary>The option that picks the opening word by language.</summary>
     public const string LanguageOption = "--language";
 
+    /// <summary>The option that lists the choices of another option.</summary>
+    public const string ListOption = "--list";
+
+    /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
+    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
+        ("styles", GreetingStyles.Names),
+        ("cases", GreetingCases.Names),
+        ("languages", GreetingLanguages.Names));
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
@@ -52,14 +61,15 @@ internal abstract class CommandLine
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
+        $"  {ListOption} <topic>        List the choices for styles, cases or languages, one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {VersionOption}               Show the version and exit.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--list <topic>] [--help] [--version]";
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -80,7 +90,7 @@ internal abstract class CommandLine
 
     /// <summary>Reads the arguments the process was started with.</summary>
     /// <param name="args">The arguments, as the runtime hands them over.</param>
-    /// <returns>An accepted command line holding the request, an informing one when <c>--help</c>, <c>-h</c> or <c>--version</c> appears anywhere (help wins over version, and both win over any other problem), or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
+    /// <returns>An accepted command line holding the request, an informing one when <c>--help</c>, <c>-h</c> or <c>--version</c> appears anywhere, or one that lists the choices for <c>--list</c> (help wins over version, and both win over any other problem), or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
     public static CommandLine Parse(IReadOnlyList<string> args)
     {
@@ -125,6 +135,13 @@ internal abstract class CommandLine
             }
 
             values[option] = value;
+        }
+
+        if (values.TryGetValue(ListOption, out var topic))
+        {
+            return Listings.TryFind(topic, out var names)
+                ? new Informing(string.Join(Environment.NewLine, names))
+                : Rejected($"Unknown list '{topic}'. Choose one of: {string.Join(", ", Listings.Names)}.");
         }
 
         var layout = GreetingRequest.Default.Layout;

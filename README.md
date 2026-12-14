@@ -33,6 +33,9 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
+`--list styles|cases|languages` prints the valid choices for an option, one
+per line.
+
 `--help` (or `-h`) lists the options and `--version` prints the version
 (`halcyon 1.0.0`); both exit successfully without greeting anyone.
 

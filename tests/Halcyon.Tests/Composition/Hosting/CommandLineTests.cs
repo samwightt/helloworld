@@ -56,6 +56,7 @@ public class CommandLineTests
     [InlineData("--repeat")]
     [InlineData("--case")]
     [InlineData("--language")]
+    [InlineData("--list")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -75,6 +76,7 @@ public class CommandLineTests
     [InlineData("--repeat")]
     [InlineData("--case")]
     [InlineData("--language")]
+    [InlineData("--list")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -222,7 +224,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLine.HelpText);
         }
@@ -277,6 +279,30 @@ public class CommandLineTests
     [Fact]
     public void VersionOf_WithNoVersion_SaysUnknown() =>
         Assert.Equal("halcyon unknown", CommandLine.VersionOf(null));
+
+    [Theory]
+    [InlineData("styles", "classic")]
+    [InlineData("cases", "upper")]
+    [InlineData("languages", "spanish")]
+    [InlineData("LANGUAGES", "spanish")]
+    public void Parse_WithList_InformsWithTheNamesOneOnEachLine(string topic, string expectedLine)
+    {
+        var lines = InformationOf("--list", topic)!.Split(Environment.NewLine);
+
+        Assert.Contains(expectedLine, lines);
+    }
+
+    [Fact]
+    public void Parse_WithListLanguages_ListsEveryLanguageInOrder() =>
+        Assert.Equal(string.Join(Environment.NewLine, GreetingLanguages.Names), InformationOf("--list", "languages"));
+
+    [Fact]
+    public void Parse_WithAnUnknownList_ListsTheTopics() =>
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages.", ProblemOf("--list", "colours"));
+
+    [Fact]
+    public void Parse_WithListAndABadOption_RefusesTheBadOption() =>
+        Assert.Equal("Unknown argument '--bogus'.", ProblemOf("--list", "styles", "--bogus"));
 
     [Fact]
     public void Parse_RejectsNull()
