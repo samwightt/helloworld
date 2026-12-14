@@ -51,6 +51,7 @@ internal static class Languages
         ("basque", "Kaixo", "eta"),
         ("galician", "Ola", "e"),
         ("esperanto", "Saluton", "kaj"),
+        ("armenian", "\u0532\u0561\u0580\u0565\u0582", "\u0587"),
         ("georgian", "\u10d2\u10d0\u10db\u10d0\u10e0\u10ef\u10dd\u10d1\u10d0", "\u10d3\u10d0"),
         ("albanian", "P\u00ebrsh\u00ebndetje", "dhe"),
         ("persian", "\u0633\u0644\u0627\u0645", "\u0648"),
@@ -62,7 +63,7 @@ internal static class Languages
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["sq"] = "albanian", ["fa"] = "persian",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque", ["gl"] = "galician", ["eo"] = "esperanto", ["ka"] = "georgian", ["hy"] = "armenian", ["sq"] = "albanian", ["fa"] = "persian",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
