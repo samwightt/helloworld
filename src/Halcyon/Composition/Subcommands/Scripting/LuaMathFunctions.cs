@@ -63,6 +63,8 @@ internal static class LuaMathFunctions
         new("chisq_cdf", args => Guard(() => 1 - TestDistributions.ChiSquareUpperTail(Real(args, 0), Real(args, 1)))),
         new("regress", args => Guard(() => RegressionStatistic(args))),
         new("regress_predict", args => Guard(() => MultipleRegression.Fit(MultipleRegression.Parse(Text(args, 0))).Predict(Words(args, 1).Select(w => double.Parse(w, System.Globalization.CultureInfo.InvariantCulture)).ToList()))),
+        new("kde", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 2, 0)).At(Real(args, 1)))),
+        new("kde_bandwidth", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 1, 0)).Bandwidth)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
