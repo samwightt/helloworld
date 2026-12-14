@@ -38,7 +38,7 @@ public class CheckedTextFormatterTests
         var output = new StringWriter();
         var channel = new FormattedLineChannel<int>(TextWriterLineSink.Over(output), new FixedFormatter(null));
 
-        Assert.Throws<InvalidOperationException>(() => channel.Send(1));
+        Assert.ThrowsAny<InvalidOperationException>(() => channel.Send(1));
         Assert.Equal("", output.ToString());
     }
 

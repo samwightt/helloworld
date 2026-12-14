@@ -1,6 +1,7 @@
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Sinks;
 
 namespace Halcyon.Output.Formatting.Channels;
@@ -19,6 +20,9 @@ internal sealed class FormattedLineChannel<T>
     /// <summary>Renders each value to the text that gets written.</summary>
     private readonly ITextFormatter<T> _formatter;
 
+    /// <summary>The formatter the caller chose, before any layers, kept to name it in a failure.</summary>
+    private readonly ITextFormatter<T> _chosen;
+
     /// <summary>Creates a channel from its sink and formatter.</summary>
     /// <param name="output">The destination for lines.</param>
     /// <param name="formatter">Renders each value to text.</param>
@@ -26,6 +30,7 @@ internal sealed class FormattedLineChannel<T>
     public FormattedLineChannel(ILineSink output, ITextFormatter<T> formatter)
     {
         _output = Argument.NotNull(output);
+        _chosen = formatter;
         _formatter = FormatterStack.Safe(formatter);
     }
 
@@ -46,9 +51,18 @@ internal sealed class FormattedLineChannel<T>
     /// <param name="value">The value to format.</param>
     /// <returns>The line the formatter produces for <paramref name="value"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormattingException">The formatter or one of its layers failed, other than fatally.</exception>
     public FormattedLine Format(T value)
     {
-        return FormattedLine.Of(_formatter.Format(value));
+        ArgumentNullException.ThrowIfNull(value);
+        try
+        {
+            return FormattedLine.Of(_formatter.Format(value));
+        }
+        catch (Exception failure) when (failure is not FormattingException && !FatalFailures.Includes(failure))
+        {
+            throw new FormattingException(_chosen, value, failure);
+        }
     }
 
     /// <summary>Renders a value and writes the text as one line.</summary>
