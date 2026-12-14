@@ -70,6 +70,7 @@ public class LanguagesTests
     [InlineData("urdu", "\u0627\u0644\u0633\u0644\u0627\u0645\u0020\u0639\u0644\u06cc\u06a9\u0645")]
     [InlineData("malay", "Salam")]
     [InlineData("amharic", "\u1230\u120b\u121d")]
+    [InlineData("burmese", "\u1019\u1004\u103a\u1039\u1002\u101c\u102c\u1015\u102b")]
     [InlineData("khmer", "\u179f\u17bd\u179f\u17d2\u178f\u17b8")]
     [InlineData("sinhala", "\u0d86\u0dba\u0dd4\u0db6\u0ddd\u0dc0\u0db1\u0dca")]
     [InlineData("malayalam", "\u0d28\u0d2e\u0d38\u0d4d\u0d15\u0d3e\u0d30\u0d02")]
@@ -117,7 +118,7 @@ public class LanguagesTests
     public void EveryLanguage_HasALocaleCode()
     {
         var found = new List<string>();
-        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn", "gu", "pa", "ml", "si", "km" })
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn", "gu", "pa", "ml", "si", "km", "my" })
         {
             Assert.True(Languages.TryFindByLocale(code, out var name), code);
             found.Add(name);
@@ -226,6 +227,7 @@ public class LanguagesTests
     [InlineData("ur", "\u0627\u0648\u0631")]
     [InlineData("ms", "dan")]
     [InlineData("am", "\u12a5\u1293")]
+    [InlineData("my", "\u1014\u103e\u1004\u1037\u103a")]
     [InlineData("km", "\u1793\u17b7\u1784")]
     [InlineData("si", "\u0dc3\u0dc4")]
     [InlineData("ml", "\u0d12\u0d2a\u0d4d\u0d2a\u0d02")]
