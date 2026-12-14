@@ -37,6 +37,8 @@ internal static class LuaAnalysisFunctions
         new("classify", args => Guard(() => NaiveBayesClassifier.Parse(Text(args, 0)).Classifier.Classify(Text(args, 1))[0].Label)),
         new("classify_probability", args => Guard(() => NaiveBayesClassifier.Parse(Text(args, 0)).Classifier.Classify(Text(args, 1)).First(score => score.Label == Text(args, 2)).Probability)),
         new("classify_accuracy", args => Guard(() => NaiveBayesClassifier.Parse(Text(args, 0)).Classifier.LeaveOneOutAccuracy())),
+        new("pca", args => Guard(() => PcaReport(args))),
+        new("pca_share", args => Guard(() => PcaShare(args))),
         new("entropy_report", args => Guard(() => string.Join('\n', TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Report(CountOr(args, 2, 2))))),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
@@ -93,5 +95,19 @@ internal static class LuaAnalysisFunctions
         return letters is null
             ? string.Join('\n', AnagramFinder.Groups(Text(args, 0), 2).Select(group => string.Join(' ', group)))
             : string.Join('\n', AnagramFinder.Matching(Text(args, 0), letters, Flag(args, 2), 2));
+    }
+
+    private static object? PcaReport(IReadOnlyList<object?> args)
+    {
+        var analysis = PrincipalComponents.Analyse(Text(args, 0), Flag(args, 1));
+        return string.Join('\n', analysis.Components.Select((component, i) =>
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"PC{i + 1} {component.Share * 100:0.#}% {string.Join(' ', component.Loadings.Select(value => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)))}")));
+    }
+
+    private static object? PcaShare(IReadOnlyList<object?> args)
+    {
+        var analysis = PrincipalComponents.Analyse(Text(args, 0), Flag(args, 2));
+        var number = CountOr(args, 1, 1);
+        return number >= 1 && number <= analysis.Components.Count ? analysis.Components[number - 1].Share : throw new ArgumentException($"component must be 1 to {analysis.Components.Count}.");
     }
 }
