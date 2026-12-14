@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Text;
@@ -60,6 +61,9 @@ internal sealed class Assembled<T>
     /// <exception cref="InvalidOperationException">The assembly produced nothing, or asked for its own value.</exception>
     public T Value => _gate.Compute(this, static self => self._value ??= self.Assemble());
 
+    /// <summary>The most characters of an earlier failure's message quoted in a later one; the message may be long or span lines.</summary>
+    private const int LongestRemembered = 120;
+
     /// <summary>Runs the assembly once, refusing a re-entrant request for the value being assembled.</summary>
     /// <returns>The assembled value.</returns>
     /// <exception cref="InvalidOperationException">The assembly produced nothing, or asked for its own value.</exception>
@@ -73,7 +77,7 @@ internal sealed class Assembled<T>
         }
         catch (Exception failure)
         {
-            _lastFailure = failure.Message;
+            _lastFailure = LineText.Squeeze(failure.Message, LongestRemembered);
             throw;
         }
     }

@@ -1,9 +1,10 @@
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.Failures;
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Failures.Policies;
 
-namespace Halcyon.Tests.Application.Failures;
+namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
 
 public class FatalFailuresTests
 {
@@ -33,6 +34,9 @@ public class FatalFailuresTests
         [new OutOfMemoryException()],
         [new InsufficientMemoryException()],
         [new AccessViolationException()],
+        [new InvalidProgramException()],
+        [new BadImageFormatException()],
+        [new AppDomainUnloadedException()],
         [System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ThreadAbortException))],
     ];
 

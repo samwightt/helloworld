@@ -66,6 +66,27 @@ internal static class LineText
             : throw new ArgumentException($"A line of text is at most {longest} characters long here. This is {excess} too many.", parameterName);
     }
 
+    /// <summary>Makes any text fit to be quoted inside a one-line message.</summary>
+    /// <param name="text">The text to quote, which may have line breaks, runs of spaces or any length.</param>
+    /// <param name="longest">The most visible characters to keep, the ellipsis included; positive.</param>
+    /// <returns>
+    /// The text with every run of white space (line breaks included) made one space and the ends trimmed;
+    /// when that is still longer than <paramref name="longest"/>, its start and an ellipsis. Cut between visible
+    /// characters, so an emoji is never split. Empty text stays empty.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
+    public static string Squeeze(string text, int longest = int.MaxValue)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        var squeezed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var visible = new System.Globalization.StringInfo(squeezed);
+        return visible.LengthInTextElements <= longest
+            ? squeezed
+            : $"{visible.SubstringByTextElements(0, longest - 1).TrimEnd()}…";
+    }
+
     /// <summary>Joins problems into one phrase for a message.</summary>
     /// <param name="problems">The phrases from <see cref="ProblemsWith"/>.</param>
     /// <returns>The phrases joined with " and also ", or "nothing wrong" when there are none.</returns>

@@ -127,6 +127,30 @@ public class AssembledTests
     }
 
     [Fact]
+    public void Value_QuotesAMultiLineEarlierFailureOnOneLineInsteadOfMaskingIt()
+    {
+        var calls = 0;
+        var assembled = Assembled<string>.By(() => ++calls == 1 ? throw new IOException("first line\nsecond   line\r\n") : null);
+
+        Assert.Throws<IOException>(() => assembled.Value);
+        var failure = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+
+        Assert.Contains("the one before failed: first line second line)", failure.Message);
+    }
+
+    [Fact]
+    public void Value_QuotesOnlyTheStartOfAVeryLongEarlierFailure()
+    {
+        var calls = 0;
+        var assembled = Assembled<string>.By(() => ++calls == 1 ? throw new IOException(new string('x', 500)) : null);
+
+        Assert.Throws<IOException>(() => assembled.Value);
+        var failure = Assert.Throws<InvalidOperationException>(() => assembled.Value);
+
+        Assert.Contains($"{new string('x', 119)}…)", failure.Message);
+    }
+
+    [Fact]
     public void Value_NamesTheTypeWhenAnAssemblyAsksForItself()
     {
         Assembled<string>? assembled = null;

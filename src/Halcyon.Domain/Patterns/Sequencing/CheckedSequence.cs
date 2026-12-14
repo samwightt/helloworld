@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Domain.Patterns.Sequencing;
@@ -52,7 +53,7 @@ internal sealed class CheckedSequence<T>
     /// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">
     /// Every element is visited even when one fails. A single failure is rethrown as it was, keeping its
-    /// type and stack; several are gathered into one <see cref="AggregateException"/> that says how many
+    /// type and stack; a fatal failure (see <see cref="FatalFailures"/>) is never collected: it propagates at once and the rest are not visited; several are gathered into one <see cref="AggregateException"/> that says how many
     /// of the elements failed, in the order they were visited.
     /// </exception>
     public void Each<TState>(TState state, Action<T, TState> action)
@@ -65,7 +66,7 @@ internal sealed class CheckedSequence<T>
             {
                 action(_items[position], state);
             }
-            catch (Exception failure)
+            catch (Exception failure) when (!FatalFailures.Includes(failure))
             {
                 (failures ??= []).Add((position, failure));
             }

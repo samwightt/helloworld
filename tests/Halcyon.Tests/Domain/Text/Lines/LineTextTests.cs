@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
 
@@ -64,4 +65,34 @@ public class LineTextTests
     [Fact]
     public void RequireWithALimit_RefusesALimitThatAdmitsNothing() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Require("a", 0));
+
+    [Fact]
+    public void Squeeze_MakesRunsOfWhiteSpaceOneSpaceAndTrimsTheEnds() =>
+        Assert.Equal("a b c", LineText.Squeeze("  a\r\n b\t\tc \n"));
+
+    [Fact]
+    public void Squeeze_LeavesShortSingleLineTextAlone() => Assert.Equal("fine", LineText.Squeeze("fine", 10));
+
+    [Fact]
+    public void Squeeze_OfNothingStaysNothing() => Assert.Equal(string.Empty, LineText.Squeeze(" \n "));
+
+    [Fact]
+    public void Squeeze_CutsALongTextToTheLimitIncludingTheEllipsis()
+    {
+        var squeezed = LineText.Squeeze(new string('a', 50), 10);
+
+        Assert.Equal(10, TextRules.Measure(squeezed));
+        Assert.Equal("aaaaaaaaa…", squeezed);
+    }
+
+    [Fact]
+    public void Squeeze_NeverSplitsAnEmoji() =>
+        Assert.Equal("\U0001F600\U0001F600…", LineText.Squeeze(string.Concat(Enumerable.Repeat("\U0001F600", 10)), 3));
+
+    [Fact]
+    public void Squeeze_RefusesNullAndAnEmptyLimit()
+    {
+        Assert.Throws<ArgumentNullException>(() => LineText.Squeeze(null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Squeeze("x", 0));
+    }
 }

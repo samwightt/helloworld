@@ -170,4 +170,28 @@ public class CheckedSequenceTests
 
         Assert.Equal(["a", "b"], seen);
     }
+
+    [Fact]
+    public void Each_StopsAtAFatalFailureWithoutVisitingTheRestOrCollectingIt()
+    {
+        var visited = new List<string>();
+
+        Assert.Throws<OutOfMemoryException>(() => CheckedSequence<string>.Of("a", "b", "c").Each(visited, (item, list) =>
+        {
+            list.Add(item);
+            if (item == "b")
+            {
+                throw new OutOfMemoryException();
+            }
+        }));
+
+        Assert.Equal(["a", "b"], visited);
+    }
+
+    [Fact]
+    public void Each_DoesNotHideAnEarlierOrdinaryFailureBehindALaterFatalOne() =>
+        Assert.Throws<OutOfMemoryException>(() => CheckedSequence<string>.Of("a", "b").Each(0, (item, _) =>
+        {
+            throw item == "a" ? new InvalidOperationException("ordinary") : new OutOfMemoryException();
+        }));
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Application.Failures;
@@ -36,7 +37,7 @@ internal sealed record FailureMessage
     {
         ArgumentNullException.ThrowIfNull(failure);
         var text = failure is DoubleFailureException doubled ? Describe(doubled) : Say(failure);
-        return new FailureMessage(Shorten(text));
+        return new FailureMessage(LineText.Squeeze(text, LongestShown));
     }
 
     /// <summary>Words a failure whose handling failed as well: both causes, the run's first.</summary>
@@ -73,14 +74,9 @@ internal sealed record FailureMessage
     /// <returns>The message with white space collapsed, or the failure's readable type name when it is blank.</returns>
     private static string Plain(Exception failure)
     {
-        var collapsed = string.Join(' ', failure.Message.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var collapsed = LineText.Squeeze(failure.Message);
         return collapsed.Length == 0 ? TypeNames.Of(failure) : collapsed;
     }
-
-    /// <summary>Cuts a message that is too long to be a line a person reads.</summary>
-    /// <param name="text">The message.</param>
-    /// <returns><paramref name="text"/>, or its first characters and an ellipsis when longer than <see cref="LongestShown"/>.</returns>
-    private static string Shorten(string text) => text.Length <= LongestShown ? text : $"{text[..(LongestShown - 1)].TrimEnd()}…";
 
     public override string ToString() => Text;
 }

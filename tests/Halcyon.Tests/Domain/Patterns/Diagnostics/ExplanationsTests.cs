@@ -23,4 +23,13 @@ public class ExplanationsTests
     [Fact]
     public void Of_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => Explanations.Of(null!));
+
+    private sealed class Exhausted : IExplained
+    {
+        public string Explain() => throw new OutOfMemoryException();
+    }
+
+    [Fact]
+    public void Of_DoesNotSwallowAFatalFailureWhileExplaining() =>
+        Assert.Throws<OutOfMemoryException>(() => Explanations.Of(new Exhausted()));
 }

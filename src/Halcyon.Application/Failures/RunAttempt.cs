@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Failures.Policies;
 using Halcyon.Application.ExitCodes;
 

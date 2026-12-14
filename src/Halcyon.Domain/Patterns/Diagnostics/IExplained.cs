@@ -45,7 +45,7 @@ internal static class Explanations
         {
             return explained.Explain();
         }
-        catch (Exception)
+        catch (Exception failure) when (!FatalFailures.Includes(failure))
         {
             return null;
         }

@@ -1,4 +1,4 @@
-namespace Halcyon.Application.Failures;
+namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
 /// Tells failures a policy can sensibly handle from failures it cannot. A run that fails with an
@@ -10,6 +10,21 @@ namespace Halcyon.Application.Failures;
 /// </summary>
 internal static class FatalFailures
 {
+    /// <summary>
+    /// The kinds of failure that are fatal: the process or the runtime is no longer in a state to
+    /// handle anything. Held as data, not as a chain of tests, so what counts as fatal is one list to read and extend.
+    /// </summary>
+    private static readonly Type[] Kinds =
+    [
+        typeof(OutOfMemoryException),
+        typeof(InsufficientMemoryException),
+        typeof(ThreadAbortException),
+        typeof(AccessViolationException),
+        typeof(InvalidProgramException),
+        typeof(BadImageFormatException),
+        typeof(AppDomainUnloadedException),
+    ];
+
     /// <summary>How deep into wrapped failures to look; a chain longer than this is not an ordinary failure either way.</summary>
     private const int DepthLooked = 16;
 
@@ -29,7 +44,7 @@ internal static class FatalFailures
     /// <returns>Whether this failure or any it wraps is fatal.</returns>
     private static bool Includes(Exception failure, int depth)
     {
-        if (failure is OutOfMemoryException or InsufficientMemoryException or ThreadAbortException or AccessViolationException)
+        if (Kinds.Any(kind => kind.IsInstanceOfType(failure)))
         {
             return true;
         }
