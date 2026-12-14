@@ -16,6 +16,8 @@ public class BannerTextTests
     [InlineData("{first}", "Ada")]
     [InlineData("{last}", "Linus")]
     [InlineData("{names}", "Ada, Grace, Linus")]
+    [InlineData("{longest}", "Grace")]
+    [InlineData("{shortest}", "Ada")]
     [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
     [InlineData("{{count}}", "{count}")]
     [InlineData("a {{ b }} c", "a { b } c")]
@@ -39,10 +41,28 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_WithEqualLengthsPicksTheFirst()
+    {
+        var facts = new BannerText.Facts(2, 1, "Bob", "Cy", ["Bob", "Amy"]);
+
+        Assert.True(BannerText.TryFill("{longest}/{shortest}", facts, out var text, out _));
+        Assert.Equal("Bob/Bob", text);
+    }
+
+    [Fact]
+    public void TryFill_WithNobodyGreeted_LeavesLongestAndShortestEmpty()
+    {
+        var facts = new BannerText.Facts(0, 1, "", "", []);
+
+        Assert.True(BannerText.TryFill("[{longest}{shortest}]", facts, out var text, out _));
+        Assert.Equal("[]", text);
+    }
+
+    [Fact]
     public void TryFill_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => BannerText.TryFill(null!, Run, out _, out _));
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{longest}", "{shortest}"], BannerText.Placeholders);
 }

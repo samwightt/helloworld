@@ -5,7 +5,7 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// The text of a header or footer, which may count what was printed: <c>{count}</c> is the number of
 /// greetings in a round, <c>{rounds}</c> how many rounds are printed and <c>{total}</c> the number of
-/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted and <c>{names}</c> lists everyone greeted, separated by commas.
+/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted <c>{names}</c> lists everyone greeted, separated by commas, and <c>{longest}</c> and <c>{shortest}</c> are the longest and shortest names (the first of equal length).
 /// <c>{{</c> and <c>}}</c> write a brace.
 /// </summary>
 internal static class BannerText
@@ -27,6 +27,8 @@ internal static class BannerText
         ("{first}", facts => facts.First),
         ("{last}", facts => facts.Last),
         ("{names}", facts => string.Join(", ", facts.Names)),
+        ("{longest}", facts => facts.Names.Count == 0 ? "" : facts.Names.MaxBy(name => name.Length)!),
+        ("{shortest}", facts => facts.Names.Count == 0 ? "" : facts.Names.MinBy(name => name.Length)!),
     ];
 
     /// <summary>The placeholders a banner may use, in the order they are listed.</summary>
