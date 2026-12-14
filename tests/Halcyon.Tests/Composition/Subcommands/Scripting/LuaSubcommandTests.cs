@@ -1,0 +1,196 @@
+using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Subcommands;
+using Halcyon.Domain.Generation;
+using Halcyon.Composition.Subcommands.Scripting;
+
+namespace Halcyon.Tests.Composition.Subcommands.Scripting;
+
+public class LuaSubcommandTests
+{
+    private static (ExitCode Code, string Out, string Error) Run(string[] args, string input = "", Dictionary<string, string>? files = null) =>
+        SubcommandTestHost.Run(new LuaSubcommand(), args, input, files);
+
+    [Fact]
+    public void Eval_RunsTheCodeAndPrints()
+    {
+        var (code, output, _) = Run(["-e", "print('hi') print(1 + 1)"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("hi\n2\n", output);
+    }
+
+    [Fact]
+    public void AFile_IsRead() =>
+        Assert.Equal("from file\n", Run(["s.lua"], files: new() { ["s.lua"] = "print('from file')" }).Out);
+
+    [Fact]
+    public void Dash_ReadsTheScriptFromStandardInput() =>
+        Assert.Equal("piped\n", Run(["-"], input: "print('piped')").Out);
+
+    [Fact]
+    public void AMissingFile_Fails()
+    {
+        var (code, _, error) = Run(["gone.lua"]);
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Contains("cannot read 'gone.lua'", error);
+    }
+
+    [Fact]
+    public void AScriptError_FailsAndSaysWhy()
+    {
+        var (code, output, error) = Run(["-e", "print('before') error('boom')"]);
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("before\n", output);
+        Assert.Contains("boom", error);
+    }
+
+    [Fact]
+    public void TheHalcyonTable_OffersTheGenerators()
+    {
+        var script = "print(halcyon.lorem_words(3, 5)) print(halcyon.case('upper', 'abc')) print(halcyon.greeting('french')) print(halcyon.greeting())"
+            + " print(halcyon.wrap('aaa bbb ccc ddd', 8)) print(halcyon.lorem_sentences(1, 5)) print(halcyon.lorem_paragraphs(1, 5))";
+
+        var lines = Run(["-e", script]).Out.Split('\n');
+
+        Assert.Equal(LoremIpsum.Words(3, 5), lines[0]);
+        Assert.Equal("ABC", lines[1]);
+        Assert.Equal("Bonjour", lines[2]);
+        Assert.Equal("Hello", lines[3]);
+        Assert.Equal("aaa bbb", lines[4]);
+        Assert.Equal("ccc ddd", lines[5]);
+    }
+
+    [Fact]
+    public void TheMarkovFunction_WritesInTheStyleOfTheSample()
+    {
+        var (code, output, _) = Run(["-e", "print(halcyon.markov('a b c a b c a b c', 6, 1, 2))"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("a b c a b c\n", output);
+    }
+
+    [Fact]
+    public void TheBannerFunction_DrawsBigLetters()
+    {
+        var (code, output, _) = Run(["-e", "print(halcyon.banner('i'))"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("#####\n  #\n  #\n  #\n#####\n", output);
+    }
+
+    [Fact]
+    public void TheCipherFunction_EncodesAndDecodes()
+    {
+        var script = "print(halcyon.cipher('caesar', 'abc', 1)) print(halcyon.cipher('caesar', 'bcd', 1, true))"
+            + " print(halcyon.cipher('vigenere', 'attack', 'lemon')) print(halcyon.cipher('rot13', 'hi')) print(halcyon.cipher('morse', 'e'))";
+
+        Assert.Equal("bcd\nabc\nlxfopv\nuv\n.\n", Run(["-e", script]).Out);
+    }
+
+    [Fact]
+    public void TheMadlibFunction_FillsBlanksWithRepeatedLabels()
+    {
+        var words = Run(["-e", "print(halcyon.madlib('{noun:x} {noun:x}', 5))"]).Out.Trim().Split(' ');
+
+        Assert.Equal(words[0], words[1]);
+    }
+
+    [Fact]
+    public void TheTableFunctionRendersCsv() =>
+        Assert.Equal("a  b\n-  -\n1  2\n", Run(["-e", "print(halcyon.table('a,b\\n1,2'))"]).Out);
+
+    [Fact]
+    public void TheWordsAndSentencesFunctions_CountText() =>
+        Assert.Equal("5\n2\n", Run(["-e", "local t = 'One two. Three four five!' print(halcyon.words(t)) print(halcyon.sentences(t))"]).Out);
+
+    [Fact]
+    public void TheMazeFunction_DrawsASeededMaze()
+    {
+        var plain = Run(["-e", "print(halcyon.maze(5, 4, 3))"]).Out;
+
+        Assert.Equal(plain, Run(["-e", "print(halcyon.maze(5, 4, 3))"]).Out);
+        Assert.Equal(9, plain.TrimEnd().Split('\n').Length);
+        Assert.Contains('.', Run(["-e", "print(halcyon.maze(5, 4, 3, true))"]).Out);
+    }
+
+    [Fact]
+    public void TheWordsearchFunction_HidesTheWords()
+    {
+        var grid = Run(["-e", "print(halcyon.wordsearch('cat dog', 6, 1))"]).Out.TrimEnd().Split('\n');
+
+        Assert.Equal(6, grid.Length);
+        Assert.All(grid, row => Assert.Equal(11, row.Length));
+    }
+
+    [Fact]
+    public void TheGrammarFunction_ExpandsRules()
+    {
+        Assert.Equal("a b\n", Run(["-e", "print(halcyon.grammar('top: {x} b\\nx: a'))"]).Out);
+        Assert.Equal("a\n", Run(["-e", "print(halcyon.grammar('top: b\\nx: a', 'x', 1))"]).Out);
+    }
+
+    [Fact]
+    public void TheDiffFunction_MarksTheLines() =>
+        Assert.Equal("  a\n- b\n+ c\n", Run(["-e", "print(halcyon.diff('a\\nb', 'a\\nc'))"]).Out);
+
+    [Fact]
+    public void ThePatternFunction_FillsInTheGenerators()
+    {
+        var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("id-5-x-{y}\n", output);
+    }
+
+    [Theory]
+    [InlineData("halcyon.lorem_words('x')", "halcyon.lorem_words: argument 1 must be a whole number.")]
+    [InlineData("halcyon.lorem_words(1.5)", "argument 1 must be a whole number.")]
+    [InlineData("halcyon.lorem_words(0)", "Ask for between 1 and 10000 items.")]
+    [InlineData("halcyon.markov('one two', 5, 1)", "The sample needs more than 2 words to learn from.")]
+    [InlineData("halcyon.markov('a b c d', 0, 1)", "Ask for between 1 and 100000 words.")]
+    [InlineData("halcyon.pattern('{nope}')", "Unknown generator '{nope}' at position 1.")]
+    [InlineData("halcyon.banner('@')", "Cannot draw '@'")]
+    [InlineData("halcyon.cipher('nope', 'x')", "Unknown method 'nope'.")]
+    [InlineData("halcyon.cipher('vigenere', 'x')", "vigenere needs a key word.")]
+    [InlineData("halcyon.madlib('{nope}')", "Unknown kind of word")]
+    [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
+    [InlineData("halcyon.maze(1, 5)", "must be greater than or equal to '2'.")]
+    [InlineData("halcyon.maze('a', 5)", "argument 1 must be a whole number.")]
+    [InlineData("halcyon.wordsearch('', 5)", "Give between 1 and 50 words.")]
+    [InlineData("halcyon.grammar('top: {nope}')", "there is no rule named 'nope'.")]
+    [InlineData("halcyon.grammar('a: b', 'zzz')", "There is no rule named 'zzz'.")]
+    [InlineData("halcyon.diff('a')", "argument 2 must be a string.")]
+    [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
+    [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
+    public void TheHostFunctions_RefuseBadArguments(string code, string message)
+    {
+        var (exit, _, error) = Run(["-e", code]);
+
+        Assert.Equal(ExitCode.Failure, exit);
+        Assert.Contains(message, error);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a.lua b.lua")]
+    [InlineData("-e x a.lua")]
+    [InlineData("--bogus")]
+    public void BadArguments_AreRefusedWithTheUsage(string spaced)
+    {
+        var (code, _, error) = Run(spaced.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        Assert.Equal(SubcommandCatalog.UsageError, code);
+        Assert.Contains("Usage: halcyon lua", error);
+    }
+
+    [Fact]
+    public void ItDescribesItself()
+    {
+        var command = new LuaSubcommand();
+
+        Assert.Equal("lua", command.Name);
+        Assert.NotEmpty(command.Summary);
+    }
+}

@@ -1,6 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Hosting;
 using Halcyon.Composition.Subcommands;
+using Halcyon.Composition.Subcommands.Generators;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 

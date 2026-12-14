@@ -1,4 +1,7 @@
 using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Subcommands.Generators;
+using Halcyon.Composition.Subcommands.Scripting;
+using Halcyon.Composition.Subcommands.Transforms;
 
 namespace Halcyon.Composition.Subcommands;
 
