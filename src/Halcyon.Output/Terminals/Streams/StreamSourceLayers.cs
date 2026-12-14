@@ -22,4 +22,14 @@ internal static class StreamSourceLayers
         /// <inheritdoc />
         public IStreamSource Wrap(IStreamSource inner) => CheckedStreamSource.Over(inner);
     }
+
+    /// <summary>The layer that makes threads take turns asking for streams.</summary>
+    public static IStreamSourceLayer Synchronized { get; } = new SynchronizedLayer();
+
+    /// <summary>The layer that serialises stream requests between threads.</summary>
+    private sealed class SynchronizedLayer : IStreamSourceLayer
+    {
+        /// <inheritdoc />
+        public IStreamSource Wrap(IStreamSource inner) => SynchronizedStreamSource.Over(inner);
+    }
 }

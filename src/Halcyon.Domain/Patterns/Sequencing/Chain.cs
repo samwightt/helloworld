@@ -53,6 +53,50 @@ internal sealed class Chain<TLink>
     }
 
     /// <summary>
+    /// Checks that one link sits outside another, for the orderings that are easy to get backwards and
+    /// only show up as an occasional runtime fault (a lock belongs outside the guard it protects).
+    /// </summary>
+    /// <param name="outer">The link that must be wrapped later, so it ends up outside.</param>
+    /// <param name="inner">The link that must be wrapped earlier.</param>
+    /// <param name="reason">Why the order matters, so a violation explains itself.</param>
+    /// <returns>This chain, once checked.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="outer"/>, <paramref name="inner"/> or <paramref name="reason"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Both arguments are the same link.</exception>
+    /// <exception cref="InvalidOperationException">Either link is missing, or <paramref name="outer"/> is not after <paramref name="inner"/>.</exception>
+    public Chain<TLink> RequireOutside(TLink outer, TLink inner, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(outer);
+        ArgumentNullException.ThrowIfNull(inner);
+        ArgumentNullException.ThrowIfNull(reason);
+        if (ReferenceEquals(outer, inner))
+        {
+            throw new ArgumentException("A link cannot be outside itself.", nameof(inner));
+        }
+
+        var outerAt = PositionOf(outer);
+        var innerAt = PositionOf(inner);
+        Breach.Of($"{TypeNames.Of(outer)} must be outside {TypeNames.Of(inner)}: {reason}")
+            .UnlessHolds(innerAt >= 0 && outerAt > innerAt);
+        return this;
+    }
+
+    /// <summary>Finds where a link stands in the chain.</summary>
+    /// <param name="link">The link to look for, matched by reference.</param>
+    /// <returns>The zero-based position, or -1 if the chain does not hold it.</returns>
+    private int PositionOf(TLink link)
+    {
+        for (var position = 0; position < Links.Count; position++)
+        {
+            if (ReferenceEquals(Links[position], link))
+            {
+                return position;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
     /// Wraps a subject in every link, unless it already is what the last link makes. The last link is
     /// the outermost layer, so a subject of that type has been through this chain already; wrapping it
     /// again would stack a second copy of every layer, which a stack applied at more than one seam

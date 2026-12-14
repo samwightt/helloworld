@@ -1,6 +1,5 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
-using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Rendering.Renderers;
 
 namespace Halcyon.Tests.Domain.Rendering.Renderers;
@@ -70,31 +69,4 @@ public class SynchronizedGreetingRendererTests
     [Fact]
     public void TheSynchronizedLayer_WrapsInASynchronizedRenderer() =>
         Assert.IsType<SynchronizedGreetingRenderer>(GreetingRendererLayers.Synchronized.Wrap(new FuncRenderer(_ => new GreetingText("x"))));
-
-    [Fact]
-    public void Ordered_AcceptsTheLockOutsideTheGuard()
-    {
-        var chain = Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.NonReentrant, GreetingRendererLayers.Synchronized]);
-
-        Assert.Same(chain, RendererStack.Ordered(chain));
-    }
-
-    [Fact]
-    public void Ordered_RefusesTheLockInsideTheGuard()
-    {
-        var chain = Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Synchronized, GreetingRendererLayers.NonReentrant]);
-
-        var failure = Assert.Throws<InvalidOperationException>(() => RendererStack.Ordered(chain));
-
-        Assert.Contains("lock outside its re-entrancy guard", failure.Message);
-    }
-
-    [Fact]
-    public void Ordered_RefusesAStackMissingEitherLayer()
-    {
-        Assert.Throws<InvalidOperationException>(() =>
-            RendererStack.Ordered(Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Synchronized])));
-        Assert.Throws<InvalidOperationException>(() =>
-            RendererStack.Ordered(Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.NonReentrant])));
-    }
 }

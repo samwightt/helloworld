@@ -173,4 +173,49 @@ public class ChainTests
         Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).WrappedOnce<Tag, LoudTag>(null!, static (subject, link) => subject));
 
     private sealed class LoudTag(string name) : Tag(name);
+
+    [Fact]
+    public void RequireOutside_ReturnsTheSameChainWhenTheOrderHolds()
+    {
+        var chain = Chain<string>.Of(["inner", "middle", "outer"]);
+
+        Assert.Same(chain, chain.RequireOutside("outer", "inner", "because"));
+    }
+
+    [Fact]
+    public void RequireOutside_RefusesAnOuterLinkThatIsInside()
+    {
+        var chain = Chain<string>.Of(["outer", "inner"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("outer", "inner", "locks guard guards"));
+
+        Assert.Equal("String must be outside String: locks guard guards", failure.Message);
+    }
+
+    [Fact]
+    public void RequireOutside_RefusesAMissingLinkOnEitherSide()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("zzz", "a", "why"));
+        Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("b", "zzz", "why"));
+    }
+
+    [Fact]
+    public void RequireOutside_RefusesALinkComparedWithItself()
+    {
+        var chain = Chain<string>.Of(["a"]);
+
+        Assert.Throws<ArgumentException>(() => chain.RequireOutside("a", "a", "why"));
+    }
+
+    [Fact]
+    public void RequireOutside_RejectsNulls()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        Assert.Throws<ArgumentNullException>(() => chain.RequireOutside(null!, "a", "why"));
+        Assert.Throws<ArgumentNullException>(() => chain.RequireOutside("b", null!, "why"));
+        Assert.Throws<ArgumentNullException>(() => chain.RequireOutside("b", "a", null!));
+    }
 }
