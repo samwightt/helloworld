@@ -29,6 +29,7 @@ internal static class LuaGameFunctions
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
         new("tsp", args => Tsp(args)),
         new("sorting", args => Sorting(args)),
+        new("tictactoe", args => string.Join('\n', TicTacToe.Parse(Text(args, 0)).Moves().Select(move => $"{move.Cell} {move.Outcome.ToString().ToLowerInvariant()}"))),
         new("subset", args => Subset(args)),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
