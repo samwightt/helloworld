@@ -89,4 +89,17 @@ public class ResultCheckedCommandTests
 
         Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
     }
+
+    [Fact]
+    public void CommandApplication_NamesWhatItIsMissing()
+    {
+        var command = Assert.Throws<ArgumentNullException>(() => new CommandApplication<string>(null!, ExitCode.Success));
+        var policy = Assert.Throws<ArgumentNullException>(() =>
+            new CommandApplication<string>(new ReturningCommand<string>("x"), (Halcyon.Application.ExitCodes.Policies.IExitCodePolicy<string>)null!));
+
+        Assert.Equal("command", command.ParamName);
+        Assert.Contains("CommandApplication<String> has no command to run", command.Message);
+        Assert.Equal("policy", policy.ParamName);
+        Assert.Contains("cannot turn a String result into an exit code without a policy", policy.Message);
+    }
 }

@@ -51,8 +51,13 @@ internal sealed class ApplicationHost
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private ApplicationHost(SafeApplicationFactory factory, IApplicationObserver observer)
     {
+        if (observer is null)
+        {
+            throw new ArgumentNullException(nameof(observer), "An application host needs an observer to tell about runs; use the silent one to tell no one.");
+        }
+
         _factory = Require.NotNull(factory);
-        _observer = Require.NotNull(observer);
+        _observer = observer;
     }
 
     /// <summary>Creates the host for the real process: the console application on standard output and error.</summary>

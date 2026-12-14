@@ -123,4 +123,15 @@ public class ApplicationHostTests
     [Fact]
     public void Observing_RejectsNullObserver() =>
         Assert.Throws<ArgumentNullException>(() => new ApplicationHost(new CountingFactory(ExitCode.Success)).Observing(null!));
+
+    [Fact]
+    public void NullArguments_SayWhatIsMissing()
+    {
+        var factory = Assert.Throws<ArgumentNullException>(() => new ApplicationHost(null!));
+        var observer = Assert.Throws<ArgumentNullException>(() => new ApplicationHost(new CountingFactory(ExitCode.Success)).Observing(null!));
+
+        Assert.Equal("factory", factory.ParamName);
+        Assert.Equal("observer", observer.ParamName);
+        Assert.Contains("needs an observer to tell about runs", observer.Message);
+    }
 }

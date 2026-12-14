@@ -41,7 +41,7 @@ internal sealed class GreetingApp : CommandApplication<DeliveryReceipt>
     /// <param name="plan">Where the greeting comes from, where it goes, and who is told.</param>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     public GreetingApp(DeliveryPlan plan)
-        : base(Argument.NotNull(plan).ToCommand(), new DeliveryExitCodePolicy())
+        : base(Planned(plan).ToCommand(), new DeliveryExitCodePolicy())
     {
     }
 
@@ -70,4 +70,11 @@ internal sealed class GreetingApp : CommandApplication<DeliveryReceipt>
     /// <returns>A new application over <paramref name="plan"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
     public static GreetingApp Delivering(DeliveryPlan plan) => new(plan);
+
+    /// <summary>Insists a delivery plan was given, saying what the application is without one.</summary>
+    /// <param name="plan">The plan the application is to carry out.</param>
+    /// <returns><paramref name="plan"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>; the message says a greeting application has nothing to deliver without it.</exception>
+    private static DeliveryPlan Planned(DeliveryPlan? plan) =>
+        plan ?? throw new ArgumentNullException(nameof(plan), "A greeting application has nothing to deliver without a delivery plan.");
 }

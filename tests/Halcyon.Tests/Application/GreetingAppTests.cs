@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application;
 using Halcyon.Domain;
@@ -119,5 +120,14 @@ public class GreetingAppTests
     {
         Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(new FixedSource(HiSam), new RecordingWriter(), null!));
         Assert.Throws<ArgumentNullException>(() => GreetingApp.Delivering(null!, new RecordingWriter(), new SpyObserver()));
+    }
+
+    [Fact]
+    public void Constructor_SaysAnAppNeedsAPlan()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new GreetingApp((DeliveryPlan)null!));
+
+        Assert.Equal("plan", failure.ParamName);
+        Assert.Contains("nothing to deliver without a delivery plan", failure.Message);
     }
 }

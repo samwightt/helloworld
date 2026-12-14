@@ -23,5 +23,13 @@ internal static class ConsoleEntryPoint
     /// <param name="host">The host whose application is run.</param>
     /// <returns>The application's outcome, which becomes the process exit code.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
-    public static ExitCode Run(ApplicationHost host) => Require.NotNull(host).Run();
+    public static ExitCode Run(ApplicationHost host)
+    {
+        if (host is null)
+        {
+            throw new ArgumentNullException(nameof(host), "The console entry point has no application host to run.");
+        }
+
+        return host.Run();
+    }
 }

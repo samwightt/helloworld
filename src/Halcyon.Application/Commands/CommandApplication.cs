@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.ExitCodes.Policies.Stacking;
 using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
@@ -36,6 +37,16 @@ internal class CommandApplication<TResult> : IApplication
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public CommandApplication(ICommand<TResult> command, IExitCodePolicy<TResult> policy)
     {
+        if (command is null)
+        {
+            throw new ArgumentNullException(nameof(command), $"A {TypeNames.Of(GetType())} has no command to run.");
+        }
+
+        if (policy is null)
+        {
+            throw new ArgumentNullException(nameof(policy), $"A {TypeNames.Of(GetType())} cannot turn a {TypeNames.Of(typeof(TResult))} result into an exit code without a policy.");
+        }
+
         _command = CommandStack.Safe(command);
         _policy = ExitCodePolicyStack.Safe(policy);
     }

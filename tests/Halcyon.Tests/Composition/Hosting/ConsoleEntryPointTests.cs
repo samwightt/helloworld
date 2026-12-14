@@ -87,4 +87,13 @@ public class ConsoleEntryPointTests
     [Fact]
     public void Run_WithAHost_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run(null!));
+
+    [Fact]
+    public void Run_NamesTheMissingHost()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run(null!));
+
+        Assert.Equal("host", failure.ParamName);
+        Assert.Contains("has no application host to run", failure.Message);
+    }
 }
