@@ -119,6 +119,15 @@ internal sealed class SpectrumAnalysis
             .Take(count)];
     }
 
+    /// <summary>Summarises the strongest peaks as text.</summary>
+    /// <param name="top">How many peaks to list.</param>
+    /// <returns>A heading line, then one line per peak with its frequency, amplitude and phase.</returns>
+    public IReadOnlyList<string> Report(int top) =>
+    [
+        $"{Samples} samples at {SampleRate.ToString("G6", CultureInfo.InvariantCulture)} Hz, resolution {Resolution.ToString("G4", CultureInfo.InvariantCulture)} Hz",
+        .. Peaks(top).Select(peak => $"{peak.Frequency.ToString("0.####", CultureInfo.InvariantCulture)} Hz  amplitude {peak.Amplitude.ToString("0.###", CultureInfo.InvariantCulture)}  phase {(Math.Round(peak.Phase, 2) + 0.0).ToString("0.##", CultureInfo.InvariantCulture)}"),
+    ];
+
     /// <summary>Draws the spectrum as horizontal bars, one row per group of bins (the largest amplitude in the group).</summary>
     /// <param name="rows">The most rows to draw.</param>
     /// <param name="width">The longest bar.</param>

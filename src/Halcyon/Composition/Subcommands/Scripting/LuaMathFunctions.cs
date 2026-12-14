@@ -21,9 +21,18 @@ internal static class LuaMathFunctions
         new("extremum", args => Guard(() => Extremum(args))),
         new("fit", args => Guard(() => string.Join('\n', PolynomialFit.Fit(PolynomialFit.ParsePoints(Text(args, 0)), CountOr(args, 1, 1)).Describe(CountOr(args, 2, 6))))),
         new("scatter", args => Guard(() => Scatter(args))),
+        new("signal", args => Guard(() => Signal(args))),
+        new("spectrum", args => Guard(() => string.Join('\n', SpectrumAnalysis.Of(SpectrumAnalysis.ParseSamples(Text(args, 0)), RealOr(args, 1, 1), Choice(args, 3, SpectrumWindow.Hann)).Report(CountOr(args, 2, 5))))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
+
+    private static object? Signal(IReadOnlyList<object?> args)
+    {
+        var tones = Words(args, 0).Select(SignalSynthesizer.ParseTone).ToList();
+        var samples = SignalSynthesizer.Synthesize(tones, Choice(args, 4, Waveform.Sine), CountOr(args, 1, 64), RealOr(args, 2, 1), RealOr(args, 5, 0), RealOr(args, 6, 0), new Random(Seed(args, 3)));
+        return string.Join('\n', samples.Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)));
+    }
 
     private static object? Scatter(IReadOnlyList<object?> args)
     {

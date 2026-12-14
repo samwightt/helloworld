@@ -81,6 +81,16 @@ public class SpectrumAnalysisTests
     }
 
     [Fact]
+    public void TheReportHeadsTheListOfPeaks()
+    {
+        var report = SpectrumAnalysis.Of(Tones(64, (5, 3, 0)), 64, SpectrumWindow.Rectangular).Report(3);
+
+        Assert.Equal("64 samples at 64 Hz, resolution 1 Hz", report[0]);
+        Assert.Equal("5 Hz  amplitude 3  phase -1.57", report[1]);
+        Assert.Single(report.Skip(1));
+    }
+
+    [Fact]
     public void TheChartHasABarPerGroupOfBins()
     {
         var chart = SpectrumAnalysis.Of(Tones(64, (5, 3, 0)), 64, SpectrumWindow.Rectangular).Chart(33, 20);

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
 
@@ -60,10 +59,9 @@ internal sealed class SpectrumSubcommand : TextInputSubcommand<(double Rate, int
                 return ExitCode.Success;
             }
 
-            io.Out.WriteLine($"{spectrum.Samples} samples at {options.Rate.ToString("G6", CultureInfo.InvariantCulture)} Hz, resolution {spectrum.Resolution.ToString("G4", CultureInfo.InvariantCulture)} Hz");
-            foreach (var peak in spectrum.Peaks(options.Top))
+            foreach (var line in spectrum.Report(options.Top))
             {
-                io.Out.WriteLine($"{peak.Frequency.ToString("0.####", CultureInfo.InvariantCulture)} Hz  amplitude {peak.Amplitude.ToString("0.###", CultureInfo.InvariantCulture)}  phase {(Math.Round(peak.Phase, 2) + 0.0).ToString("0.##", CultureInfo.InvariantCulture)}");
+                io.Out.WriteLine(line);
             }
 
             return ExitCode.Success;
