@@ -23,6 +23,9 @@ internal static class LuaStructureFunctions
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("graph", args => Guard(() => Graph(args))),
+        new("critical", args => Guard(() => string.Join(" -> ", CriticalPath.Plan(CriticalPath.Parse(Text(args, 0))).Tasks.Where(t => t.Critical).Select(t => t.Name)))),
+        new("critical_length", args => Guard(() => CriticalPath.Plan(CriticalPath.Parse(Text(args, 0))).Length)),
+        new("critical_slack", args => Guard(() => CriticalPath.Plan(CriticalPath.Parse(Text(args, 0))).Tasks.FirstOrDefault(t => t.Name == Text(args, 1))?.Slack ?? throw new ArgumentException($"There is no task called {Text(args, 1)}."))),
         new("chain", args => Guard(() => ChainShares(args))),
         new("chain_walk", args => Guard(() => string.Join(" ", TransitionModel.From(TextGraph.Parse(Text(args, 0))).Walk(Text(args, 1), CountOr(args, 2, 10), new Random(Seed(args, 3)))))),
         new("elect", args => Guard(() => Elect(args))),
