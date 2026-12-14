@@ -1,4 +1,3 @@
-using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Cards;
 using Halcyon.Domain.Generation.Puzzles;
 using Halcyon.Domain.Generation.Simulations;

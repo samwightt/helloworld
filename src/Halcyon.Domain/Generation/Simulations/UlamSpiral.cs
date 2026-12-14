@@ -1,5 +1,5 @@
 using System.Text;
-using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calculation.NumberTheory;
 
 namespace Halcyon.Domain.Generation.Simulations;
 

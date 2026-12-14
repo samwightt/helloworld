@@ -3,6 +3,8 @@ using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Generation.Puzzles;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
+using Halcyon.Domain.Calculation.NumberTheory;
+using Halcyon.Domain.Calculation.Combinatorics;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 

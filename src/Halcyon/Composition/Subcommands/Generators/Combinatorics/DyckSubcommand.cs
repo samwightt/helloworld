@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Calculation.Combinatorics;
 
 namespace Halcyon.Composition.Subcommands.Generators.Combinatorics;
 
