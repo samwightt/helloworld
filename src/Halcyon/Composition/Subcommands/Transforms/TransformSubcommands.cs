@@ -53,6 +53,7 @@ internal static class TransformSubcommands
         new EntropySubcommand(),
         new AutocorrelateSubcommand(),
         new ClusterSubcommand(),
+        new ClassifySubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),
