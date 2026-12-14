@@ -11,7 +11,7 @@ namespace Halcyon.Output.Sinks.Decorators;
 /// reached it by any route would recolour, move or reorder the output of everything after it.
 /// The companion of <see cref="SingleLineSink"/>.
 /// </summary>
-internal sealed class PrintableLineSink : LineSinkDecorator
+internal sealed class PrintableLineSink : ValidatingLineSink
 {
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The sink that receives the verified line.</param>
@@ -28,5 +28,5 @@ internal sealed class PrintableLineSink : LineSinkDecorator
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The line contains a control or invisible formatting character; the message gives its code and position.</exception>
-    protected override void Write(string line) => Inner.WriteLine(PrintableText.Require(line, nameof(line)));
+    protected override void Validate(string line) => PrintableText.Require(line, nameof(line));
 }

@@ -33,7 +33,7 @@ public class PrintableLineSinkTests
     {
         var inner = new RecordingSink();
 
-        var failure = Assert.Throws<ArgumentException>(() => PrintableLineSink.Over(inner).WriteLine(line));
+        var failure = Assert.Throws<LineRejectedException>(() => PrintableLineSink.Over(inner).WriteLine(line));
 
         Assert.Contains(expected, failure.Message);
         Assert.Empty(inner.Lines);
@@ -51,7 +51,7 @@ public class PrintableLineSinkTests
     {
         var writer = new StringWriter();
 
-        Assert.Throws<ArgumentException>(() => LineSinkStack.For(writer).WriteLine("\u001b[2J"));
+        Assert.Throws<LineRejectedException>(() => LineSinkStack.For(writer).WriteLine("\u001b[2J"));
 
         Assert.Equal(string.Empty, writer.ToString());
     }
@@ -64,5 +64,24 @@ public class PrintableLineSinkTests
         LineSinkStack.For(writer).WriteLine("Hello, World!");
 
         Assert.Equal("Hello, World!" + writer.NewLine, writer.ToString());
+    }
+
+    [Fact]
+    public void ARefusal_NamesThePrintableSinkAndHowManyLinesItHadJudged()
+    {
+        var sink = PrintableLineSink.Over(new StringWriterSink());
+
+        sink.WriteLine("ok");
+        var failure = Assert.Throws<LineRejectedException>(() => sink.WriteLine("a\u001b[0m"));
+
+        Assert.Contains("PrintableLineSink refused a line of 5 characters", failure.Message);
+        Assert.Contains("(request 2)", failure.Message);
+    }
+
+    private sealed class StringWriterSink : ILineSink
+    {
+        public void WriteLine(string line)
+        {
+        }
     }
 }

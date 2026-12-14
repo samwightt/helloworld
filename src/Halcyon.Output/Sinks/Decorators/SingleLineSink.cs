@@ -10,7 +10,7 @@ namespace Halcyon.Output.Sinks.Decorators;
 /// every later line count, receipt and log would be wrong without anything failing. The check belongs
 /// at the one place every line must pass, and it names the offending break and its position.
 /// </summary>
-internal sealed class SingleLineSink : LineSinkDecorator
+internal sealed class SingleLineSink : ValidatingLineSink
 {
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The sink that receives the verified line.</param>
@@ -27,5 +27,5 @@ internal sealed class SingleLineSink : LineSinkDecorator
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The line contains a carriage return or a line feed.</exception>
-    protected override void Write(string line) => Inner.WriteLine(SingleLineText.Require(line, nameof(line)));
+    protected override void Validate(string line) => SingleLineText.Require(line, nameof(line));
 }
