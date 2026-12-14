@@ -98,6 +98,21 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.Rotated(names));
     }
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Ada Bryn Eve", "Bryn Ada Eve")]
+    [InlineData("Al Bo Cy", "Cy Al Bo")]
+    public void MostConsonantsFirst_PutsTheMostConsonantsFirstAndKeepsTies(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.MostConsonantsFirst(names));
+    }
+
+    [Fact]
+    public void MostConsonantsFirst_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.MostConsonantsFirst(null!));
+
     [Fact]
     public void Rotated_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Rotated(null!));

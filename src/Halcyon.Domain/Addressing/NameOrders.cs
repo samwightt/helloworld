@@ -42,6 +42,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> MostVowelsFirst(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Vowels.Count).ToArray();
 
+    /// <summary>Puts the names with the most consonants (letters other than a, e, i, o, u) first.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by consonant count, most first; names with equally many keep their given order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> MostConsonantsFirst(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Vowels.CountConsonants).ToArray();
+
     /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The names in the reverse of the outside-in order, so the two ends are greeted last: <c>A B C D E</c> becomes <c>C D B E A</c>.</returns>
