@@ -21,6 +21,20 @@ public class NamePartsAndOrdersTests
 
     private static readonly string[] Typed = ["Dionne", "Al", "cyd", "Bo"];
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("a", "a")]
+    [InlineData("a b", "a b")]
+    [InlineData("a b c", "a c b")]
+    [InlineData("a b c d", "a d b c")]
+    [InlineData("a b c d e", "a e b d c")]
+    public void OutsideIn_AlternatesBetweenTheEnds(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.OutsideIn(names));
+    }
+
     [Fact]
     public void Orders_PutNamesInOrder()
     {

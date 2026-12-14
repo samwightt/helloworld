@@ -13,7 +13,8 @@ internal static class GreetingOrders
         ("reversed", NameOrders.Reversed),
         ("shortest", NameOrders.Shortest),
         ("longest", NameOrders.Longest),
-        ("surname", NameOrders.BySurname));
+        ("surname", NameOrders.BySurname),
+        ("outside-in", NameOrders.OutsideIn));
 
     /// <summary>The order names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

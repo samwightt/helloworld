@@ -28,6 +28,25 @@ internal static class NameOrders
     public static IReadOnlyList<string> Reversed(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).Reverse().ToArray();
 
+    /// <summary>Takes names alternately from the front and the back of the given order, so the two ends are greeted first.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The first name, the last, the second, the second to last, and so on until the middle.</returns>
+    public static IReadOnlyList<string> OutsideIn(IReadOnlyList<string> names)
+    {
+        Argument.NotNull(names, typeof(NameOrders));
+        var result = new List<string>(names.Count);
+        for (int low = 0, high = names.Count - 1; low <= high; low++, high--)
+        {
+            result.Add(names[low]);
+            if (low != high)
+            {
+                result.Add(names[high]);
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Sorts the shortest name first, counting visible characters.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The names by length; names of equal length keep their given order.</returns>
