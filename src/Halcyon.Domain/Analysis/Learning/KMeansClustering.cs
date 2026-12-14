@@ -1,7 +1,7 @@
 using System.Globalization;
 using Halcyon.Domain.Charts;
 
-namespace Halcyon.Domain.Analysis;
+namespace Halcyon.Domain.Analysis.Learning;
 
 /// <summary>One k-means clustering of two-dimensional points.</summary>
 /// <param name="Assignments">The cluster index of each input point.</param>

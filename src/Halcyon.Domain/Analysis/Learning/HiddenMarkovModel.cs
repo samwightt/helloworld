@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Halcyon.Domain.Analysis;
+namespace Halcyon.Domain.Analysis.Learning;
 
 /// <summary>The best explanation of a sequence of observations.</summary>
 /// <param name="States">The most likely hidden state behind each observation.</param>

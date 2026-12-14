@@ -1,6 +1,6 @@
 using System.Globalization;
 using Halcyon.Application.ExitCodes;
-using Halcyon.Domain.Analysis;
+using Halcyon.Domain.Analysis.Learning;
 
 namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 

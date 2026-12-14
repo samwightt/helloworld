@@ -1,6 +1,6 @@
-using Halcyon.Domain.Analysis;
+using Halcyon.Domain.Analysis.Learning;
 
-namespace Halcyon.Tests.Domain.Analysis;
+namespace Halcyon.Tests.Domain.Analysis.Learning;
 
 public class HiddenMarkovModelTests
 {

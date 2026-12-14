@@ -1,4 +1,5 @@
 using Halcyon.Domain.Analysis;
+using Halcyon.Domain.Analysis.Learning;
 using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Elections;
 using Halcyon.Domain.Lines;

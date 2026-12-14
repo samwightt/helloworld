@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Analysis;
+namespace Halcyon.Domain.Analysis.Learning;
 
 /// <summary>A multinomial naive Bayes text classifier: it learns how often each word turns up under each label (with add-one smoothing) and scores a new text by the label's prior and the words in it.</summary>
 internal sealed class NaiveBayesClassifier
