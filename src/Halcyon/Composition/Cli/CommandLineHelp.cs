@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--list <topic>] [--help] [--version]";
 
     /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
     public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
@@ -45,11 +45,12 @@ internal static class CommandLineHelp
         $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json writes one JSON object per greeting (default: text).",
         $"  {CommandLine.ConfigOption} <file>       Read options from a file of name=value lines (# starts a comment); arguments override it.",
         $"  {CommandLine.DryRunOption}               Show what would be printed on the screen, without writing to --output; a flag with no value.",
+        $"  {CommandLine.UniqueOption}                Greet each name once, ignoring case and keeping the first spelling; a flag with no value.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, alignments, output-modes, numberings or formats, one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
         "",
-        "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run are not settings.",
+        "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run and --unique are not settings.",
         "Precedence, highest first: arguments, the config file, environment variables, the defaults.",
         "",
         "Environment: HALCYON_NAME, HALCYON_SALUTATION, HALCYON_STYLE, HALCYON_REPEAT, HALCYON_CASE and",

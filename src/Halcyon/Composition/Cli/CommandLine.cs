@@ -70,8 +70,11 @@ internal abstract class CommandLine
     /// <summary>The flag that shows what would be printed without writing anywhere but the screen.</summary>
     public const string DryRunOption = "--dry-run";
 
+    /// <summary>The flag that drops repeated names.</summary>
+    public const string UniqueOption = "--unique";
+
     /// <summary>The options that stand alone, taking no value.</summary>
-    private static readonly string[] FlagOptions = [DryRunOption];
+    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -108,7 +111,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -259,6 +262,11 @@ internal abstract class CommandLine
         if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TrySplit(typedNames, out names))
         {
             return Rejected($"{NameOption} has an empty name in its list.");
+        }
+
+        if (values.ContainsKey(UniqueOption))
+        {
+            names = names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         if (values.TryGetValue(OrderOption, out var orderName))

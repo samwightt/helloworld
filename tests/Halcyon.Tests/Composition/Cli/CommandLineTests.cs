@@ -135,6 +135,22 @@ public class CommandLineTests
         Assert.Equal(["given", "ascending", "descending"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithUnique_DropsRepeatedNamesIgnoringCase() =>
+        Assert.Equal(GreetingOf("--name", "Ada,grace"), GreetingOf("--name", "Ada,grace,ADA,Grace", "--unique"));
+
+    [Fact]
+    public void Parse_WithoutUnique_KeepsRepeatedNames() =>
+        Assert.NotEqual(GreetingOf("--name", "Ada"), GreetingOf("--name", "Ada,Ada"));
+
+    [Fact]
+    public void Parse_WithUniqueAndOrder_DedupesThenSorts() =>
+        Assert.Equal(GreetingOf("--name", "Ada,Zed"), GreetingOf("--name", "Zed,Ada,zed", "--unique", "--order", "ascending"));
+
+    [Fact]
+    public void Parse_WithUniqueTwice_SaysSo() =>
+        Assert.Equal("--unique was given more than once.", ProblemOf("--unique", "--unique"));
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 
