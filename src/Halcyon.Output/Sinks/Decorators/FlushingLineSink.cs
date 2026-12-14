@@ -38,7 +38,7 @@ internal sealed class FlushingLineSink : LineSinkDecorator
         {
             _writer.Flush();
         }
-        catch (IOException failure)
+        catch (Exception failure) when (LineWriteException.Explains(failure))
         {
             throw LineWriteException.WhileFlushing(line, _writer, failure);
         }

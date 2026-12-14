@@ -132,7 +132,7 @@ public class TextWriterLineSinkTests
 
     [Fact]
     public void WriteLine_DoesNotWrapOtherFailures() =>
-        Assert.Throws<ObjectDisposedException>(() => new TextWriterLineSink(new FailingWriter(new ObjectDisposedException("writer"))).WriteLine("x"));
+        Assert.Throws<InvalidOperationException>(() => new TextWriterLineSink(new FailingWriter(new InvalidOperationException("writer"))).WriteLine("x"));
 
     [Fact]
     public void LineWriteException_IsAnIOExceptionAndRefusesNulls()

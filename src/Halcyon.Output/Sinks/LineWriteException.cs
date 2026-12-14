@@ -15,7 +15,7 @@ internal sealed class LineWriteException : IOException
     /// <param name="writer">The writer that refused it.</param>
     /// <param name="cause">What the writer threw.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public LineWriteException(string line, TextWriter writer, IOException cause)
+    public LineWriteException(string line, TextWriter writer, Exception cause)
         : this(line, writer, cause, "Could not write")
     {
     }
@@ -26,7 +26,7 @@ internal sealed class LineWriteException : IOException
     /// <param name="cause">What the writer threw.</param>
     /// <returns>An exception whose message says the line was written but not flushed, so a reader knows it may be lost rather than refused.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static LineWriteException WhileFlushing(string line, TextWriter writer, IOException cause) =>
+    public static LineWriteException WhileFlushing(string line, TextWriter writer, Exception cause) =>
         new(line, writer, cause, "Wrote but could not flush");
 
     /// <summary>Creates the exception with the opening words of its message.</summary>
@@ -34,7 +34,7 @@ internal sealed class LineWriteException : IOException
     /// <param name="writer">The writer that failed.</param>
     /// <param name="cause">What the writer threw.</param>
     /// <param name="did">What was being done: "Could not write" or "Wrote but could not flush".</param>
-    private LineWriteException(string line, TextWriter writer, IOException cause, string did)
+    private LineWriteException(string line, TextWriter writer, Exception cause, string did)
         : base(Wording(did, line, writer, cause), Argument.NotNull(cause))
     {
         LineLength = line.Length;
@@ -42,6 +42,19 @@ internal sealed class LineWriteException : IOException
 
     /// <summary>How many characters the line had, not counting its line terminator.</summary>
     public int LineLength { get; }
+
+    /// <summary>
+    /// Says whether a failure from a text writer is one this exception explains: an I/O failure, or the writer
+    /// being closed or unable to write at all, which would otherwise reach the caller as a bare, unrelated type.
+    /// </summary>
+    /// <param name="failure">What the writer threw.</param>
+    /// <returns><see langword="true"/> for an <see cref="IOException"/> (but not a <see cref="LineWriteException"/> already), an <see cref="ObjectDisposedException"/> or a <see cref="NotSupportedException"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
+    public static bool Explains(Exception failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        return failure is not LineWriteException && failure is IOException or ObjectDisposedException or NotSupportedException;
+    }
 
     /// <summary>The most characters of the line quoted in the message; a long line is cut with an ellipsis.</summary>
     private const int Quoted = 40;
@@ -52,8 +65,31 @@ internal sealed class LineWriteException : IOException
     /// <param name="writer">The writer that refused it.</param>
     /// <param name="cause">What the writer threw.</param>
     /// <returns>"Could not write a line of 13 characters (\"Hello, World!\") to a StreamWriter: The pipe is being closed."</returns>
-    private static string Wording(string did, string line, TextWriter writer, IOException cause) =>
-        $"{did} a line of {Argument.NotNull(line).Length} characters (\"{Preview(line)}\") to a {TypeNames.Of(Argument.NotNull(writer))}: {Argument.NotNull(cause).Message}";
+    private static string Wording(string did, string line, TextWriter writer, Exception cause) =>
+        $"{did} a line of {Argument.NotNull(line).Length} characters (\"{Preview(line)}\") to a {TypeNames.Of(Argument.NotNull(writer))}: {Reason(Argument.NotNull(cause))}";
+
+    /// <summary>Words what the writer failed with: the message of an I/O failure, or the type, message and likely cause of any other.</summary>
+    /// <param name="cause">What the writer threw.</param>
+    /// <returns>
+    /// The bare message for an <see cref="IOException"/>; for the others the readable type name, the message and
+    /// a hint at what probably went wrong (a closed writer, or one that cannot be written to).
+    /// </returns>
+    private static string Reason(Exception cause)
+    {
+        if (cause is IOException)
+        {
+            return cause.Message;
+        }
+
+        var hint = cause switch
+        {
+            ObjectDisposedException => "the writer was closed before the line was written",
+            NotSupportedException => "the writer does not support writing",
+            _ => string.Empty,
+        };
+        var described = $"{TypeNames.Of(cause)}: {cause.Message}";
+        return hint.Length == 0 ? described : $"{described} (probably because {hint})";
+    }
 
     /// <summary>Shortens a line to something that fits in a message.</summary>
     /// <param name="line">The line.</param>

@@ -104,10 +104,10 @@ public class FlushingLineSinkTests
     }
 
     [Fact]
-    public void WriteLine_DoesNotWrapAFlushFailureThatIsNotAnIOException() =>
-        Assert.Throws<ObjectDisposedException>(() =>
+    public void WriteLine_DoesNotWrapAFlushFailureItDoesNotExplain() =>
+        Assert.Throws<InvalidOperationException>(() =>
         {
-            var writer = new FlushRefusingWriter(new ObjectDisposedException("w"));
+            var writer = new FlushRefusingWriter(new InvalidOperationException("w"));
             FlushingLineSink.Over(TextWriterLineSink.Over(writer), writer).WriteLine("hi");
         });
 }

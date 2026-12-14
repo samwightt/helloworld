@@ -34,7 +34,7 @@ internal sealed class TextWriterLineSink : ILineSink
         {
             _writer.WriteLine(line);
         }
-        catch (IOException failure) when (failure is not LineWriteException)
+        catch (Exception failure) when (LineWriteException.Explains(failure))
         {
             throw new LineWriteException(line, _writer, failure);
         }
