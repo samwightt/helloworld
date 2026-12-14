@@ -1,5 +1,6 @@
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Generation;
 using Halcyon.Scripting.Lua;
 
@@ -22,6 +23,8 @@ internal static class LuaApi
         new("banner", args => BlockLetters.Draw(Text(args, 0), '#', 1, 0)),
         new("cipher", Cipher),
         new("madlib", args => MadLib.Parse(Text(args, 0)).Fill(new Random(Seed(args, 1)))),
+        new("words", args => TextStatistics.Of(Text(args, 0)).Words),
+        new("sentences", args => TextStatistics.Of(Text(args, 0)).Sentences),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),

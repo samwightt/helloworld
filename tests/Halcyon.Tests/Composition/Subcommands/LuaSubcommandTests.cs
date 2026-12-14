@@ -97,6 +97,10 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheWordsAndSentencesFunctions_CountText() =>
+        Assert.Equal("5\n2\n", Run(["-e", "local t = 'One two. Three four five!' print(halcyon.words(t)) print(halcyon.sentences(t))"]).Out);
+
+    [Fact]
     public void ThePatternFunction_FillsInTheGenerators()
     {
         var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
