@@ -73,7 +73,7 @@ public class ExpansionPipelineTests
 
     [Theory]
     [InlineData("cannot read the names file 'g': no file", "--name", "@g")]
-    [InlineData("Unknown timestamp 'noon'. Choose one of: time, seconds, date, datetime.", "--timestamp", "noon")]
+    [InlineData("Unknown timestamp 'noon'. Choose one of: time, seconds, date, datetime, iso, long.", "--timestamp", "noon")]
     public void Standard_ReportsTheFirstProblem(string problem, params string[] args) =>
         Assert.Equal(problem, ExpansionPipeline.Standard.Run(args, Context()).Problem);
 

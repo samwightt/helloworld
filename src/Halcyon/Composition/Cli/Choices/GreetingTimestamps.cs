@@ -8,7 +8,9 @@ internal static class GreetingTimestamps
         ("time", "HH:mm"),
         ("seconds", "HH:mm:ss"),
         ("date", "yyyy-MM-dd"),
-        ("datetime", "yyyy-MM-dd HH:mm"));
+        ("datetime", "yyyy-MM-dd HH:mm"),
+        ("iso", "yyyy-MM-dd'T'HH:mm:ss"),
+        ("long", "dddd d MMMM yyyy, HH:mm"));
 
     /// <summary>The timestamp names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

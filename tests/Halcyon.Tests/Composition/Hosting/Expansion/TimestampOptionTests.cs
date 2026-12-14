@@ -28,6 +28,8 @@ public class TimestampOptionTests
     [InlineData("SECONDS", "[09:05:07] ")]
     [InlineData("date", "[2026-12-14] ")]
     [InlineData("datetime", "[2026-12-14 09:05] ")]
+    [InlineData("iso", "[2026-12-14T09:05:07] ")]
+    [InlineData("long", "[Monday 14 December 2026, 09:05] ")]
     public void Expand_TurnsTheOptionIntoAPrefix(string kind, string prefix)
     {
         var result = TimestampOption.Expand(["--name", "Ada", "--timestamp", kind, "--style", "formal"], Clock);
@@ -36,7 +38,7 @@ public class TimestampOptionTests
     }
 
     [Theory]
-    [InlineData("Unknown timestamp 'noon'. Choose one of: time, seconds, date, datetime.", "--timestamp", "noon")]
+    [InlineData("Unknown timestamp 'noon'. Choose one of: time, seconds, date, datetime, iso, long.", "--timestamp", "noon")]
     [InlineData("--timestamp needs a value.", "--timestamp")]
     [InlineData("--timestamp was given more than once.", "--timestamp", "time", "--timestamp", "date")]
     [InlineData("--timestamp sets the prefix, so --prefix cannot be given as well.", "--prefix", "x", "--timestamp", "time")]
@@ -57,5 +59,5 @@ public class TimestampOptionTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["time", "seconds", "date", "datetime"], GreetingTimestamps.Names);
+        Assert.Equal(["time", "seconds", "date", "datetime", "iso", "long"], GreetingTimestamps.Names);
 }

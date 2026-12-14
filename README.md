@@ -44,8 +44,9 @@ may be empty.
 bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `--align`, which pads the whole framed line.
 
-`--timestamp time|seconds|date|datetime` puts the current time in front of every
-line (`[14:05] Hello, World!`); it stands for a `--prefix`, so the two cannot be
+`--timestamp time|seconds|date|datetime|iso|long` puts the current time in front of every
+line (`[14:05] Hello, World!`; `iso` gives `2026-12-14T14:05:07`, `long` gives
+`Monday 14 December 2026, 14:05`); it stands for a `--prefix`, so the two cannot be
 given together.
 
 `--width auto` uses the number in the `COLUMNS` variable (kept between 1 and 200),

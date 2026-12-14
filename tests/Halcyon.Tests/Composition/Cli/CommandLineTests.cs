@@ -300,7 +300,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListTimestamps_ListsThem() =>
-        Assert.Equal(["time", "seconds", "date", "datetime"], InformationOf("--list", "timestamps")!.Split(Environment.NewLine));
+        Assert.Equal(["time", "seconds", "date", "datetime", "iso", "long"], InformationOf("--list", "timestamps")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithListVariables_ListsEveryEnvironmentVariable() =>
