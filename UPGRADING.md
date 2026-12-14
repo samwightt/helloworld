@@ -59,8 +59,8 @@ offers `text`, `json`, `csv`, `xml` and `yaml`.
 ## Day parts in other languages
 
 `--time-of-day` and `--at` used to replace the `--language` word with English
-("Good evening") whatever the language. For `spanish`, `french`, `german`, `italian` and
-`portuguese` they now combine: `--language french --time-of-day evening` says `Bonsoir`.
+("Good evening") whatever the language. For `spanish`, `french`, `german`, `italian`, `portuguese`, `dutch`, `swedish`,
+`norwegian`, `finnish`, `czech`, `russian`, `indonesian` and `turkish` they now combine: `--language french --time-of-day evening` says `Bonsoir`.
 Other languages still get the English words. Pass `--salutation` to pin exact words.
 
 ## `--summary` wording

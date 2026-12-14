@@ -91,6 +91,11 @@ public class DayPartsTests
     [InlineData("afternoon", "de", "Guten Tag")]
     [InlineData("evening", "italian", "Buonasera")]
     [InlineData("night", "pt", "Boa noite")]
+    [InlineData("night", "nl", "Goedenacht")]
+    [InlineData("evening", "sv", "God kv\u00e4ll")]
+    [InlineData("morning", "indonesian", "Selamat pagi")]
+    [InlineData("morning", "tr", "G\u00fcnayd\u0131n")]
+    [InlineData("afternoon", "czech", "Dobr\u00e9 odpoledne")]
     [InlineData("morning", "japanese", "Good morning")]
     [InlineData("morning", "klingon", "Good morning")]
     [InlineData("morning", null, "Good morning")]
@@ -107,7 +112,7 @@ public class DayPartsTests
     [Fact]
     public void EveryLocalLanguage_HasAWordForEveryPart()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "norwegian", "finnish", "czech", "russian", "indonesian", "turkish" })
         {
             foreach (var part in DayParts.Names)
             {

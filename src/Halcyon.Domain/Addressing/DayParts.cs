@@ -22,6 +22,14 @@ internal static class DayParts
         ["german"] = ["Guten Morgen", "Guten Tag", "Guten Abend", "Gute Nacht"],
         ["italian"] = ["Buongiorno", "Buon pomeriggio", "Buonasera", "Buonanotte"],
         ["portuguese"] = ["Bom dia", "Boa tarde", "Boa noite", "Boa noite"],
+        ["dutch"] = ["Goedemorgen", "Goedemiddag", "Goedenavond", "Goedenacht"],
+        ["swedish"] = ["God morgon", "God eftermiddag", "God kv\u00e4ll", "God natt"],
+        ["norwegian"] = ["God morgen", "God ettermiddag", "God kveld", "God natt"],
+        ["finnish"] = ["Hyv\u00e4\u00e4 huomenta", "Hyv\u00e4\u00e4 p\u00e4iv\u00e4\u00e4", "Hyv\u00e4\u00e4 iltaa", "Hyv\u00e4\u00e4 y\u00f6t\u00e4"],
+        ["czech"] = ["Dobr\u00e9 r\u00e1no", "Dobr\u00e9 odpoledne", "Dobr\u00fd ve\u010der", "Dobrou noc"],
+        ["russian"] = ["\u0414\u043e\u0431\u0440\u043e\u0435 \u0443\u0442\u0440\u043e", "\u0414\u043e\u0431\u0440\u044b\u0439 \u0434\u0435\u043d\u044c", "\u0414\u043e\u0431\u0440\u044b\u0439 \u0432\u0435\u0447\u0435\u0440", "\u0421\u043f\u043e\u043a\u043e\u0439\u043d\u043e\u0439 \u043d\u043e\u0447\u0438"],
+        ["indonesian"] = ["Selamat pagi", "Selamat siang", "Selamat sore", "Selamat malam"],
+        ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     };
 
     /// <summary>The part names, in the order they are listed in messages.</summary>
