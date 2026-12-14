@@ -38,6 +38,7 @@ internal static class GeneratorSubcommands
         new TerrainSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
+        new UlamSubcommand(),
         new CardsSubcommand(),
         new BingoSubcommand(),
         new SandpileSubcommand(),
