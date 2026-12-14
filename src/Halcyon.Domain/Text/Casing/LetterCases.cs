@@ -9,7 +9,7 @@ internal static class LetterCases
     private static readonly (string Name, Func<string, string> Rule)[] Catalogue =
     [
         ("upper", Upper), ("lower", Lower), ("title", Title), ("swap", Swap), ("mocking", Mocking), ("snake", Snake),
-        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot), ("spaced", Spaced), ("slash", Slash), ("cobol", Cobol),
+        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train), ("constant", Constant), ("dot", Dot), ("spaced", Spaced), ("slash", Slash), ("cobol", Cobol), ("flat", Flat),
     ];
 
     /// <summary>The names of the cases, in the order they are listed in messages.</summary>
@@ -86,6 +86,13 @@ internal static class LetterCases
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static string Constant(string text) =>
         string.Join('_', Words(text).Select(word => word.ToUpperInvariant()));
+
+    /// <summary>Lower-cases the words and runs them together with nothing between them.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns><c>goodmorning</c> for <c>Good morning</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Flat(string text) =>
+        string.Concat(Words(text));
 
     /// <summary>Upper-cases the words and joins them with hyphens.</summary>
     /// <param name="text">The text to rewrite.</param>

@@ -23,6 +23,14 @@ public class GreetingCasesTests
     }
 
     [Fact]
+    public void TheTable_OffersFlatCase()
+    {
+        Assert.True(GreetingCases.TryFind("flat", out var rule));
+        Assert.Equal("goodmorning", rule("Good  Morning"));
+        Assert.Equal("", rule(""));
+    }
+
+    [Fact]
     public void TheTable_OffersCobolCase()
     {
         Assert.True(GreetingCases.TryFind("cobol", out var rule));
