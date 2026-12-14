@@ -18,6 +18,14 @@ internal sealed record GroupComparisonResult(IReadOnlyList<GroupSummary> Groups,
 /// <summary>Tests whether groups of measurements share a mean: one-way ANOVA for any number of groups and Welch's unequal-variance t-test for two.</summary>
 internal static class GroupComparison
 {
+    /// <summary>Reads groups of numbers, one group per line; blank and <c>#</c> lines are ignored.</summary>
+    /// <param name="text">The text to read.</param>
+    /// <returns>The groups in order.</returns>
+    /// <exception cref="FormatException">A value is not a number.</exception>
+    /// <exception cref="ArgumentException">A line has no or too many values.</exception>
+    public static IReadOnlyList<IReadOnlyList<double>> ParseGroups(string text) =>
+        text.Split('\n').Where(line => line.Trim().Length > 0 && !line.TrimStart().StartsWith('#')).Select(Signals.SeriesFilter.Parse).ToList();
+
     /// <summary>Compares the groups.</summary>
     /// <param name="groups">At least two groups of at least two values each.</param>
     /// <returns>The result.</returns>

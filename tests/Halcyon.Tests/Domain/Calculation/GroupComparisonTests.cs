@@ -57,6 +57,14 @@ public class GroupComparisonTests
     }
 
     [Fact]
+    public void ParseGroupsReadsOneGroupPerLineAndSkipsComments()
+    {
+        var groups = GroupComparison.ParseGroups("# heights\n1 2 3\n\n4, 5\n");
+
+        Assert.Equal([3, 2], groups.Select(g => g.Count));
+    }
+
+    [Fact]
     public void TooLittleDataIsRefused()
     {
         Assert.Throws<ArgumentException>(() => GroupComparison.Compare(Groups([1, 2])));

@@ -1,7 +1,6 @@
 using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Calculation;
-using Halcyon.Domain.Calculation.Signals;
 
 namespace Halcyon.Composition.Subcommands.Transforms.Analysis;
 
@@ -31,7 +30,7 @@ internal sealed class AnovaSubcommand : TextInputSubcommand<double>
     {
         try
         {
-            var groups = text.Split('\n').Where(line => line.Trim().Length > 0 && !line.TrimStart().StartsWith('#')).Select(SeriesFilter.Parse).ToList();
+            var groups = GroupComparison.ParseGroups(text);
             var result = GroupComparison.Compare(groups);
             for (var i = 0; i < result.Groups.Count; i++)
             {
