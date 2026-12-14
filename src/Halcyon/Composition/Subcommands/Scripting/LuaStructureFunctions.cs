@@ -4,6 +4,7 @@ using Halcyon.Domain.Dice;
 using Halcyon.Domain.Elections;
 using Halcyon.Domain.Generation.Simulations;
 using Halcyon.Domain.Graphs;
+using Halcyon.Domain.Ranking;
 using Halcyon.Domain.Text.Alignment;
 using Halcyon.Domain.Text.Concordance;
 using Halcyon.Domain.Text.Huffman;
@@ -25,6 +26,8 @@ internal static class LuaStructureFunctions
         new("chain", args => Guard(() => ChainShares(args))),
         new("chain_walk", args => Guard(() => string.Join(" ", TransitionModel.From(TextGraph.Parse(Text(args, 0))).Walk(Text(args, 1), CountOr(args, 2, 10), new Random(Seed(args, 3)))))),
         new("elect", args => Guard(() => Elect(args))),
+        new("rate", args => Guard(() => string.Join('\n', PairwiseRatings.Rate(PairwiseRatings.Parse(Text(args, 0)), Choice(args, 1, RatingMethod.Elo), RealOr(args, 2, 32)).Select(r => string.Create(CultureInfo.InvariantCulture, $"{r.Name} {r.Score:0.##}"))))),
+        new("rate_odds", args => Guard(() => PairwiseRatings.ExpectedScore(Real(args, 0), Real(args, 1)))),
         new("matrix", args => Guard(() => Matrix(args))),
         new("huffman", args => Guard(() => Huffman(args))),
         new("kwic", args => Guard(() => string.Join('\n', KeywordInContext.Find(Text(args, 0), Text(args, 1), CountOr(args, 2, 30), Flag(args, 3))))),
