@@ -18,6 +18,7 @@ internal static class ApplicationFactoryStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IApplicationFactoryLayer> Layers =
         Chain<IApplicationFactoryLayer>.Of([ApplicationFactoryLayers.Checked, ApplicationFactoryLayers.NonReentrant, ApplicationFactoryLayers.Synchronized])
+            .ValidatorInnermost(ApplicationFactoryLayers.Checked)
             .LockOutsideGuard(ApplicationFactoryLayers.Synchronized, ApplicationFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

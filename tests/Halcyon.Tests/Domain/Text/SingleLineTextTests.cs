@@ -56,4 +56,21 @@ public class SingleLineTextTests
         Assert.Throws<ArgumentException>(() => new Separator(",\n"));
         Assert.Throws<ArgumentException>(() => new Terminator("!\r"));
     }
+
+    [Theory]
+    [InlineData("ab\ncd", "a line feed at position 3")]
+    [InlineData("a\r", "a carriage return at position 2")]
+    [InlineData("\r\n", "a carriage return at position 1")]
+    public void ProblemWith_NamesTheFirstBreakAndItsPosition(string text, string expected) =>
+        Assert.Equal(expected, SingleLineText.ProblemWith(text));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("one line")]
+    public void ProblemWith_IsNullForASingleLine(string text) =>
+        Assert.Null(SingleLineText.ProblemWith(text));
+
+    [Fact]
+    public void ProblemWith_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => SingleLineText.ProblemWith(null!));
 }

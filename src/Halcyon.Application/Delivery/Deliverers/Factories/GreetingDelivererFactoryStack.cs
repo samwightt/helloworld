@@ -11,6 +11,7 @@ internal static class GreetingDelivererFactoryStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingDelivererFactoryLayer> Layers =
         Chain<IGreetingDelivererFactoryLayer>.Of([GreetingDelivererFactoryLayers.Checked, GreetingDelivererFactoryLayers.NonReentrant])
+            .ValidatorInnermost(GreetingDelivererFactoryLayers.Checked)
             .ReentryGuardOutermost(GreetingDelivererFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

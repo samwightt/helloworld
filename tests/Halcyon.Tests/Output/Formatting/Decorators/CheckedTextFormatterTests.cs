@@ -41,4 +41,24 @@ public class CheckedTextFormatterTests
         Assert.Throws<InvalidOperationException>(() => channel.Send(1));
         Assert.Equal("", output.ToString());
     }
+
+    [Theory]
+    [InlineData("ab\ncd", 3)]
+    [InlineData("a\r", 2)]
+    [InlineData("\n", 1)]
+    public void Format_RefusesTextWithALineBreakAndNamesTheFormatterAndPosition(string text, int position)
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter(text)).Format(1));
+
+        Assert.Contains("FixedFormatter", failure.Message);
+        Assert.Contains($"at position {position}", failure.Message);
+    }
+
+    [Fact]
+    public void Format_RefusesALineBreakThroughTheStandardStack()
+    {
+        var stacked = Halcyon.Output.Formatting.Stacking.FormatterStack.Safe<int>(new FixedFormatter("x\ny"));
+
+        Assert.Throws<InvalidOperationException>(() => stacked.Format(1));
+    }
 }

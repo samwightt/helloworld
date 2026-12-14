@@ -14,7 +14,9 @@ internal static class GreetingSourceStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingSourceLayer> Layers =
-        Chain<IGreetingSourceLayer>.Of([GreetingSourceLayers.Checked, GreetingSourceLayers.NonReentrant]);
+        Chain<IGreetingSourceLayer>.Of([GreetingSourceLayers.Checked, GreetingSourceLayers.NonReentrant])
+            .ValidatorInnermost(GreetingSourceLayers.Checked)
+            .ReentryGuardOutermost(GreetingSourceLayers.NonReentrant);
 
     /// <summary>Wraps a greeting source in the standard layers, unless it already carries them.</summary>
     /// <param name="source">The greeting source to make safe.</param>
@@ -23,14 +25,6 @@ internal static class GreetingSourceStack
     /// that is already the outermost layer of this stack is returned as it is, so layering twice is harmless.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public static IGreetingSource Safe(IGreetingSource source)
-    {
-        Argument.NotNull(source);
-        if (source is NonReentrantGreetingSource)
-        {
-            return source;
-        }
-
-        return Layers.Wrapped(source, static (inner, layer) => layer.Wrap(inner));
-    }
+    public static IGreetingSource Safe(IGreetingSource source) =>
+        Layers.WrappedOnce<IGreetingSource, NonReentrantGreetingSource>(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
 }

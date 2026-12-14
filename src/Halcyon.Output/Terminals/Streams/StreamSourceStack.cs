@@ -11,6 +11,7 @@ internal static class StreamSourceStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IStreamSourceLayer> Layers =
         Chain<IStreamSourceLayer>.Of([StreamSourceLayers.Checked, StreamSourceLayers.NonReentrant, StreamSourceLayers.Synchronized])
+            .ValidatorInnermost(StreamSourceLayers.Checked)
             .LockOutsideGuard(StreamSourceLayers.Synchronized, StreamSourceLayers.NonReentrant);
 
     /// <summary>Wraps a stream source in the standard layers.</summary>

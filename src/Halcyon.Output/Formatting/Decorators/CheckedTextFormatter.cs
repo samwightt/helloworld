@@ -1,6 +1,7 @@
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Output.Formatting.Decorators;
 
@@ -30,6 +31,12 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
-    protected override string Review(string? text) =>
-        NoText.Unless(text);
+    protected override string Review(string? text)
+    {
+        var present = NoText.Unless(text);
+        var problem = SingleLineText.ProblemWith(present);
+        Breach.Of($"The {TypeNames.Of(Inner)} formatter produced text containing {problem}; a line must be one line.")
+            .UnlessHolds(problem is null);
+        return present;
+    }
 }

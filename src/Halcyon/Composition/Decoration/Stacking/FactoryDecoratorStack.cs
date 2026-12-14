@@ -14,6 +14,7 @@ internal static class FactoryDecoratorStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IApplicationFactoryDecoratorLayer> Layers =
         Chain<IApplicationFactoryDecoratorLayer>.Of([FactoryDecoratorLayers.Checked, FactoryDecoratorLayers.NonReentrant])
+            .ValidatorInnermost(FactoryDecoratorLayers.Checked)
             .ReentryGuardOutermost(FactoryDecoratorLayers.NonReentrant);
 
     /// <summary>Wraps a decorator in the standard layers.</summary>

@@ -13,6 +13,7 @@ internal static class RendererStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingRendererLayer> Layers =
         Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.NonReentrant, GreetingRendererLayers.Synchronized, GreetingRendererLayers.Guarded])
+            .ValidatorInnermost(GreetingRendererLayers.Checked)
             .LockOutsideGuard(GreetingRendererLayers.Synchronized, GreetingRendererLayers.NonReentrant)
             .ArgumentGuardOutermost(GreetingRendererLayers.Guarded);
 

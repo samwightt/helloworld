@@ -17,13 +17,24 @@ internal static class SingleLineText
     public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
     {
         ArgumentNullException.ThrowIfNull(text, parameterName);
-        var at = text.AsSpan().IndexOfAny('\r', '\n');
-        if (at >= 0)
+        var problem = ProblemWith(text);
+        if (problem is not null)
         {
-            throw new ArgumentException($"A line of text cannot contain a line break. Found {Describe(text[at])} at position {at + 1}.", parameterName);
+            throw new ArgumentException($"A line of text cannot contain a line break. Found {problem}.", parameterName);
         }
 
         return text;
+    }
+
+    /// <summary>Finds the first line break in text, without throwing, for callers that report it in their own words.</summary>
+    /// <param name="text">The text to look through.</param>
+    /// <returns>"a line feed at position 3" (positions count from one), or <see langword="null"/> when the text is one line.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string? ProblemWith(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var at = text.AsSpan().IndexOfAny('\r', '\n');
+        return at < 0 ? null : $"{Describe(text[at])} at position {at + 1}";
     }
 
     /// <summary>Names a line-break character.</summary>

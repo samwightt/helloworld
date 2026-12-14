@@ -11,6 +11,7 @@ internal static class DeliveryPipelineFactoryStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IDeliveryPipelineFactoryLayer> Layers =
         Chain<IDeliveryPipelineFactoryLayer>.Of([DeliveryPipelineFactoryLayers.Checked, DeliveryPipelineFactoryLayers.NonReentrant])
+            .ValidatorInnermost(DeliveryPipelineFactoryLayers.Checked)
             .ReentryGuardOutermost(DeliveryPipelineFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

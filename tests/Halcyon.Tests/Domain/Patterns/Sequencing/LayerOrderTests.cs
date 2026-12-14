@@ -42,6 +42,13 @@ public class LayerOrderTests
     }
 
     [Fact]
+    public void ValidatorInnermost_IsAppliedToTheCommandStackThroughItsRealLayers()
+    {
+        // The command stack builds its chain per result type; a violation would throw here.
+        Assert.NotNull(CommandStack.Safe(new Constant()));
+    }
+
+    [Fact]
     public void ArgumentGuardOutermost_AcceptsTheLastLayer()
     {
         var chain = Chain<string>.Of(["lock", "argumentGuard"]);
