@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon pascal`, `halcyon uuid`, `halcyon scramble`, `halcyon wrap`, `halcyon codec`, `halcyon frame`, `halcyon spiral`, `halcyon rotate`, `halcyon typo`, `halcyon rle`, `halcyon cron`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon banner`, `halcyon cipher`, `halcyon madlib`, `halcyon stats`, `halcyon table`, `halcyon lines`, `halcyon wordsearch`, `halcyon maze`, `halcyon diff`, `halcyon template`, `halcyon grammar`, `halcyon chart`, `halcyon sudoku`, `halcyon replace`, `halcyon life`, `halcyon calendar`, `halcyon dice`, `halcyon tree`, `halcyon pipe`, `halcyon json`, `halcyon mandelbrot`, `halcyon acrostic`, `halcyon columns`, `halcyon pascal`, `halcyon uuid`, `halcyon scramble`, `halcyon wrap`, `halcyon codec`, `halcyon frame`, `halcyon spiral`, `halcyon rotate`, `halcyon typo`, `halcyon rle`, `halcyon cron`, `halcyon grep`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -195,6 +195,12 @@ subcommand's usage on standard error and exits with code 2.
   after now or after `--from`. Fields accept `*`, numbers, ranges (`1-5`), lists (`1,3`) and steps (`*/15`, `10-30/5`);
   day-of-week is 0-7 (0 and 7 are Sunday) and, as in classic cron, a day matches if either restricted day field does.
   A schedule that never fires (31 February) prints nothing: `halcyon cron "*/15 9-17 * * 1-5" --count 8`.
+- `halcyon grep <regex> [<file> | -] [--ignore-case] [--invert] [--number] [--count] [--context <n>]` keeps the lines
+  that match a .NET regular expression: `--invert` keeps the others, `--context n` adds n lines before and after each hit
+  (groups that are not adjacent are separated by `--`), `--number` prefixes line numbers (`3:` for a hit, `2-` for a
+  context line) and `--count` prints only how many lines matched. Finding nothing is not an error (it prints nothing, or
+  0), so it is safe in a pipeline: `halcyon pipe "lorem --sentences 20 --seed 1" "wrap --width 40" "grep --ignore-case --number the"`.
+  A pattern that takes more than a second is abandoned with exit code 1; an invalid one exits with code 2.
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
   `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.banner(text)`, `halcyon.cipher(method, text [, shift-or-key [, decode]])`, `halcyon.madlib(story [, seed])`, `halcyon.words(text)`, `halcyon.sentences(text)`, `halcyon.table(csv)`, `halcyon.maze(width, height [, seed [, solve]])`, `halcyon.wordsearch(words, size [, seed])` (words separated by spaces), `halcyon.diff(before, after)`, `halcyon.grammar(grammar [, start [, seed]])`, `halcyon.dice(expression [, seed])` (the total), `halcyon.calendar(year, month)`, `halcyon.tree(outline [, ascii])`, `halcyon.json(json [, path])` (the value as text), `halcyon.replace(text, regex, replacement)`, `halcyon.wrap(text, width)`, `halcyon.frame(text [, style [, padding [, title]]])`, `halcyon.rotate(text [, quarter_turns [, flip_horizontal [, flip_vertical]]])`, `halcyon.spiral(text [, anticlockwise])`, `halcyon.codec(format, text [, decode])`, `halcyon.rle(text [, decode])`, `halcyon.scramble(text [, mode [, seed]])`, `halcyon.typo(text [, percent [, seed]])`,
@@ -589,7 +595,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`cron`, `lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`, `pascal`, `uuid`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`, `scramble`, `wrap`, `codec`, `frame`, `spiral`, `rotate`, `typo`, `rle`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds the shared subcommand machinery (`ISubcommand`, the catalogue, argument and input handling) with the commands in three folders: `Generators` (`cron`, `lorem`, `markov`, `pattern`, `banner`, `madlib`, `grammar`, `wordsearch`, `maze`, `sudoku`, `life`, `dice`, `calendar`, `mandelbrot`, `acrostic`, `pascal`, `uuid`), `Transforms` (`cipher`, `stats`, `table`, `lines`, `diff`, `template`, `chart`, `replace`, `tree`, `json`, `columns`, `scramble`, `wrap`, `codec`, `frame`, `spiral`, `rotate`, `typo`, `rle`, `grep`) and `Scripting` (`lua`, `pipe`), `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 

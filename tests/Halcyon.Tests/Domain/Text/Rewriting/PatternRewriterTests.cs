@@ -18,6 +18,16 @@ public class PatternRewriterTests
         Assert.Equal("xA", new PatternRewriter("a", false).Replace("aA", "x"));
     }
 
+    [Theory]
+    [InlineData("b+", "abbc", true)]
+    [InlineData("x", "abbc", false)]
+    [InlineData("^b", "a\nb", true)]
+    public void IsMatchTellsWhetherThePatternAppearsAnywhere(string pattern, string text, bool expected) =>
+        Assert.Equal(expected, new PatternRewriter(pattern, false).IsMatch(text));
+
+    [Fact]
+    public void IsMatchHonoursIgnoreCase() => Assert.True(new PatternRewriter("ABC", true).IsMatch("xabcx"));
+
     [Fact]
     public void AnchorsMatchAtEveryLine() => Assert.Equal("> a\n> b", new PatternRewriter("^", false).Replace("a\nb", "> "));
 

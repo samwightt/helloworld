@@ -60,6 +60,19 @@ internal sealed class PatternRewriter
         return Guard(() => _regex.Matches(text).Select(match => replacement is null ? match.Value : match.Result(replacement)).ToList());
     }
 
+    /// <summary>
+    /// Tells whether the pattern matches anywhere in <paramref name="text" />.
+    /// </summary>
+    /// <param name="text">The text (usually one line) to test.</param>
+    /// <returns><see langword="true" /> when there is at least one match.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text" /> is <see langword="null" />.</exception>
+    /// <exception cref="InvalidOperationException">Matching took too long.</exception>
+    public bool IsMatch(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Guard(() => _regex.IsMatch(text));
+    }
+
     private static T Guard<T>(Func<T> work)
     {
         try
