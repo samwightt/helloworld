@@ -21,6 +21,8 @@ internal static class LuaGameFunctions
         new("nonogram", args => Nonogram.Random(Count(args, 0), Count(args, 1), 0.55, new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("bracket", Bracket),
         new("queens", args => NQueens.Solution(Count(args, 0), CountOr(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
+        new("lightsout", args => LightsOutPresses(Text(args, 0))),
+        new("slide", args => SlidingPuzzle.Solve(SlidingPuzzle.Parse(Text(args, 0)))),
         new("roundrobin", RoundRobinFixtures),
         new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("bingo", BingoCards),
@@ -31,6 +33,12 @@ internal static class LuaGameFunctions
         new("brainfuck", Brainfuck),
         new("brainfuck_emit", args => BrainfuckEmitter.Emit(Text(args, 0))),
     ];
+
+    private static object? LightsOutPresses(string board)
+    {
+        var lights = LightsOut.Parse(board);
+        return LightsOut.Solve(lights) is { } presses ? string.Join('\n', LightsOut.Render(lights, presses)) : null;
+    }
 
     private static object? BingoCards(IReadOnlyList<object?> args)
     {
