@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Generators.Games;
 /// <summary>
 /// <c>halcyon maze</c>: draws a seeded text maze, optionally with its solution marked.
 /// </summary>
-internal sealed class MazeSubcommand : ISubcommand
+internal sealed class MazeSubcommand : OptionsSubcommand<(int Width, int Height, int Seed, bool Solve)>
 {
     private const string Width = "--width";
     private const string Height = "--height";
@@ -16,35 +16,39 @@ internal sealed class MazeSubcommand : ISubcommand
     private const int DefaultHeight = 8;
 
     /// <inheritdoc />
-    public string Name => "maze";
+    public override string Name => "maze";
 
     /// <inheritdoc />
-    public string Summary => "Draw a random text maze (and optionally its solution).";
+    public override string Summary => "Draw a random text maze (and optionally its solution).";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon maze [{Width} <cells>] [{Height} <cells>] [{Seed} <n>] [{Solve}]";
+    public override string Usage => $"Usage: halcyon maze [{Width} <cells>] [{Height} <cells>] [{Seed} <n>] [{Solve}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Width, Height, Seed];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Solve];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Width, int Height, int Seed, bool Solve) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Width, Height, Seed], [Solve], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         if (!parsed.TryGetBoundedNumber(Width, Maze.LeastSide, Maze.MostSide, DefaultWidth, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Maze.LeastSide, Maze.MostSide, DefaultHeight, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        io.Out.WriteLine(Maze.Create(width, height, new Random(seed)).Render(parsed.Has(Solve)));
+        options = (width, height, seed, parsed.Has(Solve));
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute((int Width, int Height, int Seed, bool Solve) options, SubcommandIo io)
+    {
+        io.Out.WriteLine(Maze.Create(options.Width, options.Height, new Random(options.Seed)).Render(options.Solve));
         return ExitCode.Success;
     }
 }

@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Generators.Simulations;
 /// <summary>
 /// <c>halcyon lsystem</c>: grows a Lindenmayer system from an axiom and rewriting rules and prints the string, or draws it with turtle graphics.
 /// </summary>
-internal sealed class LsystemSubcommand : ISubcommand
+internal sealed class LsystemSubcommand : OptionsSubcommand<(LSystem System, int Generations, bool Draw)>
 {
     private const string Axiom = "--axiom";
     private const string Rule = "--rule";
@@ -14,52 +14,58 @@ internal sealed class LsystemSubcommand : ISubcommand
     private const string Draw = "--draw";
 
     /// <inheritdoc />
-    public string Name => "lsystem";
+    public override string Name => "lsystem";
 
     /// <inheritdoc />
-    public string Summary => "Grow an L-system from an axiom and rules, as a string or a turtle drawing.";
+    public override string Summary => "Grow an L-system from an axiom and rules, as a string or a turtle drawing.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon lsystem {Axiom} <symbols> [{Rule} <symbol>=<symbols>]... [{Generations} <n>] [{Draw}]";
+    public override string Usage => $"Usage: halcyon lsystem {Axiom} <symbols> [{Rule} <symbol>=<symbols>]... [{Generations} <n>] [{Draw}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Axiom, Generations];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Draw];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> RepeatableOptions => [Rule];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (LSystem System, int Generations, bool Draw) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Axiom, Generations], [Draw], [Rule], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[0]}'.");
-        }
-
+        options = default;
         if (!parsed.TryGet(Axiom, out var axiom))
         {
-            return SubcommandCatalog.Refuse(this, io, $"{Axiom} needs the starting symbols, such as {Axiom} A.");
+            problem = $"{Axiom} needs the starting symbols, such as {Axiom} A.";
+            return false;
         }
 
         if (!parsed.TryGetAssignments(Rule, "symbol=replacement", out var rules, out problem)
             || !parsed.TryGetBoundedNumber(Generations, 0, LSystem.MostGenerations, 4, out var generations, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        LSystem system;
         try
         {
-            system = LSystem.Create(axiom, rules);
+            options = (LSystem.Create(axiom, rules), generations, parsed.Has(Draw));
+            return true;
         }
         catch (ArgumentException failure)
         {
-            return SubcommandCatalog.Refuse(this, io, failure);
+            problem = failure.Message.Split(" (Parameter")[0];
+            return false;
         }
+    }
 
+    /// <inheritdoc />
+    protected override ExitCode Execute((LSystem System, int Generations, bool Draw) options, SubcommandIo io)
+    {
         try
         {
-            var result = system.Expand(generations);
-            if (parsed.Has(Draw))
+            var result = options.System.Expand(options.Generations);
+            if (options.Draw)
             {
                 foreach (var line in LSystem.Draw(result))
                 {
