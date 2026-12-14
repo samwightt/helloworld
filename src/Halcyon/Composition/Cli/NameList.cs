@@ -32,10 +32,11 @@ internal static class NameList
     /// <summary>Words a list of names as one phrase.</summary>
     /// <param name="names">The names, at least one.</param>
     /// <param name="conjunction">The word that joins the last name to the rest; <see cref="Conjunction"/> by default.</param>
-    /// <returns>For example <c>Ada, Grace and Linus</c>; a single name is returned as it is.</returns>
+    /// <param name="oxfordComma">Whether three or more names get a comma before the conjunction.</param>
+    /// <returns>For example <c>Ada, Grace and Linus</c>, or <c>Ada, Grace, and Linus</c> with an Oxford comma; a single name is returned as it is.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="names"/> or <paramref name="conjunction"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="names"/> is empty.</exception>
-    public static string Phrase(IReadOnlyList<string> names, string conjunction = Conjunction)
+    public static string Phrase(IReadOnlyList<string> names, string conjunction = Conjunction, bool oxfordComma = false)
     {
         ArgumentNullException.ThrowIfNull(conjunction);
 
@@ -51,7 +52,7 @@ internal static class NameList
 
         return names.Count == 1
             ? names[0]
-            : $"{string.Join(", ", names.Take(names.Count - 1))} {conjunction} {names[^1]}";
+            : $"{string.Join(", ", names.Take(names.Count - 1))}{(oxfordComma && names.Count > 2 ? "," : "")} {conjunction} {names[^1]}";
     }
 
     /// <summary>Splits a typed list into its names and words them as one phrase.</summary>

@@ -66,6 +66,17 @@ public class NameListTests
 
 public class NameListConjunctionTests
 {
+    [Theory]
+    [InlineData("Ada, Grace, and Linus", "Ada,Grace,Linus")]
+    [InlineData("Ada and Grace", "Ada,Grace")]
+    [InlineData("Ada", "Ada")]
+    public void Phrase_WithAnOxfordComma_OnlyAffectsThreeOrMoreNames(string expected, string csv) =>
+        Assert.Equal(expected, NameList.Phrase(csv.Split(','), oxfordComma: true));
+
+    [Fact]
+    public void Phrase_WithAnOxfordCommaAndAConjunction_PutsTheCommaBeforeIt() =>
+        Assert.Equal("A, B, & C", NameList.Phrase(["A", "B", "C"], "&", true));
+
     [Fact]
     public void Phrase_WithAConjunction_UsesItBeforeTheLastName() =>
         Assert.Equal("Ada, Grace y Linus", NameList.Phrase(["Ada", "Grace", "Linus"], "y"));

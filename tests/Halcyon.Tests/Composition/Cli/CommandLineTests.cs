@@ -266,6 +266,22 @@ public class CommandLineTests
         Assert.StartsWith("--conjunction cannot be used:", ProblemOf("--conjunction", "a\tb"));
 
     [Fact]
+    public void Parse_WithOxfordComma_PutsACommaBeforeTheConjunction() =>
+        Assert.Equal("Ada, Grace, and Zed", GreetingOf("--name", "Ada,Grace,Zed", "--oxford-comma")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithOxfordCommaAndConjunction_UsesBoth() =>
+        Assert.Equal("Ada, Grace, & Zed", GreetingOf("--name", "Ada,Grace,Zed", "--oxford-comma", "--conjunction", "&")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithOxfordCommaAndTwoNames_AddsNoComma() =>
+        Assert.Equal("Ada and Grace", GreetingOf("--name", "Ada,Grace", "--oxford-comma")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithOxfordCommaTwice_SaysSo() =>
+        Assert.Equal("--oxford-comma was given more than once.", ProblemOf("--oxford-comma", "--oxford-comma"));
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 
