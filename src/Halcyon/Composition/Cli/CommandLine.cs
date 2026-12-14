@@ -127,20 +127,6 @@ internal abstract class CommandLine
     /// <summary>The options the command line understands.</summary>
     private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, ListOption];
 
-    /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
-    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
-        ("styles", GreetingStyles.Names),
-        ("cases", GreetingCases.Names),
-        ("languages", GreetingLanguages.Names),
-        ("times", GreetingDayParts.Names),
-        ("groups", GreetingGroupings.Names),
-        ("orders", GreetingOrders.Names),
-        ("alignments", GreetingAlignments.Names),
-        ("output-modes", GreetingOutputModes.Names),
-        ("numberings", GreetingNumberings.Names),
-        ("formats", GreetingFormats.Names),
-        ("options", Options));
-
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
 
@@ -169,6 +155,22 @@ internal abstract class CommandLine
 
     /// <summary>The environment variables that supply defaults, in the order the options are listed.</summary>
     public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();
+
+    /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
+    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
+        ("styles", GreetingStyles.Names),
+        ("cases", GreetingCases.Names),
+        ("languages", GreetingLanguages.Names),
+        ("times", GreetingDayParts.Names),
+        ("groups", GreetingGroupings.Names),
+        ("orders", GreetingOrders.Names),
+        ("alignments", GreetingAlignments.Names),
+        ("output-modes", GreetingOutputModes.Names),
+        ("numberings", GreetingNumberings.Names),
+        ("formats", GreetingFormats.Names),
+        ("options", Options),
+        ("timestamps", GreetingTimestamps.Names),
+        ("variables", EnvironmentVariables));
 
     /// <summary>Names the environment variable that supplies an option's default.</summary>
     /// <param name="option">The option, such as <c>--name</c>.</param>

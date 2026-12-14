@@ -121,7 +121,7 @@ lower and upper (`hElLo, aDa!`).
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options` prints the valid choices for an option (`options` lists every option), one
+`--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables` prints the valid choices for an option (`options` lists every option, `variables` every environment variable), one
 per line.
 
 These options can also be set with an environment variable named

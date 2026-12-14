@@ -295,6 +295,14 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithListTimestamps_ListsThem() =>
+        Assert.Equal(["time", "seconds", "date", "datetime"], InformationOf("--list", "timestamps")!.Split(Environment.NewLine));
+
+    [Fact]
+    public void Parse_WithListVariables_ListsEveryEnvironmentVariable() =>
+        Assert.Equal(CommandLine.EnvironmentVariables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 
@@ -888,7 +896,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

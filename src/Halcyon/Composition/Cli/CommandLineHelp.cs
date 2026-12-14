@@ -55,7 +55,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.UniqueOption}                Greet each name once, ignoring case and keeping the first spelling; a flag with no value.",
         $"  {CommandLine.SummaryOption}              Say on standard error how many lines were printed; a flag with no value.",
         $"  {CommandLine.OxfordCommaOption}        Put a comma before the conjunction of three or more names (Ada, Grace, and Linus); a flag with no value.",
-        $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats or options (every option), one per line.",
+        $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options (every option), timestamps or variables (every environment variable), one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
         "",
