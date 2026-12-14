@@ -12,6 +12,7 @@ internal static class DeliveryPipelineFactoryStack
     private static readonly Chain<IDeliveryPipelineFactoryLayer> Layers =
         Chain<IDeliveryPipelineFactoryLayer>.Of([DeliveryPipelineFactoryLayers.Checked, DeliveryPipelineFactoryLayers.NonReentrant])
             .ValidatorInnermost(DeliveryPipelineFactoryLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(DeliveryPipelineFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

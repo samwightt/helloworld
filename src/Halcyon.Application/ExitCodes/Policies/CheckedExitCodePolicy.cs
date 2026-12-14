@@ -31,5 +31,5 @@ internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<T
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    protected override ExitCode Review(ExitCode? code) => NoCode.Unless(code);
+    protected override ExitCode Review(ExitCode? code) => NoCode.About(Inner).Unless(code);
 }

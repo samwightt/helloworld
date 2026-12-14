@@ -20,6 +20,7 @@ internal static class FormatterStack
     private static readonly Chain<ITextFormatterLayer> Layers =
         Chain<ITextFormatterLayer>.Of([TextFormatterLayers.Checked, TextFormatterLayers.NonReentrant, TextFormatterLayers.Guarded])
             .ValidatorInnermost(TextFormatterLayers.Checked)
+            .DistinctLayerTypes()
             .ArgumentGuardOutermost(TextFormatterLayers.Guarded);
 
     /// <summary>Wraps a formatter in the standard layers.</summary>

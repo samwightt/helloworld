@@ -15,6 +15,7 @@ internal static class FailurePolicyStack
     private static readonly Chain<IFailurePolicyLayer> Layers =
         Chain<IFailurePolicyLayer>.Of([FailurePolicyLayers.Checked, FailurePolicyLayers.NonReentrant, FailurePolicyLayers.Guarded])
             .ValidatorInnermost(FailurePolicyLayers.Checked)
+            .DistinctLayerTypes()
             .ArgumentGuardOutermost(FailurePolicyLayers.Guarded);
 
     /// <summary>Wraps a policy in the standard layers.</summary>

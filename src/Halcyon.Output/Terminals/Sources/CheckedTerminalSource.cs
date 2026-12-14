@@ -31,5 +31,5 @@ internal sealed class CheckedTerminalSource : TerminalSourceDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source opened no terminal.</exception>
-    protected override Terminal Review(Terminal? terminal) => NoTerminal.Unless(terminal);
+    protected override Terminal Review(Terminal? terminal) => NoTerminal.About(Inner).Unless(terminal);
 }

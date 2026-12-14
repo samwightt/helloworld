@@ -19,6 +19,7 @@ internal static class TerminalSourceStack
     private static readonly Chain<ITerminalSourceLayer> Layers =
         Chain<ITerminalSourceLayer>.Of([TerminalSourceLayers.Checked, TerminalSourceLayers.NonReentrant])
             .ValidatorInnermost(TerminalSourceLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(TerminalSourceLayers.NonReentrant);
 
     /// <summary>Wraps a terminal source in the standard layers.</summary>

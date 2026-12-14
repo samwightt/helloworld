@@ -120,6 +120,7 @@ public class LayerOrderTests
             Chain<string>.Of(["reentry", "other"]).ReentryGuardOutermost("reentry"));
 
         Assert.Contains("must be the outermost layer so a nested call is refused", failure.Message);
+        Assert.EndsWith("Stack: String > String.", failure.Message);
     }
 
     [Fact]
@@ -128,6 +129,37 @@ public class LayerOrderTests
         Assert.Throws<InvalidOperationException>(() => Chain<string>.Of([]).ReentryGuardOutermost("reentry"));
         Assert.Throws<ArgumentNullException>(() => ((Chain<string>)null!).ReentryGuardOutermost("a"));
         Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).ReentryGuardOutermost(null!));
+    }
+
+    private sealed class SameKind;
+
+    private sealed class OtherKind;
+
+    [Fact]
+    public void DistinctLayerTypes_AcceptsLayersOfDifferentKinds()
+    {
+        var chain = Chain<object>.Of([new SameKind(), new OtherKind()]);
+
+        Assert.Same(chain, chain.DistinctLayerTypes());
+    }
+
+    [Fact]
+    public void DistinctLayerTypes_RefusesTwoInstancesOfOneKindAndNamesItWithTheStack()
+    {
+        var chain = Chain<object>.Of([new SameKind(), new OtherKind(), new SameKind()]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.DistinctLayerTypes());
+
+        Assert.Contains("each kind of layer once", failure.Message);
+        Assert.Contains("Repeated: SameKind", failure.Message);
+        Assert.Contains("Stack: SameKind > OtherKind > SameKind.", failure.Message);
+    }
+
+    [Fact]
+    public void DistinctLayerTypes_AcceptsAnEmptyStackAndRejectsNull()
+    {
+        Assert.NotNull(Chain<object>.Of([]).DistinctLayerTypes());
+        Assert.Throws<ArgumentNullException>(() => ((Chain<object>)null!).DistinctLayerTypes());
     }
 
     [Fact]

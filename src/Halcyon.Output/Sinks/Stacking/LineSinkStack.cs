@@ -21,7 +21,7 @@ internal static class LineSinkStack
         LineSinkLayers.NonReentrant,
         LineSinkLayers.Synchronized,
     ]).LockOutsideGuard(LineSinkLayers.Synchronized, LineSinkLayers.NonReentrant)
-        .ValidatorInnermost(LineSinkLayers.SingleLine);
+        .ValidatorInnermost(LineSinkLayers.SingleLine).DistinctLayerTypes();
 
     /// <summary>Builds the standard sink stack over a text writer.</summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>

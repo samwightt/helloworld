@@ -102,7 +102,7 @@ public class LineSinkStackTests
 
         var error = Assert.Throws<InvalidOperationException>(() => LineSinkStack.For(new StringWriter(), layers));
 
-        Assert.Equal("Layer 1 (RefusingLayer) returned nothing.", error.Message);
+        Assert.Equal("Layer 1 of 1 (RefusingLayer) returned nothing. Stack: RefusingLayer.", error.Message);
     }
 
     [Fact]

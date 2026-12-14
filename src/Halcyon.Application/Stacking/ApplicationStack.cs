@@ -16,6 +16,7 @@ internal static class ApplicationStack
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IApplicationLayer> Layers = Chain<IApplicationLayer>.Of([ApplicationLayers.Checked, ApplicationLayers.NonReentrant, ApplicationLayers.Synchronized])
             .ValidatorInnermost(ApplicationLayers.Checked)
+            .DistinctLayerTypes()
             .LockOutsideGuard(ApplicationLayers.Synchronized, ApplicationLayers.NonReentrant);
 
     /// <summary>Wraps an application in the standard layers.</summary>

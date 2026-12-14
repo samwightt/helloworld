@@ -14,6 +14,7 @@ internal static class RendererStack
     private static readonly Chain<IGreetingRendererLayer> Layers =
         Chain<IGreetingRendererLayer>.Of([GreetingRendererLayers.Checked, GreetingRendererLayers.Memoized, GreetingRendererLayers.NonReentrant, GreetingRendererLayers.Synchronized, GreetingRendererLayers.Guarded])
             .ValidatorInnermost(GreetingRendererLayers.Checked)
+            .DistinctLayerTypes()
             .LockOutsideGuard(GreetingRendererLayers.Synchronized, GreetingRendererLayers.NonReentrant)
             .ArgumentGuardOutermost(GreetingRendererLayers.Guarded);
 

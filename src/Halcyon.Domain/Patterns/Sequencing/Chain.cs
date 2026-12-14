@@ -29,6 +29,10 @@ internal sealed class Chain<TLink>
     /// <summary>The links, in the order they are applied.</summary>
     public IReadOnlyList<TLink> Links => _links.Items;
 
+    /// <summary>Lists the links, innermost first, in the words a failure message uses to show which stack went wrong.</summary>
+    /// <returns>The links' readable type names joined with " > ", or "no layers" for an empty chain.</returns>
+    public string Describe() => Links.Count == 0 ? "no layers" : string.Join(" > ", Links.Select(link => TypeNames.Of(link)));
+
     /// <summary>Copies the chain with one more link at the end.</summary>
     /// <param name="link">The link to add.</param>
     /// <returns>A new chain; this instance is unchanged.</returns>
@@ -75,7 +79,7 @@ internal sealed class Chain<TLink>
 
         var outerAt = PositionOf(outer);
         var innerAt = PositionOf(inner);
-        Breach.Of($"{TypeNames.Of(outer)} must be outside {TypeNames.Of(inner)}: {reason}")
+        Breach.Of($"{TypeNames.Of(outer)} must be outside {TypeNames.Of(inner)}: {reason} Stack: {Describe()}.")
             .UnlessHolds(innerAt >= 0 && outerAt > innerAt);
         return this;
     }
@@ -120,7 +124,7 @@ internal sealed class Chain<TLink>
         }
 
         var wrapped = Wrapped(seed, wrap);
-        Breach.Of($"The outermost layer of the chain made a {TypeNames.Of(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped.")
+        Breach.Of($"The outermost layer of the chain made a {TypeNames.Of(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped. Stack: {Describe()}.")
             .UnlessHolds(wrapped is TOutermost);
         return wrapped;
     }
@@ -172,7 +176,7 @@ internal sealed class Chain<TLink>
         {
             position++;
             subject = wrap(subject, link, context)
-                ?? throw Breach.Of($"Layer {position} ({TypeNames.Of(link)}) returned nothing.").ToException();
+                ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
         }
 
         return subject;

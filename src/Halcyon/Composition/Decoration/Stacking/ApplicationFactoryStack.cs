@@ -19,6 +19,7 @@ internal static class ApplicationFactoryStack
     private static readonly Chain<IApplicationFactoryLayer> Layers =
         Chain<IApplicationFactoryLayer>.Of([ApplicationFactoryLayers.Checked, ApplicationFactoryLayers.NonReentrant, ApplicationFactoryLayers.Synchronized])
             .ValidatorInnermost(ApplicationFactoryLayers.Checked)
+            .DistinctLayerTypes()
             .LockOutsideGuard(ApplicationFactoryLayers.Synchronized, ApplicationFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

@@ -12,6 +12,7 @@ internal static class StreamSourceStack
     private static readonly Chain<IStreamSourceLayer> Layers =
         Chain<IStreamSourceLayer>.Of([StreamSourceLayers.Checked, StreamSourceLayers.NonReentrant, StreamSourceLayers.Synchronized])
             .ValidatorInnermost(StreamSourceLayers.Checked)
+            .DistinctLayerTypes()
             .LockOutsideGuard(StreamSourceLayers.Synchronized, StreamSourceLayers.NonReentrant);
 
     /// <summary>Wraps a stream source in the standard layers.</summary>

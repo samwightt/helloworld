@@ -13,6 +13,7 @@ internal static class GreetingWriterFactoryStack
     private static readonly Chain<IGreetingWriterFactoryLayer> Layers =
         Chain<IGreetingWriterFactoryLayer>.Of([GreetingWriterFactoryLayers.Checked, GreetingWriterFactoryLayers.NonReentrant])
             .ValidatorInnermost(GreetingWriterFactoryLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(GreetingWriterFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

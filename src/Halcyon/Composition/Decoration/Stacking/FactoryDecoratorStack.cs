@@ -15,6 +15,7 @@ internal static class FactoryDecoratorStack
     private static readonly Chain<IApplicationFactoryDecoratorLayer> Layers =
         Chain<IApplicationFactoryDecoratorLayer>.Of([FactoryDecoratorLayers.Checked, FactoryDecoratorLayers.NonReentrant])
             .ValidatorInnermost(FactoryDecoratorLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(FactoryDecoratorLayers.NonReentrant);
 
     /// <summary>Wraps a decorator in the standard layers.</summary>

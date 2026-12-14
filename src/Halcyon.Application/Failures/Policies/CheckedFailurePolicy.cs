@@ -29,5 +29,5 @@ internal sealed class CheckedFailurePolicy : Decorator<IFailurePolicy>, IFailure
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped policy answered no code.</exception>
-    public ExitCode Handle(Exception failure) => NoCode.Unless(Inner.Handle(failure));
+    public ExitCode Handle(Exception failure) => NoCode.About(Inner).Unless(Inner.Handle(failure));
 }

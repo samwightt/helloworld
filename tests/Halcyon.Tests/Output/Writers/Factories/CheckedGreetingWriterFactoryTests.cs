@@ -37,7 +37,7 @@ public class CheckedGreetingWriterFactoryTests
         var thrown = Assert.Throws<InvalidOperationException>(() =>
             CheckedGreetingWriterFactory.Over(new Factory(null)).Create(Sink, GreetingLayout.Classic));
 
-        Assert.Equal("The greeting writer factory created no writer.", thrown.Message);
+        Assert.Equal("The greeting writer factory created no writer. [Factory]", thrown.Message);
     }
 
     [Fact]

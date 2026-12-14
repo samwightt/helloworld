@@ -31,5 +31,5 @@ internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDe
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory assembled no pipeline.</exception>
-    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline) => NoPipeline.Unless(pipeline);
+    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline) => NoPipeline.About(Inner).Unless(pipeline);
 }

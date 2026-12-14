@@ -33,5 +33,5 @@ internal sealed class CheckedStreamSource : IStreamSource
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source supplied no streams.</exception>
-    public StreamPair Streams() => NoStreams.Unless(_inner.Streams());
+    public StreamPair Streams() => NoStreams.About(_inner).Unless(_inner.Streams());
 }

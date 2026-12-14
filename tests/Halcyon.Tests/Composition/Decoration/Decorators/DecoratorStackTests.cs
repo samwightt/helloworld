@@ -157,6 +157,6 @@ public class DecoratorStackTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => stack.Apply(new Factory("core")));
 
-        Assert.Equal("Layer 2 (Vanishing) returned nothing.", failure.Message);
+        Assert.StartsWith("Layer 2 of 3 (Vanishing) returned nothing.", failure.Message);
     }
 }

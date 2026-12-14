@@ -27,5 +27,5 @@ internal sealed class CheckedGreetingRenderer : GreetingRendererDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped renderer returned no text.</exception>
-    protected override GreetingText Review(GreetingText? text) => NoText.Unless(text);
+    protected override GreetingText Review(GreetingText? text) => NoText.About(Inner).Unless(text);
 }

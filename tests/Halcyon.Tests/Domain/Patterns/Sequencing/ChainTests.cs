@@ -90,7 +90,7 @@ public class ChainTests
         var error = Assert.Throws<InvalidOperationException>(
             () => chain.Wrapped(new Tag("seed"), static (subject, link) => link == "b" ? null : subject));
 
-        Assert.Equal("Layer 2 (String) returned nothing.", error.Message);
+        Assert.StartsWith("Layer 2 of 2 (String) returned nothing. Stack: String > String.", error.Message);
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class ChainTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => chain.RequireOutside("outer", "inner", "locks guard guards"));
 
-        Assert.Equal("String must be outside String: locks guard guards", failure.Message);
+        Assert.Equal("String must be outside String: locks guard guards Stack: String > String.", failure.Message);
     }
 
     [Fact]
@@ -231,5 +231,24 @@ public class ChainTests
 
         Assert.Contains("marks a subject as already wrapped", failure.Message);
         Assert.Contains("not the String", failure.Message);
+    }
+
+    [Fact]
+    public void Describe_ListsTheLinksInnermostFirst() =>
+        Assert.Equal("String > String > String", Chain<string>.Of(["a", "b", "c"]).Describe());
+
+    [Fact]
+    public void Describe_OfAnEmptyChainSaysSo() =>
+        Assert.Equal("no layers", Chain<string>.Of([]).Describe());
+
+    [Fact]
+    public void WrappedOnce_AFailureShowsTheWholeStack()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            chain.WrappedOnce<object, string>(new object(), (subject, link) => new object()));
+
+        Assert.EndsWith("Stack: String > String.", failure.Message);
     }
 }

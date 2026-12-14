@@ -27,5 +27,5 @@ internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no sink.</exception>
-    protected override ILineSink Review(ILineSink? sink) => NoSink.Unless(sink);
+    protected override ILineSink Review(ILineSink? sink) => NoSink.About(Inner).Unless(sink);
 }

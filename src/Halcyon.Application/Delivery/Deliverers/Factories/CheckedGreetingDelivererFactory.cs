@@ -32,5 +32,5 @@ internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no deliverer.</exception>
-    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer) => NoDeliverer.Unless(deliverer);
+    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer) => NoDeliverer.About(Inner).Unless(deliverer);
 }

@@ -12,6 +12,7 @@ internal static class GreetingDelivererFactoryStack
     private static readonly Chain<IGreetingDelivererFactoryLayer> Layers =
         Chain<IGreetingDelivererFactoryLayer>.Of([GreetingDelivererFactoryLayers.Checked, GreetingDelivererFactoryLayers.NonReentrant])
             .ValidatorInnermost(GreetingDelivererFactoryLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(GreetingDelivererFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>

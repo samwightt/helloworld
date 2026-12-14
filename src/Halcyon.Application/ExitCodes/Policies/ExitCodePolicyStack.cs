@@ -39,6 +39,7 @@ internal static class ExitCodePolicyStack
             var checkedResult = ExitCodePolicyLayers.Checked<TResult>();
             return Chain<IExitCodePolicyLayer<TResult>>.Of([checkedResult, nonReentrant])
                 .ValidatorInnermost(checkedResult)
+            .DistinctLayerTypes()
                 .ReentryGuardOutermost(nonReentrant);
         }
     }

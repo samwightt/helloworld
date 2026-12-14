@@ -10,6 +10,9 @@ namespace Halcyon.Domain.Patterns.Sequencing;
 /// </summary>
 internal static class LayerOrder
 {
+    /// <summary>The breach of a stack that holds one kind of layer more than once.</summary>
+    private static readonly Breach LayerKindRepeated = Breach.Of("A stack may hold each kind of layer once, or the subject is wrapped twice.");
+
     /// <summary>Why the lock must wrap the guard rather than sit beneath it.</summary>
     private const string LockOutsideGuardReason =
         "beneath the guard, a second thread would reach it and be mistaken for a nested call.";
@@ -74,7 +77,7 @@ internal static class LayerOrder
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(layer);
         var outermost = layers.Links.Count > 0 ? layers.Links[^1] : null;
-        Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}.")
+        Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}. Stack: {layers.Describe()}.")
             .UnlessHolds(ReferenceEquals(outermost, layer));
         return layers;
     }
@@ -95,8 +98,31 @@ internal static class LayerOrder
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(validator);
         var innermost = layers.Links.Count > 0 ? layers.Links[0] : null;
-        Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject.")
+        Breach.Of($"{TypeNames.Of(validator)} must be the innermost layer so it checks exactly what reaches the subject. Stack: {layers.Describe()}.")
             .UnlessHolds(ReferenceEquals(innermost, validator));
+        return layers;
+    }
+
+    /// <summary>
+    /// Asserts that no kind of layer appears twice, even as two different instances (which the
+    /// by-reference repeat check cannot see). A second instance of the same layer wraps the subject
+    /// a second time, doubling its checks and, for a guard, making the outer copy see the inner one
+    /// as a nested call.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layers"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">Two layers are of the same type; the message names the types.</exception>
+    public static Chain<TLayer> DistinctLayerTypes<TLayer>(this Chain<TLayer> layers)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        var repeated = new Offenders();
+        repeated.AddEach(
+            layers.Links.GroupBy(layer => layer.GetType()).Where(group => group.Count() > 1).Select(group => group.Key),
+            static type => TypeNames.Of(type));
+        repeated.Report(LayerKindRepeated, "Repeated", $"Stack: {layers.Describe()}.");
         return layers;
     }
 }

@@ -16,6 +16,7 @@ internal static class GreetingSourceStack
     private static readonly Chain<IGreetingSourceLayer> Layers =
         Chain<IGreetingSourceLayer>.Of([GreetingSourceLayers.Checked, GreetingSourceLayers.NonReentrant])
             .ValidatorInnermost(GreetingSourceLayers.Checked)
+            .DistinctLayerTypes()
             .ReentryGuardOutermost(GreetingSourceLayers.NonReentrant);
 
     /// <summary>Wraps a greeting source in the standard layers, unless it already carries them.</summary>

@@ -33,7 +33,7 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
     protected override string Review(string? text)
     {
-        var present = NoText.Unless(text);
+        var present = NoText.About(Inner).Unless(text);
         var problem = SingleLineText.ProblemWith(present);
         Breach.Of($"The {TypeNames.Of(Inner)} formatter produced text containing {problem}; a line must be one line.")
             .UnlessHolds(problem is null);

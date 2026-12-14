@@ -29,5 +29,5 @@ internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecora
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no writer.</exception>
-    protected override IGreetingWriter Review(IGreetingWriter? writer) => NoWriter.Unless(writer);
+    protected override IGreetingWriter Review(IGreetingWriter? writer) => NoWriter.About(Inner).Unless(writer);
 }
