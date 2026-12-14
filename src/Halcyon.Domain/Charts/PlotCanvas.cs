@@ -77,6 +77,12 @@ internal sealed class PlotCanvas
         }
     }
 
+    /// <summary>Reads the character at a point.</summary>
+    /// <param name="x">The x value.</param>
+    /// <param name="y">The y value.</param>
+    /// <returns>The character, or a space when the point is off the canvas.</returns>
+    public char CharAt(double x, double y) => ColumnOf(x) is { } column && RowOf(y) is { } row ? grid[row][column] : ' ';
+
     /// <summary>Marks a point in a given column (for function plots, whose x values are exactly the columns).</summary>
     /// <param name="column">The column.</param>
     /// <param name="y">The y value.</param>
