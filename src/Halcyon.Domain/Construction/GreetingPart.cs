@@ -33,7 +33,7 @@ internal sealed record GreetingPart
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentOutOfRangeException.ThrowIfZero(parts.Count);
-        return $"A greeting needs a {string.Join(" and a ", parts.Select(part => part.Name))}.";
+        return Needs.Of("greeting", [.. parts.Select(part => part.Name)]);
     }
 
     /// <inheritdoc />

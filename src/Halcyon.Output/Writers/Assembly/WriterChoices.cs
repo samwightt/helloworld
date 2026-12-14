@@ -88,23 +88,27 @@ internal sealed class WriterChoices
     public CompleteWriterChoices ToComplete()
     {
         var missing = Missing();
-        Breach.Of($"A greeting writer needs {string.Join(" and ", missing)}.").UnlessHolds(missing.Count != 2);
+        if (missing.Count == 2)
+        {
+            throw Breach.Of(Needs.Of("greeting writer", missing)).ToException();
+        }
+
         return CompleteWriterChoices.Of(ChosenOutput(), ChosenLayout());
     }
 
     /// <summary>Names every choice still to be made, so a writer missing both reports both at once.</summary>
-    /// <returns>"an output" and/or "a layout", output first; empty when both are chosen.</returns>
+    /// <returns>"output" and/or "layout", output first; empty when both are chosen.</returns>
     public IReadOnlyList<string> Missing()
     {
         var missing = new List<string>(2);
         if (!_output.IsMade)
         {
-            missing.Add("an output");
+            missing.Add("output");
         }
 
         if (!_formatter.IsMade)
         {
-            missing.Add("a layout");
+            missing.Add("layout");
         }
 
         return missing;

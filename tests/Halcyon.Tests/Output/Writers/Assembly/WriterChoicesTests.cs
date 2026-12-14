@@ -119,9 +119,9 @@ public class WriterChoicesTests
     [Fact]
     public void Missing_ListsWhatIsStillToChoose()
     {
-        Assert.Equal(["an output", "a layout"], WriterChoices.None.Missing());
-        Assert.Equal(["a layout"], WriterChoices.None.WritingTo(new RecordingSink()).Missing());
-        Assert.Equal(["an output"], WriterChoices.None.LaidOutBy(GreetingLayout.Classic).Missing());
+        Assert.Equal(["output", "layout"], WriterChoices.None.Missing());
+        Assert.Equal(["layout"], WriterChoices.None.WritingTo(new RecordingSink()).Missing());
+        Assert.Equal(["output"], WriterChoices.None.LaidOutBy(GreetingLayout.Classic).Missing());
         Assert.Empty(WriterChoices.Of(new RecordingSink(), GreetingLayout.Classic).Missing());
     }
 
