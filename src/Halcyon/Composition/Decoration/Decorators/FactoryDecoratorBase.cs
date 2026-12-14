@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Composition.Decoration.Decorators;
 
@@ -18,7 +19,7 @@ internal abstract class FactoryDecoratorBase : IApplicationFactoryDecorator
     {
         ArgumentNullException.ThrowIfNull(inner);
         return DecorateCore(inner)
-            ?? throw new InvalidOperationException($"{GetType().Name} produced no factory.");
+            ?? throw new InvalidOperationException($"{TypeNames.Of(this)} produced no factory.");
     }
 
     /// <summary>Wraps an already validated factory with the stage's concern.</summary>

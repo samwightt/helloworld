@@ -1,5 +1,6 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Application.Stacking;
 
@@ -12,9 +13,6 @@ namespace Halcyon.Application.Stacking;
 /// </summary>
 internal sealed class CheckedApplication : ApplicationDecorator
 {
-    /// <summary>The breach of an application that finishes without an exit code.</summary>
-    private static readonly Breach NoExitCode = Breach.Of("The application finished without an exit code.");
-
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The application to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -30,5 +28,11 @@ internal sealed class CheckedApplication : ApplicationDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped application returned no exit code.</exception>
-    public override ExitCode Run() => NoExitCode.Unless(Inner.Run());
+    public override ExitCode Run() => NoExitCodeFrom(Inner).Unless(Inner.Run());
+
+    /// <summary>Words the failure of an application that finishes without an exit code, naming the application.</summary>
+    /// <param name="application">The application that returned no exit code.</param>
+    /// <returns>The breach naming the type of <paramref name="application"/>, so a decorator chain says which link broke the contract.</returns>
+    private static Breach NoExitCodeFrom(IApplication application) =>
+        Breach.Of($"The application {TypeNames.Of(application)} finished without an exit code.");
 }

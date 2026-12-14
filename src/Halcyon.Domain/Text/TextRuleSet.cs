@@ -42,22 +42,41 @@ internal sealed class TextRuleSet
     /// <exception cref="InvalidOperationException">A rule returns no text for text it was given.</exception>
     public string Apply(string? text)
     {
-        var result = _rules.Fold(text, static (current, rule) => Step(current, rule));
+        var result = text;
+        for (var position = 0; position < _rules.Links.Count; position++)
+        {
+            result = Step(result, _rules.Links[position], Place(position));
+        }
+
         ArgumentNullException.ThrowIfNull(result, "value");
         return result;
+    }
+
+    /// <summary>Says where a rule stands in this set, for failure messages.</summary>
+    /// <param name="position">The rule's zero-based position.</param>
+    /// <returns>"rule 2 of 3", or "the only rule" when the set holds just one.</returns>
+    private string Place(int position)
+    {
+        if (_rules.Links.Count == 1)
+        {
+            return "the only rule";
+        }
+
+        return $"rule {position + 1} of {_rules.Links.Count}";
     }
 
     /// <summary>Applies one rule and checks it kept the text it was given.</summary>
     /// <param name="current">The text so far.</param>
     /// <param name="rule">The rule to apply.</param>
+    /// <param name="place">Where the rule stands in the set, such as "rule 2 of 3", for the failure message.</param>
     /// <returns>The text after <paramref name="rule"/>.</returns>
     /// <exception cref="InvalidOperationException"><paramref name="rule"/> returns nothing for present text.</exception>
-    private static string? Step(string? current, ITextRule rule)
+    private static string? Step(string? current, ITextRule rule, string place)
     {
         var next = rule.Apply(current);
         if (current is not null && next is null)
         {
-            throw Breach.Of($"The text rule {rule.GetType().Name} dropped the text it was given.").ToException();
+            throw Breach.Of($"The text rule {TypeNames.Of(rule)} ({place}) dropped the text it was given.").ToException();
         }
 
         return next;

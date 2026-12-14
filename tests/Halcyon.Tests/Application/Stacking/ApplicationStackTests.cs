@@ -32,6 +32,7 @@ public class ApplicationStackTests
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedApplication.Over(new FixedApplication(null)).Run());
 
         Assert.Contains("without an exit code", failure.Message);
+        Assert.Contains("FixedApplication", failure.Message);
     }
 
     [Fact]
@@ -59,4 +60,12 @@ public class ApplicationStackTests
     [Fact]
     public void Safe_RejectsANullApplication() =>
         Assert.Throws<ArgumentNullException>(() => ApplicationStack.Safe(null!));
+
+    [Fact]
+    public void Safe_LeavesAnApplicationThatIsAlreadySafeAlone()
+    {
+        var safe = ApplicationStack.Safe(new FixedApplication(new ExitCode(0)));
+
+        Assert.Same(safe, ApplicationStack.Safe(safe));
+    }
 }

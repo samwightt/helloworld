@@ -1,6 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Application.Stacking;
 
@@ -13,18 +14,22 @@ namespace Halcyon.Application.Stacking;
 /// </summary>
 internal sealed class NonReentrantApplication : ApplicationDecorator
 {
-    /// <summary>The breach of an application asked to run from inside its own run.</summary>
-    private static readonly Breach Reentered = Breach.Of("The application was asked to run while it was already running.");
-
     /// <summary>Refuses a run started while another is in progress, and always releases afterwards.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The application to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantApplication(IApplication inner) : base(inner)
     {
+        _guard = ReentryGuard.Reporting(ReenteredBy(inner));
     }
+
+    /// <summary>Words the breach of an application asked to run from inside its own run, naming the application.</summary>
+    /// <param name="application">The application being guarded.</param>
+    /// <returns>The breach naming the type of <paramref name="application"/>, so a loop through several decorators says which one.</returns>
+    private static Breach ReenteredBy(IApplication application) =>
+        Breach.Of($"The application {TypeNames.Of(application)} was asked to run while it was already running.");
 
     /// <summary>Guards an application against re-entrant runs.</summary>
     /// <param name="application">The application to guard.</param>

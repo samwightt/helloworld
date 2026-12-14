@@ -26,6 +26,15 @@ public class TypeNamesTests
     public void Of_NamesAnOpenGenericTypeWithItsParameters() => Assert.Equal("Box<T>", TypeNames.Of(typeof(Box<>)));
 
     [Fact]
+    public void Of_NamesArraysByTheirElementType() => Assert.Equal("Box<String>[]", TypeNames.Of(new Box<string>[0]));
+
+    [Fact]
+    public void Of_NamesNullableValueTypesWithAQuestionMark() => Assert.Equal("Int32?", TypeNames.Of(typeof(int?)));
+
+    [Fact]
+    public void Of_NamesGenericArgumentsThatAreArraysOrNullable() => Assert.Equal("Pair<String[], Int32?>", TypeNames.Of(new Pair<string[], int?>()));
+
+    [Fact]
     public void Of_RejectsMissingArguments()
     {
         Assert.Throws<ArgumentNullException>(() => TypeNames.Of((object)null!));

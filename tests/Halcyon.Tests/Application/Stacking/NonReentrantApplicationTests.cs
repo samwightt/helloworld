@@ -70,7 +70,7 @@ public class NonReentrantApplicationTests
 
         var error = Assert.Throws<InvalidOperationException>(guarded.Run);
 
-        Assert.Equal("The application was asked to run while it was already running.", error.Message);
+        Assert.Equal("The application LoopingApplication was asked to run while it was already running.", error.Message);
     }
 
     [Fact]

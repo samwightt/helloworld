@@ -51,6 +51,7 @@ public class TextRuleSetTests
         var failure = Assert.Throws<InvalidOperationException>(() => TextRuleSet.Of([new DroppingRule()]).Apply("text"));
 
         Assert.Contains(nameof(DroppingRule), failure.Message);
+        Assert.Contains("(the only rule)", failure.Message);
     }
 
     [Fact]
@@ -63,5 +64,15 @@ public class TextRuleSetTests
         Assert.Throws<ArgumentNullException>(() => TextRuleSet.Of(null!));
         Assert.Throws<ArgumentNullException>(() => TextRuleSet.Of([null!]));
         Assert.Throws<ArgumentNullException>(() => TextRuleSet.Standard.Then(null!));
+    }
+
+    [Fact]
+    public void Apply_SaysWhereInTheSetTheDroppingRuleStands()
+    {
+        var set = TextRuleSet.Of([TextRules.Trimmed, new DroppingRule(), TextRules.NotBlank]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => set.Apply(" text "));
+
+        Assert.Contains("(rule 2 of 3)", failure.Message);
     }
 }

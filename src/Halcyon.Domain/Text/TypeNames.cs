@@ -18,11 +18,25 @@ internal static class TypeNames
 
     /// <summary>Names a type, with its type arguments in angle brackets when it is generic.</summary>
     /// <param name="type">The type to name.</param>
-    /// <returns>The type's simple name, such as <c>Chain&lt;String, Int32&gt;</c>; nested types keep only their own name.</returns>
+    /// <returns>
+    /// The type's simple name, such as <c>Chain&lt;String, Int32&gt;</c>, <c>String[]</c> or <c>Int32?</c>;
+    /// nested types keep only their own name.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
     public static string Of(Type type)
     {
         Argument.NotNull(type);
+        if (type.IsArray)
+        {
+            return $"{Of(type.GetElementType()!)}[]";
+        }
+
+        var underlying = Nullable.GetUnderlyingType(type);
+        if (underlying is not null)
+        {
+            return $"{Of(underlying)}?";
+        }
+
         var name = type.Name;
         var arity = name.IndexOf('`');
         if (arity < 0 || !type.IsGenericType)
