@@ -19,6 +19,8 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Letter, 53, "ba. ")]
     [InlineData(LineNumbering.Letter, 702, "zz. ")]
     [InlineData(LineNumbering.Letter, 703, "aaa. ")]
+    [InlineData(LineNumbering.UpperRoman, 14, "XIV. ")]
+    [InlineData(LineNumbering.UpperLetter, 27, "AA. ")]
     [InlineData(LineNumbering.Roman, 1, "i. ")]
     [InlineData(LineNumbering.Roman, 4, "iv. ")]
     [InlineData(LineNumbering.Roman, 9, "ix. ")]

@@ -28,6 +28,12 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>1: Hello</c>.</summary>
     Colon,
+
+    /// <summary>Lines read <c>III. Hello</c>, in upper-case Roman numerals.</summary>
+    UpperRoman,
+
+    /// <summary>Lines read <c>C. Hello</c>, in upper-case letters (<c>A</c> to <c>Z</c>, then <c>AA</c> and so on).</summary>
+    UpperLetter,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -56,6 +62,8 @@ internal static class LineNumberings
             LineNumbering.Letter => ToLetters(number) + ". ",
             LineNumbering.Hash => "#" + digits + " ",
             LineNumbering.Colon => digits + ": ",
+            LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
+            LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
     }
