@@ -65,6 +65,7 @@ internal static class GeneratorSubcommands
         new JosephusSubcommand(),
         new CfracSubcommand(),
         new AliquotSubcommand(),
+        new PellSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
