@@ -19,12 +19,22 @@ internal static class LuaGameFunctions
         new("nonogram", args => Nonogram.Random(Count(args, 0), Count(args, 1), 0.55, new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("bracket", Bracket),
         new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), Optional(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
+        new("queens", args => NQueens.Solution(Count(args, 0), Optional(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
+        new("roundrobin", RoundRobinFixtures),
         new("brainfuck", Brainfuck),
         new("brainfuck_emit", args => BrainfuckEmitter.Emit(Text(args, 0))),
     ];
 
     private static int Optional(IReadOnlyList<object?> args, int index, int fallback) =>
         args.Count > index && args[index] is not null ? Count(args, index) : fallback;
+
+    private static object? RoundRobinFixtures(IReadOnlyList<object?> args)
+    {
+        var entrants = Text(args, 0).Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+        var rounds = RoundRobin.Schedule(entrants, Flag(args, 1));
+        return string.Join('\n', rounds.Select((round, index) =>
+            $"Round {index + 1}\n" + string.Join('\n', round.Matches.Select(match => $"  {match.Home} vs {match.Away}").Concat(round.Rest is { } rest ? [$"  {rest} (bye)"] : []))));
+    }
 
     private static object? Brainfuck(IReadOnlyList<object?> args)
     {
