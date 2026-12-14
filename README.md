@@ -24,6 +24,10 @@ dotnet run --project src/Halcyon -- --style excited                 # Hello, Wor
 dotnet run --project src/Halcyon -- --repeat 3                       # three lines
 ```
 
+`--language` opens the greeting in another language: `english` (default),
+`spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`
+or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
+
 `--case upper|lower|title` rewrites the letter case of the greeting's words
 (`HELLO, ADA!`).
 

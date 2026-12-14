@@ -29,6 +29,9 @@ internal abstract class CommandLine
     /// <summary>The option that chooses the letter case of the greeting's words.</summary>
     public const string CaseOption = "--case";
 
+    /// <summary>The option that picks the opening word by language.</summary>
+    public const string LanguageOption = "--language";
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
@@ -48,14 +51,15 @@ internal abstract class CommandLine
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
+        $"  {LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
         "  -h, --help               Show this help and exit.",
         $"  {VersionOption}               Show the version and exit.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--help] [--version]";
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -135,6 +139,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
         }
 
+        var opening = Salutation.Hello.ToString();
+        if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
+        {
+            return Rejected($"Unknown language '{language}'. Choose one of: {string.Join(", ", GreetingLanguages.Names)}.");
+        }
+
         var times = 1;
         if (values.TryGetValue(RepeatOption, out var repeat)
             && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
@@ -145,7 +155,7 @@ internal abstract class CommandLine
 
         return new Accepted(new GreetingRequest(
             Greeting.Of(
-                values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(recase(salutation)) : new Salutation(recase(Salutation.Hello.ToString())),
+                values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(recase(salutation)) : new Salutation(recase(opening)),
                 values.TryGetValue(NameOption, out var name) ? new Recipient(recase(name)) : new Recipient(recase(Recipient.World.ToString()))),
             layout,
             times));

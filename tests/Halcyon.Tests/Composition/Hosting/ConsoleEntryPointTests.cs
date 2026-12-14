@@ -234,12 +234,32 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithALanguage_OpensInThatLanguage()
+    {
+        var (code, output, error) = RunWithArgs("--language", "spanish", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hola, Ada!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithAnUnknownLanguage_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--language", "klingon");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: Unknown language 'klingon'.", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--help] [--version]\n", error);
     }
 }

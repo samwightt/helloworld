@@ -55,6 +55,7 @@ public class CommandLineTests
     [InlineData("--style")]
     [InlineData("--repeat")]
     [InlineData("--case")]
+    [InlineData("--language")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -73,6 +74,7 @@ public class CommandLineTests
     [InlineData("--style")]
     [InlineData("--repeat")]
     [InlineData("--case")]
+    [InlineData("--language")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -151,6 +153,31 @@ public class CommandLineTests
     public void Parse_WithAnUnknownCase_ListsTheKnownOnes() =>
         Assert.Equal("Unknown case 'camel'. Choose one of: upper, lower, title.", ProblemOf("--case", "camel"));
 
+    [Theory]
+    [InlineData("english", "Hello")]
+    [InlineData("spanish", "Hola")]
+    [InlineData("french", "Bonjour")]
+    [InlineData("chinese", "\u4f60\u597d")]
+    [InlineData("SPANISH", "Hola")]
+    public void Parse_WithALanguage_OpensInThatLanguage(string language, string word) =>
+        Assert.Equal(word, GreetingOf("--language", language)!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageAndASalutation_TheSalutationWins() =>
+        Assert.Equal("Howdy", GreetingOf("--language", "spanish", "--salutation", "Howdy")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageAndACase_RewritesTheLanguagesWord() =>
+        Assert.Equal("HOLA", GreetingOf("--language", "spanish", "--case", "upper")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithALanguage_KeepsTheRecipient() =>
+        Assert.Equal(Recipient.World, GreetingOf("--language", "german")!.Recipient);
+
+    [Fact]
+    public void Parse_WithAnUnknownLanguage_ListsTheKnownOnes() =>
+        Assert.StartsWith("Unknown language 'klingon'. Choose one of: english, spanish, french,", ProblemOf("--language", "klingon"));
+
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
@@ -195,9 +222,14 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--help", "--version" })
         {
             Assert.Contains(option, CommandLine.HelpText);
+        }
+
+        foreach (var language in GreetingLanguages.Names)
+        {
+            Assert.Contains(language, CommandLine.HelpText);
         }
 
         foreach (var name in GreetingCases.Names)
