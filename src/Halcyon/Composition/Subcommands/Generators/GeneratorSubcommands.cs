@@ -41,6 +41,7 @@ internal static class GeneratorSubcommands
         new PlotSubcommand(),
         new NumericSubcommand(),
         new OdeSubcommand(),
+        new BezierSubcommand(),
         new RpnSubcommand(),
         new TerrainSubcommand(),
         new VoronoiSubcommand(),
