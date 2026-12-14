@@ -49,6 +49,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> MostConsonantsFirst(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Vowels.CountConsonants).ToArray();
 
+    /// <summary>Puts the names that read the same backwards (like <c>Ada</c>) before the rest.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The palindromic names first, then the others; each group keeps its given order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> PalindromesFirst(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(Palindromes.Is).ToArray();
+
     /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The names in the reverse of the outside-in order, so the two ends are greeted last: <c>A B C D E</c> becomes <c>C D B E A</c>.</returns>

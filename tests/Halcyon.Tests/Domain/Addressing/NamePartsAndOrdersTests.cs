@@ -113,6 +113,21 @@ public class NamePartsAndOrdersTests
     public void MostConsonantsFirst_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.MostConsonantsFirst(null!));
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("Bo Ada Grace Anna", "Ada Anna Bo Grace")]
+    [InlineData("Bo Cy", "Bo Cy")]
+    public void PalindromesFirst_PutsPalindromicNamesFirstAndKeepsEachGroupInOrder(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.PalindromesFirst(names));
+    }
+
+    [Fact]
+    public void PalindromesFirst_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.PalindromesFirst(null!));
+
     [Fact]
     public void Rotated_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.Rotated(null!));
