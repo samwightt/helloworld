@@ -50,6 +50,7 @@ internal static class TransformSubcommands
         new FuzzySubcommand(),
         new KwicSubcommand(),
         new CompareSubcommand(),
+        new LcsSubcommand(),
         new ReadabilitySubcommand(),
         new PalindromeSubcommand(),
         new AlignSubcommand(),
