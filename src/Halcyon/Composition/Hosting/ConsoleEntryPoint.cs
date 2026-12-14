@@ -25,15 +25,19 @@ internal static class ConsoleEntryPoint
     /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
     public static ExitCode Run(string[] args)
     {
-        var commandLine = CommandLine.Parse(args);
-        if (commandLine.Problem is not null)
-        {
-            Console.Error.WriteLine($"halcyon: {commandLine.Problem}");
-            Console.Error.WriteLine(CommandLine.Usage);
-            return UsageError;
-        }
+        return CommandLine.Parse(args).Match(
+            recipient => Run(ApplicationHost.Console(recipient)),
+            ReportUsage);
+    }
 
-        return Run(ApplicationHost.Console(commandLine.Recipient));
+    /// <summary>Tells the user what was wrong with the command line and how to write it.</summary>
+    /// <param name="problem">What was wrong, in a sentence.</param>
+    /// <returns><see cref="UsageError"/>.</returns>
+    private static ExitCode ReportUsage(string problem)
+    {
+        Console.Error.WriteLine($"halcyon: {problem}");
+        Console.Error.WriteLine(CommandLine.Usage);
+        return UsageError;
     }
 
     /// <summary>The exit code for a command line that was not understood, following the usual convention of 2.</summary>

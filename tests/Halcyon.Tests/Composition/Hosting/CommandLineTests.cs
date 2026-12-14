@@ -5,51 +5,66 @@ namespace Halcyon.Tests.Composition.Hosting;
 
 public class CommandLineTests
 {
+    private static string? ProblemOf(params string[] args) =>
+        CommandLine.Parse(args).Match<string?>(_ => null, problem => problem);
+
+    private static Recipient? RecipientOf(params string[] args) =>
+        CommandLine.Parse(args).Match<Recipient?>(recipient => recipient, _ => null);
+
     [Fact]
     public void Parse_WithNoArguments_GreetsTheWorld()
     {
-        var commandLine = CommandLine.Parse([]);
-
-        Assert.Null(commandLine.Problem);
-        Assert.Equal(Recipient.World, commandLine.Recipient);
+        Assert.Null(ProblemOf());
+        Assert.Equal(Recipient.World, RecipientOf());
     }
 
     [Fact]
     public void Parse_WithAName_GreetsThatName()
     {
-        var commandLine = CommandLine.Parse(["--name", "Ada"]);
-
-        Assert.Null(commandLine.Problem);
-        Assert.Equal(new Recipient("Ada"), commandLine.Recipient);
+        Assert.Null(ProblemOf("--name", "Ada"));
+        Assert.Equal(new Recipient("Ada"), RecipientOf("--name", "Ada"));
     }
 
     [Fact]
     public void Parse_WithANameWithSpaces_KeepsItWhole() =>
-        Assert.Equal(new Recipient("Ada Lovelace"), CommandLine.Parse(["--name", "Ada Lovelace"]).Recipient);
+        Assert.Equal(new Recipient("Ada Lovelace"), RecipientOf("--name", "Ada Lovelace"));
 
     [Theory]
     [InlineData("--bogus", "Unknown argument '--bogus'.")]
     [InlineData("Ada", "Unknown argument 'Ada'.")]
     public void Parse_WithAnUnknownArgument_SaysSo(string arg, string problem) =>
-        Assert.Equal(problem, CommandLine.Parse([arg]).Problem);
+        Assert.Equal(problem, ProblemOf(arg));
 
     [Fact]
     public void Parse_WithNameButNoValue_SaysTheNameIsNeeded() =>
-        Assert.Equal("--name needs a name.", CommandLine.Parse(["--name"]).Problem);
+        Assert.Equal("--name needs a name.", ProblemOf("--name"));
 
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
     public void Parse_WithABlankName_SaysItMustNotBeBlank(string name) =>
-        Assert.Equal("--name needs a name that is not blank.", CommandLine.Parse(["--name", name]).Problem);
+        Assert.Equal("--name needs a name that is not blank.", ProblemOf("--name", name));
 
     [Fact]
     public void Parse_WithTheNameTwice_SaysSo() =>
-        Assert.Equal("--name was given more than once.", CommandLine.Parse(["--name", "A", "--name", "B"]).Problem);
+        Assert.Equal("--name was given more than once.", ProblemOf("--name", "A", "--name", "B"));
 
     [Fact]
-    public void Recipient_AfterAProblem_Throws() =>
-        Assert.Throws<InvalidOperationException>(() => CommandLine.Parse(["--bogus"]).Recipient);
+    public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
+    {
+        Assert.Null(RecipientOf("--bogus"));
+        Assert.Null(ProblemOf());
+    }
+
+    [Fact]
+    public void Match_RejectsAMissingPath()
+    {
+        var accepted = CommandLine.Parse([]);
+        var refused = CommandLine.Parse(["--bogus"]);
+
+        Assert.Equal("accepted", Assert.Throws<ArgumentNullException>(() => accepted.Match<int>(null!, _ => 0)).ParamName);
+        Assert.Equal("rejected", Assert.Throws<ArgumentNullException>(() => refused.Match<int>(_ => 0, null!)).ParamName);
+    }
 
     [Fact]
     public void Parse_RejectsNull()
