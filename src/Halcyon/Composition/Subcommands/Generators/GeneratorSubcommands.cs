@@ -39,6 +39,7 @@ internal static class GeneratorSubcommands
         new CalcSubcommand(),
         new LpSubcommand(),
         new BayesSubcommand(),
+        new PowerSubcommand(),
         new AbtestSubcommand(),
         new SampsizeSubcommand(),
         new TruthSubcommand(),

@@ -119,7 +119,11 @@ internal static class TTest
         return new TTestResult(kind, difference, standardError, t, degrees, TestDistributions.StudentTwoSided(t, degrees), difference - (critical * standardError), difference + (critical * standardError), deviation == 0 ? 0 : difference / deviation);
     }
 
-    private static double CriticalValue(double degrees, double confidence)
+    /// <summary>Finds the t value that a two-sided test at the given confidence just reaches.</summary>
+    /// <param name="degrees">The degrees of freedom.</param>
+    /// <param name="confidence">The confidence level, strictly between 0 and 1.</param>
+    /// <returns>The positive critical value.</returns>
+    public static double CriticalValue(double degrees, double confidence)
     {
         double low = 0, high = 1;
         while (TestDistributions.StudentTwoSided(high, degrees) > 1 - confidence && high < 1e9)
