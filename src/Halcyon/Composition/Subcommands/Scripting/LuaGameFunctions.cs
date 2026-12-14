@@ -27,6 +27,7 @@ internal static class LuaGameFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("tsp", args => Tsp(args)),
         new("subset", args => Subset(args)),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
@@ -94,5 +95,12 @@ internal static class LuaGameFunctions
         var limit = CountOr(args, 2, 20);
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
         return string.Join('\n', SubsetSum.Find(numbers, Count(args, 1)).Take(limit).Select(found => string.Join(" + ", found)));
+    }
+
+    private static string Tsp(IReadOnlyList<object?> args)
+    {
+        var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TravellingSalesman.Parse).ToList();
+        var tour = TravellingSalesman.Solve(points, !Flag(args, 1));
+        return $"{string.Join(" -> ", tour.Order.Select(point => point.Name))}\n{tour.Length.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}";
     }
 }
