@@ -23,6 +23,8 @@ public class BannerTextTests
     [InlineData("{words}", "3")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
+    [InlineData("{earliest}", "Ada")]
+    [InlineData("{latest}", "Linus")]
     [InlineData("{distinct}", "3")]
     [InlineData("{palindromes}", "1")]
     [InlineData("{middle}", "Grace")]
@@ -145,6 +147,22 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_EarliestAndLatest_IgnoreCaseAndTypedOrder()
+    {
+        var facts = new BannerText.Facts(3, 1, "zed", "bo", ["zed", "Bo", "amy"]);
+
+        Assert.True(BannerText.TryFill("{earliest}/{latest}", facts, out var text, out _));
+        Assert.Equal("amy/zed", text);
+    }
+
+    [Fact]
+    public void TryFill_EarliestAndLatest_AreEmptyWithNoNames()
+    {
+        Assert.True(BannerText.TryFill("[{earliest}{latest}]", new BannerText.Facts(0, 1, "", "", []), out var text, out _));
+        Assert.Equal("[]", text);
+    }
+
+    [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{upper}", "{sorted}", "{initials}", "{letters}", "{words}", "{longest}", "{shortest}", "{distinct}", "{palindromes}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}", "{round}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{upper}", "{sorted}", "{initials}", "{letters}", "{words}", "{longest}", "{shortest}", "{earliest}", "{latest}", "{distinct}", "{palindromes}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}", "{round}"], BannerText.Placeholders);
 }
