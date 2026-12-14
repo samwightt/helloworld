@@ -1,5 +1,6 @@
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
+using Halcyon.Composition.Hosting.Expansion;
 using Halcyon.Composition.Support;
 using Halcyon.Application.ExitCodes;
 
@@ -79,19 +80,13 @@ internal static class ConsoleEntryPoint
             return ReportUsage(configured.Problem);
         }
 
-        var named = NameFile.Expand(configured.Args!, context.OpenInputFile);
-        if (named.Problem is not null)
+        var expansion = ExpansionPipeline.Standard.Run(configured.Args!, context);
+        if (expansion.Problem is not null)
         {
-            return ReportUsage(named.Problem);
+            return ReportUsage(expansion.Problem);
         }
 
-        var stamped = TimestampOption.Expand(named.Args!, context.Now);
-        if (stamped.Problem is not null)
-        {
-            return ReportUsage(stamped.Problem);
-        }
-
-        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(stamped.Args!, context.Input), context.Now);
+        var expanded = expansion.Args!;
         return Blamed(CommandLine.Parse(expanded, context.Environment), args, configured, context).Match(
             request => Print(request, context),
             ReportUsage,
