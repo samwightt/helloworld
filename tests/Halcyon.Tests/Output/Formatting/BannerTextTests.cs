@@ -17,6 +17,7 @@ public class BannerTextTests
     [InlineData("{last}", "Linus")]
     [InlineData("{names}", "Ada, Grace, Linus")]
     [InlineData("{initials}", "AGL")]
+    [InlineData("{letters}", "13")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
     [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
@@ -60,6 +61,13 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_LettersIsZeroForNobody()
+    {
+        Assert.True(BannerText.TryFill("{letters}", new BannerText.Facts(0, 1, "", "", []), out var text, out _));
+        Assert.Equal("0", text);
+    }
+
+    [Fact]
     public void TryFill_WithNobodyGreeted_LeavesLongestAndShortestEmpty()
     {
         var facts = new BannerText.Facts(0, 1, "", "", []);
@@ -74,5 +82,5 @@ public class BannerTextTests
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{initials}", "{longest}", "{shortest}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{initials}", "{letters}", "{longest}", "{shortest}"], BannerText.Placeholders);
 }
