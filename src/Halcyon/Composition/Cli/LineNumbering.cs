@@ -37,6 +37,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>07. Hello</c>: the number is padded with zeros to two digits so a list up to 99 lines lines up.</summary>
     Padded,
+
+    /// <summary>Lines read <c>3 - Hello</c>.</summary>
+    Dash,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -67,6 +70,7 @@ internal static class LineNumberings
             LineNumbering.Colon => digits + ": ",
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
+            LineNumbering.Dash => digits + " - ",
             LineNumbering.Padded => number.ToString("D2", CultureInfo.InvariantCulture) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
