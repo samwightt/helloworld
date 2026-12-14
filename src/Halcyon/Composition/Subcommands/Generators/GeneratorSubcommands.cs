@@ -74,6 +74,7 @@ internal static class GeneratorSubcommands
         new GraySubcommand(),
         new ZeckendorfSubcommand(),
         new CheckdigitSubcommand(),
+        new PrngSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
