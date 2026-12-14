@@ -17,6 +17,28 @@ public class DistributionsTests
     [InlineData(-1, 0.158655254)]
     public void NormalCdfMatchesKnownValues(double z, double expected) => Assert.Equal(expected, Distributions.NormalCdf(z), 6);
 
+    [Theory]
+    [InlineData(0.5, 0)]
+    [InlineData(0.975, 1.959964)]
+    [InlineData(0.8, 0.841621)]
+    [InlineData(0.9, 1.281552)]
+    [InlineData(0.001, -3.090232)]
+    [InlineData(0.999999, 4.753424)]
+    public void NormalQuantileMatchesKnownValues(double p, double expected) => Assert.Equal(expected, Distributions.NormalQuantile(p), 5);
+
+    [Theory]
+    [InlineData(0.01)]
+    [InlineData(0.3)]
+    [InlineData(0.7)]
+    [InlineData(0.99)]
+    public void NormalQuantileInvertsTheCdf(double p) => Assert.Equal(p, Distributions.NormalCdf(Distributions.NormalQuantile(p)), 6);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(-0.5)]
+    public void NormalQuantileRefusesProbabilitiesOutsideTheOpenInterval(double p) => Assert.Throws<ArgumentOutOfRangeException>(() => Distributions.NormalQuantile(p));
+
     [Fact]
     public void NormalDrawsHaveMeanZeroAndUnitSpread()
     {

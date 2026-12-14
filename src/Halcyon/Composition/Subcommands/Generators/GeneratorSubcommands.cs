@@ -38,6 +38,7 @@ internal static class GeneratorSubcommands
         new CronSubcommand(),
         new CalcSubcommand(),
         new AbtestSubcommand(),
+        new SampsizeSubcommand(),
         new TruthSubcommand(),
         new PlotSubcommand(),
         new NumericSubcommand(),
