@@ -29,7 +29,7 @@ internal abstract class RunAttempt
         {
             return new CompletedAttempt(application.Run());
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!FatalFailures.Includes(exception))
         {
             return new FailedAttempt(exception);
         }
@@ -84,7 +84,7 @@ internal abstract class RunAttempt
             {
                 return policy.Handle(_failure);
             }
-            catch (Exception handling) when (!ReferenceEquals(handling, _failure))
+            catch (Exception handling) when (!ReferenceEquals(handling, _failure) && !FatalFailures.Includes(handling))
             {
                 throw new DoubleFailureException(_failure, handling);
             }
