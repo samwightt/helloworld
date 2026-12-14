@@ -630,6 +630,32 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithARoundGap_PutsBlankLinesBetweenRoundsOnly()
+    {
+        var (code, output, _) = RunWithArgs("--repeat", "3", "--round-gap", "2", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\n\n\nHello, Ada!\n\n\nHello, Ada!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithARoundGapAndAFile_PutsTheBlankLinesInTheFile()
+    {
+        var (_, output, _, files) = RunWithFiles(null, "--output", "o.txt", "--repeat", "2", "--round-gap", "1", "--name", "Ada");
+
+        Assert.Equal("", output);
+        Assert.Equal("Hello, Ada!\n\nHello, Ada!\n", files["o.txt"].ToString());
+    }
+
+    [Fact]
+    public void Run_WithARoundGapButOneRound_AddsNothing()
+    {
+        var (_, output, _) = RunWithArgs("--round-gap", "4", "--name", "Ada");
+
+        Assert.Equal("Hello, Ada!\n", output);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");
@@ -919,6 +945,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--version]\n", error);
     }
 }

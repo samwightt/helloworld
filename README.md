@@ -103,6 +103,9 @@ names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window
 together: `--name Ada,Grace,Linus --conjunction "&"` greets `Ada, Grace & Linus`. The flag `--oxford-comma` adds a comma before it
 for three or more names: `Ada, Grace, and Linus`.
 
+`--round-gap <n>` (0 to 10) puts that many blank lines between the rounds of
+`--repeat` (not after the last); the blank lines go wherever the greetings go.
+
 `--check` is a flag that only validates: the arguments, config file, environment
 and names file are read and checked as usual, but nothing is printed or written.
 It exits 0 when everything is valid and 2 with the usual message when not, so

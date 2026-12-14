@@ -56,6 +56,7 @@ public class CommandLineTests
     [InlineData("--salutation")]
     [InlineData("--style")]
     [InlineData("--repeat")]
+    [InlineData("--round-gap")]
     [InlineData("--case")]
     [InlineData("--language")]
     [InlineData("--list")]
@@ -96,6 +97,7 @@ public class CommandLineTests
     [InlineData("--salutation")]
     [InlineData("--style")]
     [InlineData("--repeat")]
+    [InlineData("--round-gap")]
     [InlineData("--case")]
     [InlineData("--language")]
     [InlineData("--list")]
@@ -317,6 +319,24 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithInitialsTwice_SaysSo() =>
         Assert.Equal("--initials was given more than once.", ProblemOf("--initials", "--initials"));
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("3", 3)]
+    [InlineData("10", 10)]
+    public void Parse_WithARoundGap_AsksForThatManyBlankLines(string value, int expected) =>
+        Assert.Equal(expected, RequestOf("--round-gap", value)!.RoundGap);
+
+    [Fact]
+    public void Parse_WithNoRoundGap_AsksForNone() =>
+        Assert.Equal(0, RequestOf()!.RoundGap);
+
+    [Theory]
+    [InlineData("11")]
+    [InlineData("-1")]
+    [InlineData("some")]
+    public void Parse_WithABadRoundGap_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--round-gap needs a whole number from 0 to 10, not '{value}'.", ProblemOf("--round-gap", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

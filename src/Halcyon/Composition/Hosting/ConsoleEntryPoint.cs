@@ -145,7 +145,7 @@ internal static class ConsoleEntryPoint
     {
         if (request.Destination.Path is null)
         {
-            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times);
+            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times, request.RoundGap, Console.Out);
             if (request.DryRun && request.Target.Path is { } skipped && shown == ExitCode.Success)
             {
                 Console.Error.WriteLine($"halcyon: dry run, nothing was written to '{skipped}'.");
@@ -158,7 +158,7 @@ internal static class ConsoleEntryPoint
         {
             using var file = context.OpenOutput(request.Destination.Path, request.Destination.Append);
             var terminal = Halcyon.Output.Terminals.Terminal.Over(file, Console.Error);
-            return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request.Times);
+            return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request.Times, request.RoundGap, file);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -170,11 +170,21 @@ internal static class ConsoleEntryPoint
     /// <summary>Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed.</summary>
     /// <param name="hosts">The hosts whose applications are run, one per greeting.</param>
     /// <param name="times">How many rounds to make.</param>
+    /// <param name="gap">How many blank lines to write to <paramref name="destination"/> between one round and the next.</param>
+    /// <param name="destination">Where the blank lines go: the same place as the greetings.</param>
     /// <returns>The first non-success outcome, or <see cref="ExitCode.Success"/> when every run succeeded.</returns>
-    private static ExitCode RunRepeatedly(IReadOnlyList<ApplicationHost> hosts, int times)
+    private static ExitCode RunRepeatedly(IReadOnlyList<ApplicationHost> hosts, int times, int gap, TextWriter destination)
     {
         for (var round = 0; round < times; round++)
         {
+            if (round > 0)
+            {
+                for (var blank = 0; blank < gap; blank++)
+                {
+                    destination.WriteLine();
+                }
+            }
+
             foreach (var host in hosts)
             {
                 var code = Run(host);

@@ -89,6 +89,16 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesTheRoundGap()
+    {
+        var plain = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 2);
+        var gapped = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 2) { RoundGap = 1 };
+
+        Assert.NotEqual(plain, gapped);
+        Assert.NotEqual(plain.GetHashCode(), gapped.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

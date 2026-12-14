@@ -25,6 +25,9 @@ internal abstract class CommandLine
     /// <summary>The option that says how many times to print the greeting.</summary>
     public const string RepeatOption = "--repeat";
 
+    /// <summary>The option that puts blank lines between repeated rounds.</summary>
+    public const string RoundGapOption = "--round-gap";
+
     /// <summary>The option that picks the opening words by part of the day.</summary>
     public const string TimeOfDayOption = "--time-of-day";
 
@@ -131,7 +134,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -431,6 +434,14 @@ internal abstract class CommandLine
             return Rejected($"{RepeatOption} needs a whole number from 1 to {GreetingRequest.MostTimes}, not '{repeat}'.");
         }
 
+        var gap = 0;
+        if (values.TryGetValue(RoundGapOption, out var gapText)
+            && (!int.TryParse(gapText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out gap)
+                || gap > GreetingRequest.MostRoundGap))
+        {
+            return Rejected($"{RoundGapOption} needs a whole number from 0 to {GreetingRequest.MostRoundGap}, not '{gapText}'.");
+        }
+
         var opener = new Salutation(recase(values.TryGetValue(SalutationOption, out var salutation) ? salutation : opening));
         var conjunction = values.GetValueOrDefault(ConjunctionOption);
         if (conjunction is not null && !TryUse(conjunction, out var unusable))
@@ -449,6 +460,7 @@ internal abstract class CommandLine
         {
             Summary = values.ContainsKey(SummaryOption),
             Check = values.ContainsKey(CheckOption),
+            RoundGap = gap,
         });
     }
 
