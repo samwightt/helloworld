@@ -109,11 +109,27 @@ internal static class ConsoleEntryPoint
             : parsed;
     }
 
+    /// <summary>Prints a request, then reports how many lines were printed when the request asks for a summary.</summary>
+    /// <param name="request">What to print, and how.</param>
+    /// <param name="context">Opens the file when the request names one.</param>
+    /// <returns>The outcome of printing; nothing is reported for a failed run.</returns>
+    private static ExitCode Print(GreetingRequest request, ProcessContext context)
+    {
+        var outcome = PrintLines(request, context);
+        if (request.Summary && outcome == ExitCode.Success)
+        {
+            var lines = request.LineCount;
+            Console.Error.WriteLine($"halcyon: printed {lines} {(lines == 1 ? "line" : "lines")}.");
+        }
+
+        return outcome;
+    }
+
     /// <summary>Prints a request to the standard output, or to the file it names.</summary>
     /// <param name="request">What to print, and how.</param>
     /// <param name="context">Opens the file when the request names one.</param>
     /// <returns>The application's outcome, or <see cref="ExitCode.Failure"/> when the file could not be written.</returns>
-    private static ExitCode Print(GreetingRequest request, ProcessContext context)
+    private static ExitCode PrintLines(GreetingRequest request, ProcessContext context)
     {
         if (request.Destination.Path is null)
         {

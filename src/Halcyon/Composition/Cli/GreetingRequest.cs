@@ -103,6 +103,12 @@ internal sealed record GreetingRequest
     /// <summary>Whether this is a dry run: the lines are shown on the screen and nothing is written to a file.</summary>
     public bool DryRun { get; }
 
+    /// <summary>Whether to report, once the lines are printed, how many were.</summary>
+    public bool Summary { get; init; }
+
+    /// <summary>How many lines a successful run prints: one per greeting, for every round.</summary>
+    public int LineCount => Greetings.Count * Times;
+
     /// <summary>Where the lines actually go: the screen for a dry run, otherwise <see cref="Target"/>.</summary>
     public OutputTarget Destination => DryRun ? OutputTarget.Screen : Target;
 
@@ -142,6 +148,7 @@ internal sealed record GreetingRequest
         && Times == other.Times
         && Numbering == other.Numbering
         && DryRun == other.DryRun
+        && Summary == other.Summary
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -156,6 +163,7 @@ internal sealed record GreetingRequest
         hash.Add(Times);
         hash.Add(Numbering);
         hash.Add(DryRun);
+        hash.Add(Summary);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

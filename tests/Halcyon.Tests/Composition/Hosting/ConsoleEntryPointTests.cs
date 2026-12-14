@@ -515,6 +515,33 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithSummary_CountsEveryLinePrinted()
+    {
+        var (code, output, error) = RunWithArgs("--summary", "--name", "Ada,Grace", "--group", "each", "--repeat", "2");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\nHello, Grace!\nHello, Ada!\nHello, Grace!\n", output);
+        Assert.Equal("halcyon: printed 4 lines.\n", error);
+    }
+
+    [Fact]
+    public void Run_WithSummaryOfOneLine_UsesTheSingular()
+    {
+        var (_, _, error) = RunWithArgs("--summary");
+
+        Assert.Equal("halcyon: printed 1 line.\n", error);
+    }
+
+    [Fact]
+    public void Run_WithSummaryAndAFileThatCannotBeWritten_ReportsOnlyTheFailure()
+    {
+        var (code, _, error, _) = RunWithFiles((_, _) => throw new IOException("no way"), "--summary", "--output", "x.txt");
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.DoesNotContain("printed", error);
+    }
+
+    [Fact]
     public void Run_WithDryRunAndNoOutputFile_JustPrintsWithoutANote()
     {
         var (code, output, error) = RunWithArgs("--dry-run", "--name", "Ada");
@@ -795,6 +822,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--summary] [--list <topic>] [--help] [--version]\n", error);
     }
 }

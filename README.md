@@ -83,6 +83,10 @@ names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window
 `--truncate <n>` cuts each name longer than n characters and adds `...`:
 `--name Alexander --truncate 4` greets `Alex...`.
 
+`--summary` is a flag: after a successful run it says on standard error how many
+lines were printed (`halcyon: printed 4 lines.`), whether they went to the
+screen or a file.
+
 `--name -` reads the names from standard input, one per line, so
 `printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints
 `Hello, Ada and Grace!`.

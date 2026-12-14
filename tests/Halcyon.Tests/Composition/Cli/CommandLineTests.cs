@@ -232,6 +232,17 @@ public class CommandLineTests
         Assert.Equal($"--truncate needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--truncate", value));
 
     [Fact]
+    public void Parse_WithSummary_AsksForOne()
+    {
+        Assert.False(RequestOf()!.Summary);
+        Assert.True(RequestOf("--summary", "--name", "Ada")!.Summary);
+    }
+
+    [Fact]
+    public void Parse_WithSummaryTwice_SaysSo() =>
+        Assert.Equal("--summary was given more than once.", ProblemOf("--summary", "--summary"));
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 

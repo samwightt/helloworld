@@ -73,8 +73,11 @@ internal abstract class CommandLine
     /// <summary>The flag that drops repeated names.</summary>
     public const string UniqueOption = "--unique";
 
+    /// <summary>The flag that reports how many lines were printed.</summary>
+    public const string SummaryOption = "--summary";
+
     /// <summary>The options that stand alone, taking no value.</summary>
-    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption];
+    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -126,7 +129,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -399,7 +402,10 @@ internal abstract class CommandLine
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
             numbering,
-            values.ContainsKey(DryRunOption)));
+            values.ContainsKey(DryRunOption))
+        {
+            Summary = values.ContainsKey(SummaryOption),
+        });
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

@@ -68,6 +68,17 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesSummary_AndLineCountMultipliesGreetingsByRounds()
+    {
+        var plain = new GreetingRequest([To("Ada"), To("Bob")], GreetingLayout.Classic, 3);
+        var summed = new GreetingRequest([To("Ada"), To("Bob")], GreetingLayout.Classic, 3) { Summary = true };
+
+        Assert.NotEqual(plain, summed);
+        Assert.NotEqual(plain.GetHashCode(), summed.GetHashCode());
+        Assert.Equal(6, plain.LineCount);
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
