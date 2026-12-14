@@ -103,6 +103,12 @@ internal sealed record GreetingRequest
     /// <summary>Whether this is a dry run: the lines are shown on the screen and nothing is written to a file.</summary>
     public bool DryRun { get; }
 
+    /// <summary>The number the first line of each round gets when lines are numbered (1 by default).</summary>
+    public int NumberFrom { get; init; } = 1;
+
+    /// <summary>The largest number <c>--number-from</c> may start at.</summary>
+    public const int MostNumberFrom = 1000;
+
     /// <summary>A line written once before the first greeting, or <see langword="null"/> for none.</summary>
     public string? Header { get; init; }
 
@@ -152,7 +158,7 @@ internal sealed record GreetingRequest
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(index + 1)), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + index)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -166,6 +172,7 @@ internal sealed record GreetingRequest
         && Summary == other.Summary
         && Check == other.Check
         && RoundGap == other.RoundGap
+        && NumberFrom == other.NumberFrom
         && Header == other.Header
         && Footer == other.Footer
         && Presentation.Equals(other.Presentation)
@@ -185,6 +192,7 @@ internal sealed record GreetingRequest
         hash.Add(Summary);
         hash.Add(Check);
         hash.Add(RoundGap);
+        hash.Add(NumberFrom);
         hash.Add(Header);
         hash.Add(Footer);
         foreach (var greeting in Greetings)

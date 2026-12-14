@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
 
     /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
     public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
@@ -77,6 +77,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.PrefixOption} <text>       Text before every line, such as a bullet; may be empty.",
         $"  {CommandLine.SuffixOption} <text>       Text after every line; may be empty.",
         $"  {CommandLine.NumberOption} <style>      Number the lines of each round: {string.Join(", ", GreetingNumberings.Names)} (default: none).",
+        $"  {CommandLine.NumberFromOption} <n>      The number the first line gets, 1 to {GreetingRequest.MostNumberFrom}, for --number (default: 1).",
         $"  {CommandLine.FormatOption} <kind>       Kind of line: {string.Join(", ", GreetingFormats.Names)}; json, csv and xml write one JSON object, CSV record or XML element per greeting (default: text).",
         $"  {CommandLine.ConfigOption} <file>       Read options from a file of name=value lines (# starts a comment); arguments override it.",
         $"  {CommandLine.TimestampOption} <kind>      Put the current time before every line: {string.Join(", ", GreetingTimestamps.Names)}; replaces --prefix.",

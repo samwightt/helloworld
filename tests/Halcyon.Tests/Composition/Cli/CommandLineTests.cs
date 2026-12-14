@@ -82,6 +82,7 @@ public class CommandLineTests
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
+    [InlineData("--number-from")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -123,6 +124,7 @@ public class CommandLineTests
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
+    [InlineData("--number-from")]
     [InlineData("--format")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
@@ -388,6 +390,24 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnUnprintableHeader_IsRefused() =>
         Assert.StartsWith("--header cannot be used:", ProblemOf("--header", "a\u0007b"));
+
+    [Fact]
+    public void Parse_WithNumberFrom_StartsCountingThere()
+    {
+        Assert.Equal(1, RequestOf()!.NumberFrom);
+        Assert.Equal(5, RequestOf("--number", "dot", "--number-from", "5")!.NumberFrom);
+    }
+
+    [Fact]
+    public void Parse_WithNumberFromButNoNumbering_SaysItNeedsNumber() =>
+        Assert.Equal("--number-from needs --number, to say how the lines are numbered.", ProblemOf("--number-from", "5"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1001")]
+    [InlineData("many")]
+    public void Parse_WithABadNumberFrom_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--number-from needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--number", "dot", "--number-from", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

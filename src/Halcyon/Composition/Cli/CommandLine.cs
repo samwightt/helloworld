@@ -79,6 +79,9 @@ internal abstract class CommandLine
     /// <summary>The option that numbers the lines of a round.</summary>
     public const string NumberOption = "--number";
 
+    /// <summary>The option that picks the number the first numbered line gets.</summary>
+    public const string NumberFromOption = "--number-from";
+
     /// <summary>The option that chooses what kind of line is written.</summary>
     public const string FormatOption = "--format";
 
@@ -155,7 +158,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -460,6 +463,21 @@ internal abstract class CommandLine
             return Rejected($"Unknown numbering '{numberName}'. Choose one of: {string.Join(", ", GreetingNumberings.Names)}.");
         }
 
+        var numberFrom = 1;
+        if (values.TryGetValue(NumberFromOption, out var fromText))
+        {
+            if (numbering == LineNumbering.None)
+            {
+                return Rejected($"{NumberFromOption} needs {NumberOption}, to say how the lines are numbered.");
+            }
+
+            if (!int.TryParse(fromText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out numberFrom)
+                || numberFrom is < 1 or > GreetingRequest.MostNumberFrom)
+            {
+                return Rejected($"{NumberFromOption} needs a whole number from 1 to {GreetingRequest.MostNumberFrom}, not '{fromText}'.");
+            }
+        }
+
         var times = 1;
         if (values.TryGetValue(RepeatOption, out var repeat)
             && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
@@ -503,6 +521,7 @@ internal abstract class CommandLine
             Summary = values.ContainsKey(SummaryOption),
             Check = values.ContainsKey(CheckOption),
             RoundGap = gap,
+            NumberFrom = numberFrom,
             Header = values.GetValueOrDefault(HeaderOption),
             Footer = values.GetValueOrDefault(FooterOption),
         });

@@ -111,6 +111,24 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Singles_CountFromNumberFrom()
+    {
+        var request = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 9 };
+
+        Assert.Equal(["9. ", "10. "], request.Singles().Select(single => single.Frame.Prefix));
+    }
+
+    [Fact]
+    public void Equality_ComparesNumberFrom()
+    {
+        var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var five = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberFrom = 5 };
+
+        Assert.NotEqual(one, five);
+        Assert.NotEqual(one.GetHashCode(), five.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

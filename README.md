@@ -65,7 +65,8 @@ number, prefix and alignment (`   1. Hello, Ada!`).
 
 `--number dot|paren|bracket|roman|letter` numbers the lines of each round (`1. Hello, Ada!`,
 `2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, or letters: `c. Hello, Ada!`); the number comes before any `--prefix`, and a `--repeat`
-starts counting again each round.
+starts counting again each round. `--number-from <n>` (1 to 1000) starts the count
+at n instead of 1.
 
 `--format xml` writes `<greeting salutation="Hello" recipient="Ada">Hello, Ada!</greeting>`
 (reserved characters escaped). `--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;
