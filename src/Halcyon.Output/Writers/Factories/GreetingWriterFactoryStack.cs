@@ -27,7 +27,7 @@ internal static class GreetingWriterFactoryStack
     /// <returns>A factory that creates <paramref name="factory"/>'s writers and verifies each one exists.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static IGreetingWriterFactory Safe(IGreetingWriterFactory factory) =>
-        Layers.WrappedOnce<IGreetingWriterFactory, NonReentrantGreetingWriterFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IGreetingWriterFactory, NonReentrantGreetingWriterFactory>(Argument.NotNull(factory, typeof(GreetingWriterFactoryStack)), static (inner, layer) => layer.Wrap(inner));
 
     /// <summary>Creates a writer through a factory made safe, naming the factory and formatter if that fails.</summary>
     /// <param name="factory">The factory the caller chose, before any layers.</param>

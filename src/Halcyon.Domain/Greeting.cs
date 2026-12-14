@@ -33,8 +33,8 @@ public sealed record Greeting : IGreetingSource
     /// </exception>
     public Greeting(Salutation salutation, Recipient recipient)
     {
-        Salutation = Argument.NotNull(salutation);
-        Recipient = Argument.NotNull(recipient);
+        Salutation = Argument.NotNull(salutation, typeof(Greeting));
+        Recipient = Argument.NotNull(recipient, typeof(Greeting));
     }
 
     /// <summary>The opening word of the greeting.</summary>

@@ -19,7 +19,7 @@ internal sealed class GreetingWriteException : OutputFailure
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> or <paramref name="cause"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is below 1 or <paramref name="earlierFailures"/> is negative.</exception>
     public GreetingWriteException(Greeting greeting, Exception cause, long sequence = 1, long earlierFailures = 0)
-        : base(Wording(greeting) + RequestHistory.Say(sequence, earlierFailures), Argument.NotNull(cause))
+        : base(Wording(greeting) + RequestHistory.Say(sequence, earlierFailures), Argument.NotNull(cause, typeof(GreetingWriteException)))
     {
         Greeting = greeting;
         Sequence = sequence;

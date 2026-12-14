@@ -16,7 +16,7 @@ internal sealed record FormattedLine
     /// <summary>Creates a line from its text.</summary>
     /// <param name="text">The formatted text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    private FormattedLine(string text) => Text = Argument.NotNull(text);
+    private FormattedLine(string text) => Text = Argument.NotNull(text, typeof(FormattedLine));
 
     /// <summary>The formatted text, without a line terminator.</summary>
     public string Text { get; }

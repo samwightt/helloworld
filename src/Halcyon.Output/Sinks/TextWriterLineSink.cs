@@ -19,7 +19,7 @@ internal sealed class TextWriterLineSink : ILineSink
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     public TextWriterLineSink(TextWriter writer)
     {
-        _writer = Argument.NotNull(writer);
+        _writer = Argument.NotNull(writer, typeof(TextWriterLineSink));
     }
 
     /// <summary>

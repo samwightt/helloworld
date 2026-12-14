@@ -21,8 +21,8 @@ internal sealed record PunctuatedLine
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private PunctuatedLine(LineParts parts, Framing framing)
     {
-        _parts = Argument.NotNull(parts);
-        _framing = Argument.NotNull(framing);
+        _parts = Argument.NotNull(parts, typeof(PunctuatedLine));
+        _framing = Argument.NotNull(framing, typeof(PunctuatedLine));
     }
 
     /// <summary>Puts a line together from two pieces and the punctuation that joins and ends them.</summary>

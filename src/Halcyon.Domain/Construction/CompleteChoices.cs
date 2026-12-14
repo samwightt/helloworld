@@ -21,8 +21,8 @@ internal sealed class CompleteChoices
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     private CompleteChoices(Salutation salutation, Recipient recipient)
     {
-        _salutation = Argument.NotNull(salutation);
-        _recipient = Argument.NotNull(recipient);
+        _salutation = Argument.NotNull(salutation, typeof(CompleteChoices));
+        _recipient = Argument.NotNull(recipient, typeof(CompleteChoices));
     }
 
     /// <summary>Makes complete choices from two parts that are both present.</summary>

@@ -26,7 +26,7 @@ internal sealed class CheckedStreamSource : IStreamSource
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private CheckedStreamSource(IStreamSource inner)
     {
-        _inner = Argument.NotNull(inner);
+        _inner = Argument.NotNull(inner, typeof(CheckedStreamSource));
     }
 
     /// <summary>Wraps a source so the streams it supplies are checked.</summary>

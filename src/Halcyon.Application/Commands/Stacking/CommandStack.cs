@@ -17,7 +17,7 @@ internal static class CommandStack
     /// <returns>A command that runs <paramref name="command"/> and verifies the result it produces; <paramref name="command"/> itself when it is already made safe.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
     public static ICommand<TResult> Safe<TResult>(ICommand<TResult> command) =>
-        StandardLayers<TResult>().WrappedOnce<ICommand<TResult>, SynchronizedCommand<TResult>>(Argument.NotNull(command), static (inner, layer) => layer.Wrap(inner));
+        StandardLayers<TResult>().WrappedOnce<ICommand<TResult>, SynchronizedCommand<TResult>>(Argument.NotNull(command, typeof(CommandStack)), static (inner, layer) => layer.Wrap(inner));
 
     /// <summary>The standard layers, innermost first: check the result, refuse re-entry, then serialise callers.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>

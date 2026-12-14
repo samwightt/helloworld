@@ -16,7 +16,7 @@ internal sealed class DoubleFailureException : AggregateException
     /// <param name="handling">What the failure policy failed with while handling <paramref name="original"/>.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public DoubleFailureException(Exception original, Exception handling)
-        : base(Word(Argument.NotNull(original), Argument.NotNull(handling)), original, handling)
+        : base(Word(Argument.NotNull(original, typeof(DoubleFailureException)), Argument.NotNull(handling)), original, handling)
     {
         Original = original;
         Handling = handling;

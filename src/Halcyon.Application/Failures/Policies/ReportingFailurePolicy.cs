@@ -29,7 +29,7 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     /// <param name="code">The outcome every handled failure ends with.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public ReportingFailurePolicy(IFailureReporter reporter, ExitCode code)
-        : this(reporter, RuledExitCodePolicy<Exception>.Of([ExitCodeRules.Always<Exception>(Argument.NotNull(code))]))
+        : this(reporter, RuledExitCodePolicy<Exception>.Of([ExitCodeRules.Always<Exception>(Argument.NotNull(code, typeof(ReportingFailurePolicy)))]))
     {
     }
 
@@ -40,7 +40,7 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     private ReportingFailurePolicy(IFailureReporter reporter, IExitCodePolicy<Exception> outcome)
     {
         _reporter = FailureReporterStack.Safe(reporter);
-        _outcome = Argument.NotNull(outcome);
+        _outcome = Argument.NotNull(outcome, typeof(ReportingFailurePolicy));
     }
 
     /// <summary>

@@ -16,7 +16,7 @@ internal sealed class LazyTableException : InvalidOperationException
     /// <param name="cause">What the factory threw.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cause"/> is <see langword="null"/>.</exception>
     public LazyTableException(int position, int size, Exception cause)
-        : base($"The table's entry factory failed at position {position} of {size}", Argument.NotNull(cause))
+        : base($"The table's entry factory failed at position {position} of {size}", Argument.NotNull(cause, typeof(LazyTableException)))
     {
         Position = position;
         Size = size;

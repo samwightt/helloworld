@@ -31,7 +31,7 @@ internal sealed class TextGreetingWriter : IGreetingWriter
     /// <exception cref="ArgumentNullException"><paramref name="channel"/> is <see langword="null"/>.</exception>
     private TextGreetingWriter(GreetingLineChannel channel)
     {
-        _channel = Argument.NotNull(channel);
+        _channel = Argument.NotNull(channel, typeof(TextGreetingWriter));
     }
 
     /// <summary>Creates a writer that sends greetings, laid out by the given formatter, to a sink.</summary>

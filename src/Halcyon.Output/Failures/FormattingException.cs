@@ -20,7 +20,7 @@ internal sealed class FormattingException : OutputFailure
     /// <exception cref="ArgumentNullException">Any of the first four arguments is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is below 1 or <paramref name="earlierFailures"/> is negative.</exception>
     public FormattingException(object formatter, object value, Exception cause, long sequence = 1, long earlierFailures = 0)
-        : base(Wording(formatter, value) + RequestHistory.Say(sequence, earlierFailures), Argument.NotNull(cause))
+        : base(Wording(formatter, value) + RequestHistory.Say(sequence, earlierFailures), Argument.NotNull(cause, typeof(FormattingException)))
     {
         FormatterName = TypeNames.Of(formatter);
         Sequence = sequence;

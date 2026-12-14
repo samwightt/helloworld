@@ -230,6 +230,6 @@ public class ApplicationSettingsTests
     {
         var failure = Assert.Throws<ArgumentNullException>(() => new GreetingDelivery(null!, Halcyon.Output.Terminals.Terminal.Over(new StringWriter(), new StringWriter())));
 
-        Assert.Contains("A GreetingDelivery needs a IGreetingSource, and 'source' was null.", failure.Message);
+        Assert.Contains("A GreetingDelivery needs an IGreetingSource, and 'source' was null.", failure.Message);
     }
 }

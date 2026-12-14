@@ -22,5 +22,5 @@ internal static class StreamSourceStack
     /// <returns>A stream source that delegates to <paramref name="source"/> and verifies what it produces.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     public static IStreamSource Safe(IStreamSource source) =>
-        Layers.WrappedOnce<IStreamSource, SynchronizedStreamSource>(Argument.NotNull(source), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<IStreamSource, SynchronizedStreamSource>(Argument.NotNull(source, typeof(StreamSourceStack)), static (inner, layer) => layer.Wrap(inner));
 }

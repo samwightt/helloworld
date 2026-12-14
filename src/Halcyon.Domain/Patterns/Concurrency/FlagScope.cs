@@ -18,7 +18,7 @@ internal sealed class FlagScope : IDisposable
     /// <summary>Creates a scope that will lower a flag that is already raised.</summary>
     /// <param name="lower">Lowers the flag.</param>
     /// <exception cref="ArgumentNullException"><paramref name="lower"/> is <see langword="null"/>.</exception>
-    private FlagScope(Action lower) => _lower = Argument.NotNull(lower);
+    private FlagScope(Action lower) => _lower = Argument.NotNull(lower, typeof(FlagScope));
 
     /// <summary>Raises a flag and returns the scope that will lower it.</summary>
     /// <param name="raise">Raises the flag.</param>

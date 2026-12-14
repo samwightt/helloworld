@@ -25,7 +25,7 @@ internal sealed class StreamTerminalSource : ITerminalSource
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     private StreamTerminalSource(StreamPair streams, ILineSinkFactory sinks)
     {
-        _streams = Argument.NotNull(streams);
+        _streams = Argument.NotNull(streams, typeof(StreamTerminalSource));
         _sinks = LineSinkFactoryStack.Safe(sinks);
     }
 

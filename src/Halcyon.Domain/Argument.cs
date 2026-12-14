@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
 
+using Halcyon.Domain.Patterns.Diagnostics;
+
 namespace Halcyon.Domain;
 
 /// <summary>
@@ -19,12 +21,16 @@ internal static class Argument
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     public static T NotNull<T>(T? value, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
         where T : class =>
-        value ?? throw Missing<T>(parameterName);
+        value ?? throw Absence.Of<T>(parameterName);
 
-    /// <summary>Makes the failure of a required argument that was not given, saying what kind of object it should have been.</summary>
-    /// <typeparam name="T">The type of the missing argument.</typeparam>
-    /// <param name="parameterName">The name of the parameter.</param>
-    /// <returns>An <see cref="ArgumentNullException"/> for <paramref name="parameterName"/> that says "A Recipient is required."</returns>
-    private static ArgumentNullException Missing<T>(string? parameterName) =>
-        new(parameterName, $"A {Halcyon.Domain.Text.TypeNames.Of(typeof(T))} is required.");
+    /// <summary>Returns the argument, or throws saying which type needed it and what kind of object it should have been.</summary>
+    /// <typeparam name="T">The type of the argument.</typeparam>
+    /// <param name="value">The argument to check.</param>
+    /// <param name="owner">The type that was being built or called.</param>
+    /// <param name="parameterName">Filled in by the compiler with the argument's expression.</param>
+    /// <returns><paramref name="value"/>, known not to be <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>; the message names <paramref name="owner"/>.</exception>
+    public static T NotNull<T>(T? value, Type owner, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
+        where T : class =>
+        value ?? throw Absence.Of<T>(parameterName, owner);
 }

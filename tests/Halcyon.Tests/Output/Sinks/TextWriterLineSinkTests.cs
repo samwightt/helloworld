@@ -228,4 +228,12 @@ public class TextWriterLineSinkTests
 
         Assert.Contains("A sink over StringWriter was asked to write a missing line.", failure.Message);
     }
+
+    [Fact]
+    public void Over_NamesTheSinkThatNeededAWriter()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => TextWriterLineSink.Over(null!));
+
+        Assert.Contains("needs a TextWriter", failure.Message);
+    }
 }

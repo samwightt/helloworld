@@ -15,7 +15,7 @@ internal abstract class OutputFailure : InvalidOperationException
     /// <param name="message">Says what the step was doing.</param>
     /// <param name="cause">What the layers beneath threw.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cause"/> is <see langword="null"/>.</exception>
-    protected OutputFailure(string message, Exception cause) : base(message, Argument.NotNull(cause))
+    protected OutputFailure(string message, Exception cause) : base(message, Argument.NotNull(cause, typeof(OutputFailure)))
     {
         Steps = 1 + (cause is OutputFailure deeper ? deeper.Steps : 0);
     }
@@ -47,7 +47,7 @@ internal abstract class OutputFailure : InvalidOperationException
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static bool Dresses<TStep>(Exception failure) where TStep : OutputFailure =>
-        Argument.NotNull(failure) is not TStep
+        Argument.NotNull(failure, typeof(OutputFailure)) is not TStep
         && failure is not OperationCanceledException
         && !FatalFailures.Includes(failure)
         && (failure is not OutputFailure passed || passed.Steps < MostSteps);

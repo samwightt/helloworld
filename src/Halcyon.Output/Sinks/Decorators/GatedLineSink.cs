@@ -19,7 +19,7 @@ internal abstract class GatedLineSink : LineSinkDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     protected GatedLineSink(ILineSink inner, WorkGate gate) : base(inner)
     {
-        _admit = Argument.NotNull(gate).Admitting<string>(inner.WriteLine);
+        _admit = Argument.NotNull(gate, typeof(GatedLineSink)).Admitting<string>(inner.WriteLine);
     }
 
     /// <inheritdoc />

@@ -26,7 +26,7 @@ internal sealed class PulledDelivery
     /// <summary>Creates a delivery that pulls from a source.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    private PulledDelivery(IGreetingSource source) => _source = Argument.NotNull(source);
+    private PulledDelivery(IGreetingSource source) => _source = Argument.NotNull(source, typeof(PulledDelivery));
 
     /// <summary>Prepares a delivery that draws its greeting from a source.</summary>
     /// <param name="source">Supplies the greeting to deliver.</param>
@@ -44,7 +44,7 @@ internal sealed class PulledDelivery
     /// <exception cref="Exception">Whatever the source or the deliverer throws propagates; nothing is delivered if the source fails.</exception>
     public DeliveryReceipt Through(IGreetingDeliverer deliverer)
     {
-        Argument.NotNull(deliverer);
+        Argument.NotNull(deliverer, typeof(PulledDelivery));
         return Draw().HandTo(deliverer);
     }
 

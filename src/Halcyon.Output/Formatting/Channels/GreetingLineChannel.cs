@@ -22,7 +22,7 @@ internal sealed class GreetingLineChannel
     /// <exception cref="ArgumentNullException"><paramref name="channel"/> is <see langword="null"/>.</exception>
     private GreetingLineChannel(FormattedLineChannel<Greeting> channel)
     {
-        _channel = Argument.NotNull(channel);
+        _channel = Argument.NotNull(channel, typeof(GreetingLineChannel));
     }
 
     /// <summary>Creates a channel that lays greetings out with the given formatter and writes them to a sink.</summary>

@@ -36,7 +36,7 @@ internal sealed class ReceiptExpectation
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     private ReceiptExpectation(Greeting greeting)
     {
-        _expected = Argument.NotNull(greeting);
+        _expected = Argument.NotNull(greeting, typeof(ReceiptExpectation));
         var forGreeting = Specification<DeliveryReceipt?>.Where("for the greeting", receipt => receipt!.IsFor(greeting));
         _sameParts = Specification<Greeting>.Where("salutation", received => Equals(greeting.Salutation, received.Salutation))
             .And(Specification<Greeting>.Where("recipient", received => Equals(greeting.Recipient, received.Recipient)));

@@ -30,5 +30,5 @@ internal static class FormatterStack
     /// <returns>A formatter that renders with <paramref name="formatter"/> and verifies the text it returns.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formatter"/> is <see langword="null"/>.</exception>
     public static ITextFormatter<T> Safe<T>(ITextFormatter<T> formatter) =>
-        Layers.WrappedOnce<ITextFormatter<T>, GuardedTextFormatter<T>>(Argument.NotNull(formatter), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<ITextFormatter<T>, GuardedTextFormatter<T>>(Argument.NotNull(formatter, typeof(FormatterStack)), static (inner, layer) => layer.Wrap(inner));
 }

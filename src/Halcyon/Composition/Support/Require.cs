@@ -1,5 +1,7 @@
 using System.Runtime.CompilerServices;
 
+using Halcyon.Domain.Patterns.Diagnostics;
+
 namespace Halcyon.Composition.Support;
 
 /// <summary>
@@ -17,7 +19,7 @@ internal static class Require
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     public static T NotNull<T>(T? value, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
         where T : class =>
-        value ?? throw Missing<T>(parameterName);
+        value ?? throw Absence.Of<T>(parameterName);
 
     /// <summary>
     /// Returns the value, or throws an exception that says which object needed it. A constructor that
@@ -32,16 +34,7 @@ internal static class Require
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>; the message names <paramref name="owner"/> and the type needed.</exception>
     public static T NotNull<T>(T? value, Type owner, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
         where T : class =>
-        value ?? throw new ArgumentNullException(
-            parameterName,
-            $"A {Halcyon.Domain.Text.TypeNames.Of(owner)} needs a {Halcyon.Domain.Text.TypeNames.Of(typeof(T))}, and '{parameterName}' was null.");
-
-    /// <summary>Makes the failure of a required argument that was not given, saying what kind of object it should have been.</summary>
-    /// <typeparam name="T">The type of the missing argument.</typeparam>
-    /// <param name="parameterName">The name of the parameter.</param>
-    /// <returns>An <see cref="ArgumentNullException"/> for <paramref name="parameterName"/> that says "A Recipient is required."</returns>
-    private static ArgumentNullException Missing<T>(string? parameterName) =>
-        new(parameterName, $"A {Halcyon.Domain.Text.TypeNames.Of(typeof(T))} is required.");
+        value ?? throw Absence.Of<T>(parameterName, owner);
 
     /// <summary>Returns the text, or throws if it is <see langword="null"/>, empty or only white space.</summary>
     /// <param name="value">The text to check.</param>

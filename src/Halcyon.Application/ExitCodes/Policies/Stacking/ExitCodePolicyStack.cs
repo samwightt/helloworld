@@ -21,7 +21,7 @@ internal static class ExitCodePolicyStack
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     public static IExitCodePolicy<TResult> Safe<TResult>(IExitCodePolicy<TResult> policy) =>
         StandardLayers<TResult>.Chain
-            .WrappedOnce<IExitCodePolicy<TResult>, NonReentrantExitCodePolicy<TResult>>(Argument.NotNull(policy), static (inner, layer) => layer.Wrap(inner));
+            .WrappedOnce<IExitCodePolicy<TResult>, NonReentrantExitCodePolicy<TResult>>(Argument.NotNull(policy, typeof(ExitCodePolicyStack)), static (inner, layer) => layer.Wrap(inner));
 
     /// <summary>
     /// The standard layers for one result type, built once per type instead of on every call (a static

@@ -29,8 +29,8 @@ internal sealed class WrittenGreeting
     /// <exception cref="Exception">Whatever the writer throws propagates; nothing is recorded.</exception>
     public static WrittenGreeting By(IGreetingWriter writer, Greeting greeting)
     {
-        Argument.NotNull(writer);
-        Argument.NotNull(greeting);
+        Argument.NotNull(writer, typeof(WrittenGreeting));
+        Argument.NotNull(greeting, typeof(WrittenGreeting));
         writer.Write(greeting);
         return new WrittenGreeting(greeting);
     }

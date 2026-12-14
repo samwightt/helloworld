@@ -20,7 +20,7 @@ internal sealed class DeliveryObserverException : InvalidOperationException
     /// <exception cref="ArgumentNullException">Any reference argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is not positive.</exception>
     public DeliveryObserverException(object observer, DeliveryReceipt receipt, int sequence, int earlierFailures, Exception cause)
-        : base($"The observer {TypeNames.Of(Argument.NotNull(observer))} failed when told about the delivery of {Argument.NotNull(receipt).Greeting.Describe()} (delivery {Positive(sequence)} to it{Earlier(earlierFailures)})", Argument.NotNull(cause))
+        : base($"The observer {TypeNames.Of(Argument.NotNull(observer, typeof(DeliveryObserverException)))} failed when told about the delivery of {Argument.NotNull(receipt).Greeting.Describe()} (delivery {Positive(sequence)} to it{Earlier(earlierFailures)})", Argument.NotNull(cause))
     {
         Sequence = sequence;
         ObserverName = TypeNames.Of(observer);

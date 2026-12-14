@@ -34,7 +34,7 @@ internal static class DelivererStack
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static IGreetingDeliverer For(IGreetingWriter writer, IDeliveryObserver observer)
     {
-        Argument.NotNull(observer);
+        Argument.NotNull(observer, typeof(DelivererStack));
         var plain = GreetingDeliverer.Writing(writer);
         return Layers.Wrapped<IGreetingDeliverer, IDeliveryObserver>(plain, observer, static (deliverer, layer, watcher) => layer.Wrap(deliverer, watcher));
     }

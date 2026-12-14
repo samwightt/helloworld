@@ -27,5 +27,5 @@ internal static class LineSinkFactoryStack
     /// <returns>A factory that creates sinks with <paramref name="factory"/> and verifies each one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public static ILineSinkFactory Safe(ILineSinkFactory factory) =>
-        Layers.WrappedOnce<ILineSinkFactory, NonReentrantLineSinkFactory>(Argument.NotNull(factory), static (inner, layer) => layer.Wrap(inner));
+        Layers.WrappedOnce<ILineSinkFactory, NonReentrantLineSinkFactory>(Argument.NotNull(factory, typeof(LineSinkFactoryStack)), static (inner, layer) => layer.Wrap(inner));
 }

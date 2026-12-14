@@ -57,5 +57,5 @@ internal static class Needs
     /// <summary>Upper-cases the first letter of a phrase.</summary>
     /// <param name="phrase">The phrase; not empty.</param>
     /// <returns>The phrase with its first character in upper case.</returns>
-    private static string Capitalized(this string phrase) => $"{char.ToUpperInvariant(phrase[0])}{phrase[1..]}";
+    internal static string Capitalized(this string phrase) => $"{char.ToUpperInvariant(phrase[0])}{phrase[1..]}";
 }

@@ -41,8 +41,8 @@ internal sealed class ExitCodePool
     /// <exception cref="ArgumentNullException"><paramref name="range"/> or <paramref name="make"/> is <see langword="null"/>.</exception>
     internal ExitCodePool(ExitCodeRange range, Func<int, ExitCode> make)
     {
-        _range = Argument.NotNull(range);
-        _make = Argument.NotNull(make);
+        _range = Argument.NotNull(range, typeof(ExitCodePool));
+        _make = Argument.NotNull(make, typeof(ExitCodePool));
         _codes = LazyTable<ExitCode>.Of(_range.Count, Create);
     }
 

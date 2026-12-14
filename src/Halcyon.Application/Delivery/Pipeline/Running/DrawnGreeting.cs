@@ -28,7 +28,7 @@ internal sealed class DrawnGreeting
     /// <summary>Records a greeting that has just been drawn.</summary>
     /// <param name="greeting">The greeting that was drawn.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    private DrawnGreeting(Greeting greeting) => _greeting = Argument.NotNull(greeting);
+    private DrawnGreeting(Greeting greeting) => _greeting = Argument.NotNull(greeting, typeof(DrawnGreeting));
 
     /// <summary>Marks a greeting as drawn and pending delivery.</summary>
     /// <param name="greeting">The greeting that was drawn.</param>

@@ -44,7 +44,7 @@ internal sealed class LineWriteException : IOException
     /// <param name="earlierLines">How many lines went through the sink before this one.</param>
     /// <param name="earlierFailures">How many lines had already failed.</param>
     private LineWriteException(string line, TextWriter writer, Exception cause, string did, long earlierLines, long earlierFailures)
-        : base(Wording(did, line, writer, cause) + History(earlierLines) + Repeats(earlierFailures), Argument.NotNull(cause))
+        : base(Wording(did, line, writer, cause) + History(earlierLines) + Repeats(earlierFailures), Argument.NotNull(cause, typeof(LineWriteException)))
     {
         LineLength = line.Length;
         EarlierLines = earlierLines;

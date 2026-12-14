@@ -20,7 +20,7 @@ internal abstract class GatedGreetingWriter : GreetingWriterDecorator
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     protected GatedGreetingWriter(IGreetingWriter inner, WorkGate gate) : base(inner)
     {
-        _admit = Argument.NotNull(gate).Admitting<Greeting>(inner.Write);
+        _admit = Argument.NotNull(gate, typeof(GatedGreetingWriter)).Admitting<Greeting>(inner.Write);
     }
 
     /// <inheritdoc />

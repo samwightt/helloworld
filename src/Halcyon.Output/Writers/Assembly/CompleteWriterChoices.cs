@@ -24,8 +24,8 @@ internal sealed class CompleteWriterChoices
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     private CompleteWriterChoices(ILineSink output, IGreetingFormatter formatter)
     {
-        _output = Argument.NotNull(output);
-        _formatter = Argument.NotNull(formatter);
+        _output = Argument.NotNull(output, typeof(CompleteWriterChoices));
+        _formatter = Argument.NotNull(formatter, typeof(CompleteWriterChoices));
     }
 
     /// <summary>Makes complete choices from two parts that are both present.</summary>

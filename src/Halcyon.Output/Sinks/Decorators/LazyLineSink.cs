@@ -18,7 +18,7 @@ internal sealed class LazyLineSink : ILineSink
     /// <exception cref="ArgumentNullException"><paramref name="creation"/> is <see langword="null"/>.</exception>
     private LazyLineSink(Func<ILineSink?> creation)
     {
-        _sink = Assembled<ILineSink>.By(Argument.NotNull(creation));
+        _sink = Assembled<ILineSink>.By(Argument.NotNull(creation, typeof(LazyLineSink)));
     }
 
     /// <summary>Defers the creation of a sink until a line is first written.</summary>
@@ -32,7 +32,7 @@ internal sealed class LazyLineSink : ILineSink
     /// <exception cref="InvalidOperationException">The creation produced no sink.</exception>
     public void WriteLine(string line)
     {
-        Argument.NotNull(line);
+        Argument.NotNull(line, typeof(LazyLineSink));
         _sink.Value.WriteLine(line);
     }
 }

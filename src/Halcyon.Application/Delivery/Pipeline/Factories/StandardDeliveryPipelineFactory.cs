@@ -25,7 +25,7 @@ internal sealed class StandardDeliveryPipelineFactory : IDeliveryPipelineFactory
     /// <exception cref="ArgumentNullException"><paramref name="deliverers"/> is <see langword="null"/>.</exception>
     private StandardDeliveryPipelineFactory(IGreetingDelivererFactory deliverers)
     {
-        _deliverers = Argument.NotNull(deliverers);
+        _deliverers = Argument.NotNull(deliverers, typeof(StandardDeliveryPipelineFactory));
     }
 
     /// <summary>Makes a pipeline factory whose pipelines deliver through the given deliverer factory.</summary>
