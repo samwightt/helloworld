@@ -13,6 +13,7 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Hash, 7, "#7 ")]
     [InlineData(LineNumbering.Colon, 12, "12: ")]
     [InlineData(LineNumbering.Dash, 4, "4 - ")]
+    [InlineData(LineNumbering.Slash, 4, "4/ ")]
     [InlineData(LineNumbering.Padded, 7, "07. ")]
     [InlineData(LineNumbering.Padded, 12, "12. ")]
     [InlineData(LineNumbering.Padded, 123, "123. ")]

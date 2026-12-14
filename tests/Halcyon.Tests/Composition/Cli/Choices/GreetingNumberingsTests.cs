@@ -24,5 +24,5 @@ public class GreetingNumberingsTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash"], GreetingNumberings.Names);
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash", "slash"], GreetingNumberings.Names);
 }
