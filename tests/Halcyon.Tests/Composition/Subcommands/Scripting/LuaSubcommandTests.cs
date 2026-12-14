@@ -40,6 +40,15 @@ public class LuaSubcommandTests
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
 
     [Fact]
+    public void Terrain_DrawsASeededMap()
+    {
+        var output = Run(["-e", "print(halcyon.terrain(20, 6, 3))"]).Out;
+
+        Assert.Equal(6, output.TrimEnd('\n').Split('\n').Length);
+        Assert.Equal(output, Run(["-e", "print(halcyon.terrain(20, 6, 3))"]).Out);
+    }
+
+    [Fact]
     public void Inspect_ListsEachCharacter()
     {
         var lines = Run(["-e", "print(halcyon.inspect('A\\n'))"]).Out;
@@ -270,6 +279,8 @@ public class LuaSubcommandTests
     [InlineData("halcyon.freq('a', 'syllables')", "unknown FrequencyUnit 'syllables'.")]
     [InlineData("halcyon.inspect(5)", "halcyon.inspect: argument 1 must be a string.")]
     [InlineData("halcyon.anagram('a', 5)", "argument 2 must be a string.")]
+    [InlineData("halcyon.terrain(2, 2)", "greater than or equal to")]
+    [InlineData("halcyon.terrain('a', 9)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.calc('1 / 0')", "division by zero")]
     [InlineData("halcyon.calc(1)", "halcyon.calc: argument 1 must be a string.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
