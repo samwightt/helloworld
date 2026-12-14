@@ -25,6 +25,7 @@ internal static class LuaMathFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("rsa", args => Guard(() => Rsa(args))),
         new("modpow", args => Guard(() => ModPow(args))),
         new("crt", args => Guard(() => Crt(args))),
         new("hull", args => Guard(() => Hull(args))),
@@ -130,5 +131,17 @@ internal static class LuaMathFunctions
         }
 
         return ModularPower.Compute(Number(0), Number(1), Number(2)).Result.ToString();
+    }
+
+    private static object? Rsa(IReadOnlyList<object?> args)
+    {
+        var keys = ToyRsa.CreateKeys(Count(args, 0), Count(args, 1), args.Count > 2 && args[2] is not null ? Count(args, 2) : null);
+        var lines = new List<string> { $"{keys.PublicExponent} {keys.PrivateExponent} {keys.Modulus}" };
+        if (args.Count > 3 && args[3] is not null)
+        {
+            lines.Add(ToyRsa.Encrypt(keys, Count(args, 3)).ToString());
+        }
+
+        return string.Join('\n', lines);
     }
 }
