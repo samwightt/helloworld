@@ -1,0 +1,48 @@
+using Halcyon.Composition.Cli;
+using Xunit;
+
+namespace Halcyon.Tests.Composition.Cli;
+
+public class NameSelectionTests
+{
+    private static NameSelection.Selected Run(string[] names, params string[] options)
+    {
+        var values = new Dictionary<string, string>();
+        for (var i = 0; i < options.Length; i++)
+        {
+            var flag = options[i] is "--unique";
+            values[options[i]] = flag ? "" : options[++i];
+        }
+
+        return NameSelection.Apply(values, names);
+    }
+
+    [Fact]
+    public void Apply_WithNoOptions_KeepsTheNames() =>
+        Assert.Equal(["B", "A"], Run(["B", "A"]).Names);
+
+    [Fact]
+    public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
+    {
+        var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");
+
+        Assert.Null(result.Problem);
+        Assert.Equal(["b", "c"], result.Names);
+    }
+
+    [Theory]
+    [InlineData("Unknown order 'zigzag'. Choose one of: given, ascending, descending.", "--order", "zigzag")]
+    [InlineData("--exclude has an empty name in its list.", "--exclude", "a,")]
+    [InlineData("--exclude leaves no one to greet.", "--exclude", "a,b")]
+    [InlineData("--skip leaves no one to greet.", "--skip", "2")]
+    [InlineData("--limit needs a whole number from 1 to 1000, not '0'.", "--limit", "0")]
+    public void Apply_ReportsTheProblem(string problem, params string[] options) =>
+        Assert.Equal(problem, Run(["a", "b"], options).Problem);
+
+    [Fact]
+    public void Apply_WithNullArguments_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => NameSelection.Apply(null!, ["a"]));
+        Assert.Throws<ArgumentNullException>(() => NameSelection.Apply(new Dictionary<string, string>(), null!));
+    }
+}

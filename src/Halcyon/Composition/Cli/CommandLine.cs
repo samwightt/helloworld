@@ -113,6 +113,9 @@ internal abstract class CommandLine
     /// <summary>The option that leaves some names out.</summary>
     public const string ExcludeOption = "--exclude";
 
+    /// <summary>The option that skips the first few names.</summary>
+    public const string SkipOption = "--skip";
+
     /// <summary>The most names <c>--limit</c> may ask for.</summary>
     public const int MostNames = 1000;
 
@@ -120,7 +123,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -273,45 +276,13 @@ internal abstract class CommandLine
             return Rejected($"{NameOption} has an empty name in its list.");
         }
 
-        if (values.ContainsKey(UniqueOption))
+        var selected = NameSelection.Apply(values, names);
+        if (selected.Problem is not null)
         {
-            names = names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+            return Rejected(selected.Problem);
         }
 
-        if (values.TryGetValue(ExcludeOption, out var excluded))
-        {
-            if (!NameList.TrySplit(excluded, out var left))
-            {
-                return Rejected($"{ExcludeOption} has an empty name in its list.");
-            }
-
-            names = names.Where(name => !left.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
-            if (names.Count == 0)
-            {
-                return Rejected($"{ExcludeOption} leaves no one to greet.");
-            }
-        }
-
-        if (values.TryGetValue(OrderOption, out var orderName))
-        {
-            if (!GreetingOrders.TryFind(orderName, out var arrange))
-            {
-                return Rejected($"Unknown order '{orderName}'. Choose one of: {string.Join(", ", GreetingOrders.Names)}.");
-            }
-
-            names = arrange(names);
-        }
-
-        if (values.TryGetValue(LimitOption, out var limit))
-        {
-            if (!int.TryParse(limit, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var keep)
-                || keep is < 1 or > MostNames)
-            {
-                return Rejected($"{LimitOption} needs a whole number from 1 to {MostNames}, not '{limit}'.");
-            }
-
-            names = names.Take(keep).ToArray();
-        }
+        names = selected.Names;
 
         var each = false;
         if (values.TryGetValue(GroupOption, out var grouping) && !GreetingGroupings.TryFind(grouping, out each))

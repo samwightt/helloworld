@@ -63,6 +63,7 @@ public class CommandLineTests
     [InlineData("--order")]
     [InlineData("--limit")]
     [InlineData("--exclude")]
+    [InlineData("--skip")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -99,6 +100,7 @@ public class CommandLineTests
     [InlineData("--order")]
     [InlineData("--limit")]
     [InlineData("--exclude")]
+    [InlineData("--skip")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -193,6 +195,29 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithAnEmptyExcludedName_IsRefused() =>
         Assert.Equal("--exclude has an empty name in its list.", ProblemOf("--exclude", "Ada,,Bob"));
+
+    [Fact]
+    public void Parse_WithSkip_DropsTheFirstNames() =>
+        Assert.Equal(GreetingOf("--name", "Grace,Zed"), GreetingOf("--name", "Ada,Grace,Zed", "--skip", "1"));
+
+    [Fact]
+    public void Parse_WithSkipAndLimit_PicksAWindow() =>
+        Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Ada,Grace,Zed", "--skip", "1", "--limit", "1"));
+
+    [Fact]
+    public void Parse_WithSkipAndOrder_SkipsAfterSorting() =>
+        Assert.Equal(GreetingOf("--name", "Grace,Zed"), GreetingOf("--name", "Zed,Ada,Grace", "--order", "ascending", "--skip", "1"));
+
+    [Fact]
+    public void Parse_WithSkipOfEveryone_IsRefused() =>
+        Assert.Equal("--skip leaves no one to greet.", ProblemOf("--name", "Ada,Grace", "--skip", "2"));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1001")]
+    [InlineData("many")]
+    public void Parse_WithABadSkip_SaysWhatIsAllowed(string value) =>
+        Assert.Equal($"--skip needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--skip", value));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
