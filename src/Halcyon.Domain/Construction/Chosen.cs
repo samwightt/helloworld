@@ -44,6 +44,9 @@ internal abstract class Chosen<T>
     /// <exception cref="InvalidOperationException">Nothing has been chosen; the message is that of <paramref name="breach"/>.</exception>
     public abstract T ValueOr(Breach breach);
 
+    /// <summary>Whether a value has been chosen, for callers that report every missing choice at once instead of failing on the first.</summary>
+    public abstract bool IsMade { get; }
+
     /// <summary>
     /// Reads the value chosen for a part of a greeting, failing with that part's own requirement
     /// ("A greeting needs a recipient.") when nothing was chosen, so a missing part is reported by
@@ -82,6 +85,9 @@ internal abstract class Chosen<T>
         }
 
         /// <inheritdoc />
+        public override bool IsMade => true;
+
+        /// <inheritdoc />
         public override T Require(GreetingPart part)
         {
             Argument.NotNull(part);
@@ -101,6 +107,9 @@ internal abstract class Chosen<T>
     {
         /// <inheritdoc />
         public override T ValueOr(Breach breach) => throw Argument.NotNull(breach).ToException();
+
+        /// <inheritdoc />
+        public override bool IsMade => false;
 
         /// <inheritdoc />
         public override T Require(GreetingPart part)

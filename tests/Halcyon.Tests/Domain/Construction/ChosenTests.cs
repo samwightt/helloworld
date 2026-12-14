@@ -104,4 +104,11 @@ public class ChosenTests
         Assert.Throws<ArgumentNullException>(() => Chosen<Recipient>.Nothing.Require(null!));
         Assert.Throws<ArgumentNullException>(() => Chosen<Recipient>.Of(Recipient.World).Require(null!));
     }
+
+    [Fact]
+    public void IsMade_ReflectsWhetherAValueWasChosen()
+    {
+        Assert.False(Chosen<Recipient>.Nothing.IsMade);
+        Assert.True(Chosen<Recipient>.Of(Recipient.World).IsMade);
+    }
 }

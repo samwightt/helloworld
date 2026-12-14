@@ -83,6 +83,33 @@ internal sealed class WriterChoices
     /// type says both are present.
     /// </summary>
     /// <returns>Complete choices holding the chosen output and layout.</returns>
-    /// <exception cref="InvalidOperationException">The output or the layout has not been chosen.</exception>
-    public CompleteWriterChoices ToComplete() => CompleteWriterChoices.Of(ChosenOutput(), ChosenLayout());
+    /// <exception cref="InvalidOperationException">The output or the layout has not been chosen; when neither has, the message names both.</exception>
+    public CompleteWriterChoices ToComplete()
+    {
+        var missing = Missing();
+        Breach.Of($"A greeting writer needs {string.Join(" and ", missing)}.").UnlessHolds(missing.Count != 2);
+        return CompleteWriterChoices.Of(ChosenOutput(), ChosenLayout());
+    }
+
+    /// <summary>Names every choice still to be made, so a writer missing both reports both at once.</summary>
+    /// <returns>"an output" and/or "a layout", output first; empty when both are chosen.</returns>
+    public IReadOnlyList<string> Missing()
+    {
+        var missing = new List<string>(2);
+        if (!_output.IsMade)
+        {
+            missing.Add("an output");
+        }
+
+        if (!_formatter.IsMade)
+        {
+            missing.Add("a layout");
+        }
+
+        return missing;
+    }
+
+    /// <summary>Answers whether both the output and the layout have been chosen.</summary>
+    /// <returns><see langword="true"/> if nothing is missing.</returns>
+    public bool IsComplete() => Missing().Count == 0;
 }

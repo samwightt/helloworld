@@ -37,12 +37,12 @@ public class WriterChoicesTests
     }
 
     [Fact]
-    public void ToTextWriter_NamesTheMissingOutputFirst()
+    public void ToTextWriter_NamesTheMissingOutput_AndBothWhenNeitherIsChosen()
     {
         var neither = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.ToTextWriter());
         var noOutput = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.LaidOutBy(GreetingLayout.Classic).ToTextWriter());
 
-        Assert.Equal("A greeting writer needs an output.", neither.Message);
+        Assert.Equal("A greeting writer needs an output and a layout.", neither.Message);
         Assert.Equal("A greeting writer needs an output.", noOutput.Message);
     }
 
@@ -114,5 +114,22 @@ public class WriterChoicesTests
         var thrown = Assert.Throws<InvalidOperationException>(() => WriterChoices.None.ChosenLayout());
 
         Assert.Equal("A greeting writer needs a layout.", thrown.Message);
+    }
+
+    [Fact]
+    public void Missing_ListsWhatIsStillToChoose()
+    {
+        Assert.Equal(["an output", "a layout"], WriterChoices.None.Missing());
+        Assert.Equal(["a layout"], WriterChoices.None.WritingTo(new RecordingSink()).Missing());
+        Assert.Equal(["an output"], WriterChoices.None.LaidOutBy(GreetingLayout.Classic).Missing());
+        Assert.Empty(WriterChoices.Of(new RecordingSink(), GreetingLayout.Classic).Missing());
+    }
+
+    [Fact]
+    public void IsComplete_IsTrueOnlyWhenBothAreChosen()
+    {
+        Assert.False(WriterChoices.None.IsComplete());
+        Assert.False(WriterChoices.None.LaidOutBy(GreetingLayout.Classic).IsComplete());
+        Assert.True(WriterChoices.Of(new RecordingSink(), GreetingLayout.Classic).IsComplete());
     }
 }
