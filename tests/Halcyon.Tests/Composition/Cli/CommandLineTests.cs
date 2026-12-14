@@ -355,6 +355,18 @@ public class CommandLineTests
         Assert.Equal("Ada and Grace", GreetingOf("--name", "Ada Lovelace,Grace Hopper", "--first-names")!.Recipient.ToString());
 
     [Fact]
+    public void Parse_WithLastNames_GreetsByLastName() =>
+        Assert.Equal("Lovelace and Hopper", GreetingOf("--name", "Ada Lovelace,Grace Hopper", "--last-names")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithLastNamesTwice_SaysSo() =>
+        Assert.Equal("--last-names was given more than once.", ProblemOf("--last-names", "--last-names"));
+
+    [Fact]
+    public void Parse_WithFirstAndLastNames_SaysTheyClash() =>
+        Assert.Equal("--first-names and --last-names cannot be used together.", ProblemOf("--first-names", "--last-names"));
+
+    [Fact]
     public void Parse_WithFirstNamesTwice_SaysSo() =>
         Assert.Equal("--first-names was given more than once.", ProblemOf("--first-names", "--first-names"));
 

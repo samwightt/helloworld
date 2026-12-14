@@ -140,6 +140,9 @@ scripts can test a command line first.
 `--first-names` is a flag that greets each name by its first word (`Ada Lovelace`
 becomes `Ada`), before `--initials` and `--truncate`.
 
+`--last-names` is the same for the last word (`Ada Lovelace` becomes `Lovelace`);
+it cannot be combined with `--first-names`.
+
 `--initials` is a flag that greets each name by its initials (`Ada Lovelace`
 becomes `A.L.`), before `--truncate` is applied.
 

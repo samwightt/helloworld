@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -133,6 +133,16 @@ internal static class NameSelection
             names = names.Take(keep).ToArray();
         }
 
+        if (values.ContainsKey(CommandLine.FirstNamesOption) && values.ContainsKey(CommandLine.LastNamesOption))
+        {
+            return Failed(names, $"{CommandLine.FirstNamesOption} and {CommandLine.LastNamesOption} cannot be used together.");
+        }
+
+        if (values.ContainsKey(CommandLine.LastNamesOption))
+        {
+            names = names.Select(LastName).ToArray();
+        }
+
         if (values.ContainsKey(CommandLine.FirstNamesOption))
         {
             names = names.Select(FirstName).ToArray();
@@ -171,6 +181,15 @@ internal static class NameSelection
 
         var passed = names.Where(filterFor(count)).ToArray();
         return passed.Length == 0 ? Failed(names, $"{option} leaves no one to greet.") : new Selected(passed, null);
+    }
+
+    /// <summary>Reduces a name to its last word: <c>Ada Lovelace</c> becomes <c>Lovelace</c>.</summary>
+    /// <param name="name">The name; words are separated by spaces.</param>
+    /// <returns>The text after the last space; the name as it is when it has no space or ends with one.</returns>
+    private static string LastName(string name)
+    {
+        var space = name.LastIndexOf(' ');
+        return space < 0 || space == name.Length - 1 ? name : name[(space + 1)..];
     }
 
     /// <summary>Reduces a name to its first word: <c>Ada Lovelace</c> becomes <c>Ada</c>.</summary>

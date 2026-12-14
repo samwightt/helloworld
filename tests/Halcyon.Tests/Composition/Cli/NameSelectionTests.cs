@@ -10,7 +10,7 @@ public class NameSelectionTests
         var values = new Dictionary<string, string>();
         for (var i = 0; i < options.Length; i++)
         {
-            var flag = options[i] is "--unique" or "--initials" or "--first-names";
+            var flag = options[i] is "--unique" or "--initials" or "--first-names" or "--last-names";
             values[options[i]] = flag ? "" : options[++i];
         }
 
@@ -95,6 +95,22 @@ public class NameSelectionTests
     [Fact]
     public void Apply_WithContainsThatMatchesNoOne_IsAProblem() =>
         Assert.Equal("--contains leaves no one to greet.", Run(["Ada"], "--contains", "zz").Problem);
+
+    [Theory]
+    [InlineData("Ada Lovelace", "Lovelace")]
+    [InlineData("Ada", "Ada")]
+    [InlineData("Mary Ann Evans", "Evans")]
+    [InlineData("Ada ", "Ada ")]
+    public void Apply_WithLastNames_KeepsTheLastWord(string name, string expected) =>
+        Assert.Equal([expected], Run([name], "--last-names").Names);
+
+    [Fact]
+    public void Apply_WithLastNamesAndInitials_ShortensTheLastName() =>
+        Assert.Equal(["L."], Run(["Ada Lovelace"], "--last-names", "--initials").Names);
+
+    [Fact]
+    public void Apply_WithFirstAndLastNames_IsAProblem() =>
+        Assert.Equal("--first-names and --last-names cannot be used together.", Run(["Ada Lovelace"], "--first-names", "--last-names").Problem);
 
     [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
