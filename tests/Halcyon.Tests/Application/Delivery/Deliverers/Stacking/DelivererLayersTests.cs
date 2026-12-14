@@ -88,11 +88,11 @@ public class DelivererLayersTests
     {
         var deliverer = new FixedDeliverer(DeliveryReceipt.For(Greeting.HelloWorld));
 
-        var verified = Assert.Throws<ArgumentNullException>(() => DelivererLayers.VerifiedReceipts.Wrap(deliverer, null!));
-        var announced = Assert.Throws<ArgumentNullException>(() => DelivererLayers.Announced.Wrap(deliverer, null!));
+        var verified = Assert.Throws<ArgumentNullException>(() => DelivererLayers.Guarded.Wrap(deliverer, null!));
+        var announced = Assert.Throws<ArgumentNullException>(() => DelivererLayers.NonReentrant.Wrap(deliverer, null!));
 
         Assert.Equal("observer", verified.ParamName);
-        Assert.Contains("cannot wrap a deliverer without an observer to tell.", verified.Message);
-        Assert.Contains("cannot wrap a deliverer without an observer to tell.", announced.Message);
+        Assert.Contains("GuardedLayer cannot wrap a deliverer without an observer to tell.", verified.Message);
+        Assert.Contains("NonReentrantLayer cannot wrap a deliverer without an observer to tell.", announced.Message);
     }
 }
