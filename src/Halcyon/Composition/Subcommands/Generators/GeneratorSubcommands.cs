@@ -54,6 +54,7 @@ internal static class GeneratorSubcommands
         new OrbitSubcommand(),
         new FlockSubcommand(),
         new PendulumSubcommand(),
+        new IsingSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
