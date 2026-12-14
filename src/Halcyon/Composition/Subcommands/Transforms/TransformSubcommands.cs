@@ -74,6 +74,7 @@ internal static class TransformSubcommands
         new GraphSubcommand(),
         new MatrixSubcommand(),
         new ElectSubcommand(),
+        new MatchSubcommand(),
         new BoggleSubcommand(),
         new WordleSubcommand(),
     ];
