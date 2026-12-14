@@ -35,7 +35,7 @@ internal abstract class CommandLine
     public const string TerminatorOption = "--terminator";
 
     /// <summary>The options whose value may be blank, because an empty or all-space separator or terminator is meaningful.</summary>
-    private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption];
+    private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption, PrefixOption, SuffixOption];
 
     /// <summary>The option that places each line at the left, centre or right of a width.</summary>
     public const string AlignOption = "--align";
@@ -51,6 +51,12 @@ internal abstract class CommandLine
 
     /// <summary>The value of <c>--output</c> that means the standard output, the default.</summary>
     public const string StandardOutputMarker = "-";
+
+    /// <summary>The option that puts text before every line.</summary>
+    public const string PrefixOption = "--prefix";
+
+    /// <summary>The option that puts text after every line.</summary>
+    public const string SuffixOption = "--suffix";
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -81,7 +87,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -255,6 +261,16 @@ internal abstract class CommandLine
             return Rejected($"Unknown group '{grouping}'. Choose one of: {string.Join(", ", GreetingGroupings.Names)}.");
         }
 
+        var prefix = values.GetValueOrDefault(PrefixOption);
+        var suffix = values.GetValueOrDefault(SuffixOption);
+        foreach (var (option, text) in new[] { (PrefixOption, prefix), (SuffixOption, suffix) })
+        {
+            if (text is not null && !TryUse(text, out var reason))
+            {
+                return Rejected($"{option} cannot be used: {reason}");
+            }
+        }
+
         var alignment = LineAlignment.None;
         var aligned = values.TryGetValue(AlignOption, out var alignName);
         if (aligned && !GreetingAlignments.TryFind(alignName!, out var kind))
@@ -330,7 +346,8 @@ internal abstract class CommandLine
             times,
             alignment,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? output : null,
-            append));
+            append,
+            new LineFrame(prefix ?? "", suffix ?? "")));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

@@ -40,6 +40,10 @@ may be empty.
 200, default 80) by padding on the left, so no line ends in trailing spaces:
 `--align right --width 20 --name Ada` prints `         Hello, Ada!`.
 
+`--prefix <text>` and `--suffix <text>` put text before and after every line (a
+bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
+`--align`, which pads the whole framed line.
+
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
 on standard error and exits with code 1. `--output-mode append` adds to the

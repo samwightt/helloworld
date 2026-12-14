@@ -67,6 +67,8 @@ public class CommandLineTests
     [InlineData("--width")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
+    [InlineData("--prefix")]
+    [InlineData("--suffix")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -96,6 +98,8 @@ public class CommandLineTests
     [InlineData("--width")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
+    [InlineData("--prefix")]
+    [InlineData("--suffix")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -421,6 +425,31 @@ public class CommandLineTests
         Assert.All(RequestOf("--name", "A,B", "--group", "each", "--output", "o", "--output-mode", "append")!.Singles(), single => Assert.True(single.AppendOutput));
 
     [Fact]
+    public void Parse_WithNoPrefixOrSuffix_FramesNothing() =>
+        Assert.Equal(LineFrame.None, RequestOf()!.Frame);
+
+    [Fact]
+    public void Parse_WithAPrefixAndASuffix_FramesTheLine() =>
+        Assert.Equal(new LineFrame("> ", " <"), RequestOf("--prefix", "> ", "--suffix", " <")!.Frame);
+
+    [Theory]
+    [InlineData("--prefix", "")]
+    [InlineData("--prefix", "   ")]
+    [InlineData("--suffix", "")]
+    public void Parse_WithABlankPrefixOrSuffix_IsAllowed(string option, string value) =>
+        Assert.Null(ProblemOf(option, value));
+
+    [Theory]
+    [InlineData("--prefix")]
+    [InlineData("--suffix")]
+    public void Parse_WithFrameTextThatCannotBePrinted_SaysWhichOption(string option) =>
+        Assert.StartsWith($"{option} cannot be used: ", ProblemOf(option, "a\nb"));
+
+    [Fact]
+    public void Parse_WithAFrame_SplitsIntoSinglesThatKeepIt() =>
+        Assert.All(RequestOf("--name", "A,B", "--group", "each", "--prefix", "- ")!.Singles(), single => Assert.Equal("- ", single.Frame.Prefix));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -464,7 +493,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }

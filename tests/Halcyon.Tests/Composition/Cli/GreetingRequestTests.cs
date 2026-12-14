@@ -58,6 +58,20 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesTheFrame()
+    {
+        var plain = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var framed = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, null, false, new LineFrame("> ", ""));
+
+        Assert.NotEqual(plain, framed);
+        Assert.Equal(framed, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, null, false, new LineFrame("> ", "")));
+    }
+
+    [Fact]
+    public void Formatter_FramesTheLayoutThenAlignsTheWholeLine() =>
+        Assert.Equal("   > Hello, Ada!", new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 16), null, false, new LineFrame("> ", "")).Formatter.Format(To("Ada")));
+
+    [Fact]
     public void Formatter_IsTheLayoutWhenUnaligned() =>
         Assert.Same(GreetingLayout.Classic, new GreetingRequest(To("Ada"), GreetingLayout.Classic).Formatter);
 

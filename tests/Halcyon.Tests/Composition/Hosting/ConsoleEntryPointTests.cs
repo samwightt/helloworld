@@ -544,6 +544,33 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithAPrefixAndASuffix_FramesEveryLine()
+    {
+        var (code, output, _) = RunWithArgs("--prefix", "* ", "--suffix", " *", "--name", "Ada,Grace", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("* Hello, Ada! *\n* Hello, Grace! *\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAPrefixAndAnAlignment_AlignsTheFramedLine()
+    {
+        var (_, output, _) = RunWithArgs("--prefix", "> ", "--align", "right", "--width", "17");
+
+        Assert.Equal("  > Hello, World!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAnUnprintablePrefix_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--prefix", "a\tb");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --prefix cannot be used: ", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgumentAndAnOutput_NeverOpensTheFile()
     {
         var (code, _, _, files) = RunWithFiles(null, "--output", "out.txt", "--bogus");
@@ -593,6 +620,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--list <topic>] [--help] [--version]\n", error);
     }
 }
