@@ -29,6 +29,7 @@ internal static class DayParts
         ["czech"] = ["Dobr\u00e9 r\u00e1no", "Dobr\u00e9 odpoledne", "Dobr\u00fd ve\u010der", "Dobrou noc"],
         ["russian"] = ["\u0414\u043e\u0431\u0440\u043e\u0435 \u0443\u0442\u0440\u043e", "\u0414\u043e\u0431\u0440\u044b\u0439 \u0434\u0435\u043d\u044c", "\u0414\u043e\u0431\u0440\u044b\u0439 \u0432\u0435\u0447\u0435\u0440", "\u0421\u043f\u043e\u043a\u043e\u0439\u043d\u043e\u0439 \u043d\u043e\u0447\u0438"],
         ["indonesian"] = ["Selamat pagi", "Selamat siang", "Selamat sore", "Selamat malam"],
+        ["hungarian"] = ["J\u00f3 reggelt", "J\u00f3 napot", "J\u00f3 est\u00e9t", "J\u00f3 \u00e9jszak\u00e1t"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     };
 
