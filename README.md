@@ -24,6 +24,9 @@ dotnet run --project src/Halcyon -- --style excited                 # Hello, Wor
 dotnet run --project src/Halcyon -- --repeat 3                       # three lines
 ```
 
+`--case upper|lower|title` rewrites the letter case of the greeting's words
+(`HELLO, ADA!`).
+
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
 `--help` (or `-h`) lists the options and `--version` prints the version

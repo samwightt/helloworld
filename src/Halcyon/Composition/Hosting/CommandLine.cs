@@ -26,6 +26,9 @@ internal abstract class CommandLine
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
+    /// <summary>The option that chooses the letter case of the greeting's words.</summary>
+    public const string CaseOption = "--case";
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
@@ -44,14 +47,15 @@ internal abstract class CommandLine
         $"  {SalutationOption} <word>   The opening word (default: Hello).",
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
+        $"  {CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         "  -h, --help               Show this help and exit.",
         $"  {VersionOption}               Show the version and exit.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--help] [--version]";
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -125,6 +129,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown style '{style}'. Choose one of: {string.Join(", ", GreetingStyles.Names)}.");
         }
 
+        Func<string, string> recase = text => text;
+        if (values.TryGetValue(CaseOption, out var caseName) && !GreetingCases.TryFind(caseName, out recase!))
+        {
+            return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
+        }
+
         var times = 1;
         if (values.TryGetValue(RepeatOption, out var repeat)
             && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
@@ -135,8 +145,8 @@ internal abstract class CommandLine
 
         return new Accepted(new GreetingRequest(
             Greeting.Of(
-                values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(salutation) : Salutation.Hello,
-                values.TryGetValue(NameOption, out var name) ? new Recipient(name) : Recipient.World),
+                values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(recase(salutation)) : new Salutation(recase(Salutation.Hello.ToString())),
+                values.TryGetValue(NameOption, out var name) ? new Recipient(recase(name)) : new Recipient(recase(Recipient.World.ToString()))),
             layout,
             times));
     }

@@ -215,12 +215,31 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithACase_PrintsTheRewrittenGreeting()
+    {
+        var (code, output, _) = RunWithArgs("--case", "upper", "--name", "Ada", "--style", "excited");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("HELLO, ADA!!!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAnUnknownCase_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--case", "camel");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: Unknown case 'camel'.", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--help] [--version]\n", error);
     }
 }

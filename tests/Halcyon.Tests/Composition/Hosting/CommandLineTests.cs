@@ -54,6 +54,7 @@ public class CommandLineTests
     [InlineData("--salutation")]
     [InlineData("--style")]
     [InlineData("--repeat")]
+    [InlineData("--case")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -71,6 +72,7 @@ public class CommandLineTests
     [InlineData("--salutation")]
     [InlineData("--style")]
     [InlineData("--repeat")]
+    [InlineData("--case")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -121,6 +123,34 @@ public class CommandLineTests
     public void Parse_WithABadRepeat_SaysWhatIsNeeded(string value) =>
         Assert.Equal($"--repeat needs a whole number from 1 to 100, not '{value}'.", ProblemOf("--repeat", value));
 
+    [Theory]
+    [InlineData("upper", "HOWDY", "ADA LOVELACE")]
+    [InlineData("lower", "howdy", "ada lovelace")]
+    [InlineData("title", "Howdy", "Ada Lovelace")]
+    [InlineData("UPPER", "HOWDY", "ADA LOVELACE")]
+    public void Parse_WithACase_RewritesBothWords(string name, string salutation, string recipient)
+    {
+        var greeting = GreetingOf("--case", name, "--salutation", "hOwDy", "--name", "aDa lOVELACE")!;
+
+        Assert.Equal(salutation, greeting.Salutation.ToString());
+        Assert.Equal(recipient, greeting.Recipient.ToString());
+    }
+
+    [Fact]
+    public void Parse_WithACase_AlsoRewritesTheDefaults()
+    {
+        Assert.Equal("HELLO", GreetingOf("--case", "upper")!.Salutation.ToString());
+        Assert.Equal("world", GreetingOf("--case", "lower")!.Recipient.ToString());
+    }
+
+    [Fact]
+    public void Parse_WithNoCase_KeepsTheWordsAsTyped() =>
+        Assert.Equal("hOwDy", GreetingOf("--salutation", "hOwDy")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithAnUnknownCase_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown case 'camel'. Choose one of: upper, lower, title.", ProblemOf("--case", "camel"));
+
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
@@ -165,9 +195,14 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--help", "--version" })
         {
             Assert.Contains(option, CommandLine.HelpText);
+        }
+
+        foreach (var name in GreetingCases.Names)
+        {
+            Assert.Contains(name, CommandLine.HelpText);
         }
 
         foreach (var style in GreetingStyles.Names)
