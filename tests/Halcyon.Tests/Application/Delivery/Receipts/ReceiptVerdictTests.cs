@@ -79,8 +79,8 @@ public class ReceiptVerdictTests
         var missing = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(null, Expecting));
         var mismatched = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(Other), Expecting));
 
-        Assert.EndsWith("Expected a receipt for \"Hello World\"; none was issued.", missing.Message);
-        Assert.EndsWith($"Expected a receipt for \"Hello World\"; it was for \"{Other.Salutation} {Other.Recipient}\". Differs in: salutation.", mismatched.Message);
+        Assert.EndsWith("Expected a receipt for \"Hello World\" (checked: issued, then for the greeting); none was issued.", missing.Message);
+        Assert.EndsWith($"Expected a receipt for \"Hello World\" (checked: issued, then for the greeting); it was for \"{Other.Salutation} {Other.Recipient}\". Differs in: salutation.", mismatched.Message);
     }
 
     [Fact]

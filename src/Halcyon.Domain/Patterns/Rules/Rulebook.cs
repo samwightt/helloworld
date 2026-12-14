@@ -44,8 +44,46 @@ internal sealed class Rulebook<T, TVerdict>
     /// <param name="refusal">The verdict for a candidate that fails <paramref name="requirement"/>.</param>
     /// <returns>A new rulebook with the requirement last; this one is unchanged.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public Rulebook<T, TVerdict> Requiring(Specification<T> requirement, TVerdict refusal) =>
-        new(_accepted, _requirements.Then(new Requirement(Argument.NotNull(requirement), Argument.NotNull(refusal))));
+    /// <exception cref="ArgumentException"><paramref name="refusal"/> is the accepting verdict, or the rulebook already has <see cref="MostRequirements"/> requirements.</exception>
+    public Rulebook<T, TVerdict> Requiring(Specification<T> requirement, TVerdict refusal)
+    {
+        Argument.NotNull(requirement);
+        Argument.NotNull(refusal);
+        if (ReferenceEquals(refusal, _accepted))
+        {
+            throw new ArgumentException($"The refusal for \"{requirement.Name}\" is the accepting verdict, so failing it would be accepted. Requires: {Describe()}.", nameof(refusal));
+        }
+
+        if (_requirements.Links.Count >= MostRequirements)
+        {
+            throw new ArgumentException($"A rulebook may hold at most {MostRequirements} requirements; \"{requirement.Name}\" is one too many. Requires: {Describe()}.", nameof(requirement));
+        }
+
+        return new(_accepted, _requirements.Then(new Requirement(requirement, refusal)));
+    }
+
+    /// <summary>The most requirements a rulebook may hold.</summary>
+    public const int MostRequirements = 12;
+
+    /// <summary>The most requirements <see cref="Describe"/> names before it summarises the rest.</summary>
+    public const int MostNamed = 6;
+
+    /// <summary>Lists the requirements in the order they are checked, for messages.</summary>
+    /// <returns>
+    /// The requirements' names joined with ", then ", or "nothing" when there are none; past
+    /// <see cref="MostNamed"/> names, the rest are summarised as "and N more".
+    /// </returns>
+    public string Describe()
+    {
+        var names = _requirements.Links.Select(step => step.Specification.Name).ToList();
+        if (names.Count == 0)
+        {
+            return "nothing";
+        }
+
+        var shown = string.Join(", then ", names.Take(MostNamed));
+        return names.Count > MostNamed ? $"{shown}, and {names.Count - MostNamed} more" : shown;
+    }
 
     /// <summary>Judges a candidate by the first requirement it fails.</summary>
     /// <param name="candidate">The candidate to judge.</param>

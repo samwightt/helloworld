@@ -62,4 +62,41 @@ public class RulebookTests
         Assert.Throws<ArgumentNullException>(() => Rulebook<int, Verdict>.Accepting(Accepted).Requiring(null!, TooSmall));
         Assert.Throws<ArgumentNullException>(() => Rulebook<int, Verdict>.Accepting(Accepted).Requiring(Specification<int>.Where(_ => true), null!));
     }
+
+    [Fact]
+    public void Describe_ListsTheRequirementsInOrder()
+    {
+        var book = Rulebook<int, Verdict>.Accepting(Accepted)
+            .Requiring(Specification<int>.Where("big", n => n >= 10), TooSmall)
+            .Requiring(Specification<int>.Where("even", n => n % 2 == 0), Odd);
+
+        Assert.Equal("big, then even", book.Describe());
+        Assert.Equal("nothing", Rulebook<int, Verdict>.Accepting(Accepted).Describe());
+    }
+
+    [Fact]
+    public void Requiring_RefusesTheAcceptingVerdictAsARefusal()
+    {
+        var book = Rulebook<int, Verdict>.Accepting(Accepted).Requiring(Specification<int>.Where("big", n => n >= 10), TooSmall);
+
+        var refused = Assert.Throws<ArgumentException>(() => book.Requiring(Specification<int>.Where("even", n => n % 2 == 0), Accepted));
+
+        Assert.Contains("\"even\" is the accepting verdict", refused.Message);
+        Assert.Contains("Requires: big.", refused.Message);
+    }
+
+    [Fact]
+    public void Requiring_AcceptsTheMostRequirementsAndRefusesOneMore()
+    {
+        var book = Rulebook<int, Verdict>.Accepting(Accepted);
+        for (var i = 0; i < Rulebook<int, Verdict>.MostRequirements; i++)
+        {
+            book = book.Requiring(Specification<int>.Where($"r{i}", _ => true), Odd);
+        }
+
+        var refused = Assert.Throws<ArgumentException>(() => book.Requiring(Specification<int>.Where("extra", _ => true), Odd));
+
+        Assert.Contains("at most 12 requirements; \"extra\" is one too many", refused.Message);
+        Assert.Contains("Requires: r0, then r1, then r2, then r3, then r4, then r5, and 6 more.", refused.Message);
+    }
 }

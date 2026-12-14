@@ -17,7 +17,7 @@ internal sealed class ReceiptExpectation
 {
     /// <summary>Whether a receipt exists at all; the first thing any acceptable receipt must satisfy.</summary>
     private static readonly Specification<DeliveryReceipt?> Issued =
-        Specification<DeliveryReceipt?>.Where(static receipt => receipt is not null);
+        Specification<DeliveryReceipt?>.Where("issued", static receipt => receipt is not null);
 
     /// <summary>Whether a receipt exists and is for the expected greeting, with the second question asked only of a receipt that exists.</summary>
     private readonly Specification<DeliveryReceipt?> _acceptable;
@@ -37,7 +37,7 @@ internal sealed class ReceiptExpectation
     private ReceiptExpectation(Greeting greeting)
     {
         _expected = Argument.NotNull(greeting);
-        var forGreeting = Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting));
+        var forGreeting = Specification<DeliveryReceipt?>.Where("for the greeting", receipt => receipt!.IsFor(greeting));
         _sameParts = Specification<Greeting>.Where("salutation", received => Equals(greeting.Salutation, received.Salutation))
             .And(Specification<Greeting>.Where("recipient", received => Equals(greeting.Recipient, received.Recipient)));
         _acceptable = Issued.And(forGreeting);
@@ -70,12 +70,13 @@ internal sealed class ReceiptExpectation
     /// <returns>A sentence naming the greeting that was delivered and the one on the receipt, or saying none was issued.</returns>
     public string Describe(DeliveryReceipt? receipt)
     {
+        var expected = $"Expected a receipt for \"{Wording(_expected)}\" (checked: {_rulebook.Describe()})";
         if (receipt is null)
         {
-            return $"Expected a receipt for \"{Wording(_expected)}\"; none was issued.";
+            return $"{expected}; none was issued.";
         }
 
-        return $"Expected a receipt for \"{Wording(_expected)}\"; it was for \"{Wording(receipt.Greeting)}\". {Differences(receipt.Greeting)}";
+        return $"{expected}; it was for \"{Wording(receipt.Greeting)}\". {Differences(receipt.Greeting)}";
     }
 
     /// <summary>Says which parts of a received greeting differ from the expected one.</summary>
