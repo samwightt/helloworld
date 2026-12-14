@@ -179,7 +179,7 @@ internal static class LayerOrder
         repeated.AddEach(
             layers.Links.GroupBy(layer => layer.GetType()).Where(group => group.Count() > 1).Select(group => group.Key),
             static type => TypeNames.Of(type));
-        repeated.Report(LayerKindRepeated, "Repeated", $"Stack: {layers.Describe()}.");
+        repeated.Report(() => LayerKindRepeated, "Repeated", () => $"Stack: {layers.Describe()}.");
         return layers.DistinctLayerNames();
     }
 
@@ -201,7 +201,7 @@ internal static class LayerOrder
         repeated.AddEach(
             layers.Links.GroupBy(layer => Explanations.Of(layer)).Where(group => group.Count() > 1).Select(group => group.Key),
             static name => name);
-        repeated.Report(LayerNameRepeated, "Same name", $"Stack: {layers.Describe()}.");
+        repeated.Report(() => LayerNameRepeated, "Same name", () => $"Stack: {layers.Describe()}.");
         return layers;
     }
 }

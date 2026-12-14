@@ -53,7 +53,7 @@ internal sealed class ProfileRequirements
 
         var repeated = new Offenders();
         repeated.AddEach(_required.GroupBy(aspect => aspect).Where(group => group.Count() > 1).Select(group => group.Key), static aspect => aspect);
-        repeated.Report(AspectRequiredTwice, "Repeated", string.Empty);
+        repeated.Report(() => AspectRequiredTwice, "Repeated");
         _decided = Specification<IReadOnlyCollection<string>>.AllOf(
             _required.Select(aspect => Specification<IReadOnlyCollection<string>>.Where(aspect, decided => decided.Contains(aspect))));
     }
@@ -81,7 +81,7 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException">A required aspect is not chosen; the message names the missing aspects.</exception>
     public StepSequence Verify(StepSequence steps)
     {
-        Demand(MissingFrom(steps), $"{Decided(steps.Aspects)} Steps: {steps.Describe()}.");
+        Demand(MissingFrom(steps), () => $"{Decided(steps.Aspects)} Steps: {steps.Describe()}.");
         return steps;
     }
 
@@ -100,7 +100,7 @@ internal sealed class ProfileRequirements
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
-        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}. Decided: {builder.Decided.Provenance()}.");
+        Demand(_decided.Unmet(builder.Decided.Names), () => $"Profile: {profile}. Decided: {builder.Decided.Provenance()}.");
         return builder;
     }
 
@@ -114,10 +114,40 @@ internal sealed class ProfileRequirements
     private static string Decided(IReadOnlyCollection<string> aspects) =>
         aspects.Count == 0 ? "Decided: nothing." : $"Decided: {string.Join(", ", aspects)}.";
 
-    private static void Demand(IReadOnlyList<string> missing, string context)
+    private void Demand(IReadOnlyList<string> missing, Func<string> context)
     {
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
         var undecided = new Offenders();
         undecided.AddEach(missing, static aspect => aspect);
-        undecided.Report(AspectUndecided, "Missing", context);
+        undecided.Report(() => AspectUndecided, "Missing", () => $"{context()} {Tally(missing)} {Remedy(missing)}");
     }
+
+    /// <summary>Says which kind of step decides each missing aspect, so a profile can be completed without searching.</summary>
+    private static readonly IReadOnlyDictionary<string, string> Deciders = new Dictionary<string, string>
+    {
+        [ChoiceStep<IGreetingSource>.Aspect] = nameof(DeliveringStep),
+        [ChoiceStep<IGreetingFormatter>.Aspect] = nameof(LayoutStep),
+        [ChoiceStep<FailureHandling>.Aspect] = nameof(FailureHandlingStep),
+    };
+
+    /// <summary>Says how much of what is required is still undecided.</summary>
+    /// <param name="missing">The aspects no step decided.</param>
+    /// <returns>For example "2 of 3 required aspects are undecided." (or "1 of 1 required aspect is undecided.").</returns>
+    private string Tally(IReadOnlyList<string> missing)
+    {
+        var noun = _required.Count == 1 ? "aspect" : "aspects";
+        var verb = missing.Count == 1 ? "is" : "are";
+        return $"{missing.Count} of {_required.Count} required {noun} {verb} undecided.";
+    }
+
+    /// <summary>Words how each missing aspect can be decided.</summary>
+    /// <param name="missing">The aspects no step decided.</param>
+    /// <returns>For each aspect, "X is decided by a LayoutStep." or "No known step decides X.", joined by spaces.</returns>
+    private static string Remedy(IReadOnlyList<string> missing) =>
+        string.Join(' ', missing.Select(aspect =>
+            Deciders.TryGetValue(aspect, out var step) ? $"{aspect} is decided by a {step}." : $"No known step decides {aspect}."));
 }

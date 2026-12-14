@@ -57,14 +57,14 @@ internal sealed class TextRuleSet
         repeated.AddEach(rules.Links.GroupBy(rule => rule.GetType()).Where(group => group.Count() > 1).Select(group => group.Key), static type => TypeNames.Of(type));
         if (repeated.Count > 0)
         {
-            repeated.Report(Breach.Of("A text rule set may hold each kind of rule once, or the text is treated twice."), "Repeated", $"Rules: {rules.Describe()}.");
+            repeated.Report(() => Breach.Of("A text rule set may hold each kind of rule once, or the text is treated twice."), "Repeated", () => $"Rules: {rules.Describe()}.");
         }
 
         var alike = new Offenders();
         alike.AddEach(rules.Links.GroupBy(rule => Explanations.Of(rule)).Where(group => group.Count() > 1).Select(group => group.Key), static name => name);
         if (alike.Count > 0)
         {
-            alike.Report(Breach.Of("Each text rule must have a name of its own, or a failure cannot say which one it means."), "Same name", $"Rules: {rules.Describe()}.");
+            alike.Report(() => Breach.Of("Each text rule must have a name of its own, or a failure cannot say which one it means."), "Same name", () => $"Rules: {rules.Describe()}.");
         }
 
         return rules;

@@ -108,7 +108,7 @@ internal sealed class ApplicationBuilder
     {
         var forgotten = new Offenders();
         forgotten.AddEach(configured._decided.Lacking(_decided.Names), static aspect => aspect);
-        forgotten.Report(StepForgot.About(step), "Forgotten", $"Before the step the builder had decided: {_decided.Describe()}.");
+        forgotten.Report(() => StepForgot.About(step), "Forgotten", () => $"Before the step the builder had decided: {_decided.Describe()}.");
     }
 
     /// <summary>Checks that a step changed only the aspects it declares, so what a step decides is what it says it decides.</summary>
@@ -119,7 +119,7 @@ internal sealed class ApplicationBuilder
     {
         var strayed = new Offenders();
         strayed.AddEach(configured._settings.ChangedFrom(_settings).Where(aspect => !step.Aspects.Contains(aspect)), static aspect => aspect);
-        strayed.Report(StepStrayed.About(step), "Changed without declaring", $"The step declares: {string.Join(", ", step.Aspects)}.");
+        strayed.Report(() => StepStrayed.About(step), "Changed without declaring", () => $"The step declares: {string.Join(", ", step.Aspects)}.");
     }
 
     public IApplicationFactory AsFactory() => new BuilderApplicationFactory(this);

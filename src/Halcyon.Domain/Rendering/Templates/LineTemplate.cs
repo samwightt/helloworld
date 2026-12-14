@@ -47,7 +47,7 @@ internal sealed class LineTemplate
             offenders.Add(Occurrences(tokens, slot) > 1, name);
         }
 
-        offenders.Report(SlotRepeated, "Repeated", offenders.Count == 0 ? string.Empty : $"Template: {Picture(tokens)}.");
+        offenders.Report(() => SlotRepeated, "Repeated", () => $"Template: {Picture(tokens)}.");
         return tokens;
     }
 

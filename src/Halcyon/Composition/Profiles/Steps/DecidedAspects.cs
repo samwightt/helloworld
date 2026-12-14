@@ -82,10 +82,10 @@ internal sealed class DecidedAspects
         ArgumentNullException.ThrowIfNull(step);
         var own = new Offenders();
         own.AddEach(step.Aspects.GroupBy(aspect => aspect).Where(group => group.Count() > 1).Select(group => group.Key), static aspect => aspect);
-        own.Report(StepRepeatsAnAspect, "Repeated", $"Step: {TypeNames.Of(step)}.");
+        own.Report(() => StepRepeatsAnAspect, "Repeated", () => $"Step: {TypeNames.Of(step)}.");
         var repeated = new Offenders();
         repeated.AddEach(step.Aspects.Where(Contains), aspect => $"{aspect} (already chosen by {_deciders[aspect]})");
-        repeated.Report(AlreadyDecided, "Already decided");
+        repeated.Report(() => AlreadyDecided, "Already decided");
     }
 
     /// <summary>Records a step's aspects as decided.</summary>

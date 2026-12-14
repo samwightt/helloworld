@@ -58,7 +58,7 @@ internal sealed class StepSequence : OrderedChain<IProfileStep>, IProfileStep
 
             return all;
         });
-        repeated.Report(AspectChosenTwice, "Repeated", $"Steps: {Describe()}.");
+        repeated.Report(() => AspectChosenTwice, "Repeated", () => $"Steps: {Describe()}.");
         if (Fold(0, static (count, _) => count + 1) > MostSteps)
         {
             throw Breach.Of($"A profile may have at most {MostSteps} steps. Steps: {Describe()}.").ToException();

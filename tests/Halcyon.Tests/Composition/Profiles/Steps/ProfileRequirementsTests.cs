@@ -45,7 +45,7 @@ public class ProfileRequirementsTests
             () => ProfileRequirements.Standard.Verify(StepSequence.Empty.Then(Delivering())));
 
         Assert.Equal(
-            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Decided: IGreetingSource. Steps: DeliveringStep (IGreetingSource).",
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Decided: IGreetingSource. Steps: DeliveringStep (IGreetingSource). 2 of 3 required aspects are undecided. IGreetingFormatter is decided by a LayoutStep. FailureHandling is decided by a FailureHandlingStep.",
             error.Message);
     }
 
@@ -79,7 +79,7 @@ public class ProfileRequirementsTests
         var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(builder, "Draft"));
 
         Assert.Equal(
-            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft. Decided: IGreetingSource (by DeliveringStep).",
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft. Decided: IGreetingSource (by DeliveringStep). 2 of 3 required aspects are undecided. IGreetingFormatter is decided by a LayoutStep. FailureHandling is decided by a FailureHandlingStep.",
             error.Message);
     }
 
@@ -150,7 +150,8 @@ public class ProfileRequirementsTests
     {
         var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(NewBuilder(), "Empty"));
 
-        Assert.EndsWith("Profile: Empty. Decided: nothing.", error.Message);
+        Assert.Contains("Profile: Empty. Decided: nothing. ", error.Message);
+        Assert.EndsWith("3 of 3 required aspects are undecided. IGreetingSource is decided by a DeliveringStep. IGreetingFormatter is decided by a LayoutStep. FailureHandling is decided by a FailureHandlingStep.", error.Message);
     }
 
     [Fact]
@@ -158,6 +159,25 @@ public class ProfileRequirementsTests
     {
         var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(StepSequence.Empty));
 
-        Assert.EndsWith("Decided: nothing. Steps: no steps.", error.Message);
+        Assert.Contains("Decided: nothing. Steps: no steps. 3 of 3 required aspects are undecided. IGreetingSource is decided by a DeliveringStep.", error.Message);
+    }
+
+    [Fact]
+    public void Verify_OfAnAspectNoStepIsKnownToDecide_SaysSo()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Of("Mystery").Verify(StepSequence.Empty));
+
+        Assert.EndsWith("1 of 1 required aspect is undecided. No known step decides Mystery.", error.Message);
+    }
+
+    [Fact]
+    public void Verify_OnlySuggestsAStepForTheAspectsThatAreMissing()
+    {
+        var steps = StepSequence.Empty.Then(Delivering()).Then(new LayoutStep(GreetingLayout.Classic));
+
+        var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(steps));
+
+        Assert.EndsWith("1 of 3 required aspects is undecided. FailureHandling is decided by a FailureHandlingStep.", error.Message);
+        Assert.DoesNotContain("is decided by a DeliveringStep", error.Message);
     }
 }

@@ -9,7 +9,7 @@ public class OffendersTests
 
     [Fact]
     public void Report_WithNoOffenders_ReturnsQuietly() =>
-        new Offenders().Report(Broken, "Repeated");
+        new Offenders().Report(() => Broken, "Repeated");
 
     [Fact]
     public void Add_RecordsOnlyWhenTheThingOffended()
@@ -30,7 +30,7 @@ public class OffendersTests
         offenders.Add(true, "a");
         offenders.Add(true, "b");
 
-        var error = Assert.Throws<InvalidOperationException>(() => offenders.Report(Broken, "Repeated", "Note."));
+        var error = Assert.Throws<InvalidOperationException>(() => offenders.Report(() => Broken, "Repeated", () => "Note."));
 
         Assert.Equal("Broken. Repeated: b, a. Note.", error.Message);
     }
@@ -72,5 +72,30 @@ public class OffendersTests
         offenders.Add(true, "a");
 
         Assert.Equal(["b", "a"], offenders.Names);
+    }
+
+    [Fact]
+    public void Report_WithNoOffenders_NeverBuildsTheBreachOrTheNote()
+    {
+        var built = 0;
+
+        new Offenders().Report(() => { built++; return Broken; }, "Repeated", () => { built++; return "Note."; });
+
+        Assert.Equal(0, built);
+    }
+
+    [Fact]
+    public void Report_WithOffenders_BuildsEachOnceAndAppendsTheNote()
+    {
+        var offenders = new Offenders();
+        offenders.AddEach(["a", "b"], static name => name);
+        var built = 0;
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            offenders.Report(() => { built++; return Broken; }, "Repeated", () => { built++; return "Note."; }));
+
+        Assert.Equal(2, built);
+        Assert.Contains("Repeated: a, b.", error.Message);
+        Assert.EndsWith("Note.", error.Message);
     }
 }

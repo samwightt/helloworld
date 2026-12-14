@@ -54,15 +54,24 @@ internal sealed class Offenders
         return given;
     }
 
-    /// <summary>Fails with the breach and every recorded offender, or returns quietly when there are none.</summary>
-    /// <param name="breach">The promise that was checked.</param>
+    /// <summary>
+    /// Fails with the breach and every recorded offender, or returns quietly when there are none. The breach and the note are
+    /// given as functions because they usually describe the whole subject (a stack, a template, a list of steps), which is
+    /// wasted work in the common case where nothing offended; they are only called when there is a failure to report.
+    /// </summary>
+    /// <param name="breach">Makes the promise that was checked.</param>
     /// <param name="label">What the offenders are, such as "Repeated".</param>
-    /// <param name="note">Context appended after the offenders; may be empty.</param>
+    /// <param name="note">Makes the context appended after the offenders; <see langword="null"/> for none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="breach"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">At least one offender was recorded.</exception>
-    public void Report(Breach breach, string label, string note = "")
+    public void Report(Func<Breach> breach, string label, Func<string>? note = null)
     {
         ArgumentNullException.ThrowIfNull(breach);
-        breach.UnlessNone(Names, label, note);
+        if (Count == 0)
+        {
+            return;
+        }
+
+        breach().UnlessNone(Names, label, note?.Invoke() ?? string.Empty);
     }
 }

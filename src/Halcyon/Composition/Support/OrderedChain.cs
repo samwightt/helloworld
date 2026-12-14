@@ -47,7 +47,7 @@ internal abstract class OrderedChain<TLink>
     {
         var offenders = new Offenders();
         offenders.AddEach(links.Repeated(), static repeated => TypeNames.Of(repeated));
-        offenders.Report(RepeatedLink, "Repeated");
+        offenders.Report(() => RepeatedLink, "Repeated");
 
         return links;
     }
