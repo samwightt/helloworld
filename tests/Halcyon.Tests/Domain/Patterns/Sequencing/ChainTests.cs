@@ -264,4 +264,47 @@ public class ChainTests
 
         Assert.EndsWith("Stack: String > String (2nd).", failure.Message);
     }
+
+    [Fact]
+    public void Wrapped_NamesTheLayerThatThrew()
+    {
+        var chain = Chain<string>.Of(["a", "b", "c"]);
+
+        var failure = Assert.Throws<LayerFailure>(() =>
+            chain.Wrapped(new Tag("seed"), static (subject, link) => link == "b" ? throw new ArgumentException("bad\nlayer") : subject));
+
+        Assert.Equal(2, failure.Position);
+        Assert.Equal(3, failure.Layers);
+        Assert.IsType<ArgumentException>(failure.InnerException);
+        Assert.StartsWith("Layer 2 of 3 (String) failed: bad layer", failure.Message);
+        Assert.Contains("Stack:", failure.Message);
+        Assert.DoesNotContain('\n', failure.Message);
+    }
+
+    [Fact]
+    public void Wrapped_DoesNotWrapAFailureTwice()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        var failure = Assert.Throws<LayerFailure>(() =>
+            chain.Wrapped(new Tag("seed"), static (subject, link) => link == "a" ? throw new LayerFailure(9, 9, "X", "Y", new Exception("q")) : subject));
+
+        Assert.Equal(9, failure.Position);
+    }
+
+    [Fact]
+    public void Wrapped_LetsFatalFailuresThroughUntouched() =>
+        Assert.Throws<OutOfMemoryException>(() =>
+            Chain<string>.Of(["a"]).Wrapped(new Tag("seed"), static (subject, link) => throw new OutOfMemoryException()));
+
+    [Fact]
+    public void LayerFailure_NamesTheExceptionWhenItsMessageIsBlankAndCutsLongOnes()
+    {
+        var blank = new LayerFailure(1, 1, "L", "S", new InvalidOperationException(" "));
+        var longer = new LayerFailure(1, 1, "L", "S", new Exception(new string('z', 400)));
+
+        Assert.Contains("failed: InvalidOperationException Stack: S.", blank.Message);
+        Assert.Contains("…", longer.Message);
+        Assert.True(longer.Message.Length < 230);
+    }
 }

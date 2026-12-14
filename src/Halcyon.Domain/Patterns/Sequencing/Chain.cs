@@ -203,11 +203,34 @@ internal sealed class Chain<TLink>
         foreach (var link in Links)
         {
             position++;
-            subject = wrap(subject, link, context)
+            subject = WrapOne(subject, link, context, wrap, position)
                 ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
         }
 
         return subject;
+    }
+
+    /// <summary>Applies one layer, naming the layer and its place in the stack if it throws, so a failure while assembling says which layer broke.</summary>
+    /// <typeparam name="TSubject">The type being wrapped.</typeparam>
+    /// <typeparam name="TContext">The type of the context handed to every layer.</typeparam>
+    /// <param name="subject">What is wrapped so far.</param>
+    /// <param name="link">The layer to apply.</param>
+    /// <param name="context">The context handed to the layer.</param>
+    /// <param name="wrap">How a layer wraps a subject.</param>
+    /// <param name="position">The one-based position of the layer in the stack.</param>
+    /// <returns>What the layer made, which may be <see langword="null"/>.</returns>
+    /// <exception cref="LayerFailure">The layer threw something that is not fatal; the original is its inner exception.</exception>
+    private TSubject? WrapOne<TSubject, TContext>(TSubject subject, TLink link, TContext context, Func<TSubject, TLink, TContext, TSubject?> wrap, int position)
+        where TSubject : class
+    {
+        try
+        {
+            return wrap(subject, link, context);
+        }
+        catch (Exception failure) when (failure is not LayerFailure && !FatalFailures.Includes(failure))
+        {
+            throw new LayerFailure(position, Links.Count, TypeNames.Of(link), Describe(), failure);
+        }
     }
 
     /// <summary>Says where in the chain a repeated link stands.</summary>
