@@ -92,8 +92,9 @@ screen or a file.
 `Hello, Ada and Grace!`.
 
 `--language` opens the greeting in another language: `english` (default),
-`spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`
-or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
+`spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`,
+`korean`, `lao`, `japanese`, `russian`, `hindi`, `dutch`, `swedish`, `polish`,
+`turkish` or `swahili` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--case upper|lower|title` rewrites the letter case of the greeting's words
 (`HELLO, ADA!`).

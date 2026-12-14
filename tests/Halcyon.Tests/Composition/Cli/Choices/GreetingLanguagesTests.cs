@@ -23,6 +23,29 @@ public class GreetingLanguagesTests
         Assert.Equal(Halcyon.Domain.Salutation.Hello.ToString(), word);
     }
 
+    [Theory]
+    [InlineData("lao", "\u0eaa\u0eb0\u0e9a\u0eb2\u0e8d\u0e94\u0eb5")]
+    [InlineData("japanese", "\u3053\u3093\u306b\u3061\u306f")]
+    [InlineData("russian", "\u041f\u0440\u0438\u0432\u0435\u0442")]
+    [InlineData("hindi", "\u0928\u092e\u0938\u094d\u0924\u0947")]
+    [InlineData("dutch", "Hallo")]
+    [InlineData("swedish", "Hej")]
+    [InlineData("polish", "Cze\u015b\u0107")]
+    [InlineData("turkish", "Merhaba")]
+    [InlineData("swahili", "Jambo")]
+    public void TryFind_KnowsTheLaterLanguages(string name, string expected)
+    {
+        Assert.True(GreetingLanguages.TryFind(name, out var word));
+        Assert.Equal(expected, word);
+    }
+
+    [Fact]
+    public void Names_AreUniqueAndEnglishComesFirst()
+    {
+        Assert.Equal("english", GreetingLanguages.Names[0]);
+        Assert.Equal(GreetingLanguages.Names.Count, GreetingLanguages.Names.Distinct().Count());
+    }
+
     [Fact]
     public void TryFind_IgnoresCase()
     {
