@@ -96,8 +96,9 @@ screen or a file.
 `korean`, `lao`, `japanese`, `russian`, `hindi`, `dutch`, `swedish`, `polish`,
 `turkish` or `swahili` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
-`--case upper|lower|title` rewrites the letter case of the greeting's words
-(`HELLO, ADA!`).
+`--case upper|lower|title|swap|mocking` rewrites the letter case of the greeting's
+words (`HELLO, ADA!`); `swap` flips each letter's case and `mocking` alternates
+lower and upper (`hElLo, aDa!`).
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 

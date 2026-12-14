@@ -10,7 +10,21 @@ internal static class GreetingCases
     private static readonly NamedTable<Func<string, string>> Table = new(
         ("upper", text => text.ToUpperInvariant()),
         ("lower", text => text.ToLowerInvariant()),
-        ("title", text => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant())));
+        ("title", text => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant())),
+        ("swap", text => string.Concat(text.Select(letter => char.IsUpper(letter) ? char.ToLowerInvariant(letter) : char.ToUpperInvariant(letter)))),
+        ("mocking", Mock));
+
+    /// <summary>Writes text in alternating case, lower first, counting only letters: <c>hElLo</c>.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text with its letters alternately lower and upper case; other characters are kept and not counted.</returns>
+    private static string Mock(string text)
+    {
+        var letters = 0;
+        return string.Concat(text.Select(character =>
+            char.IsLetter(character)
+                ? (letters++ % 2 == 0 ? char.ToLowerInvariant(character) : char.ToUpperInvariant(character))
+                : character));
+    }
 
     /// <summary>The case names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;
