@@ -194,6 +194,11 @@ internal static class ConsoleEntryPoint
                 {
                     destination.WriteLine();
                 }
+
+                if (request.RoundDividers.Count > 0)
+                {
+                    destination.WriteLine(request.RoundDividers[round]);
+                }
             }
 
             if (request.RoundHeaders.Count > 0)

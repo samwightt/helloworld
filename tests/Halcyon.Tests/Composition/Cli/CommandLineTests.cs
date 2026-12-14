@@ -104,6 +104,7 @@ public class CommandLineTests
     [InlineData("--number-restart")]
     [InlineData("--round-header")]
     [InlineData("--round-footer")]
+    [InlineData("--round-divider")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -659,12 +660,23 @@ public class CommandLineTests
         Assert.StartsWith("--round-footer cannot be used: {nope} is not a placeholder;", ProblemOf("--round-footer", "{nope}"));
 
     [Fact]
+    public void Parse_WithARoundDivider_FillsItOncePerRound()
+    {
+        Assert.Equal(["before 1", "before 2"], RequestOf("--repeat", "2", "--round-divider", "before {round}")!.RoundDividers);
+        Assert.Empty(RequestOf()!.RoundDividers);
+    }
+
+    [Fact]
+    public void Parse_WithABadRoundDivider_NamesTheOption() =>
+        Assert.StartsWith("--round-divider cannot be used: {nope} is not a placeholder;", ProblemOf("--round-divider", "{nope}"));
+
+    [Fact]
     public void Parse_WithABadRoundHeader_SaysSo() =>
         Assert.StartsWith("--round-header cannot be used: {nope} is not a placeholder;", ProblemOf("--round-header", "{nope}"));
 
     [Fact]
     public void Parse_WithARoundPlaceholderInTheHeader_SaysItBelongsToTheRoundHeader() =>
-        Assert.Equal("--header cannot be used: {round} can only be used in --round-header and --round-footer.", ProblemOf("--header", "{round}"));
+        Assert.Equal("--header cannot be used: {round} can only be used in --round-header, --round-footer and --round-divider.", ProblemOf("--header", "{round}"));
 
     [Fact]
     public void Parse_WithNumberFrom_StartsCountingThere()

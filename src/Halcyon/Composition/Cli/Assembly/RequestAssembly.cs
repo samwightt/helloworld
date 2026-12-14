@@ -43,7 +43,8 @@ internal static class RequestAssembly
         }
 
         if (!TryFillRoundLines(values, CommandLine.RoundHeaderOption, greetings, delivery, out var roundHeaders, out problem)
-            || !TryFillRoundLines(values, CommandLine.RoundFooterOption, greetings, delivery, out var roundFooters, out problem))
+            || !TryFillRoundLines(values, CommandLine.RoundFooterOption, greetings, delivery, out var roundFooters, out problem)
+            || !TryFillRoundLines(values, CommandLine.RoundDividerOption, greetings, delivery, out var roundDividers, out problem))
         {
             return false;
         }
@@ -59,6 +60,7 @@ internal static class RequestAssembly
             Footer = footer,
             RoundHeaders = roundHeaders,
             RoundFooters = roundFooters,
+            RoundDividers = roundDividers,
         };
         return true;
     }

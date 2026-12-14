@@ -31,7 +31,7 @@ internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, b
             || !NumberingOptions.TryReadRestart(values, numbering, out var numberRestart, out problem)
             || !NumberingOptions.TryReadDown(values, numbering, out var numberDown, out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.RepeatOption, 1, GreetingRequest.MostTimes, out var times, out problem)
-            || !PrintableTextOptions.TryRead(values, [CommandLine.HeaderOption, CommandLine.FooterOption, CommandLine.RoundHeaderOption, CommandLine.RoundFooterOption], out problem)
+            || !PrintableTextOptions.TryRead(values, [CommandLine.HeaderOption, CommandLine.FooterOption, CommandLine.RoundHeaderOption, CommandLine.RoundFooterOption, CommandLine.RoundDividerOption], out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.RoundGapOption, 0, GreetingRequest.MostRoundGap, out var gap, out problem))
         {
             return false;

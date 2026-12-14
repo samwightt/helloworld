@@ -156,6 +156,16 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesRoundDividers()
+    {
+        var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var divided = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundDividers = ["--"] };
+
+        Assert.NotEqual(none, divided);
+        Assert.Equal(divided, new GreetingRequest(To("Ada"), GreetingLayout.Classic) { RoundDividers = ["--"] });
+    }
+
+    [Fact]
     public void Equality_ComparesRoundFooters()
     {
         var none = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

@@ -118,6 +118,9 @@ internal sealed record GreetingRequest
     /// <summary>The line written before each round of greetings, one per round, or none when <c>--round-header</c> was not given.</summary>
     public IReadOnlyList<string> RoundHeaders { get; init; } = [];
 
+    /// <summary>The line written between one round and the next, one per round (the entry of round n is written just before round n), or none when <c>--round-divider</c> was not given.</summary>
+    public IReadOnlyList<string> RoundDividers { get; init; } = [];
+
     /// <summary>The line written after each round of greetings, one per round, or none when <c>--round-footer</c> was not given.</summary>
     public IReadOnlyList<string> RoundFooters { get; init; } = [];
 
@@ -184,6 +187,7 @@ internal sealed record GreetingRequest
         && Footer == other.Footer
         && RoundHeaders.SequenceEqual(other.RoundHeaders)
         && RoundFooters.SequenceEqual(other.RoundFooters)
+        && RoundDividers.SequenceEqual(other.RoundDividers)
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -207,6 +211,7 @@ internal sealed record GreetingRequest
         hash.Add(Footer);
         hash.Add(RoundHeaders.Count);
         hash.Add(RoundFooters.Count);
+        hash.Add(RoundDividers.Count);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

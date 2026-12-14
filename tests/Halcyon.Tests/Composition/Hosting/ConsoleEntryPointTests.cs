@@ -750,6 +750,15 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithRoundDivider_WritesALineBetweenTheRoundsOnly()
+    {
+        var (code, output, _) = RunWithArgs("--name", "Ada", "--repeat", "3", "--round-gap", "1", "--round-divider", "--- {round} ---");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\n\n--- 2 ---\nHello, Ada!\n\n--- 3 ---\nHello, Ada!\n", output);
+    }
+
+    [Fact]
     public void Run_WithNumberDown_CountsFromTheLastLine()
     {
         var (code, output, _) = RunWithArgs("--number", "dot", "--number-down", "--name", "Ada,Grace,Linus", "--group", "each");
@@ -1113,6 +1122,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--template <text>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--round-header <text>] [--round-footer <text>] [--footer <text>] [--case <case>] [--language <language>] [--language-for <pairs>] [--time-of-day <part>] [--at <hour>] [--group <how>] [--per-line <n>] [--order <order>] [--shuffle <seed>] [--limit <n>] [--tail <n>] [--exclude <names>] [--only <names>] [--rename <pairs>] [--min-length <n>] [--max-length <n>] [--contains <text>] [--starts-with <text>] [--ends-with <text>] [--skip <n>] [--every <n>] [--truncate <n>] [--title <text>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--number-step <n>] [--number-width <n>] [--number-restart <n>] [--number-down] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--last-names] [--list <topic>] [--help] [--examples] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--template <text>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--round-header <text>] [--round-footer <text>] [--round-divider <text>] [--footer <text>] [--case <case>] [--language <language>] [--language-for <pairs>] [--time-of-day <part>] [--at <hour>] [--group <how>] [--per-line <n>] [--order <order>] [--shuffle <seed>] [--limit <n>] [--tail <n>] [--exclude <names>] [--only <names>] [--rename <pairs>] [--min-length <n>] [--max-length <n>] [--contains <text>] [--starts-with <text>] [--ends-with <text>] [--skip <n>] [--every <n>] [--truncate <n>] [--title <text>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--number-step <n>] [--number-width <n>] [--number-restart <n>] [--number-down] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--last-names] [--list <topic>] [--help] [--examples] [--version]\n", error);
     }
 }

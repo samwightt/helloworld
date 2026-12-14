@@ -141,7 +141,7 @@ public class BannerTextTests
         Assert.Equal("Round 2 of 2", text);
 
         Assert.False(BannerText.TryFill("{round}", Run, out _, out var problem));
-        Assert.Equal("{round} can only be used in --round-header and --round-footer.", problem);
+        Assert.Equal("{round} can only be used in --round-header, --round-footer and --round-divider.", problem);
     }
 
     [Fact]
