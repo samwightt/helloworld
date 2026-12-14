@@ -55,6 +55,14 @@ public class GreetingCasesTests
     }
 
     [Fact]
+    public void TheTable_OffersColonCase()
+    {
+        Assert.True(GreetingCases.TryFind("colon", out var rule));
+        Assert.Equal("good:morning", rule("Good  MORNING"));
+        Assert.Equal("", rule(""));
+    }
+
+    [Fact]
     public void TheTable_OffersPipeCase()
     {
         Assert.True(GreetingCases.TryFind("pipe", out var rule));

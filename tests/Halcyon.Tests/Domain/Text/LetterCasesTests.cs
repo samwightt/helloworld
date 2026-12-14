@@ -9,7 +9,7 @@ public class LetterCasesTests
         ["upper"] = LetterCases.Upper, ["lower"] = LetterCases.Lower, ["title"] = LetterCases.Title,
         ["swap"] = LetterCases.Swap, ["mocking"] = LetterCases.Mocking, ["snake"] = LetterCases.Snake,
         ["kebab"] = LetterCases.Kebab, ["camel"] = LetterCases.Camel, ["pascal"] = LetterCases.Pascal,
-        ["reverse"] = LetterCases.Reverse, ["sentence"] = LetterCases.Sentence, ["train"] = LetterCases.Train, ["constant"] = LetterCases.Constant, ["dot"] = LetterCases.Dot, ["spaced"] = LetterCases.Spaced, ["slash"] = LetterCases.Slash, ["upper-dot"] = LetterCases.UpperDot, ["pipe"] = LetterCases.Pipe, ["pascal-snake"] = LetterCases.PascalSnake, ["cobol"] = LetterCases.Cobol, ["flat"] = LetterCases.Flat,
+        ["reverse"] = LetterCases.Reverse, ["sentence"] = LetterCases.Sentence, ["train"] = LetterCases.Train, ["constant"] = LetterCases.Constant, ["dot"] = LetterCases.Dot, ["spaced"] = LetterCases.Spaced, ["slash"] = LetterCases.Slash, ["upper-dot"] = LetterCases.UpperDot, ["pipe"] = LetterCases.Pipe, ["colon"] = LetterCases.Colon, ["pascal-snake"] = LetterCases.PascalSnake, ["cobol"] = LetterCases.Cobol, ["flat"] = LetterCases.Flat,
     };
 
     [Theory]
@@ -20,6 +20,8 @@ public class LetterCasesTests
     [InlineData("snake", "Good  Morning", "good_morning")]
     [InlineData("kebab", "Good Morning", "good-morning")]
     [InlineData("kebab", "Ada", "ada")]
+    [InlineData("colon", "Good  MORNING", "good:morning")]
+    [InlineData("colon", "  ", "")]
     [InlineData("snake", "  ", "")]
     [InlineData("camel", "Good  MORNING", "goodMorning")]
     [InlineData("camel", "Ada", "ada")]
