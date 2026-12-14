@@ -17,7 +17,18 @@ internal static class GreetingCases
         ("kebab", text => Join(text, '-')),
         ("camel", text => Capitalised(text, keepFirstLower: true)),
         ("pascal", text => Capitalised(text, keepFirstLower: false)),
-        ("reverse", Reverse));
+        ("reverse", Reverse),
+        ("sentence", Sentence));
+
+    /// <summary>Writes text in sentence case: everything lower case except the first letter.</summary>
+    /// <param name="text">The text to rewrite.</param>
+    /// <returns>The text lower-cased with its first letter upper-cased: <c>Good morning</c> for <c>GOOD MORNING</c>.</returns>
+    private static string Sentence(string text)
+    {
+        var lower = text.ToLowerInvariant();
+        var first = lower.IndexOf(lower.FirstOrDefault(char.IsLetter));
+        return first < 0 || !char.IsLetter(lower[first]) ? lower : lower[..first] + char.ToUpperInvariant(lower[first]) + lower[(first + 1)..];
+    }
 
     /// <summary>Writes text back to front, keeping each visible character (with its accents) whole.</summary>
     /// <param name="text">The text to rewrite.</param>
