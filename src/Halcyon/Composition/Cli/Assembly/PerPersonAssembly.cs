@@ -69,6 +69,25 @@ internal static class PerPersonAssembly
         return true;
     }
 
+    /// <summary>Reads <c>--title-for</c>, the titles that go before particular people's names.</summary>
+    public static bool TryReadTitles(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<KeyValuePair<string, string>> titles, out string? problem)
+    {
+        problem = null;
+        titles = [];
+        if (!values.TryGetValue(CommandLine.TitleForOption, out var typed))
+        {
+            return true;
+        }
+
+        if (!grouping.EachPerson)
+        {
+            problem = $"{CommandLine.TitleForOption} needs {CommandLine.GroupOption} each, to put a title before each person's name.";
+            return false;
+        }
+
+        return TitleOverrides.TryRead(typed, out titles, out problem);
+    }
+
     /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
     public static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
     {

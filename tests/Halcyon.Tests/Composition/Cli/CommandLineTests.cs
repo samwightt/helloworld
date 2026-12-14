@@ -984,6 +984,30 @@ public class CommandLineTests
         Assert.Equal($"--echo-for needs a whole number from 1 to 10 for Ada, not '{pair[4..]}'.", ProblemOf("--name", "Ada", "--group", "each", "--echo-for", pair));
 
     [Fact]
+    public void Parse_WithTitleFor_PutsTitlesBeforeThosePeoplesNames()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Al", "--group", "each", "--title-for", "A*=Dr,Al=Mr", "--language-for", "Ada=french")!;
+        Assert.Equal(["Dr Ada", "Grace", "Mr Al"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+        Assert.Equal("Bonjour", request.Greetings[0].Salutation.ToString());
+    }
+
+    [Fact]
+    public void Parse_WithTitleForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--title-for needs --group each, to put a title before each person's name.", ProblemOf("--name", "Ada", "--title-for", "Ada=Dr"));
+
+    [Fact]
+    public void Parse_WithTitleForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--title-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--title-for", "Z*=Dr"));
+
+    [Fact]
+    public void Parse_WithAMalformedTitleFor_SaysSo() =>
+        Assert.Equal("--title-for needs comma-separated name=title pairs, not 'Ada'.", ProblemOf("--name", "Ada", "--group", "each", "--title-for", "Ada"));
+
+    [Fact]
+    public void Parse_WithListPerPerson_IncludesTitleFor() =>
+        Assert.Contains("--title-for", InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 
@@ -1523,7 +1547,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--language-for", "--time-for", "--salutation-for", "--echo-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--language-for", "--time-for", "--salutation-for", "--echo-for", "--title-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

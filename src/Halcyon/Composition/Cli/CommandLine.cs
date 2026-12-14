@@ -171,6 +171,9 @@ internal abstract class CommandLine
     /// <summary>The option that gives particular people a number of times in a row of their own.</summary>
     public const string EchoForOption = "--echo-for";
 
+    /// <summary>The option that puts titles before particular people's names.</summary>
+    public const string TitleForOption = "--title-for";
+
     /// <summary>The option that writes each line from a template with placeholders.</summary>
     public const string TemplateOption = "--template";
 
@@ -244,7 +247,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, TimeForOption, EchoOption, EchoForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, TimeForOption, EchoOption, EchoForOption, TitleForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -276,7 +279,7 @@ internal abstract class CommandLine
     public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();
 
     /// <summary>The options that treat particular people differently, as <c>--list per-person</c> shows them.</summary>
-    private static readonly string[] PerPersonOptions = [CaseForOption, LanguageForOption, TimeForOption, SalutationForOption, EchoForOption];
+    private static readonly string[] PerPersonOptions = [CaseForOption, LanguageForOption, TimeForOption, SalutationForOption, EchoForOption, TitleForOption];
 
     /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
     private static readonly NamedTable<IReadOnlyList<string>> Listings = new(

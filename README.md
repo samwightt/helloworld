@@ -60,6 +60,9 @@ with `--output` (unless `--dry-run` is given).
 `--echo <n>` (1 to 10) says each greeting n times in a row where it stands (`--echo 2 --name Ada,Grace --group each`
 prints Ada twice, then Grace twice), whereas `--repeat` repeats the whole set.
 
+`--title-for Ada=Dr,G*=Prof` puts a title before particular people's names (`Dr Ada`); it needs `--group each`,
+takes patterns, and the title is written in `--case` but not in `--name-case` or `--case-for`.
+
 `--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
 and it needs `--group each`); everyone else keeps `--echo`.
 

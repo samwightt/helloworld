@@ -10,12 +10,20 @@ namespace Halcyon.Domain.Addressing;
 internal sealed class GreetingRoster
 {
     /// <summary>Creates a roster from recipients and the phrases they were made from.</summary>
-    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<Recipient> recipients, NameCasing casing)
+    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<Recipient> recipients, NameCasing casing, PersonalRules<string> titles, Func<string, string> whole)
     {
         Phrases = phrases;
         Recipients = recipients;
         Casing = casing;
+        this.titles = titles;
+        this.whole = whole;
     }
+
+    /// <summary>The titles (Dr, Prof) that go before particular people's names.</summary>
+    private readonly PersonalRules<string> titles;
+
+    /// <summary>The letter-case rule applied to every name last.</summary>
+    private readonly Func<string, string> whole;
 
     /// <summary>The lines of names before their letter case is applied, in the order greeted.</summary>
     public IReadOnlyList<string> Phrases { get; }
@@ -33,9 +41,10 @@ internal sealed class GreetingRoster
     /// <param name="oxfordComma">Whether a comma goes before the conjunction of three or more names.</param>
     /// <param name="casing">How each name is written.</param>
     /// <param name="whole">The letter-case rule applied to every name last.</param>
+    /// <param name="titles">Titles that go before particular people's names, by name or <see cref="NamePattern"/>; the later of several matching entries wins. <see langword="null"/> for none.</param>
     /// <returns>The roster.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static GreetingRoster Of(IReadOnlyList<string> names, NameGrouping grouping, string conjunction, bool oxfordComma, NameCasing casing, Func<string, string> whole)
+    public static GreetingRoster Of(IReadOnlyList<string> names, NameGrouping grouping, string conjunction, bool oxfordComma, NameCasing casing, Func<string, string> whole, IEnumerable<KeyValuePair<string, string>>? titles = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(grouping);
@@ -45,7 +54,7 @@ internal sealed class GreetingRoster
 
         var phrases = NamePhrasing.Lines(names, grouping, conjunction, oxfordComma);
         var recipients = phrases.Select(phrase => new Recipient(whole(casing.Apply(phrase)))).ToArray();
-        return new GreetingRoster(phrases, recipients, casing);
+        return new GreetingRoster(phrases, recipients, casing, new PersonalRules<string>(titles ?? []), whole);
     }
 
     /// <summary>Finds the first person with their own letter case who is not being greeted.</summary>
@@ -77,9 +86,20 @@ internal sealed class GreetingRoster
         }
 
         return plan.Greet(Recipients)
+            .Select(Titled)
             .SelectMany(greeting => Enumerable.Repeat(greeting, counts.TryFind(greeting.Recipient.ToString(), out var theirs) ? theirs : echo))
             .ToArray();
     }
+
+    /// <summary>Puts a person's title, if they have one, before their name.</summary>
+    private Greeting Titled(Greeting greeting, int index) =>
+        titles.TryFind(Phrases[index], out var title)
+            ? Greeting.Of(greeting.Salutation, new Recipient(whole(title + " " + Casing.Apply(Phrases[index]))))
+            : greeting;
+
+    /// <summary>Finds the first title entry that picks out nobody being greeted.</summary>
+    /// <returns>The name or pattern, or <see langword="null"/> when each matches someone.</returns>
+    public string? AbsentFromTitles() => titles.Unmatched(Phrases).FirstOrDefault();
 
     /// <summary>Finds the first name or pattern that picks out nobody being greeted.</summary>
     /// <param name="patterns">The names or patterns given.</param>

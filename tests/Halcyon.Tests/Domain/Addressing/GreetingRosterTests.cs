@@ -96,4 +96,22 @@ public class GreetingRosterTests
         Assert.Null(roster.Absent(["A*", "grace"]));
         Assert.Throws<ArgumentNullException>(() => roster.Absent(null!));
     }
+
+    [Fact]
+    public void Greet_WithTitles_PutsThemBeforeTheirPeoplesNamesAfterTheCaseRules()
+    {
+        var casing = new NameCasing(LetterCases.Lower, []);
+        var roster = GreetingRoster.Of(["Ada", "Grace", "Al"], NameGrouping.Each, "and", false, casing, LetterCases.Upper, [KeyValuePair.Create("A*", "Dr"), KeyValuePair.Create("Al", "Mr")]);
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("Ada", new Salutation("Hi"))]));
+        Assert.Equal(["DR ADA", "GRACE", "MR AL"], greetings.Select(greeting => greeting.Recipient.ToString()));
+        Assert.Equal("Hi", greetings[0].Salutation.ToString());
+        Assert.Null(roster.AbsentFromTitles());
+    }
+
+    [Fact]
+    public void AbsentFromTitles_NamesATitleNobodyGreetedHas()
+    {
+        var roster = GreetingRoster.Of(["Ada"], NameGrouping.Each, "and", false, new NameCasing(AsTyped, []), AsTyped, [KeyValuePair.Create("Z*", "Dr")]);
+        Assert.Equal("Z*", roster.AbsentFromTitles());
+    }
 }
