@@ -53,7 +53,7 @@ internal sealed record OutputErrorPair<T>
         where TResult : class
     {
         ArgumentNullException.ThrowIfNull(convert);
-        return OutputErrorPair<TResult>.Of(Converted(StreamSide.Output, convert), Converted(StreamSide.Error, convert));
+        return OutputErrorPair<TResult>.Build(side => convert(Half(side)));
     }
 
     /// <summary>Picks one half of the pair by side.</summary>
@@ -67,16 +67,29 @@ internal sealed record OutputErrorPair<T>
         _ => throw new ArgumentOutOfRangeException(nameof(side), side, "A pair has only an output half and an error half."),
     };
 
-    /// <summary>Converts one half and insists the conversion produced something, naming the half if it did not.</summary>
-    /// <typeparam name="TResult">What the half becomes.</typeparam>
-    /// <param name="side">Which half is being converted.</param>
-    /// <param name="convert">Converts one half.</param>
-    /// <returns>What <paramref name="convert"/> produced for the half on <paramref name="side"/>.</returns>
-    /// <exception cref="InvalidOperationException"><paramref name="convert"/> produced nothing; the message names <paramref name="side"/>.</exception>
-    private TResult Converted<TResult>(StreamSide side, Func<T, TResult> convert)
-        where TResult : class
+    /// <summary>
+    /// Makes a pair by making each half from its side, output first, and insists every half is
+    /// made: the one way a pair is built from something that depends on which half it is, so the
+    /// "nothing was made for this half" failure is written, and worded, once.
+    /// </summary>
+    /// <param name="make">Makes the half for a side.</param>
+    /// <returns>A pair of the halves <paramref name="make"/> made, the output half made before the error half.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="make"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="make"/> made nothing for a half; the message names the half.</exception>
+    public static OutputErrorPair<T> Build(Func<StreamSide, T> make)
     {
-        var breach = Breach.Of($"Converting the {side.Wording()} of the pair produced nothing.");
-        return breach.Unless(convert(Half(side)));
+        ArgumentNullException.ThrowIfNull(make);
+        return Of(Made(StreamSide.Output, make), Made(StreamSide.Error, make));
+    }
+
+    /// <summary>Makes one half and insists something was made, naming the half if not.</summary>
+    /// <param name="side">Which half is being made.</param>
+    /// <param name="make">Makes the half for a side.</param>
+    /// <returns>What <paramref name="make"/> made for <paramref name="side"/>.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="make"/> made nothing; the message names <paramref name="side"/>.</exception>
+    private static T Made(StreamSide side, Func<StreamSide, T> make)
+    {
+        var breach = Breach.Of($"Making the {side.Wording()} of the pair produced nothing.");
+        return breach.Unless(make(side));
     }
 }

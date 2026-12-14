@@ -70,4 +70,42 @@ public class LineSinkPairTests
 
         Assert.Equal(new LineSinkPair(output, error), LineSinkPair.From(new OutputErrorPair<ILineSink>(output, error)));
     }
+
+    [Fact]
+    public void Create_OverOneSharedWriter_UsesOneSinkForBothSides()
+    {
+        var shared = new StringWriter();
+
+        var pair = LineSinkPair.Create(shared, shared, SynchronizedLineSinkFactory.Instance);
+        pair.Output.WriteLine("out");
+        pair.Error.WriteLine("err");
+
+        Assert.Same(pair.Output, pair.Error);
+        Assert.Equal($"out{Environment.NewLine}err{Environment.NewLine}", shared.ToString());
+    }
+
+    [Fact]
+    public void Create_OverTwoWriters_KeepsTheSidesSeparateAndTheErrorSinkLazy()
+    {
+        var created = new List<TextWriter>();
+        var output = new StringWriter();
+        var error = new StringWriter();
+
+        var pair = LineSinkPair.Create(output, error, new RecordingFactory(created));
+
+        Assert.NotSame(pair.Output, pair.Error);
+        Assert.Equal([output], created);
+        pair.Error.WriteLine("boom");
+        Assert.Equal([output, error], created);
+        Assert.Equal($"boom{Environment.NewLine}", error.ToString());
+    }
+
+    private sealed class RecordingFactory(List<TextWriter> created) : ILineSinkFactory
+    {
+        public ILineSink Create(TextWriter writer)
+        {
+            created.Add(writer);
+            return SynchronizedLineSinkFactory.Instance.Create(writer);
+        }
+    }
 }

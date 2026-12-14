@@ -142,4 +142,31 @@ public class OutputErrorPairTests
         Assert.Equal("output half", StreamSide.Output.Wording());
         Assert.Equal("error half", StreamSide.Error.Wording());
     }
+
+    [Fact]
+    public void Build_MakesEachHalfFromItsSideOutputFirst()
+    {
+        var order = new List<StreamSide>();
+
+        var pair = OutputErrorPair<string>.Build(side =>
+        {
+            order.Add(side);
+            return side == StreamSide.Output ? "o" : "e";
+        });
+
+        Assert.Equal(("o", "e"), (pair.Output, pair.Error));
+        Assert.Equal([StreamSide.Output, StreamSide.Error], order);
+    }
+
+    [Fact]
+    public void Build_NamesTheHalfThatWasNotMade()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => OutputErrorPair<string>.Build(side => side == StreamSide.Error ? null! : "o"));
+
+        Assert.Equal("Making the error half of the pair produced nothing.", failure.Message);
+    }
+
+    [Fact]
+    public void Build_RejectsAMissingMaker() =>
+        Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Build(null!));
 }

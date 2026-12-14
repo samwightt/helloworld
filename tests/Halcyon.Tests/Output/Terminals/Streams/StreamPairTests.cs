@@ -131,4 +131,24 @@ public class StreamPairTests
         Assert.IsType<SynchronizedLineSink>(sinks.Output);
         Assert.IsType<LazyLineSink>(sinks.Error);
     }
+
+    [Fact]
+    public void Half_PicksTheStreamForTheSide()
+    {
+        var output = new StringWriter();
+        var error = new StringWriter();
+        var pair = new StreamPair(output, error);
+
+        Assert.Same(output, pair.Half(StreamSide.Output));
+        Assert.Same(error, pair.Half(StreamSide.Error));
+    }
+
+    [Fact]
+    public void IsOneStream_IsTrueOnlyWhenBothSidesAreTheSameWriter()
+    {
+        var shared = new StringWriter();
+
+        Assert.True(new StreamPair(shared, shared).IsOneStream);
+        Assert.False(new StreamPair(new StringWriter(), new StringWriter()).IsOneStream);
+    }
 }

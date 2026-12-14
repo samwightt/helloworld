@@ -66,10 +66,44 @@ internal sealed record LineSinkPair
     {
         ArgumentNullException.ThrowIfNull(streams);
         var safe = LineSinkFactoryStack.Safe(sinks);
-        var output = safe.Create(streams.Output);
-        var error = LazyLineSink.Of(() => safe.Create(streams.Error));
-        return From(OutputErrorPair<ILineSink>.Of(output, error));
+        ILineSink? output = null;
+        return From(OutputErrorPair<ILineSink>.Build(side =>
+        {
+            var sink = SinkFor(side, streams, safe, output);
+            output ??= sink;
+            return sink;
+        }));
     }
+
+    /// <summary>Makes the sink for one side of a stream pair.</summary>
+    /// <param name="side">Which side the sink is for.</param>
+    /// <param name="streams">The streams behind the sinks.</param>
+    /// <param name="sinks">Creates the sink over a stream.</param>
+    /// <param name="output">The output sink if it has been made already, else <see langword="null"/>.</param>
+    /// <returns>The sink for <paramref name="side"/>: made at once for the output, chosen by <see cref="ErrorSink"/> for the error.</returns>
+    private static ILineSink SinkFor(StreamSide side, StreamPair streams, ILineSinkFactory sinks, ILineSink? output)
+    {
+        return side switch
+        {
+            StreamSide.Output => sinks.Create(streams.Half(side)),
+            _ => ErrorSink(streams, sinks, output),
+        };
+    }
+
+    /// <summary>
+    /// Chooses the error sink: when the error stream is the very same writer as the output stream
+    /// (a redirect of both to one place, or one writer handed in for both) it is the output sink
+    /// itself, so one gate guards that one writer and lines from the two sides cannot interleave
+    /// mid-line; otherwise it is a sink made when something is first written to it.
+    /// </summary>
+    /// <param name="streams">The streams behind the sinks.</param>
+    /// <param name="sinks">Creates the sink over a stream.</param>
+    /// <param name="output">The output sink, already made.</param>
+    /// <returns>The output sink for a shared stream, else a lazily made sink over the error stream.</returns>
+    private static ILineSink ErrorSink(StreamPair streams, ILineSinkFactory sinks, ILineSink? output) =>
+        streams.IsOneStream && output is not null
+            ? output
+            : LazyLineSink.Of(() => sinks.Create(streams.Error));
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
     /// <returns>A terminal whose output and error are this pair's sinks.</returns>

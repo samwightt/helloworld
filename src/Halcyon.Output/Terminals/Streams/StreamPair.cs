@@ -34,6 +34,15 @@ internal sealed class StreamPair
         where TResult : class => _streams.Map(convert);
 
     /// <summary>The stream for normal output.</summary>
+    /// <summary>Whether output and error are the very same writer, so the two sides share one place to write.</summary>
+    public bool IsOneStream => ReferenceEquals(Output, Error);
+
+    /// <summary>Picks one of the two streams by side.</summary>
+    /// <param name="side">Which stream to pick.</param>
+    /// <returns>The output stream for <see cref="StreamSide.Output"/>, the error stream for <see cref="StreamSide.Error"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined side.</exception>
+    public TextWriter Half(StreamSide side) => _streams.Half(side);
+
     public TextWriter Output => _streams.Output;
 
     /// <summary>The stream for error output.</summary>
