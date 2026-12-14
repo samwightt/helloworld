@@ -25,6 +25,9 @@ internal static class LuaMathFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("is_prime", args => Guard(() => PrimeTest.IsPrime(ParseBig(args, 0)))),
+        new("next_prime", args => Guard(() => PrimeTest.Next(ParseBig(args, 0)).ToString())),
+        new("prev_prime", args => Guard(() => PrimeTest.Previous(ParseBig(args, 0))?.ToString())),
         new("rsa", args => Guard(() => Rsa(args))),
         new("modpow", args => Guard(() => ModPow(args))),
         new("crt", args => Guard(() => Crt(args))),
@@ -144,4 +147,9 @@ internal static class LuaMathFunctions
 
         return string.Join('\n', lines);
     }
+
+    private static System.Numerics.BigInteger ParseBig(IReadOnlyList<object?> args, int index) =>
+        System.Numerics.BigInteger.TryParse(args.Count > index && args[index] is double number ? number.ToString("0", CultureInfo.InvariantCulture) : Text(args, index), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new ArgumentException($"argument {index + 1} must be a non-negative whole number (as a number or a string of digits).");
 }
