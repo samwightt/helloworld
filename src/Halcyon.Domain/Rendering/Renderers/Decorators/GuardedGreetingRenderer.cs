@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns;
 
@@ -38,7 +39,7 @@ internal sealed class GuardedGreetingRenderer : Decorator<IGreetingRenderer>, IG
     {
         if (greeting is null)
         {
-            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(Inner)} was asked to render a missing greeting.");
+            throw Absence.Asked(TypeNames.Of(Inner), "to render", "greeting", nameof(greeting));
         }
 
         var request = Interlocked.Increment(ref _asked);

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Stacking;
@@ -64,7 +65,7 @@ internal sealed class FormattedLineChannel<T>
     {
         if (value is null)
         {
-            throw new ArgumentNullException(nameof(value), $"The formatting channel for {TypeNames.Of(typeof(T))} was asked to format a missing value.");
+            throw Absence.Asked($"The formatting channel for {TypeNames.Of(typeof(T))}", "to format", "value", nameof(value));
         }
 
         var sequence = Interlocked.Increment(ref _requests);

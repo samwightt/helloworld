@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
@@ -74,7 +75,7 @@ internal sealed class CheckedSequence<T>
     {
         if (action is null)
         {
-            throw new ArgumentNullException(nameof(action), $"A sequence of {TypeNames.Of(typeof(T))} was asked to run a missing action on each element.");
+            throw Absence.Asked($"A sequence of {TypeNames.Of(typeof(T))}", "to run", "action", nameof(action), "on each element");
         }
 
         List<(int Position, Exception Failure)>? failures = null;
@@ -123,7 +124,7 @@ internal sealed class CheckedSequence<T>
     {
         if (step is null)
         {
-            throw new ArgumentNullException(nameof(step), $"A sequence of {TypeNames.Of(typeof(T))} was asked to fold with a missing step.");
+            throw Absence.Asked($"A sequence of {TypeNames.Of(typeof(T))}", "to fold with", "step", nameof(step));
         }
 
         var value = seed;

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Domain.Patterns;
@@ -34,7 +35,7 @@ internal sealed class GuardedTextFormatter<T> : Decorator<ITextFormatter<T>>, IT
     {
         if (value is null)
         {
-            throw new ArgumentNullException(nameof(value), $"The formatter {Decorations.Describe(Inner)} was asked to format a missing {TypeNames.Of(typeof(T))}.");
+            throw Absence.Asked($"The formatter {Decorations.Describe(Inner)}", "to format", TypeNames.Of(typeof(T)), nameof(value));
         }
 
         return Inner.Format(value);

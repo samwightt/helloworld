@@ -36,4 +36,45 @@ internal static class Absence
         var which = string.IsNullOrWhiteSpace(parameterName) ? string.Empty : $", and '{parameterName}' was null";
         return new ArgumentNullException(parameterName, $"{subject} needs {needed}{which}.");
     }
+
+    /// <summary>Makes the failure of a component that was asked to work on something that was not there, worded the same way wherever it happens.</summary>
+    /// <param name="who">Who was asked, as it reads at the start of the sentence ("The line sink", "A fanout of String").</param>
+    /// <param name="asked">What it was asked to do, with its "to" ("to write").</param>
+    /// <param name="what">What was missing ("line").</param>
+    /// <param name="parameterName">The name of the parameter that was <see langword="null"/>.</param>
+    /// <param name="detail">Anything that follows the missing thing ("on each member"); empty if nothing does.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> that says "The line sink was asked to write a missing line."</returns>
+    /// <exception cref="ArgumentException">Any of <paramref name="who"/>, <paramref name="asked"/>, <paramref name="what"/> or <paramref name="parameterName"/> is null, empty or only white space.</exception>
+    public static ArgumentNullException Asked(string who, string asked, string what, string parameterName, string detail = "")
+    {
+        Presence.NotBlank(who, "The component that was asked");
+        Presence.NotBlank(asked, "What the component was asked to do");
+        Presence.NotBlank(what, "What was missing");
+        Presence.NotBlank(parameterName, "The name of the missing argument");
+        if (what.TrimStart().StartsWith("missing ", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"What was missing is named without the word \"missing\", since the sentence adds it, but was \"{what.Trim()}\".", nameof(what));
+        }
+
+        var rest = string.IsNullOrWhiteSpace(detail) ? string.Empty : $" {detail.Trim()}";
+        return new ArgumentNullException(parameterName, $"{who.Trim()} was asked {asked.Trim()} a missing {what.Trim()}{rest}.");
+    }
+
+    /// <summary>Makes the failure of a component that was asked to work on something that was not there, naming the component by its type.</summary>
+    /// <param name="caller">The component that was asked; named by its readable type name.</param>
+    /// <param name="asked">What it was asked to do, with its "to" ("to write").</param>
+    /// <param name="what">What was missing ("line").</param>
+    /// <param name="parameterName">The name of the parameter that was <see langword="null"/>.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> that says "LineSinkDecorator was asked to write a missing line."</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="caller"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Any of the text arguments is blank, or <paramref name="what"/> starts with "missing".</exception>
+    public static ArgumentNullException Asked(object caller, string asked, string what, string parameterName)
+    {
+        if (caller is null)
+        {
+            throw new ArgumentNullException(nameof(caller), "A failure about a missing argument cannot name a component that was not given, and 'caller' was null.");
+        }
+
+        return Asked(TypeNames.Of(caller), asked, what, parameterName);
+    }
 }

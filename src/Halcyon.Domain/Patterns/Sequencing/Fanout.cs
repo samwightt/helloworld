@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Patterns.Sequencing;
 
@@ -44,7 +45,7 @@ internal sealed class Fanout<T>
     {
         if (action is null)
         {
-            throw new ArgumentNullException(nameof(action), $"A fanout of {TypeNames.Of(typeof(T))} was asked to run a missing action on each member.");
+            throw Absence.Asked($"A fanout of {TypeNames.Of(typeof(T))}", "to run", "action", nameof(action), "on each member");
         }
 
         Each(action, static (member, run) => run(member));

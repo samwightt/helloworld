@@ -50,4 +50,60 @@ public class AbsenceTests
 
         Assert.Equal("A StringReader needs a TextWriter.", failure.Message.Split(" (Parameter", 2)[0]);
     }
+
+    [Fact]
+    public void Asked_WordsWhoWasAskedWhatToDoAndWhatWasMissing()
+    {
+        var failure = Absence.Asked("The line sink", "to write", "line", "line");
+
+        Assert.Equal("line", failure.ParamName);
+        Assert.StartsWith("The line sink was asked to write a missing line.", failure.Message);
+    }
+
+    [Fact]
+    public void Asked_AppendsTheDetailAndIgnoresAnEmptyOne()
+    {
+        Assert.StartsWith("A fanout was asked to run a missing action on each member.", Absence.Asked("A fanout", "to run", "action", "action", " on each member ").Message);
+        Assert.StartsWith("A fanout was asked to run a missing action.", Absence.Asked("A fanout", "to run", "action", "action", "  ").Message);
+    }
+
+    [Theory]
+    [InlineData("", "to x", "y", "p")]
+    [InlineData("w", " ", "y", "p")]
+    [InlineData("w", "to x", "", "p")]
+    [InlineData("w", "to x", "y", " ")]
+    public void Asked_RefusesABlankPart(string who, string asked, string what, string parameterName) =>
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Absence.Asked(who, asked, what, parameterName)).Message);
+
+    [Fact]
+    public void Asked_CanNameTheCallerByItsType()
+    {
+        var failure = Absence.Asked(new StringReader(string.Empty), "to read", "line", "line");
+
+        Assert.StartsWith("StringReader was asked to read a missing line.", failure.Message);
+    }
+
+    [Fact]
+    public void Asked_RefusesAMissingCaller()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Absence.Asked((object)null!, "to read", "line", "line"));
+
+        Assert.Equal("caller", failure.ParamName);
+        Assert.Contains("cannot name a component that was not given", failure.Message);
+    }
+
+    [Theory]
+    [InlineData("missing line")]
+    [InlineData("  Missing line")]
+    public void Asked_RefusesAThingThatAlreadySaysMissing(string what)
+    {
+        var failure = Assert.Throws<ArgumentException>(() => Absence.Asked("The sink", "to write", what, "line"));
+
+        Assert.Equal("what", failure.ParamName);
+        Assert.Contains("without the word \"missing\"", failure.Message);
+    }
+
+    [Fact]
+    public void Asked_AllowsAThingThatOnlyContainsTheLetters() =>
+        Assert.StartsWith("The sink was asked to read a missing missingness report.", Absence.Asked("The sink", "to read", "missingness report", "report").Message);
 }

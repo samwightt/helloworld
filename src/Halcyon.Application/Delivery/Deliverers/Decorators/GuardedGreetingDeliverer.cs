@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -36,7 +37,7 @@ internal sealed class GuardedGreetingDeliverer : Decorator<IGreetingDeliverer>, 
     {
         if (greeting is null)
         {
-            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(this)} was asked to deliver a missing greeting.");
+            throw Absence.Asked(this, "to deliver", "greeting", nameof(greeting));
         }
 
         return Inner.Deliver(greeting);

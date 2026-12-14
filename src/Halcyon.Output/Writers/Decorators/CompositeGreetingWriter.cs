@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain;
@@ -43,7 +44,7 @@ internal sealed class CompositeGreetingWriter : Composite<CompositeGreetingWrite
     {
         if (greeting is null)
         {
-            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(this)} was asked to write a missing greeting.");
+            throw Absence.Asked(this, "to write", "greeting", nameof(greeting));
         }
 
         Broadcast(greeting, static (writer, written) => writer.Write(written));

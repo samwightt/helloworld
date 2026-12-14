@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Output.Sinks;
@@ -37,7 +38,7 @@ internal sealed class TextWriterLineSink : ILineSink
     {
         if (line is null)
         {
-            throw new ArgumentNullException(nameof(line), $"A sink over {TypeNames.Of(_writer)} was asked to write a missing line.");
+            throw Absence.Asked($"A sink over {TypeNames.Of(_writer)}", "to write", "line", nameof(line));
         }
 
         try
