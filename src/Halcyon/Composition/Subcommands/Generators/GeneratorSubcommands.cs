@@ -59,5 +59,6 @@ internal static class GeneratorSubcommands
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
         new TspSubcommand(),
+        new SortingSubcommand(),
     ];
 }
