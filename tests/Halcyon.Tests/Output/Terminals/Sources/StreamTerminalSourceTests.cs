@@ -111,6 +111,6 @@ public class StreamTerminalSourceTests
 
     [Fact]
     public void Open_FailsWhenTheFactoryCreatesNoSink() =>
-        Assert.Throws<InvalidOperationException>(() =>
+        Assert.ThrowsAny<InvalidOperationException>(() =>
             StreamTerminalSource.Over(new StreamPair(new StringWriter(), new StringWriter()), new NullFactory()).Open());
 }

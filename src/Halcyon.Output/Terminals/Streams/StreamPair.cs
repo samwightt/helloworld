@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals;
 using Halcyon.Output.Terminals.Sources;
 using Halcyon.Output.Sinks;
@@ -33,7 +35,6 @@ internal sealed class StreamPair
     public OutputErrorPair<TResult> Map<TResult>(Func<TextWriter, TResult> convert)
         where TResult : class => _streams.Map(convert);
 
-    /// <summary>The stream for normal output.</summary>
     /// <summary>Whether output and error are the very same writer, so the two sides share one place to write.</summary>
     public bool IsOneStream => ReferenceEquals(Output, Error);
 
@@ -43,10 +44,18 @@ internal sealed class StreamPair
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined side.</exception>
     public TextWriter Half(StreamSide side) => _streams.Half(side);
 
+    /// <summary>The stream for normal output.</summary>
     public TextWriter Output => _streams.Output;
 
     /// <summary>The stream for error output.</summary>
     public TextWriter Error => _streams.Error;
+
+    /// <summary>Says what the pair holds, for messages.</summary>
+    /// <returns>"one StreamWriter for output and error", or "output: StreamWriter, error: StringWriter".</returns>
+    public string Describe() =>
+        IsOneStream
+            ? $"one {TypeNames.Of(Output)} for output and error"
+            : $"output: {TypeNames.Of(Output)}, error: {TypeNames.Of(Error)}";
 
     /// <summary>Captures the process's current standard output and standard error.</summary>
     /// <returns>A pair over <see cref="Console.Out"/> and <see cref="Console.Error"/> as they are now.</returns>

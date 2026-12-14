@@ -34,5 +34,5 @@ public class CheckedLineSinkFactoryTests
 
     [Fact]
     public void Pair_FailsWhenTheFactoryCreatesNoSink() =>
-        Assert.Throws<InvalidOperationException>(() => LineSinkPair.Create(new StringWriter(), new StringWriter(), new NullFactory()));
+        Assert.ThrowsAny<InvalidOperationException>(() => LineSinkPair.Create(new StringWriter(), new StringWriter(), new NullFactory()));
 }

@@ -1,3 +1,5 @@
+using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Output.Sinks.Decorators;
 using Halcyon.Output.Terminals.Streams;
 using Halcyon.Output.Terminals;
@@ -85,9 +87,27 @@ internal sealed record LineSinkPair
     {
         return side switch
         {
-            StreamSide.Output => sinks.Create(streams.Half(side)),
+            StreamSide.Output => Made(side, streams, () => sinks.Create(streams.Half(side))),
             _ => ErrorSink(streams, sinks, output),
         };
+    }
+
+    /// <summary>Makes a sink, saying which half and streams it was for if that fails.</summary>
+    /// <param name="side">Which half the sink is for.</param>
+    /// <param name="streams">The streams behind the sinks.</param>
+    /// <param name="make">Makes the sink.</param>
+    /// <returns>What <paramref name="make"/> makes.</returns>
+    /// <exception cref="SinkCreationException"><paramref name="make"/> failed with something other than a fatal failure.</exception>
+    private static ILineSink Made(StreamSide side, StreamPair streams, Func<ILineSink> make)
+    {
+        try
+        {
+            return make();
+        }
+        catch (Exception failure) when (failure is not SinkCreationException && !FatalFailures.Includes(failure))
+        {
+            throw new SinkCreationException(side, streams, failure);
+        }
     }
 
     /// <summary>
@@ -103,7 +123,7 @@ internal sealed record LineSinkPair
     private static ILineSink ErrorSink(StreamPair streams, ILineSinkFactory sinks, ILineSink? output) =>
         streams.IsOneStream && output is not null
             ? output
-            : LazyLineSink.Of(() => sinks.Create(streams.Error));
+            : LazyLineSink.Of(() => Made(StreamSide.Error, streams, () => sinks.Create(streams.Error)));
 
     /// <summary>Builds the terminal that writes to this pair.</summary>
     /// <returns>A terminal whose output and error are this pair's sinks.</returns>
