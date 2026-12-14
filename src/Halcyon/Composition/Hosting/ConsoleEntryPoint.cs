@@ -145,7 +145,7 @@ internal static class ConsoleEntryPoint
     {
         if (request.Destination.Path is null)
         {
-            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times, request.RoundGap, Console.Out);
+            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request, Console.Out);
             if (request.DryRun && request.Target.Path is { } skipped && shown == ExitCode.Success)
             {
                 Console.Error.WriteLine($"halcyon: dry run, nothing was written to '{skipped}'.");
@@ -158,7 +158,7 @@ internal static class ConsoleEntryPoint
         {
             using var file = context.OpenOutput(request.Destination.Path, request.Destination.Append);
             var terminal = Halcyon.Output.Terminals.Terminal.Over(file, Console.Error);
-            return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request.Times, request.RoundGap, file);
+            return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request, file);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -167,19 +167,26 @@ internal static class ConsoleEntryPoint
         }
     }
 
-    /// <summary>Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed.</summary>
+    /// <summary>
+    /// Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed: the
+    /// header first, the footer last (only after a success), and the gap's blank lines between the rounds.
+    /// </summary>
     /// <param name="hosts">The hosts whose applications are run, one per greeting.</param>
-    /// <param name="times">How many rounds to make.</param>
-    /// <param name="gap">How many blank lines to write to <paramref name="destination"/> between one round and the next.</param>
-    /// <param name="destination">Where the blank lines go: the same place as the greetings.</param>
+    /// <param name="request">Says how many rounds to make, what separates them, and any header and footer.</param>
+    /// <param name="destination">Where the header, footer and blank lines go: the same place as the greetings.</param>
     /// <returns>The first non-success outcome, or <see cref="ExitCode.Success"/> when every run succeeded.</returns>
-    private static ExitCode RunRepeatedly(IReadOnlyList<ApplicationHost> hosts, int times, int gap, TextWriter destination)
+    private static ExitCode RunRepeatedly(IReadOnlyList<ApplicationHost> hosts, GreetingRequest request, TextWriter destination)
     {
-        for (var round = 0; round < times; round++)
+        if (request.Header is not null)
+        {
+            destination.WriteLine(request.Header);
+        }
+
+        for (var round = 0; round < request.Times; round++)
         {
             if (round > 0)
             {
-                for (var blank = 0; blank < gap; blank++)
+                for (var blank = 0; blank < request.RoundGap; blank++)
                 {
                     destination.WriteLine();
                 }
@@ -193,6 +200,11 @@ internal static class ConsoleEntryPoint
                     return code;
                 }
             }
+        }
+
+        if (request.Footer is not null)
+        {
+            destination.WriteLine(request.Footer);
         }
 
         return ExitCode.Success;

@@ -57,6 +57,8 @@ public class CommandLineTests
     [InlineData("--style")]
     [InlineData("--repeat")]
     [InlineData("--round-gap")]
+    [InlineData("--header")]
+    [InlineData("--footer")]
     [InlineData("--case")]
     [InlineData("--language")]
     [InlineData("--list")]
@@ -371,6 +373,21 @@ public class CommandLineTests
     [InlineData("deep")]
     public void Parse_WithABadIndent_SaysWhatIsAllowed(string value) =>
         Assert.Equal($"--indent needs a whole number from 0 to 40, not '{value}'.", ProblemOf("--indent", value));
+
+    [Fact]
+    public void Parse_WithAHeaderAndFooter_CarriesThem()
+    {
+        var request = RequestOf("--header", "== Guests ==", "--footer", "")!;
+
+        Assert.Equal("== Guests ==", request.Header);
+        Assert.Equal("", request.Footer);
+        Assert.Null(RequestOf()!.Header);
+        Assert.Null(RequestOf()!.Footer);
+    }
+
+    [Fact]
+    public void Parse_WithAnUnprintableHeader_IsRefused() =>
+        Assert.StartsWith("--header cannot be used:", ProblemOf("--header", "a\u0007b"));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

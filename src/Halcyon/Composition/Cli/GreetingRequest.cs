@@ -103,6 +103,12 @@ internal sealed record GreetingRequest
     /// <summary>Whether this is a dry run: the lines are shown on the screen and nothing is written to a file.</summary>
     public bool DryRun { get; }
 
+    /// <summary>A line written once before the first greeting, or <see langword="null"/> for none.</summary>
+    public string? Header { get; init; }
+
+    /// <summary>A line written once after the last greeting of a successful run, or <see langword="null"/> for none.</summary>
+    public string? Footer { get; init; }
+
     /// <summary>The most blank lines <c>--round-gap</c> may ask for between rounds.</summary>
     public const int MostRoundGap = 10;
 
@@ -160,6 +166,8 @@ internal sealed record GreetingRequest
         && Summary == other.Summary
         && Check == other.Check
         && RoundGap == other.RoundGap
+        && Header == other.Header
+        && Footer == other.Footer
         && Presentation.Equals(other.Presentation)
         && Target.Equals(other.Target)
         && Greetings.SequenceEqual(other.Greetings);
@@ -177,6 +185,8 @@ internal sealed record GreetingRequest
         hash.Add(Summary);
         hash.Add(Check);
         hash.Add(RoundGap);
+        hash.Add(Header);
+        hash.Add(Footer);
         foreach (var greeting in Greetings)
         {
             hash.Add(greeting);

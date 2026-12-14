@@ -28,6 +28,12 @@ internal abstract class CommandLine
     /// <summary>The option that puts blank lines between repeated rounds.</summary>
     public const string RoundGapOption = "--round-gap";
 
+    /// <summary>The option that writes a line before the greetings.</summary>
+    public const string HeaderOption = "--header";
+
+    /// <summary>The option that writes a line after the greetings.</summary>
+    public const string FooterOption = "--footer";
+
     /// <summary>The option that picks the opening words by part of the day.</summary>
     public const string TimeOfDayOption = "--time-of-day";
 
@@ -38,7 +44,7 @@ internal abstract class CommandLine
     public const string TerminatorOption = "--terminator";
 
     /// <summary>The options whose value may be blank, because an empty or all-space separator or terminator is meaningful.</summary>
-    private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption, PrefixOption, SuffixOption];
+    private static readonly string[] BlankAllowedOptions = [SeparatorOption, TerminatorOption, PrefixOption, SuffixOption, HeaderOption, FooterOption];
 
     /// <summary>The option that places each line at the left, centre or right of a width.</summary>
     public const string AlignOption = "--align";
@@ -149,7 +155,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -462,6 +468,14 @@ internal abstract class CommandLine
             return Rejected($"{RepeatOption} needs a whole number from 1 to {GreetingRequest.MostTimes}, not '{repeat}'.");
         }
 
+        foreach (var (option, text) in new[] { (HeaderOption, values.GetValueOrDefault(HeaderOption)), (FooterOption, values.GetValueOrDefault(FooterOption)) })
+        {
+            if (text is not null && !TryUse(text, out var banned))
+            {
+                return Rejected($"{option} cannot be used: {banned}");
+            }
+        }
+
         var gap = 0;
         if (values.TryGetValue(RoundGapOption, out var gapText)
             && (!int.TryParse(gapText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out gap)
@@ -489,6 +503,8 @@ internal abstract class CommandLine
             Summary = values.ContainsKey(SummaryOption),
             Check = values.ContainsKey(CheckOption),
             RoundGap = gap,
+            Header = values.GetValueOrDefault(HeaderOption),
+            Footer = values.GetValueOrDefault(FooterOption),
         });
     }
 

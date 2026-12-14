@@ -99,6 +99,18 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Equality_ComparesHeaderAndFooter()
+    {
+        var plain = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+
+        Assert.NotEqual(plain, new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Header = "h" });
+        Assert.NotEqual(plain, new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Footer = "f" });
+        Assert.Equal(
+            new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Header = "h", Footer = "f" }.GetHashCode(),
+            new GreetingRequest(To("Ada"), GreetingLayout.Classic) { Header = "h", Footer = "f" }.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

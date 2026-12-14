@@ -52,6 +52,11 @@ given together.
 `--width auto` uses the number in the `COLUMNS` variable (kept between 1 and 200),
 or 80 when it is missing or not a number.
 
+`--header <text>` and `--footer <text>` write one line before the first greeting
+and after the last (a footer only after a successful run), to the screen or the
+`--output` file; either may be empty for a blank line, and neither is counted by
+`--summary`.
+
 `--indent <n>` (0 to 40) puts that many spaces before every line, outside the
 number, prefix and alignment (`   1. Hello, Ada!`).
 
