@@ -38,6 +38,7 @@ internal static class TransformSubcommands
         new BwtSubcommand(),
         new MtfSubcommand(),
         new LzwSubcommand(),
+        new HammingSubcommand(),
         new GrepSubcommand(),
         new InspectSubcommand(),
         new HashSubcommand(),
