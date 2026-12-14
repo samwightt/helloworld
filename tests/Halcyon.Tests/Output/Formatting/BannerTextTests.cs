@@ -16,6 +16,7 @@ public class BannerTextTests
     [InlineData("{first}", "Ada")]
     [InlineData("{last}", "Linus")]
     [InlineData("{names}", "Ada, Grace, Linus")]
+    [InlineData("{initials}", "AGL")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
     [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
@@ -50,6 +51,15 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_InitialsAreUpperCaseAndEmptyForNobody()
+    {
+        Assert.True(BannerText.TryFill("{initials}", new BannerText.Facts(2, 1, "ada", "\u00e9ve", ["ada", "\u00e9ve"]), out var text, out _));
+        Assert.Equal("A\u00c9", text);
+        Assert.True(BannerText.TryFill("[{initials}]", new BannerText.Facts(0, 1, "", "", []), out var empty, out _));
+        Assert.Equal("[]", empty);
+    }
+
+    [Fact]
     public void TryFill_WithNobodyGreeted_LeavesLongestAndShortestEmpty()
     {
         var facts = new BannerText.Facts(0, 1, "", "", []);
@@ -64,5 +74,5 @@ public class BannerTextTests
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{longest}", "{shortest}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{initials}", "{longest}", "{shortest}"], BannerText.Placeholders);
 }
