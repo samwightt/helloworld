@@ -264,4 +264,14 @@ public class RunAttemptTests
 
         Assert.Contains("NullPolicy chose no exit code for an attempt that failed with ArgumentException: bad.", failure.Message + failure.InnerException?.Message);
     }
+
+    [Fact]
+    public void NullArguments_SayWhatTheAttemptNeeds()
+    {
+        var app = Assert.Throws<ArgumentNullException>(() => RunAttempt.Of(null!));
+        var policy = Assert.Throws<ArgumentNullException>(() => RunAttempt.Of(new StubApp(() => ExitCode.Success)).Resolve(null!));
+
+        Assert.Contains("A run attempt needs an application to run.", app.Message);
+        Assert.Contains("cannot be resolved without a failure policy", policy.Message);
+    }
 }

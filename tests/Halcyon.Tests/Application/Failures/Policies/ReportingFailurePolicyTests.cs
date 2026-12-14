@@ -57,4 +57,12 @@ public class ReportingFailurePolicyTests
     [Fact]
     public void Constructor_RejectsNullCode() =>
         Assert.Throws<ArgumentNullException>(() => new ReportingFailurePolicy(new RecordingReporter(), null!));
+
+    [Fact]
+    public void Handle_NamesThePolicyWhenTheFailureIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new ReportingFailurePolicy(new RecordingReporter()).Handle(null!));
+
+        Assert.Contains("ReportingFailurePolicy was asked to report a missing failure.", failure.Message);
+    }
 }

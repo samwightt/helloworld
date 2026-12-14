@@ -180,4 +180,14 @@ public class ProfileRequirementsTests
         Assert.EndsWith("1 of 3 required aspects is undecided. FailureHandling is decided by a FailureHandlingStep.", error.Message);
         Assert.DoesNotContain("is decided by a DeliveringStep", error.Message);
     }
+
+    [Fact]
+    public void NullArguments_SayWhatWasMissing()
+    {
+        var steps = Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Standard.MissingFrom(null!));
+        var builder = Assert.Throws<ArgumentNullException>(() => ProfileRequirements.Standard.Verify(null!, "Draft"));
+
+        Assert.Contains("no step sequence", steps.Message);
+        Assert.Contains("cannot be verified without the builder it configured", builder.Message);
+    }
 }

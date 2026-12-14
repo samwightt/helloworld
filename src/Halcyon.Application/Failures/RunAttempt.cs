@@ -29,7 +29,11 @@ internal abstract class RunAttempt
     /// <exception cref="ArgumentNullException"><paramref name="application"/> is <see langword="null"/>.</exception>
     public static RunAttempt Of(IApplication application)
     {
-        ArgumentNullException.ThrowIfNull(application);
+        if (application is null)
+        {
+            throw new ArgumentNullException(nameof(application), "A run attempt needs an application to run.");
+        }
+
         var started = Stopwatch.GetTimestamp();
         try
         {
@@ -84,7 +88,11 @@ internal abstract class RunAttempt
     /// <exception cref="InvalidOperationException">The attempt was already resolved; resolving a failure twice would report it twice.</exception>
     public ExitCode Resolve(IFailurePolicy policy)
     {
-        ArgumentNullException.ThrowIfNull(policy);
+        if (policy is null)
+        {
+            throw new ArgumentNullException(nameof(policy), "A failed run cannot be resolved without a failure policy to resolve it.");
+        }
+
         if (!_resolved.TryRaise())
         {
             var again = IsFailure ? " Resolving it again would report the failure twice." : string.Empty;

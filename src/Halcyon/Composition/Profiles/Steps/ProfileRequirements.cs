@@ -70,7 +70,11 @@ internal sealed class ProfileRequirements
     /// <exception cref="ArgumentNullException"><paramref name="steps"/> is <see langword="null"/>.</exception>
     public IReadOnlyList<string> MissingFrom(StepSequence steps)
     {
-        ArgumentNullException.ThrowIfNull(steps);
+        if (steps is null)
+        {
+            throw new ArgumentNullException(nameof(steps), "There is no step sequence to find the undecided aspects of.");
+        }
+
         return _decided.Unmet(steps.Aspects);
     }
 
@@ -98,7 +102,11 @@ internal sealed class ProfileRequirements
     /// <exception cref="InvalidOperationException">A required aspect is not decided; the message names the missing aspects.</exception>
     public ApplicationBuilder Verify(ApplicationBuilder builder, string profile)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        if (builder is null)
+        {
+            throw new ArgumentNullException(nameof(builder), "A profile cannot be verified without the builder it configured.");
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
         Demand(_decided.Unmet(builder.Decided.Names), () => $"Profile: {profile}. Decided: {builder.Decided.Provenance()}.");
         return builder;

@@ -82,4 +82,17 @@ public class DelivererLayersTests
         Assert.Throws<InvalidOperationException>(() => layered.Deliver(Greeting.HelloWorld));
         Assert.Empty(observer.Told);
     }
+
+    [Fact]
+    public void Layers_NameThemselvesWhenTheObserverIsMissing()
+    {
+        var deliverer = new FixedDeliverer(DeliveryReceipt.For(Greeting.HelloWorld));
+
+        var verified = Assert.Throws<ArgumentNullException>(() => DelivererLayers.VerifiedReceipts.Wrap(deliverer, null!));
+        var announced = Assert.Throws<ArgumentNullException>(() => DelivererLayers.Announced.Wrap(deliverer, null!));
+
+        Assert.Equal("observer", verified.ParamName);
+        Assert.Contains("cannot wrap a deliverer without an observer to tell.", verified.Message);
+        Assert.Contains("cannot wrap a deliverer without an observer to tell.", announced.Message);
+    }
 }

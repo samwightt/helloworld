@@ -69,7 +69,11 @@ internal sealed class DecidedAspects
     /// <exception cref="ArgumentNullException"><paramref name="required"/> is <see langword="null"/>.</exception>
     public IReadOnlyList<string> Lacking(IEnumerable<string> required)
     {
-        ArgumentNullException.ThrowIfNull(required);
+        if (required is null)
+        {
+            throw new ArgumentNullException(nameof(required), "There is no list of required aspects to check against the decided ones.");
+        }
+
         return [.. required.Where(aspect => !Contains(aspect))];
     }
 
@@ -79,7 +83,11 @@ internal sealed class DecidedAspects
     /// <exception cref="InvalidOperationException">An aspect of <paramref name="step"/> was already decided (the message names it and the step that decided it), or the step names one of its own aspects twice.</exception>
     public void Admit(IProfileStep step)
     {
-        ArgumentNullException.ThrowIfNull(step);
+        if (step is null)
+        {
+            throw new ArgumentNullException(nameof(step), "A profile step is needed to record which aspect it decides.");
+        }
+
         var own = new Offenders();
         own.AddEach(step.Aspects.GroupBy(aspect => aspect).Where(group => group.Count() > 1).Select(group => group.Key), static aspect => aspect);
         own.Report(() => StepRepeatsAnAspect, "Repeated", () => $"Step: {TypeNames.Of(step)}.");
@@ -95,7 +103,11 @@ internal sealed class DecidedAspects
     /// <exception cref="InvalidOperationException">The result would have more than <see cref="MostAspects"/> aspects.</exception>
     public DecidedAspects Including(IProfileStep step)
     {
-        ArgumentNullException.ThrowIfNull(step);
+        if (step is null)
+        {
+            throw new ArgumentNullException(nameof(step), "A profile step is needed to say which aspect the decided ones now include.");
+        }
+
         return new(Grown(step));
     }
 

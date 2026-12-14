@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Policies;
 using Halcyon.Application.ExitCodes.Rules;
@@ -56,7 +57,11 @@ internal sealed class ReportingFailurePolicy : IFailurePolicy
     /// <inheritdoc />
     public ExitCode Handle(Exception failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), $"{TypeNames.Of(this)} was asked to report a missing failure.");
+        }
+
         _reporter.Report(failure);
         return _outcome.CodeFor(failure);
     }

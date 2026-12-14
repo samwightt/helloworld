@@ -126,4 +126,16 @@ public class DecidedAspectsTests
         Assert.Equal(16, full.Names.Count);
         Assert.StartsWith("A builder may have at most 16 aspects decided, but AspectsStep would make it 17. Decided: a1 (by AspectsStep)", error.Message);
     }
+
+    [Fact]
+    public void NullArguments_SayWhatTheyWereFor()
+    {
+        var lacking = Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Lacking(null!));
+        var admit = Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Admit(null!));
+        var including = Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Including(null!));
+
+        Assert.Contains("no list of required aspects", lacking.Message);
+        Assert.Contains("to record which aspect it decides", admit.Message);
+        Assert.Contains("which aspect the decided ones now include", including.Message);
+    }
 }

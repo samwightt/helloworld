@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Application.Delivery.Deliverers.Decorators;
@@ -21,7 +22,11 @@ internal static class DelivererLayers
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
         {
-            ArgumentNullException.ThrowIfNull(observer);
+            if (observer is null)
+            {
+                throw new ArgumentNullException(nameof(observer), $"{TypeNames.Of(this)} cannot wrap a deliverer without an observer to tell.");
+            }
+
             return NonReentrantGreetingDeliverer.Over(inner);
         }
     }
@@ -35,7 +40,11 @@ internal static class DelivererLayers
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
         {
-            ArgumentNullException.ThrowIfNull(observer);
+            if (observer is null)
+            {
+                throw new ArgumentNullException(nameof(observer), $"{TypeNames.Of(this)} cannot wrap a deliverer without an observer to tell.");
+            }
+
             return GuardedGreetingDeliverer.Over(inner);
         }
     }
@@ -52,7 +61,11 @@ internal static class DelivererLayers
         /// <inheritdoc />
         public IGreetingDeliverer Wrap(IGreetingDeliverer inner, IDeliveryObserver observer)
         {
-            ArgumentNullException.ThrowIfNull(observer);
+            if (observer is null)
+            {
+                throw new ArgumentNullException(nameof(observer), $"{TypeNames.Of(this)} cannot wrap a deliverer without an observer to tell.");
+            }
+
             return ReceiptCheckedDeliverer.Over(inner);
         }
     }
