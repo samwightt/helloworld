@@ -256,7 +256,9 @@ internal abstract class CommandLine
         ("formats", GreetingFormats.Names),
         ("options", Options),
         ("timestamps", GreetingTimestamps.Names),
-        ("variables", EnvironmentVariables));
+        ("variables", EnvironmentVariables),
+        ("placeholders", [TemplateGreetingFormatter.SalutationPlaceholder, TemplateGreetingFormatter.NamePlaceholder]),
+        ("modifiers", GreetingCases.Names));
 
     /// <summary>Names the environment variable that supplies an option's default.</summary>
     /// <param name="option">The option, such as <c>--name</c>.</param>

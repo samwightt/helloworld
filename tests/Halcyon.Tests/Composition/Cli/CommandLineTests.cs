@@ -498,6 +498,14 @@ public class CommandLineTests
         Assert.Equal(CommandLine.EnvironmentVariables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithListPlaceholders_ListsWhatATemplateCanFillIn() =>
+        Assert.Equal(["{salutation}", "{name}"], InformationOf("--list", "placeholders")!.Split(Environment.NewLine));
+
+    [Fact]
+    public void Parse_WithListModifiers_ListsTheCasesATemplateCanApply() =>
+        Assert.Equal(GreetingCases.Names, InformationOf("--list", "modifiers")!.Split(Environment.NewLine));
+
+    [Fact]
     public void Parse_WithCheck_AsksOnlyForAValidation()
     {
         Assert.False(RequestOf()!.Check);
@@ -1235,7 +1243,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options, timestamps, variables, placeholders, modifiers.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>
