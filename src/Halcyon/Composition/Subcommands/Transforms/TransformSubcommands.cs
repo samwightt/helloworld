@@ -47,6 +47,7 @@ internal static class TransformSubcommands
         new SpellSubcommand(),
         new LadderSubcommand(),
         new GraphSubcommand(),
+        new ElectSubcommand(),
         new BoggleSubcommand(),
         new WordleSubcommand(),
     ];
