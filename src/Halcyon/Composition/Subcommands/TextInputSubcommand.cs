@@ -32,10 +32,13 @@ internal abstract class TextInputSubcommand<TOptions> : ISubcommand
     /// <summary>Gets the options that stand alone, such as <c>--decode</c>.</summary>
     protected virtual IReadOnlyList<string> FlagOptions => [];
 
+    /// <summary>Gets the options that take a value and may be repeated, such as <c>--guess</c>.</summary>
+    protected virtual IReadOnlyList<string> RepeatableOptions => [];
+
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
     {
-        if (!SubcommandArguments.TryParse(args, ValueOptions, FlagOptions, out var parsed, out var problem))
+        if (!SubcommandArguments.TryParse(args, ValueOptions, FlagOptions, RepeatableOptions, out var parsed, out var problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
