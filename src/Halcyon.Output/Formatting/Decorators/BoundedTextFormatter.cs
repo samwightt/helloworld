@@ -5,6 +5,7 @@ using Halcyon.Domain.Text;
 using Halcyon.Domain.Text.Rules;
 
 using Halcyon.Domain.Patterns.Decoration;
+using Halcyon.Domain.Patterns.Requests;
 namespace Halcyon.Output.Formatting.Decorators;
 
 /// <summary>

@@ -1,5 +1,6 @@
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Domain.Text.Rules;
 
@@ -177,7 +178,10 @@ internal static class TextRules
         /// <inheritdoc />
         public string? Apply(string? text)
         {
-            ArgumentNullException.ThrowIfNull(text, "value");
+            if (text is null)
+            {
+                throw Absence.Of<string>("value", typeof(TrimmedRule));
+            }
             return text.Trim();
         }
     }

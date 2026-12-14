@@ -4,6 +4,7 @@ using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Sources;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Requests;
 
 namespace Halcyon.Application.Delivery.Pipeline.Running;
 

@@ -83,4 +83,15 @@ public class SingleLineTextTests
         Assert.Equal("text", failure.ParamName);
         Assert.Contains("a line break", failure.Message);
     }
+
+    [Fact]
+    public void Require_NamesTheHelperAndTheCallersArgument()
+    {
+        string? missing = null;
+
+        var failure = Assert.Throws<ArgumentNullException>(() => SingleLineText.Require(missing));
+
+        Assert.Equal("missing", failure.ParamName);
+        Assert.Contains("A SingleLineText needs a String, and 'missing' was null.", failure.Message);
+    }
 }

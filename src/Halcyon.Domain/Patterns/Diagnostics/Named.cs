@@ -1,5 +1,6 @@
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Domain.Patterns.Diagnostics;
 

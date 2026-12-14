@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Patterns.Lazy;
 
 /// <summary>

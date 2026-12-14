@@ -1,6 +1,7 @@
 using Halcyon.Composition.Support;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Composition.Observation.Observers;
 

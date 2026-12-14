@@ -7,6 +7,7 @@ using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Domain.Sources.Decorators;
 
 using Halcyon.Domain.Sources;
+using Halcyon.Domain.Patterns.Requests;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingSource"/> so a source that breaks its contract by returning

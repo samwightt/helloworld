@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Domain;
 

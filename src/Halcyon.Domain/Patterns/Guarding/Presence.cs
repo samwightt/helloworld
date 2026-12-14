@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Halcyon.Domain.Patterns.Diagnostics;
+namespace Halcyon.Domain.Patterns.Guarding;
 
 /// <summary>
 /// Checks that a piece of text is actually there and, when it is not, says what the text was for and

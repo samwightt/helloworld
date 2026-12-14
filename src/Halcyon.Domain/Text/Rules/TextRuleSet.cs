@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -96,7 +97,10 @@ internal sealed class TextRuleSet
             result = Step(result, position);
         }
 
-        ArgumentNullException.ThrowIfNull(result, "value");
+        if (result is null)
+        {
+            throw Absence.Of<string>("value", typeof(TextRuleSet));
+        }
         return result;
     }
 

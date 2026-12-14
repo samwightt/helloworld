@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using System.Globalization;
 
@@ -20,7 +21,10 @@ internal static class PrintableText
     /// <exception cref="ArgumentException"><paramref name="text"/> has an unprintable character; the message gives its code and one-based position, and how many more there are.</exception>
     public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
     {
-        ArgumentNullException.ThrowIfNull(text, parameterName);
+        if (text is null)
+        {
+            throw Absence.Of<string>(parameterName, typeof(PrintableText));
+        }
         var problem = ProblemWith(text);
         if (problem is not null)
         {

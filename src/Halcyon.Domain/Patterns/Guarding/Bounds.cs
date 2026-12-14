@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace Halcyon.Domain.Patterns.Diagnostics;
+namespace Halcyon.Domain.Patterns.Guarding;
 
 /// <summary>
 /// Checks that a number is in range and, when it is not, says what the number was for and what it

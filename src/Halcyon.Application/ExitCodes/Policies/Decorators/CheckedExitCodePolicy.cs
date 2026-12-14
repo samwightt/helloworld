@@ -4,6 +4,7 @@ using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
+using Halcyon.Domain.Patterns.Requests;
 namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 
 /// <summary>

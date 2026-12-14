@@ -181,4 +181,8 @@ public class TextRuleSetTests
         Assert.Contains("(rule 5 of 5) refused the text:", failure.Message);
         Assert.Contains("U+001B (escape) at position 2", failure.Message);
     }
+
+    [Fact]
+    public void Apply_NamesTheRuleSetWhenNoRuleProducedText() =>
+        Assert.Contains("A TextRuleSet needs a String, and 'value' was null.", Assert.Throws<ArgumentNullException>(() => TextRuleSet.Of([]).Apply(null)).Message);
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Text.Lines;
 
@@ -17,7 +18,10 @@ internal static class SingleLineText
     /// <exception cref="ArgumentException"><paramref name="text"/> contains a line break; the message names it and its one-based position.</exception>
     public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
     {
-        ArgumentNullException.ThrowIfNull(text, parameterName);
+        if (text is null)
+        {
+            throw Absence.Of<string>(parameterName, typeof(SingleLineText));
+        }
         var problem = ProblemWith(text);
         if (problem is not null)
         {

@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Requests;
 
 namespace Halcyon.Output.Failures;
 

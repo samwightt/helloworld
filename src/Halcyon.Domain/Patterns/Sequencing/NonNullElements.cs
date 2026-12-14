@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Domain.Patterns.Sequencing;
 
@@ -17,7 +18,10 @@ internal static class NonNullElements
     public static T[] Copy<T>(T[] items, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(items))] string? parameterName = null)
         where T : class?
     {
-        ArgumentNullException.ThrowIfNull(items, parameterName);
+        if (items is null)
+        {
+            throw Absence.Of<T[]>(parameterName, typeof(NonNullElements));
+        }
         Reject(NullPositions(items), parameterName);
         return (T[])items.Clone();
     }
@@ -74,7 +78,10 @@ internal static class NonNullElements
     public static T[] CopyOf<T>(IEnumerable<T?> items, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(items))] string? parameterName = null)
         where T : class
     {
-        ArgumentNullException.ThrowIfNull(items, parameterName);
+        if (items is null)
+        {
+            throw Absence.Of<IEnumerable<T?>>(parameterName, typeof(NonNullElements));
+        }
         return Copy(items.ToArray(), parameterName)!;
     }
 

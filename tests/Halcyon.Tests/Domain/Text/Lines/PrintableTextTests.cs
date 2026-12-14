@@ -97,4 +97,15 @@ public class PrintableTextTests
         Assert.Equal("text", failure.ParamName);
         Assert.Contains("unprintable characters", failure.Message);
     }
+
+    [Fact]
+    public void Require_NamesTheHelperAndTheCallersArgument()
+    {
+        string? missing = null;
+
+        var failure = Assert.Throws<ArgumentNullException>(() => PrintableText.Require(missing));
+
+        Assert.Equal("missing", failure.ParamName);
+        Assert.Contains("A PrintableText needs a String, and 'missing' was null.", failure.Message);
+    }
 }

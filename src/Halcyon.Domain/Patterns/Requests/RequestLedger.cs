@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns.Diagnostics;
+namespace Halcyon.Domain.Patterns.Requests;
 
 /// <summary>
 /// Keeps the count of requests a component has been asked to handle and how many of them failed,

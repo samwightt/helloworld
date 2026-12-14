@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Requests;
 
-namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
+namespace Halcyon.Tests.Domain.Patterns.Requests;
 
 public class RequestLedgerTests
 {

@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Text.Lines;
 
 /// <summary>
@@ -45,7 +46,10 @@ internal static class LineText
     /// <exception cref="ArgumentException"><paramref name="text"/> has a line break, a control character or an invisible formatting character; the message lists every kind with its position.</exception>
     public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
     {
-        ArgumentNullException.ThrowIfNull(text, parameterName);
+        if (text is null)
+        {
+            throw Absence.Of<string>(parameterName, typeof(LineText));
+        }
         var problems = ProblemsWith(text);
         return problems.Count == 0
             ? text

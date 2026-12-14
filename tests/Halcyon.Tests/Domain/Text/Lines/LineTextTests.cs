@@ -141,4 +141,15 @@ public class LineTextTests
         Assert.Contains("Squeezing a line", Assert.Throws<ArgumentNullException>(() => LineText.Squeeze(null!)).Message);
         Assert.Contains("list of problems", Assert.Throws<ArgumentNullException>(() => LineText.Say(null!)).Message);
     }
+
+    [Fact]
+    public void Require_NamesTheHelperAndTheCallersArgument()
+    {
+        string? missing = null;
+
+        var failure = Assert.Throws<ArgumentNullException>(() => LineText.Require(missing));
+
+        Assert.Equal("missing", failure.ParamName);
+        Assert.Contains("A LineText needs a String, and 'missing' was null.", failure.Message);
+    }
 }

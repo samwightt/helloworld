@@ -221,4 +221,8 @@ public class TextRulesTests
         Assert.Equal("subject", failure.ParamName);
         Assert.Contains("needs the subject", failure.Message);
     }
+
+    [Fact]
+    public void Trimmed_NamesItselfWhenGivenNoText() =>
+        Assert.Contains("A TrimmedRule needs a String, and 'value' was null.", Assert.Throws<ArgumentNullException>(() => TextRules.Trimmed.Apply(null)).Message);
 }

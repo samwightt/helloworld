@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Patterns.Guarding;
 
-namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
+namespace Halcyon.Tests.Domain.Patterns.Guarding;
 
 public class BoundsTests
 {

@@ -137,4 +137,19 @@ public class NonNullElementsTests
         Assert.Equal("checkedItems", failure.ParamName);
         Assert.Contains("already checked", failure.Message);
     }
+
+    [Fact]
+    public void CopyAndCopyOf_NameTheHelperAndTheCallersArgument()
+    {
+        string[]? missing = null;
+        IEnumerable<string?>? absent = null;
+
+        var copy = Assert.Throws<ArgumentNullException>(() => NonNullElements.Copy(missing!));
+        var copyOf = Assert.Throws<ArgumentNullException>(() => NonNullElements.CopyOf(absent!));
+
+        Assert.Equal("missing", copy.ParamName);
+        Assert.Contains("A NonNullElements needs a String[], and 'missing' was null.", copy.Message);
+        Assert.Equal("absent", copyOf.ParamName);
+        Assert.Contains("A NonNullElements needs an", copyOf.Message);
+    }
 }

@@ -1,5 +1,6 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Output.Sinks;
 

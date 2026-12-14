@@ -1,7 +1,7 @@
 using Halcyon.Domain.Construction;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Domain.Patterns.Diagnostics;
+namespace Halcyon.Domain.Patterns.Guarding;
 
 /// <summary>
 /// Words the failure for a required collaborator that was not given. Every layer of the program keeps
