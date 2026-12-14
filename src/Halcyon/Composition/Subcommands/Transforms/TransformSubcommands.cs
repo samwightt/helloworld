@@ -62,6 +62,7 @@ internal static class TransformSubcommands
         new ChangepointSubcommand(),
         new SurvivalSubcommand(),
         new AnovaSubcommand(),
+        new PairwiseSubcommand(),
         new ChisqSubcommand(),
         new CorrelateSubcommand(),
         new ForecastSubcommand(),
