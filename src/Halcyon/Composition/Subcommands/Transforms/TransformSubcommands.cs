@@ -58,6 +58,7 @@ internal static class TransformSubcommands
         new CorrelateSubcommand(),
         new ForecastSubcommand(),
         new OutliersSubcommand(),
+        new BootstrapSubcommand(),
         new ClusterSubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),
