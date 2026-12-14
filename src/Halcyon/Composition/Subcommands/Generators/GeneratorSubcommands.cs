@@ -53,5 +53,6 @@ internal static class GeneratorSubcommands
         new DigitsSubcommand(),
         new CoinsSubcommand(),
         new GcdSubcommand(),
+        new PermuteSubcommand(),
     ];
 }
