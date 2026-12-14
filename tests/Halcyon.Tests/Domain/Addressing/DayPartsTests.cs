@@ -1,3 +1,4 @@
+using Halcyon.Domain;
 using Halcyon.Domain.Addressing;
 
 namespace Halcyon.Tests.Domain.Addressing;
@@ -258,7 +259,7 @@ public class DayPartsTests
     public void TryFind_InSinhala_UsesTheLocalWords()
     {
         Assert.True(DayParts.TryFind("night", "si", out var words));
-        Assert.Equal("\u0dc3\u0dd4\u0db7 \u0dbb\u0dcf\u0dad\u0dca\u200d\u0dbb\u0dd2\u0dba\u0d9a\u0dca", words);
+        Assert.Equal("\u0dc3\u0dd4\u0db7 \u0dbb\u0dd0\u0dba\u0d9a\u0dca", words);
     }
 
     [Fact]
@@ -330,6 +331,19 @@ public class DayPartsTests
             {
                 Assert.True(DayParts.TryFind(part, language, out var words), language + " " + part);
                 Assert.NotEmpty(words);
+            }
+        }
+    }
+
+    [Fact]
+    public void EveryPhrase_CanBeUsedAsASalutation()
+    {
+        foreach (var language in DayPartPhrases.Table.Covered)
+        {
+            foreach (var part in DayParts.Names)
+            {
+                Assert.True(DayParts.TryFind(part, language, out var words));
+                Assert.NotNull(new Salutation(words));
             }
         }
     }

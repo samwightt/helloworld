@@ -1,3 +1,4 @@
+using Halcyon.Domain;
 using Halcyon.Domain.Addressing;
 
 namespace Halcyon.Tests.Domain.Addressing;
@@ -117,6 +118,19 @@ public class WeekdaysTests
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
             Assert.DoesNotContain(greetings, words => words.StartsWith("Happy"));
+        }
+    }
+
+    [Fact]
+    public void EveryPhrase_CanBeUsedAsASalutation()
+    {
+        foreach (var language in WeekdayPhrases.Table.Covered)
+        {
+            foreach (var day in Weekdays.Names)
+            {
+                Assert.True(Weekdays.TryFind(day, language, out var words));
+                Assert.NotNull(new Salutation(words));
+            }
         }
     }
 }
