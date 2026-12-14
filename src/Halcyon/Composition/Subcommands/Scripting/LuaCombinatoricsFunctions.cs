@@ -29,6 +29,8 @@ internal static class LuaCombinatoricsFunctions
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
+        new("assign", args => Guard(() => string.Join(' ', AssignmentProblem.Solve(AssignmentProblem.Parse(Text(args, 0)), Flag(args, 1)).Pairs.Select(c => c is { } column ? (column + 1).ToString(CultureInfo.InvariantCulture) : "0")))),
+        new("assign_total", args => Guard(() => AssignmentProblem.Solve(AssignmentProblem.Parse(Text(args, 0)), Flag(args, 1)).Total)),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. ParsedWords(args, 0, Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
         new("hull", args => Guard(() => Hull(args))),
