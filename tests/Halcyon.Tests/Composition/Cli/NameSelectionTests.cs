@@ -121,6 +121,18 @@ public class NameSelectionTests
         Assert.Equal("--starts-with leaves no one to greet.", Run(["Grace"], "--starts-with", "ra").Problem);
 
     [Fact]
+    public void Apply_WithEndsWith_KeepsNamesThatEndWithTheTextIgnoringCase() =>
+        Assert.Equal(["Grace", "Alice"], Run(["Ada", "Grace", "Hugo", "Alice"], "--ends-with", "CE").Names);
+
+    [Fact]
+    public void Apply_WithEndsWithThatMatchesNoOne_IsAProblem() =>
+        Assert.Equal("--ends-with leaves no one to greet.", Run(["Grace"], "--ends-with", "ra").Problem);
+
+    [Fact]
+    public void Apply_WithTextFilters_CombineThem() =>
+        Assert.Equal(["Grace"], Run(["Grace", "Gus", "Alice"], "--starts-with", "g", "--ends-with", "e").Names);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

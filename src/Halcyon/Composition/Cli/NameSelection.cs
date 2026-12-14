@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -82,20 +82,35 @@ internal static class NameSelection
 
         if (values.TryGetValue(CommandLine.ContainsOption, out var part))
         {
-            names = names.Where(name => name.Contains(part, StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (names.Count == 0)
+            var foundCon = KeepMatching(names, CommandLine.ContainsOption, name => name.Contains(part, StringComparison.OrdinalIgnoreCase));
+            if (foundCon.Problem is not null)
             {
-                return Failed(names, $"{CommandLine.ContainsOption} leaves no one to greet.");
+                return foundCon;
             }
+
+            names = foundCon.Names;
         }
 
         if (values.TryGetValue(CommandLine.StartsWithOption, out var prefix))
         {
-            names = names.Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (names.Count == 0)
+            var foundSta = KeepMatching(names, CommandLine.StartsWithOption, name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+            if (foundSta.Problem is not null)
             {
-                return Failed(names, $"{CommandLine.StartsWithOption} leaves no one to greet.");
+                return foundSta;
             }
+
+            names = foundSta.Names;
+        }
+
+        if (values.TryGetValue(CommandLine.EndsWithOption, out var suffix))
+        {
+            var foundEnd = KeepMatching(names, CommandLine.EndsWithOption, name => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+            if (foundEnd.Problem is not null)
+            {
+                return foundEnd;
+            }
+
+            names = foundEnd.Names;
         }
 
         if (values.TryGetValue(CommandLine.OrderOption, out var orderName))
@@ -189,6 +204,17 @@ internal static class NameSelection
         }
 
         var passed = names.Where(filterFor(count)).ToArray();
+        return passed.Length == 0 ? Failed(names, $"{option} leaves no one to greet.") : new Selected(passed, null);
+    }
+
+    /// <summary>Keeps the names a text test accepts.</summary>
+    /// <param name="names">The names so far.</param>
+    /// <param name="option">The option, named in the problem.</param>
+    /// <param name="test">Whether a name stays.</param>
+    /// <returns>The names that pass, or a problem when nobody does.</returns>
+    private static Selected KeepMatching(IReadOnlyList<string> names, string option, Func<string, bool> test)
+    {
+        var passed = names.Where(test).ToArray();
         return passed.Length == 0 ? Failed(names, $"{option} leaves no one to greet.") : new Selected(passed, null);
     }
 

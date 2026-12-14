@@ -120,7 +120,8 @@ names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window
 leaving out everyone is a usage error). `--max-length <n>` is the mirror image and leaves out names longer than n, so
 `--min-length 3 --max-length 6` keeps names of 3 to 6 characters. `--contains <text>` keeps only names containing the text, ignoring case
 (`--contains an` keeps `Ana` and `Grant`). `--starts-with <text>` keeps only names that begin with the text, ignoring case
-(`--starts-with g` keeps `Grace`). `--every <n>` keeps every nth name, starting
+(`--starts-with g` keeps `Grace`). `--ends-with <text>` keeps only names that end with the text (`--ends-with ce`
+keeps `Grace`). `--every <n>` keeps every nth name, starting
 with the first (after `--skip`, before `--limit`), so `--every 2` greets the 1st,
 3rd, 5th… name.
 `--truncate <n>` cuts each name longer than n characters and adds `...`:
