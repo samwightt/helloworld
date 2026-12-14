@@ -24,6 +24,9 @@ internal static class LuaLatticeFunctions
         new("heat", args => Guard(() => string.Join('\n', RunHeat(args).Render()))),
         new("heat_peak", args => Guard(() => RunHeat(args).Peak)),
         new("heat_total", args => Guard(() => RunHeat(args).Total)),
+        new("ant", args => Guard(() => string.Join('\n', RunAnt(args).Render(Glyphs)))),
+        new("ant_colours", args => Guard(() => string.Join(",", RunAnt(args).ColourCounts()))),
+        new("kuramoto", args => Guard(() => RunKuramoto(args).Order)),
         new("morphogen", args => Guard(() => string.Join('\n', RunMorphogen(args).Render()))),
         new("morphogen_coverage", args => Guard(() => RunMorphogen(args).Coverage)),
     ];
@@ -33,6 +36,22 @@ internal static class LuaLatticeFunctions
         var plate = HeatDiffusion.Heat(CountOr(args, 0, 24), CountOr(args, 1, 3), Choice(args, 3, PlateEdge.Insulated), new Random(Seed(args, 4)));
         plate.Run(CountOr(args, 2, 150));
         return plate;
+    }
+
+    private const string Glyphs = " .:+*#%=oxO&";
+
+    private static LangtonAnt RunAnt(IReadOnlyList<object?> args)
+    {
+        var ant = LangtonAnt.Create(TextOr(args, 0, "RL"), CountOr(args, 2, 70), CountOr(args, 3, 30));
+        ant.Run(CountOr(args, 1, 11000));
+        return ant;
+    }
+
+    private static KuramotoModel RunKuramoto(IReadOnlyList<object?> args)
+    {
+        var model = KuramotoModel.Create(CountOr(args, 3, 300), RealOr(args, 1, 1), new Random(Seed(args, 4)));
+        model.Run(RealOr(args, 0, 3), RealOr(args, 2, 40));
+        return model;
     }
 
     private static ReactionDiffusion RunMorphogen(IReadOnlyList<object?> args)
