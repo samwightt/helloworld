@@ -50,6 +50,7 @@ internal static class TransformSubcommands
         new FitSubcommand(),
         new RegressSubcommand(),
         new RanktestSubcommand(),
+        new KruskalSubcommand(),
         new PermtestSubcommand(),
         new MultitestSubcommand(),
         new NormtestSubcommand(),
