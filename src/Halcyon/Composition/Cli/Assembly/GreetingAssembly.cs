@@ -149,7 +149,7 @@ internal static class GreetingAssembly
         return true;
     }
 
-    /// <summary>Reads <c>--language-for</c> and <c>--salutation-for</c>, the latter winning for the same person.</summary>
+    /// <summary>Reads <c>--language-for</c>, <c>--time-for</c> and <c>--salutation-for</c>; for the same person each beats the ones before it.</summary>
     private static bool TryReadOwnSalutations(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, GreetingRoster roster, Salutation opener, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
     {
         problem = null;
@@ -160,6 +160,16 @@ internal static class GreetingAssembly
             {
                 return false;
             }
+        }
+
+        if (values.TryGetValue(CommandLine.TimeForOption, out var timeFor))
+        {
+            if (!TryReadOverrides(CommandLine.TimeForOption, "to greet each person for their own time of day", timeFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => DayPartOverrides.TryRead(text, cases.Opening, out read, out failure), out var timed, out problem))
+            {
+                return false;
+            }
+
+            own = [.. own, .. timed];
         }
 
         if (values.TryGetValue(CommandLine.SalutationForOption, out var salutationFor))

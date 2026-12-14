@@ -192,6 +192,10 @@ same when no `--language` is given.
 `--group each`, beats `--language-for` for the same person, and is written in `--salutation-case`
 and `--case`); naming someone who is not greeted is an error.
 
+`--time-for Ada=night,Grace=2pm` opens for those people with the words of a part of the day, named or
+given as an hour (`9`, `2pm`), whatever `--at` or `--time-of-day` says for everyone else; it needs
+`--group each`. For the same person it beats `--language-for`, and `--salutation-for` beats it.
+
 `--language-cycle french,german,spanish` hands the languages out to the people greeted in turn,
 starting over after the last (Ada in French, Grace in German, Linus in Spanish, Ken in French); it needs
 `--group each`, and people named in `--language-for` or `--salutation-for` keep their own opening without

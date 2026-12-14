@@ -887,6 +887,32 @@ public class CommandLineTests
         Assert.Equal("--language-cycle has an empty language in its list.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french,,german"));
 
     [Fact]
+    public void Parse_WithTimeFor_OpensForThosePeopleWithAPartOfTheDay()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--at", "9", "--time-for", "ada=night,Grace=2pm")!;
+        Assert.Equal(["Good night", "Good afternoon", "Good morning"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithTimeForAndOtherOverrides_LetsTheLaterOnesWin()
+    {
+        var request = RequestOf("--name", "A,B", "--group", "each", "--language-for", "A=french,B=french", "--time-for", "A=evening,B=evening", "--salutation-for", "B=Yo")!;
+        Assert.Equal(["Good evening", "Yo"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithTimeForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--time-for needs --group each, to greet each person for their own time of day.", ProblemOf("--name", "Ada", "--time-for", "Ada=night"));
+
+    [Fact]
+    public void Parse_WithTimeForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--time-for names 'Bob', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--time-for", "Bob=night"));
+
+    [Fact]
+    public void Parse_WithAnUnknownTimeFor_SaysSo() =>
+        Assert.Equal("Unknown time 'dusk' for Ada. Choose one of: morning, afternoon, evening, night, or an hour such as 9 or 2pm.", ProblemOf("--name", "Ada", "--group", "each", "--time-for", "Ada=dusk"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 
