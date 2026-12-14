@@ -88,6 +88,8 @@ internal static class LuaMathFunctions
             return string.Join(' ', transform.Transform(values).Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)));
         })),
         new("boxcox_lambda", args => Guard(() => BoxCoxTransform.Fit(SeriesFilter.Parse(Text(args, 0))).Lambda)),
+        new("percentile", args => Guard(() => EmpiricalDistribution.Of(SeriesFilter.Parse(Text(args, 0))).Quantile(Real(args, 1) / 100))),
+        new("percentile_rank", args => Guard(() => EmpiricalDistribution.Of(SeriesFilter.Parse(Text(args, 0))).Rank(Real(args, 1)) * 100)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
