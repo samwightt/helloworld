@@ -56,6 +56,7 @@ internal static class GeneratorSubcommands
         new PendulumSubcommand(),
         new IsingSubcommand(),
         new SchellingSubcommand(),
+        new PercolateSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
