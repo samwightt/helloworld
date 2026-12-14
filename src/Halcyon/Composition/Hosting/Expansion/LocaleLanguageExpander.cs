@@ -36,7 +36,7 @@ internal sealed class LocaleLanguageExpander : IArgumentExpander
                 && string.Equals(args[i.Value + 1], Marker, StringComparison.OrdinalIgnoreCase));
         if (at is null)
         {
-            return args.Contains(CommandLine.LanguageOption) || !IsAuto(context.Environment(CommandLine.VariableFor(CommandLine.LanguageOption)))
+            return args.Contains(CommandLine.LanguageOption) || !IsAuto(context.Environment(EnvironmentDefaults.VariableFor(CommandLine.LanguageOption)))
                 ? ExpansionResult.Of(args)
                 : ExpansionResult.Of([.. args, CommandLine.LanguageOption, LanguageOf(context)]);
         }

@@ -81,7 +81,7 @@ internal sealed class ExpansionPipeline
     /// <param name="marker">The value that asks for a clock-derived choice.</param>
     private static IReadOnlyList<string> WithAutoFromEnvironment(IReadOnlyList<string> args, ProcessContext context, string option, string marker) =>
         args.Contains(option)
-        || !string.Equals(context.Environment(CommandLine.VariableFor(option))?.Trim(), marker, StringComparison.OrdinalIgnoreCase)
+        || !string.Equals(context.Environment(EnvironmentDefaults.VariableFor(option))?.Trim(), marker, StringComparison.OrdinalIgnoreCase)
             ? args
             : [.. args, option, marker];
 

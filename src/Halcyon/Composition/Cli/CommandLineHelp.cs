@@ -131,7 +131,7 @@ internal static class CommandLineHelp
         "A config file sets any option above except --list and --config, by name without the dashes (style=formal); flags such as --dry-run, --unique, --summary, --oxford-comma, --check, --initials, --first-names and --last-names are not settings.",
         "Precedence, highest first: arguments, the config file, environment variables, the defaults.",
         "",
-        $"Environment: {string.Join(", ", CommandLine.EnvironmentVariables)}",
+        $"Environment: {string.Join(", ", EnvironmentDefaults.Variables)}",
         "set the default for the matching option; an argument overrides them.");
 
     /// <summary>Words the program's name and version the way <c>--version</c> prints them.</summary>

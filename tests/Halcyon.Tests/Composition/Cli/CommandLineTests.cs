@@ -496,7 +496,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListVariables_ListsEveryEnvironmentVariable() =>
-        Assert.Equal(CommandLine.EnvironmentVariables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
+        Assert.Equal(EnvironmentDefaults.Variables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
 
     [Fact]
     public void Help_MentionsEveryListTopic()

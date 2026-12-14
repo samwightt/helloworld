@@ -28,11 +28,11 @@ public class CommandLineEnvironmentTests
     [InlineData("--time-of-day", "HALCYON_TIME_OF_DAY")]
     [InlineData("--on", "HALCYON_ON")]
     public void VariableFor_NamesTheVariableAfterTheOption(string option, string variable) =>
-        Assert.Equal(variable, CommandLine.VariableFor(option));
+        Assert.Equal(variable, EnvironmentDefaults.VariableFor(option));
 
     [Fact]
     public void VariableFor_RejectsNull() =>
-        Assert.Equal("option", Assert.Throws<ArgumentNullException>(() => CommandLine.VariableFor(null!)).ParamName);
+        Assert.Equal("option", Assert.Throws<ArgumentNullException>(() => EnvironmentDefaults.VariableFor(null!)).ParamName);
 
     [Fact]
     public void NothingSet_ChangesNothing() =>
@@ -136,8 +136,8 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void HelpText_NamesTheEnvironmentVariables()
     {
-        Assert.Equal(18, CommandLine.EnvironmentVariables.Count);
-        foreach (var variable in CommandLine.EnvironmentVariables)
+        Assert.Equal(18, EnvironmentDefaults.Variables.Count);
+        foreach (var variable in EnvironmentDefaults.Variables)
         {
             Assert.Contains(variable, CommandLineHelp.HelpText);
         }
