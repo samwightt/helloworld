@@ -3,6 +3,8 @@ using Halcyon.Composition.Subcommands.Generators.Games;
 using Halcyon.Composition.Subcommands.Generators.Simulations;
 using Halcyon.Composition.Subcommands.Generators.Utilities;
 using Halcyon.Composition.Subcommands.Generators.Mathematics;
+using Halcyon.Composition.Subcommands.Generators.NumberTheory;
+using Halcyon.Composition.Subcommands.Generators.Combinatorics;
 
 namespace Halcyon.Composition.Subcommands.Generators;
 

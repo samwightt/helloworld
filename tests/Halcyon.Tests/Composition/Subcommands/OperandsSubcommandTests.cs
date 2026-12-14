@@ -1,5 +1,7 @@
 using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Subcommands.Generators.Mathematics;
+using Halcyon.Composition.Subcommands.Generators.NumberTheory;
+using Halcyon.Composition.Subcommands.Generators.Combinatorics;
 
 namespace Halcyon.Tests.Composition.Subcommands;
 
