@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Observation.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 

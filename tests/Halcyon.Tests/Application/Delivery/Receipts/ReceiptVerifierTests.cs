@@ -130,4 +130,16 @@ public class ReceiptVerifierTests
 
     [Fact]
     public void Expecting_RefusesNull() => Assert.Throws<ArgumentNullException>(() => ReceiptVerifier.Expecting(null!));
+
+    [Fact]
+    public void NullArguments_SayWhatWasMissing()
+    {
+        var greeting = Assert.Throws<ArgumentNullException>(() => ReceiptVerifier.Expecting(null!));
+        var issued = Assert.Throws<ArgumentNullException>(() => ReceiptVerifier.Expecting(Greeting.HelloWorld).VerifyIssued(null!));
+
+        Assert.Equal("expected", greeting.ParamName);
+        Assert.Contains("needs the greeting whose receipt", greeting.Message);
+        Assert.Equal("issued", issued.ParamName);
+        Assert.Contains("No receipt was issued for \"Hello World\".", issued.Message);
+    }
 }

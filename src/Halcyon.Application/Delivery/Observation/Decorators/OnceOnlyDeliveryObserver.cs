@@ -5,7 +5,7 @@ using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.Delivery.Observation;
+namespace Halcyon.Application.Delivery.Observation.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IDeliveryObserver"/> so each receipt is announced to it at most once.
@@ -21,6 +21,9 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
 
     /// <summary>The announced receipts in the order they came, so the oldest can be forgotten once there are too many.</summary>
     private readonly Queue<DeliveryReceipt> _order = new();
+
+    /// <summary>How many distinct receipts have been accepted so far; only touched inside <see cref="_gate"/>.</summary>
+    private long _accepted;
 
     /// <summary>The most receipts remembered; an observer that outlives this many deliveries forgets the oldest rather than growing for ever.</summary>
     public const int MostRemembered = 64;
@@ -53,7 +56,8 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
         {
             throw Breach.Of(
                 $"A delivery receipt may be announced to an observer once, but the {receipt.Describe()} " +
-                $"has already been announced to {TypeNames.Of(Inner)}. Latest announced: {recent}.").ToException();
+                $"has already been announced to {TypeNames.Of(Inner)}. Latest announced: {recent}. " +
+                $"{Counted(Volatile.Read(ref _accepted))} announced so far.").ToException();
         }
 
         Inner.Delivered(receipt);
@@ -69,6 +73,7 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
             return Latest();
         }
 
+        _accepted++;
         _order.Enqueue(receipt);
         if (_order.Count > MostRemembered)
         {
@@ -80,6 +85,11 @@ internal sealed class OnceOnlyDeliveryObserver : Decorator<IDeliveryObserver>, I
 
     /// <summary>Lists the latest receipts announced, newest last; runs inside the gate.</summary>
     /// <returns>The descriptions of up to a few of the most recently announced receipts, joined with commas.</returns>
+    /// <summary>Counts receipts for the message, in words a reader can take in.</summary>
+    /// <param name="accepted">How many distinct receipts were accepted.</param>
+    /// <returns>"1 receipt" or "N receipts".</returns>
+    private static string Counted(long accepted) => accepted == 1 ? "1 receipt" : $"{accepted} receipts";
+
     private string Latest()
     {
         var recent = _order.TakeLast(RecentListed);

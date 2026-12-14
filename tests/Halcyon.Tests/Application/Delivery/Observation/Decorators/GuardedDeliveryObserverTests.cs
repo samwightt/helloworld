@@ -1,9 +1,10 @@
+using Halcyon.Application.Delivery.Observation.Decorators;
 using Halcyon.Application.Delivery.Observation.Stacking;
 using Halcyon.Application.Delivery.Observation;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 
-namespace Halcyon.Tests.Application.Delivery.Observation;
+namespace Halcyon.Tests.Application.Delivery.Observation.Decorators;
 
 public class GuardedDeliveryObserverTests
 {

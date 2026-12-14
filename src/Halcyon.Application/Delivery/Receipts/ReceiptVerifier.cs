@@ -30,7 +30,7 @@ internal sealed class ReceiptVerifier
     /// <param name="expected">The greeting a receipt must be for.</param>
     private ReceiptVerifier(Greeting expected)
     {
-        _greeting = Argument.NotNull(expected);
+        _greeting = expected ?? throw new ArgumentNullException(nameof(expected), "A receipt verifier needs the greeting whose receipt it is to verify.");
         _expected = ReceiptExpectation.For(expected);
     }
 
@@ -87,6 +87,11 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        return Verify(Argument.NotNull(issued));
+        if (issued is null)
+        {
+            throw new ArgumentNullException(nameof(issued), $"No receipt was issued for {_greeting.Describe()}.");
+        }
+
+        return Verify(issued);
     }
 }

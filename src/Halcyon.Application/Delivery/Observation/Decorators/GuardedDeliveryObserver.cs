@@ -2,7 +2,7 @@ using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.Delivery.Observation;
+namespace Halcyon.Application.Delivery.Observation.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IDeliveryObserver"/> so a missing receipt is refused before any

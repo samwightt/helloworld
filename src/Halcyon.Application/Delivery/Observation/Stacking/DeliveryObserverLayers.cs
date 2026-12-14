@@ -1,3 +1,4 @@
+using Halcyon.Application.Delivery.Observation.Decorators;
 using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Application.Delivery.Observation.Stacking;
 

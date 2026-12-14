@@ -1,9 +1,10 @@
+using Halcyon.Application.Delivery.Observation.Decorators;
 using Halcyon.Application.Delivery.Observation.Stacking;
 using Halcyon.Application.Delivery.Observation;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 
-namespace Halcyon.Tests.Application.Delivery.Observation;
+namespace Halcyon.Tests.Application.Delivery.Observation.Decorators;
 
 public class OnceOnlyDeliveryObserverTests
 {
@@ -103,5 +104,20 @@ public class OnceOnlyDeliveryObserverTests
         Assert.Throws<InvalidOperationException>(() => observer.Delivered(receipts[^1]));
 
         Assert.Equal(receipts.Count + 1, inner.Told.Count);
+    }
+
+    [Fact]
+    public void Delivered_SaysHowManyReceiptsWereAnnouncedSoFar()
+    {
+        var observer = OnceOnlyDeliveryObserver.Over(new RecordingObserver());
+        var first = DeliveryReceipt.For(Greeting.HelloWorld);
+        observer.Delivered(first);
+        var one = Assert.Throws<InvalidOperationException>(() => observer.Delivered(first));
+        var second = DeliveryReceipt.For(Greeting.HelloWorld);
+        observer.Delivered(second);
+        var two = Assert.Throws<InvalidOperationException>(() => observer.Delivered(second));
+
+        Assert.EndsWith("1 receipt announced so far.", one.Message);
+        Assert.EndsWith("2 receipts announced so far.", two.Message);
     }
 }

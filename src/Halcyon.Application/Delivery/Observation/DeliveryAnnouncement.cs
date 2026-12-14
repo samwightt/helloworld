@@ -17,7 +17,10 @@ internal sealed class DeliveryAnnouncement
     /// <summary>Creates an announcement of one receipt.</summary>
     /// <param name="receipt">The receipt to announce.</param>
     /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
-    private DeliveryAnnouncement(DeliveryReceipt receipt) => _receipt = Argument.NotNull(receipt);
+    private DeliveryAnnouncement(DeliveryReceipt receipt)
+    {
+        _receipt = receipt ?? throw new ArgumentNullException(nameof(receipt), "A delivery announcement needs the receipt it announces.");
+    }
 
     /// <summary>Prepares the announcement of a receipt.</summary>
     /// <param name="receipt">The receipt to announce.</param>
@@ -32,7 +35,12 @@ internal sealed class DeliveryAnnouncement
     /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
     public DeliveryReceipt MadeTo(IDeliveryObserver observer)
     {
-        Argument.NotNull(observer).Delivered(_receipt);
+        if (observer is null)
+        {
+            throw new ArgumentNullException(nameof(observer), $"The {_receipt.Describe()} cannot be announced to a missing observer.");
+        }
+
+        observer.Delivered(_receipt);
         return _receipt;
     }
 }

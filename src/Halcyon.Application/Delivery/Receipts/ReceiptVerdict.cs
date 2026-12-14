@@ -40,7 +40,12 @@ internal abstract class ReceiptVerdict
     /// <exception cref="ArgumentNullException"><paramref name="expectation"/> is <see langword="null"/>.</exception>
     public static ReceiptVerdict On(DeliveryReceipt? receipt, ReceiptExpectation expectation)
     {
-        return Argument.NotNull(expectation).Judge(receipt);
+        if (expectation is null)
+        {
+            throw new ArgumentNullException(nameof(expectation), "A verdict cannot be reached without an expectation to judge the receipt against.");
+        }
+
+        return expectation.Judge(receipt);
     }
 
     /// <summary>Lets the receipt through if this verdict accepts it, and refuses it with the verdict's breach otherwise.</summary>
@@ -62,7 +67,15 @@ internal abstract class ReceiptVerdict
 
         /// <inheritdoc />
         /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>: an accepted receipt always exists.</exception>
-        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt, ReceiptExpectation expectation) => Argument.NotNull(receipt);
+        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt, ReceiptExpectation expectation)
+        {
+            if (receipt is null)
+            {
+                throw new ArgumentNullException(nameof(receipt), "An accepting verdict was asked to hand back a receipt that is missing.");
+            }
+
+            return receipt;
+        }
 
         /// <inheritdoc />
         public override string ToString() => string.Empty;

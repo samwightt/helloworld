@@ -104,4 +104,22 @@ public class ReceiptVerdictTests
 
         Assert.EndsWith("Differs in: nothing.", failure.Message);
     }
+
+    [Fact]
+    public void On_NamesTheMissingExpectation()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.On(null, null!));
+
+        Assert.Equal("expectation", failure.ParamName);
+        Assert.Contains("without an expectation to judge the receipt against", failure.Message);
+    }
+
+    [Fact]
+    public void AcceptedEnforce_NamesTheMissingReceipt()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.Accepted.Enforce(null, Expectation));
+
+        Assert.Equal("receipt", failure.ParamName);
+        Assert.Contains("accepting verdict", failure.Message);
+    }
 }
