@@ -27,5 +27,6 @@ internal static class GeneratorSubcommands
         new TerrainSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
+        new CardsSubcommand(),
     ];
 }
