@@ -60,6 +60,7 @@ public class CommandLineTests
     [InlineData("--language")]
     [InlineData("--list")]
     [InlineData("--group")]
+    [InlineData("--order")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -93,6 +94,7 @@ public class CommandLineTests
     [InlineData("--language")]
     [InlineData("--list")]
     [InlineData("--group")]
+    [InlineData("--order")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -106,6 +108,31 @@ public class CommandLineTests
     [InlineData("--format")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
+
+    [Theory]
+    [InlineData("ascending", "Ada, Grace and Zed")]
+    [InlineData("descending", "Zed, Grace and Ada")]
+    [InlineData("given", "Zed, Ada and Grace")]
+    public void Parse_WithOrder_SortsTheNamesBeforeJoining(string order, string phrase)
+    {
+        var request = RequestOf("--name", "Zed,Ada,Grace", "--order", order)!;
+
+        Assert.Equal(GreetingOf("--name", phrase), request.Greeting);
+    }
+
+    [Fact]
+    public void Parse_WithOrderAndGroupEach_GreetsInThatOrder() =>
+        Assert.Equal(
+            [GreetingOf("--name", "Ada"), GreetingOf("--name", "Zed")],
+            RequestOf("--name", "Zed,Ada", "--order", "ascending", "--group", "each")!.Singles().Select(single => single.Greeting));
+
+    [Fact]
+    public void Parse_WithAnUnknownOrder_ListsTheChoices() =>
+        Assert.Equal("Unknown order 'random'. Choose one of: given, ascending, descending.", ProblemOf("--order", "random"));
+
+    [Fact]
+    public void Parse_WithListOrders_ListsThem() =>
+        Assert.Equal(["given", "ascending", "descending"], InformationOf("--list", "orders")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
@@ -673,7 +700,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes, numberings, formats.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

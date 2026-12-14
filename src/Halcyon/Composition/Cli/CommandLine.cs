@@ -92,6 +92,7 @@ internal abstract class CommandLine
         ("languages", GreetingLanguages.Names),
         ("times", GreetingDayParts.Names),
         ("groups", GreetingGroupings.Names),
+        ("orders", GreetingOrders.Names),
         ("alignments", GreetingAlignments.Names),
         ("output-modes", GreetingOutputModes.Names),
         ("numberings", GreetingNumberings.Names),
@@ -100,11 +101,14 @@ internal abstract class CommandLine
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
 
+    /// <summary>The option that puts several names in an order.</summary>
+    public const string OrderOption = "--order";
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -255,6 +259,16 @@ internal abstract class CommandLine
         if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TrySplit(typedNames, out names))
         {
             return Rejected($"{NameOption} has an empty name in its list.");
+        }
+
+        if (values.TryGetValue(OrderOption, out var orderName))
+        {
+            if (!GreetingOrders.TryFind(orderName, out var arrange))
+            {
+                return Rejected($"Unknown order '{orderName}'. Choose one of: {string.Join(", ", GreetingOrders.Names)}.");
+            }
+
+            names = arrange(names);
         }
 
         var each = false;

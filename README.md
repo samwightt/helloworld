@@ -71,6 +71,8 @@ says on standard error that nothing was written to that file.
 
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
+`--order ascending` or `descending` sorts several names (ignoring case) before
+they are greeted; `given` keeps the typed order (the default).
 
 `--name -` reads the names from standard input, one per line, so
 `printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints
