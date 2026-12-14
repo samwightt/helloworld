@@ -18,27 +18,18 @@ internal static class WeekdayCycle
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recase);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var days))
+        return EntryList.TryRead(text, CommandLine.OnCycleOption, "day", (string day, out Salutation salutation, out string? failure) =>
         {
-            problem = $"{CommandLine.OnCycleOption} has an empty day in its list.";
-            return false;
-        }
-
-        var read = new List<Salutation>();
-        foreach (var day in days)
-        {
+            salutation = default!;
+            failure = null;
             if (!Weekdays.TryFind(day, out var words))
             {
-                problem = $"Unknown day '{day}'. Choose one of: {string.Join(", ", Weekdays.Names)}, or a date such as 2026-12-25.";
+                failure = $"Unknown day '{day}'. Choose one of: {string.Join(", ", Weekdays.Names)}, or a date such as 2026-12-25.";
                 return false;
             }
 
-            read.Add(new Salutation(recase(words)));
-        }
-
-        cycle = read;
-        return true;
+            salutation = new Salutation(recase(words));
+            return true;
+        }, out cycle, out problem);
     }
 }

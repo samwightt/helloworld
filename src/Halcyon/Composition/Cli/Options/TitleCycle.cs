@@ -15,24 +15,17 @@ internal static class TitleCycle
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var titles))
+        return EntryList.TryRead(text, CommandLine.TitleCycleOption, "title", (string title, out string value, out string? failure) =>
         {
-            problem = $"{CommandLine.TitleCycleOption} has an empty title in its list.";
-            return false;
-        }
-
-        foreach (var title in titles)
-        {
-            if (!PrintableTextOptions.TryUse(title, out var reason))
+            value = title;
+            if (PrintableTextOptions.TryUse(title, out var reason))
             {
-                problem = $"{CommandLine.TitleCycleOption} cannot use '{title}': {reason}";
-                return false;
+                failure = null;
+                return true;
             }
-        }
 
-        cycle = titles;
-        return true;
+            failure = $"{CommandLine.TitleCycleOption} cannot use '{title}': {reason}";
+            return false;
+        }, out cycle, out problem);
     }
 }

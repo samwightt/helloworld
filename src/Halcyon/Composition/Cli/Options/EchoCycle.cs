@@ -16,27 +16,16 @@ internal static class EchoCycle
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var entries))
+        return EntryList.TryRead(text, CommandLine.EchoCycleOption, "count", (string entry, out int count, out string? failure) =>
         {
-            problem = $"{CommandLine.EchoCycleOption} has an empty count in its list.";
-            return false;
-        }
-
-        var read = new List<int>();
-        foreach (var entry in entries)
-        {
-            if (!int.TryParse(entry, NumberStyles.None, CultureInfo.InvariantCulture, out var count) || count is < 1 or > CommandLine.MostEcho)
+            failure = null;
+            if (int.TryParse(entry, NumberStyles.None, CultureInfo.InvariantCulture, out count) && count is >= 1 and <= CommandLine.MostEcho)
             {
-                problem = $"{CommandLine.EchoCycleOption} needs whole numbers from 1 to {CommandLine.MostEcho}, not '{entry}'.";
-                return false;
+                return true;
             }
 
-            read.Add(count);
-        }
-
-        cycle = read;
-        return true;
+            failure = $"{CommandLine.EchoCycleOption} needs whole numbers from 1 to {CommandLine.MostEcho}, not '{entry}'.";
+            return false;
+        }, out cycle, out problem);
     }
 }

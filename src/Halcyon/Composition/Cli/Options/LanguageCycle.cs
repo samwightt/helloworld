@@ -18,27 +18,18 @@ internal static class LanguageCycle
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recase);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var languages))
+        return EntryList.TryRead(text, CommandLine.LanguageCycleOption, "language", (string language, out Salutation salutation, out string? failure) =>
         {
-            problem = $"{CommandLine.LanguageCycleOption} has an empty language in its list.";
-            return false;
-        }
-
-        var read = new List<Salutation>();
-        foreach (var language in languages)
-        {
+            salutation = default!;
+            failure = null;
             if (!Languages.TryFind(language, out var word))
             {
-                problem = $"Unknown language '{language}'. Choose one of: {string.Join(", ", Languages.Names)}.";
+                failure = $"Unknown language '{language}'. Choose one of: {string.Join(", ", Languages.Names)}.";
                 return false;
             }
 
-            read.Add(new Salutation(recase(word)));
-        }
-
-        cycle = read;
-        return true;
+            salutation = new Salutation(recase(word));
+            return true;
+        }, out cycle, out problem);
     }
 }

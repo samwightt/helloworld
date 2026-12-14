@@ -18,29 +18,20 @@ internal static class SalutationCycle
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recase);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var words))
+        return EntryList.TryRead(text, CommandLine.SalutationCycleOption, "entry", (string word, out Salutation salutation, out string? failure) =>
         {
-            problem = $"{CommandLine.SalutationCycleOption} has an empty entry in its list.";
-            return false;
-        }
-
-        var read = new List<Salutation>();
-        foreach (var word in words)
-        {
+            salutation = default!;
+            failure = null;
             try
             {
-                read.Add(new Salutation(recase(word)));
+                salutation = new Salutation(recase(word));
+                return true;
             }
-            catch (ArgumentException failure)
+            catch (ArgumentException error)
             {
-                problem = $"{CommandLine.SalutationCycleOption} cannot use '{word}': {failure.Message.Split('\n')[0].TrimEnd('.')}";
+                failure = $"{CommandLine.SalutationCycleOption} cannot use '{word}': {error.Message.Split('\n')[0].TrimEnd('.')}";
                 return false;
             }
-        }
-
-        cycle = read;
-        return true;
+        }, out cycle, out problem);
     }
 }

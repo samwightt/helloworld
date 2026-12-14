@@ -18,28 +18,19 @@ internal static class DayPartCycle
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recase);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var times))
+        return EntryList.TryRead(text, CommandLine.TimeCycleOption, "time", (string time, out Salutation salutation, out string? failure) =>
         {
-            problem = $"{CommandLine.TimeCycleOption} has an empty time in its list.";
-            return false;
-        }
-
-        var read = new List<Salutation>();
-        foreach (var time in times)
-        {
+            salutation = default!;
+            failure = null;
             var part = DayParts.TryParseHour(time, out var hour) ? DayParts.At(hour) : time;
             if (!DayParts.TryFind(part, out var words))
             {
-                problem = $"Unknown time '{time}'. Choose one of: {string.Join(", ", DayParts.Names)}, or an hour such as 9 or 2pm.";
+                failure = $"Unknown time '{time}'. Choose one of: {string.Join(", ", DayParts.Names)}, or an hour such as 9 or 2pm.";
                 return false;
             }
 
-            read.Add(new Salutation(recase(words)));
-        }
-
-        cycle = read;
-        return true;
+            salutation = new Salutation(recase(words));
+            return true;
+        }, out cycle, out problem);
     }
 }

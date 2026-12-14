@@ -16,27 +16,16 @@ internal static class CaseCycle
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        cycle = [];
-        problem = null;
-        if (!NameList.TrySplit(text, out var caseNames))
+        return EntryList.TryRead(text, CommandLine.CaseCycleOption, "case", (string caseName, out Func<string, string> rule, out string? failure) =>
         {
-            problem = $"{CommandLine.CaseCycleOption} has an empty case in its list.";
-            return false;
-        }
-
-        var read = new List<Func<string, string>>();
-        foreach (var caseName in caseNames)
-        {
-            if (!GreetingCases.TryFind(caseName, out var rule))
+            failure = null;
+            if (GreetingCases.TryFind(caseName, out rule!))
             {
-                problem = $"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.";
-                return false;
+                return true;
             }
 
-            read.Add(rule);
-        }
-
-        cycle = read;
-        return true;
+            failure = $"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.";
+            return false;
+        }, out cycle, out problem);
     }
 }
