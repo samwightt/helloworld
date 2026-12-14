@@ -1,5 +1,6 @@
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Charts;
 using Halcyon.Domain.Lines;
 using Halcyon.Domain.Logic;
 using Halcyon.Domain.Text.Anagrams;
@@ -31,6 +32,11 @@ internal static class LuaAnalysisFunctions
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
         new("calc", Calc),
+        new("plot", args => Guard(() => string.Join('\n', FunctionPlot.Render(Text(args, 0).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), RealOr(args, 1, -10), RealOr(args, 2, 10), CountOr(args, 3, 61), CountOr(args, 4, 21), args.Count > 5 && args[5] is not null ? Real(args, 5) : null, args.Count > 6 && args[6] is not null ? Real(args, 6) : null)))),
+        new("roots", args => Guard(() => string.Join('\n', NumericalAnalysis.Roots(NumericalAnalysis.FunctionOf(Text(args, 0)), RealOr(args, 1, -10), RealOr(args, 2, 10)).Select(root => root.ToString("G10", System.Globalization.CultureInfo.InvariantCulture))))),
+        new("integral", args => Guard(() => NumericalAnalysis.Integral(NumericalAnalysis.FunctionOf(Text(args, 0)), Real(args, 1), Real(args, 2)))),
+        new("derivative", args => Guard(() => NumericalAnalysis.Derivative(NumericalAnalysis.FunctionOf(Text(args, 0)), Real(args, 1)))),
+        new("extremum", args => Guard(() => Extremum(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -78,6 +84,12 @@ internal static class LuaAnalysisFunctions
     {
         var top = args.Count > 2 && args[2] is not null ? Count(args, 2) : 10;
         return string.Join('\n', FrequencyCounter.Count(Text(args, 0), Choice(args, 1, FrequencyUnit.Words), Flag(args, 3)).Take(Math.Max(0, top)).Select(entry => $"{entry.Item} {entry.Count}"));
+    }
+
+    private static object? Extremum(IReadOnlyList<object?> args)
+    {
+        var (x, value) = NumericalAnalysis.Extremum(NumericalAnalysis.FunctionOf(Text(args, 0)), RealOr(args, 1, -10), RealOr(args, 2, 10), Flag(args, 3));
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{x:G10} {value:G10}");
     }
 
     private static object? Calc(IReadOnlyList<object?> args)

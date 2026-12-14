@@ -34,6 +34,39 @@ internal static class LuaArguments
     public static int CountOr(IReadOnlyList<object?> args, int index, int fallback) =>
         args.Count > index && args[index] is not null ? Count(args, index) : fallback;
 
+    /// <summary>Reads a required real-number argument: a Lua number, or a string holding an expression such as <c>2*pi</c>.</summary>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <returns>The number.</returns>
+    /// <exception cref="ArgumentException">The argument is missing, not a number or expression, or not finite.</exception>
+    public static double Real(IReadOnlyList<object?> args, int index)
+    {
+        var value = args.Count > index ? args[index] : null;
+        try
+        {
+            var number = value switch
+            {
+                double plain => plain,
+                string expression => Halcyon.Domain.Calculation.ExpressionEvaluator.Evaluate(expression),
+                _ => throw new ArgumentException($"argument {index + 1} must be a number."),
+            };
+            return double.IsFinite(number) ? number : throw new ArgumentException($"argument {index + 1} must be a finite number.");
+        }
+        catch (FormatException failure)
+        {
+            throw new ArgumentException($"argument {index + 1}: {failure.Message}");
+        }
+    }
+
+    /// <summary>Reads an optional real-number argument.</summary>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <param name="fallback">What to use when the script passed nothing (or nil).</param>
+    /// <returns>The number, or <paramref name="fallback" />.</returns>
+    /// <exception cref="ArgumentException">The argument is given but not a finite number or expression.</exception>
+    public static double RealOr(IReadOnlyList<object?> args, int index, double fallback) =>
+        args.Count > index && args[index] is not null ? Real(args, index) : fallback;
+
     /// <summary>Reads an optional seed argument.</summary>
     /// <param name="args">The arguments the script passed.</param>
     /// <param name="index">The zero-based position.</param>
