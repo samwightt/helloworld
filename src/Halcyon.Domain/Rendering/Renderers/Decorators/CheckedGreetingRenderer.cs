@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingRenderer"/> so a renderer that breaks its contract by returning

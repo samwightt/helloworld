@@ -1,6 +1,7 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Stacking;
 
 /// <summary>The standard layers of the renderer stack, one named instance per concern.</summary>
 internal static class GreetingRendererLayers

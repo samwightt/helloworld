@@ -1,7 +1,7 @@
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 
 /// <summary>
 /// Base for renderers that wrap another <see cref="IGreetingRenderer"/> and add behaviour around

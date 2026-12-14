@@ -1,3 +1,4 @@
+using Halcyon.Domain.Rendering.Renderers.Stacking;
 using Halcyon.Domain.Patterns.Lazy;
 
 namespace Halcyon.Domain.Rendering.Renderers;

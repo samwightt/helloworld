@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingRenderer"/> so threads take turns rendering. Renderers are pooled

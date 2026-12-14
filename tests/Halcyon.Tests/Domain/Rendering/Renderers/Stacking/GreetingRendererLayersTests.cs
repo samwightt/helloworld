@@ -1,10 +1,11 @@
+using Halcyon.Domain.Rendering.Renderers.Stacking;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Rendering.Renderers;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Tests.Domain.Rendering.Renderers;
+namespace Halcyon.Tests.Domain.Rendering.Renderers.Stacking;
 
 public class GreetingRendererLayersTests
 {

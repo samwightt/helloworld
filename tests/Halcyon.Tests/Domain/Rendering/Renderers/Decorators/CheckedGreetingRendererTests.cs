@@ -1,8 +1,9 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
 using Halcyon.Domain.Rendering.Renderers;
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
 
-namespace Halcyon.Tests.Domain.Rendering.Renderers;
+namespace Halcyon.Tests.Domain.Rendering.Renderers.Decorators;
 
 public class CheckedGreetingRendererTests
 {

@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Stacking;
 
 /// <summary>
 /// One layer of the standard renderer stack (a Strategy for how to wrap a renderer): adds a single

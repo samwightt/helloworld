@@ -1,3 +1,4 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Sources.Decorators;
 using Halcyon.Domain.Sources.Stacking;

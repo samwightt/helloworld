@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Lazy;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingRenderer"/> with a memo (the Flyweight idea applied to rendering):

@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IGreetingRenderer"/> so it refuses to render a greeting from inside the

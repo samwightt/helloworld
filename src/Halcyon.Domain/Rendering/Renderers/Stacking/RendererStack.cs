@@ -1,8 +1,9 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Domain.Rendering.Renderers;
+namespace Halcyon.Domain.Rendering.Renderers.Stacking;
 
 /// <summary>
 /// Assembles the production layers around a greeting renderer, in one place, like the output

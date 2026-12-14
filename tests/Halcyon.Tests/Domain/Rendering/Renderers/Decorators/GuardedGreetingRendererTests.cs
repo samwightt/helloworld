@@ -1,8 +1,10 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
+using Halcyon.Domain.Rendering.Renderers.Stacking;
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Rendering.Renderers;
 
-namespace Halcyon.Tests.Domain.Rendering.Renderers;
+namespace Halcyon.Tests.Domain.Rendering.Renderers.Decorators;
 
 public class GuardedGreetingRendererTests
 {
@@ -40,6 +42,49 @@ public class GuardedGreetingRendererTests
 
         Assert.Equal("greeting", failure.ParamName);
         Assert.Equal(0, inner.Calls);
+    }
+
+    private sealed class RefusingRenderer(int refusals) : IGreetingRenderer
+    {
+        private int _calls;
+
+        public GreetingText Render(Greeting greeting) =>
+            ++_calls <= refusals ? throw new ArgumentException("Too long.", "text") : new GreetingText("rendered");
+    }
+
+    [Fact]
+    public void Render_ARefusal_NamesTheRendererTheGreetingAndTheRequestAndKeepsTheCause()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => GuardedGreetingRenderer.Over(new RefusingRenderer(1)).Render(Greeting.HelloWorld));
+
+        Assert.Equal("The renderer RefusingRenderer could not render the greeting \"Hello World\" (request 1): Too long. (Parameter 'text')", failure.Message);
+        Assert.Equal("text", failure.ParamName);
+        Assert.IsType<ArgumentException>(failure.InnerException);
+    }
+
+    [Fact]
+    public void Render_CountsRequestsAndEarlierFailures()
+    {
+        var guarded = GuardedGreetingRenderer.Over(new RefusingRenderer(2));
+
+        Assert.Throws<ArgumentException>(() => guarded.Render(Greeting.HelloWorld));
+        var second = Assert.Throws<ArgumentException>(() => guarded.Render(Greeting.HelloWorld));
+        var third = guarded.Render(Greeting.HelloWorld);
+
+        Assert.Contains("(request 2, after 1 earlier failure)", second.Message);
+        Assert.Equal(new GreetingText("rendered"), third);
+    }
+
+    [Fact]
+    public void Render_ManyEarlierFailures_AreCountedInThePlural()
+    {
+        var guarded = GuardedGreetingRenderer.Over(new RefusingRenderer(3));
+
+        Assert.Throws<ArgumentException>(() => guarded.Render(Greeting.HelloWorld));
+        Assert.Throws<ArgumentException>(() => guarded.Render(Greeting.HelloWorld));
+        var third = Assert.Throws<ArgumentException>(() => guarded.Render(Greeting.HelloWorld));
+
+        Assert.Contains("(request 3, after 2 earlier failures)", third.Message);
     }
 
     [Fact]

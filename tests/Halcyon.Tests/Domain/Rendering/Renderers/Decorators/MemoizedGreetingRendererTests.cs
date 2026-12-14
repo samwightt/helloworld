@@ -1,8 +1,10 @@
+using Halcyon.Domain.Rendering.Renderers.Decorators;
+using Halcyon.Domain.Rendering.Renderers.Stacking;
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Rendering.Renderers;
 
-namespace Halcyon.Tests.Domain.Rendering.Renderers;
+namespace Halcyon.Tests.Domain.Rendering.Renderers.Decorators;
 
 public class MemoizedGreetingRendererTests
 {
