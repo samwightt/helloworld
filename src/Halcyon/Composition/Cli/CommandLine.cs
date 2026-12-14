@@ -141,6 +141,9 @@ internal abstract class CommandLine
     /// <summary>The name of the option that sets the letter case of the names alone.</summary>
     public const string NameCaseOption = "--name-case";
 
+    /// <summary>The name of the option that gives individual people their own letter case.</summary>
+    public const string CaseForOption = "--case-for";
+
     /// <summary>The name of the option that sets the letter case of the opening words alone.</summary>
     public const string SalutationCaseOption = "--salutation-case";
 
@@ -223,7 +226,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, SalutationCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, SalutationCaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, AtOption, GroupOption, PerLineOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -520,7 +523,28 @@ internal abstract class CommandLine
             values.ContainsKey(PerLineOption) ? NameGrouping.PerLine(perLine) : nameGrouping,
             conjunction ?? NamePhrasing.DefaultConjunction,
             values.ContainsKey(OxfordCommaOption));
-        var recipients = phrases.Select(name => new Recipient(recase(nameCase(name)))).ToArray();
+        IReadOnlyList<KeyValuePair<string, Func<string, string>>> casesFor = [];
+        if (values.TryGetValue(CaseForOption, out var caseFor))
+        {
+            if (!nameGrouping.EachPerson)
+            {
+                return Rejected($"{CaseForOption} needs {GroupOption} each, to write each person's name in their own case.");
+            }
+
+            if (!CaseOverrides.TryRead(caseFor, out casesFor, out var caseForProblem))
+            {
+                return Rejected(caseForProblem!);
+            }
+        }
+
+        var casing = new NameCasing(nameCase, casesFor);
+        var unknown = casing.Unmatched(phrases);
+        if (unknown.Count > 0)
+        {
+            return Rejected($"{CaseForOption} names '{unknown[0]}', who is not being greeted.");
+        }
+
+        var recipients = phrases.Select(name => new Recipient(recase(casing.Apply(name)))).ToArray();
         IReadOnlyList<KeyValuePair<string, Salutation>> own = [];
         if (values.TryGetValue(LanguageForOption, out var languageFor))
         {

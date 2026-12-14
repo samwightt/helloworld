@@ -1,0 +1,55 @@
+using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Text.Casing;
+
+namespace Halcyon.Tests.Domain.Addressing;
+
+public class NameCasingTests
+{
+    private static readonly NameCasing Casing = new(
+        LetterCases.Lower,
+        [KeyValuePair.Create<string, Func<string, string>>("Ada", LetterCases.Upper)]);
+
+    [Fact]
+    public void Apply_UsesAPersonsOwnRuleIgnoringCase() =>
+        Assert.Equal("ADA", Casing.Apply("aDa"));
+
+    [Fact]
+    public void Apply_UsesTheDefaultRuleForEveryoneElse() =>
+        Assert.Equal("grace", Casing.Apply("GRACE"));
+
+    [Fact]
+    public void Apply_IgnoresSurroundingSpaceWhenMatching() =>
+        Assert.Equal(" ADA ", Casing.Apply(" Ada "));
+
+    [Fact]
+    public void HasOwnRules_SaysWhetherAnyoneHasOne()
+    {
+        Assert.True(Casing.HasOwnRules);
+        Assert.False(new NameCasing(LetterCases.Lower, []).HasOwnRules);
+    }
+
+    [Fact]
+    public void Unmatched_ListsPeopleNotBeingGreeted()
+    {
+        var casing = new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("Ada", LetterCases.Upper), KeyValuePair.Create<string, Func<string, string>>("Bob", LetterCases.Upper)]);
+        Assert.Equal(["Bob"], casing.Unmatched(["ada", "Grace"]));
+        Assert.Empty(casing.Unmatched(["ADA", "bob"]));
+    }
+
+    [Fact]
+    public void LaterEntriesForTheSamePersonWin()
+    {
+        var casing = new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("Ada", LetterCases.Upper), KeyValuePair.Create<string, Func<string, string>>("ada", LetterCases.Reverse)]);
+        Assert.Equal("adA", casing.Apply("Ada"));
+    }
+
+    [Fact]
+    public void Members_RejectNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => new NameCasing(null!, []));
+        Assert.Throws<ArgumentNullException>(() => new NameCasing(LetterCases.Lower, null!));
+        Assert.Throws<ArgumentNullException>(() => new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("Ada", null!)]));
+        Assert.Throws<ArgumentNullException>(() => Casing.Apply(null!));
+        Assert.Throws<ArgumentNullException>(() => Casing.Unmatched(null!));
+    }
+}

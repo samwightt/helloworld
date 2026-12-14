@@ -801,6 +801,36 @@ public class CommandLineTests
         Assert.Equal("Unknown case 'bogus' for --salutation-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--salutation-case", "bogus"));
 
     [Fact]
+    public void Parse_WithCaseFor_WritesThosePeopleInTheirOwnCase()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--name-case", "lower", "--case-for", "ada=upper, GRACE=reverse")!;
+        Assert.Equal(["ADA", "ecarG", "linus"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithCaseForAndCase_AppliesTheWholeCaseAfterwards()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--case-for", "Ada=lower", "--case", "title")!;
+        Assert.Equal(["Ada", "Grace"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithCaseForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--case-for needs --group each, to write each person's name in their own case.", ProblemOf("--name", "Ada", "--case-for", "Ada=upper"));
+
+    [Fact]
+    public void Parse_WithCaseForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--case-for names 'Bob', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--case-for", "Bob=upper"));
+
+    [Fact]
+    public void Parse_WithCaseForAnUnknownCase_SaysSo() =>
+        Assert.StartsWith("Unknown case 'bogus'. Choose one of: upper,", ProblemOf("--name", "Ada", "--group", "each", "--case-for", "Ada=bogus"));
+
+    [Fact]
+    public void Parse_WithAMalformedCaseFor_SaysSo() =>
+        Assert.Equal("--case-for needs comma-separated name=case pairs, not 'Ada'.", ProblemOf("--name", "Ada", "--group", "each", "--case-for", "Ada"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

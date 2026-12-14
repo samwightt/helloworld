@@ -188,6 +188,10 @@ your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
 `french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
 same when no `--language` is given.
 
+`--case-for Ada=upper,Grace=title` writes those people's names in their own case, the way
+`--language-for` gives them their own language; it needs `--group each`, matches names without
+regard to case, and naming someone who is not greeted is an error. Everyone else keeps `--name-case`.
+
 `--salutation-case <case>` is the mirror image: it rewrites only the opening words, including
 those from `--language-for` (`--salutation-case upper --name Ada` prints `HELLO, Ada!`), before `--case`.
 
