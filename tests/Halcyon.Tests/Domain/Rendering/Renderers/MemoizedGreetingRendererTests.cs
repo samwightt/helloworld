@@ -98,4 +98,82 @@ public class MemoizedGreetingRendererTests
 
         Assert.Equal(1, inner.Calls);
     }
+
+    private static Greeting Named(string name) => Greeting.Of(Salutation.Hello, new Recipient(name));
+
+    [Fact]
+    public void Render_ForgetsTheOldestGreetingWhenTheMemoIsFull()
+    {
+        var inner = new CountingRenderer();
+        var renderer = MemoizedGreetingRenderer.Over(inner, 2);
+
+        renderer.Render(Named("a"));
+        renderer.Render(Named("b"));
+        renderer.Render(Named("c"));
+        Assert.Equal(3, inner.Calls);
+
+        renderer.Render(Named("b"));
+        renderer.Render(Named("c"));
+        Assert.Equal(3, inner.Calls);
+
+        renderer.Render(Named("a"));
+        Assert.Equal(4, inner.Calls);
+    }
+
+    [Fact]
+    public void Render_WithRoomForEveryGreeting_NeverRendersTwice()
+    {
+        var inner = new CountingRenderer();
+        var renderer = MemoizedGreetingRenderer.Over(inner, 3);
+
+        foreach (var name in new[] { "a", "b", "c", "a", "b", "c" })
+        {
+            renderer.Render(Named(name));
+        }
+
+        Assert.Equal(3, inner.Calls);
+    }
+
+    [Fact]
+    public void Over_RejectsACapacityThatIsNotPositive()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => MemoizedGreetingRenderer.Over(new CountingRenderer(), 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MemoizedGreetingRenderer.Over(new CountingRenderer(), -1));
+    }
+
+    [Fact]
+    public void DefaultCapacity_HoldsThirtyTwoGreetings()
+    {
+        var inner = new CountingRenderer();
+        var renderer = MemoizedGreetingRenderer.Over(inner);
+
+        for (var round = 0; round < 2; round++)
+        {
+            for (var n = 0; n < MemoizedGreetingRenderer.DefaultCapacity; n++)
+            {
+                renderer.Render(Named($"r{n}"));
+            }
+        }
+
+        Assert.Equal(32, inner.Calls);
+    }
+
+    [Fact]
+    public void Render_AGreetingThatIsUsedAgainSurvivesWhileTheLeastRecentlyUsedIsForgotten()
+    {
+        var inner = new CountingRenderer();
+        var renderer = MemoizedGreetingRenderer.Over(inner, 2);
+
+        renderer.Render(Named("a"));
+        renderer.Render(Named("b"));
+        renderer.Render(Named("a"));
+        renderer.Render(Named("c"));
+        Assert.Equal(3, inner.Calls);
+
+        renderer.Render(Named("a"));
+        Assert.Equal(3, inner.Calls);
+
+        renderer.Render(Named("b"));
+        Assert.Equal(4, inner.Calls);
+    }
 }
