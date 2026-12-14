@@ -23,6 +23,7 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Caret, 4, "4^ ")]
     [InlineData(LineNumbering.Percent, 4, "4% ")]
     [InlineData(LineNumbering.At, 4, "4@ ")]
+    [InlineData(LineNumbering.Dollar, 4, "4$ ")]
     [InlineData(LineNumbering.Padded, 7, "07. ")]
     [InlineData(LineNumbering.Padded, 12, "12. ")]
     [InlineData(LineNumbering.Padded, 123, "123. ")]

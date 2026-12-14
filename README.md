@@ -153,8 +153,8 @@ indent and padding too, and leaves shorter lines alone.
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 
-`--number dot|paren|bracket|roman|letter|hash|colon|upper-roman|upper-letter|padded|dash|slash|arrow|pipe|star|plus|equals|tilde|caret|percent|at` numbers the lines of each round (`1. Hello, Ada!`,
-`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, letters: `c. Hello, Ada!`, `#5 Hello, Ada!` or `6: Hello, Ada!`; `padded` gives `07. Hello, Ada!`, `dash` gives `3 - Hello, Ada!`, `slash` gives `3/ Hello, Ada!`, `arrow` gives `3> Hello, Ada!`, `pipe` gives `3| Hello, Ada!`, `star` gives `3* Hello, Ada!`, `plus` gives `3+ Hello, Ada!`, `equals` gives `3= Hello, Ada!`, `tilde` gives `3~ Hello, Ada!`, `caret` gives `3^ Hello, Ada!`, `percent` gives `3% Hello, Ada!`, `at` gives `3@ Hello, Ada!`, `upper-roman` and `upper-letter` give `XIV.` and `C.`); the number comes before any `--prefix`, and a `--repeat`
+`--number dot|paren|bracket|roman|letter|hash|colon|upper-roman|upper-letter|padded|dash|slash|arrow|pipe|star|plus|equals|tilde|caret|percent|at|dollar` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, letters: `c. Hello, Ada!`, `#5 Hello, Ada!` or `6: Hello, Ada!`; `padded` gives `07. Hello, Ada!`, `dash` gives `3 - Hello, Ada!`, `slash` gives `3/ Hello, Ada!`, `arrow` gives `3> Hello, Ada!`, `pipe` gives `3| Hello, Ada!`, `star` gives `3* Hello, Ada!`, `plus` gives `3+ Hello, Ada!`, `equals` gives `3= Hello, Ada!`, `tilde` gives `3~ Hello, Ada!`, `caret` gives `3^ Hello, Ada!`, `percent` gives `3% Hello, Ada!`, `at` gives `3@ Hello, Ada!`, `dollar` gives `3$ Hello, Ada!`, `upper-roman` and `upper-letter` give `XIV.` and `C.`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round. `--number-from <n>` (1 to 1000) starts the count
 at n instead of 1, and `--number-step <n>` (1 to 100) counts in steps of n
 (`--number-from 10 --number-step 10` gives 10, 20, 30...); `--number-width <n>` (1 to 6) pads numbers

@@ -70,6 +70,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>3@ Hello</c>.</summary>
     At,
+
+    /// <summary>Lines read <c>3$ Hello</c>.</summary>
+    Dollar,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -92,6 +95,7 @@ internal static class LineNumberings
         [LineNumbering.Caret] = "^ ",
         [LineNumbering.Percent] = "% ",
         [LineNumbering.At] = "@ ",
+        [LineNumbering.Dollar] = "$ ",
     };
 
     /// <summary>Words the number of a line in a numbering.</summary>
