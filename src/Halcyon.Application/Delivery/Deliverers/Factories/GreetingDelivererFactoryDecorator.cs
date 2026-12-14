@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns;
 using Halcyon.Output.Writers;
@@ -25,8 +26,16 @@ internal abstract class GreetingDelivererFactoryDecorator : Decorator<IGreetingD
     /// <exception cref="Exception">Whatever the wrapped factory or the review throws propagates.</exception>
     public IGreetingDeliverer Create(IGreetingWriter writer, IDeliveryObserver observer)
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(observer);
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot create a deliverer without a writer to deliver with.");
+        }
+
+        if (observer is null)
+        {
+            throw new ArgumentNullException(nameof(observer), $"{TypeNames.Of(this)} cannot create a deliverer without an observer to tell.");
+        }
+
         return Review(Inner.Create(writer, observer));
     }
 

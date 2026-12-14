@@ -91,4 +91,15 @@ public class GreetingDelivererDecoratorTests
     {
         public void Delivered(DeliveryReceipt receipt) => announced.Add(receipt);
     }
+
+    [Fact]
+    public void NullGreetingAndNullReceipt_AreNamed()
+    {
+        var greeting = Assert.Throws<ArgumentNullException>(() => new ReviewingDecorator(new RecordingDeliverer(), []).Deliver(null!));
+        var receipt = Assert.Throws<ArgumentNullException>(() =>
+            ObservedGreetingDeliverer.Over(new NoReceiptDeliverer(), new CollectingObserver([])).Deliver(Greeting.HelloWorld));
+
+        Assert.Contains("ReviewingDecorator was asked to deliver a missing greeting.", greeting.Message);
+        Assert.Contains("NoReceiptDeliverer issued no receipt for \"Hello World\", so there is nothing to announce.", receipt.Message);
+    }
 }

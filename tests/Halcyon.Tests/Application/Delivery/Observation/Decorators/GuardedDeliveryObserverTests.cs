@@ -155,4 +155,12 @@ public class GuardedDeliveryObserverTests
         Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), receipt, 1, 0, null!));
         Assert.Throws<ArgumentNullException>(() => DeliveryObserverException.Dresses(null!));
     }
+
+    [Fact]
+    public void Delivered_NamesTheGuardedObserverWhenTheReceiptIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GuardedDeliveryObserver.Over(new RecordingObserver()).Delivered(null!));
+
+        Assert.Contains("RecordingObserver cannot be told about a missing receipt.", failure.Message);
+    }
 }

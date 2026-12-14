@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns;
@@ -24,7 +25,11 @@ internal abstract class DeliveryPipelineFactoryDecorator : Decorator<IDeliveryPi
     /// <exception cref="Exception">Whatever the wrapped factory or the review throws propagates.</exception>
     public DeliveryPipeline Create(DeliveryPlan plan)
     {
-        ArgumentNullException.ThrowIfNull(plan);
+        if (plan is null)
+        {
+            throw new ArgumentNullException(nameof(plan), $"{TypeNames.Of(this)} was asked for a pipeline without a delivery plan.");
+        }
+
         return Review(Inner.Create(plan));
     }
 

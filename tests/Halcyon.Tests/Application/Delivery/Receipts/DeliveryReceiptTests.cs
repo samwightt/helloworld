@@ -169,4 +169,14 @@ public class DeliveryReceiptTests
     [Fact]
     public void Describe_NamesTheGreetingTheReceiptIsFor() =>
         Assert.Equal("receipt for \"Hello World\"", DeliveryReceipt.For(Greeting.HelloWorld).Describe());
+
+    [Fact]
+    public void NullGreetings_AreNamed()
+    {
+        var made = Assert.Throws<ArgumentNullException>(() => new DeliveryReceipt(null!));
+        var asked = Assert.Throws<ArgumentNullException>(() => DeliveryReceipt.For(Greeting.HelloWorld).IsFor(null!));
+
+        Assert.Contains("A delivery receipt needs the greeting it is for.", made.Message);
+        Assert.Contains("The receipt for \"Hello World\" cannot say whether it is for a missing greeting.", asked.Message);
+    }
 }

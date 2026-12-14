@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
@@ -29,7 +30,11 @@ internal abstract class GreetingDelivererDecorator : Decorator<IGreetingDelivere
     /// <exception cref="Exception">Whatever the wrapped deliverer or <see cref="Review"/> throws propagates.</exception>
     public DeliveryReceipt Deliver(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(this)} was asked to deliver a missing greeting.");
+        }
+
         return Review(greeting, Inner.Deliver(greeting));
     }
 

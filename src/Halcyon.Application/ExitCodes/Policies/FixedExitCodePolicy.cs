@@ -13,7 +13,11 @@ internal sealed class FixedExitCodePolicy<TResult> : IExitCodePolicy<TResult>
     /// <exception cref="ArgumentNullException"><paramref name="code"/> is <see langword="null"/>.</exception>
     public FixedExitCodePolicy(ExitCode code)
     {
-        ArgumentNullException.ThrowIfNull(code);
+        if (code is null)
+        {
+            throw new ArgumentNullException(nameof(code), "A fixed exit code policy needs the code it answers with.");
+        }
+
         _code = code;
     }
 

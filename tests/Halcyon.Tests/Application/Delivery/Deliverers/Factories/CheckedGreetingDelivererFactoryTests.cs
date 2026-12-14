@@ -84,4 +84,16 @@ public class CheckedGreetingDelivererFactoryTests
 
         Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
     }
+
+    [Fact]
+    public void Create_SaysWhichPartWasMissing()
+    {
+        var factory = CheckedGreetingDelivererFactory.Over(new Factory(new Deliverer()));
+
+        var writer = Assert.Throws<ArgumentNullException>(() => factory.Create(null!, new Observer()));
+        var observer = Assert.Throws<ArgumentNullException>(() => factory.Create(new Writer(), null!));
+
+        Assert.Contains("CheckedGreetingDelivererFactory cannot create a deliverer without a writer to deliver with", writer.Message);
+        Assert.Contains("cannot create a deliverer without an observer to tell", observer.Message);
+    }
 }

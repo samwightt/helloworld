@@ -114,4 +114,12 @@ public class GreetingDelivererTests
     [Fact]
     public void Writing_RejectsANullWriter() =>
         Assert.Throws<ArgumentNullException>(() => GreetingDeliverer.Writing(null!));
+
+    [Fact]
+    public void Deliver_NamesTheDelivererWhenTheGreetingIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new GreetingDeliverer(new RecordingWriter()).Deliver(null!));
+
+        Assert.Contains("GreetingDeliverer was asked to deliver a missing greeting.", failure.Message);
+    }
 }

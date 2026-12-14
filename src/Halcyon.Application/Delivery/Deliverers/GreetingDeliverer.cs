@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
 using Halcyon.Output;
@@ -37,7 +38,11 @@ internal sealed class GreetingDeliverer : IGreetingDeliverer
     /// <exception cref="Exception">Whatever the writer throws propagates; no receipt is issued.</exception>
     public DeliveryReceipt Deliver(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), $"{TypeNames.Of(this)} was asked to deliver a missing greeting.");
+        }
+
         return DeliveryReceipt.AfterWriting(_writer, greeting);
     }
 }

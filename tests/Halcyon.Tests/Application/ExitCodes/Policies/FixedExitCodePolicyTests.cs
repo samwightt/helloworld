@@ -38,4 +38,12 @@ public class FixedExitCodePolicyTests
     [Fact]
     public void CommandApplication_RejectsANullPolicy() =>
         Assert.Throws<ArgumentNullException>(() => new CommandApplication<int>(new ResultCommand(1), (IExitCodePolicy<int>)null!));
+
+    [Fact]
+    public void Constructor_SaysWhatThePolicyNeeds()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new FixedExitCodePolicy<int>(null!));
+
+        Assert.Contains("A fixed exit code policy needs the code it answers with.", failure.Message);
+    }
 }

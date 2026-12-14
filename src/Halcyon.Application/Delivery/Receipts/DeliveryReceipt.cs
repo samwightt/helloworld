@@ -19,7 +19,11 @@ internal sealed record DeliveryReceipt
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public DeliveryReceipt(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), "A delivery receipt needs the greeting it is for.");
+        }
+
         Greeting = greeting;
     }
 
@@ -66,7 +70,11 @@ internal sealed record DeliveryReceipt
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public bool IsFor(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), $"The receipt for {Greeting.Describe()} cannot say whether it is for a missing greeting.");
+        }
+
         return Greeting.IsSameAs(greeting);
     }
 

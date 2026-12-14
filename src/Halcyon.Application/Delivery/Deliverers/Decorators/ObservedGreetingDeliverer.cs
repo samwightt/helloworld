@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Observation.Stacking;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain;
@@ -39,7 +40,11 @@ internal sealed class ObservedGreetingDeliverer : GreetingDelivererDecorator
     /// <exception cref="Exception">Whatever the observer throws propagates.</exception>
     protected override DeliveryReceipt Review(Greeting greeting, DeliveryReceipt? receipt)
     {
-        ArgumentNullException.ThrowIfNull(receipt);
+        if (receipt is null)
+        {
+            throw new ArgumentNullException(nameof(receipt), $"{TypeNames.Of(Inner)} issued no receipt for {greeting.Describe()}, so there is nothing to announce.");
+        }
+
         return receipt.AnnouncedTo(_observer);
     }
 }

@@ -76,4 +76,12 @@ public class CheckedDeliveryPipelineFactoryTests
 
         Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
     }
+
+    [Fact]
+    public void Create_NamesTheFactoryWhenThePlanIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => CheckedDeliveryPipelineFactory.Over(new Factory(null)).Create(null!));
+
+        Assert.Contains("CheckedDeliveryPipelineFactory was asked for a pipeline without a delivery plan.", failure.Message);
+    }
 }

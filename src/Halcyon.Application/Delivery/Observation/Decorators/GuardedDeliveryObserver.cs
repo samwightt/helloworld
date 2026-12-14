@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
 
@@ -37,7 +38,11 @@ internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, ID
     /// <exception cref="DeliveryObserverException">The observer, or a layer around it, failed, other than fatally or by being cancelled.</exception>
     public void Delivered(DeliveryReceipt receipt)
     {
-        ArgumentNullException.ThrowIfNull(receipt);
+        if (receipt is null)
+        {
+            throw new ArgumentNullException(nameof(receipt), $"{TypeNames.Of(Inner)} cannot be told about a missing receipt.");
+        }
+
         var sequence = Interlocked.Increment(ref _told);
         try
         {

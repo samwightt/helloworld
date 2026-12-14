@@ -95,4 +95,12 @@ public class GuardedGreetingDelivererTests
         Assert.Equal(1, writer.Written);
         Assert.Equal(1, observer.Told);
     }
+
+    [Fact]
+    public void Deliver_NamesTheGuardWhenTheGreetingIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GuardedGreetingDeliverer.Over(new CountingDeliverer()).Deliver(null!));
+
+        Assert.Contains("GuardedGreetingDeliverer was asked to deliver a missing greeting.", failure.Message);
+    }
 }
