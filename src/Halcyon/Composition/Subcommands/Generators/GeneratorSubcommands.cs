@@ -39,6 +39,7 @@ internal static class GeneratorSubcommands
         new CalcSubcommand(),
         new RpnSubcommand(),
         new TerrainSubcommand(),
+        new VoronoiSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
