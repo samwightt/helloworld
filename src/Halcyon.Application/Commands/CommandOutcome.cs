@@ -2,6 +2,9 @@ using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Application.ExitCodes.Policies;
 using Halcyon.Application.ExitCodes;
+using Halcyon.Application.Failures;
+using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Text;
 
 namespace Halcyon.Application.Commands;
 
@@ -32,5 +35,21 @@ internal sealed class CommandOutcome<TResult>
     /// <returns>The code <paramref name="policy"/> chooses for the result.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the policy throws for this result propagates.</exception>
-    public ExitCode CodeUnder(IExitCodePolicy<TResult> policy) => Argument.NotNull(policy).CodeFor(_result);
+    /// <exception cref="InvalidOperationException">The policy threw something that is not fatal; the message names the policy and the kind of result, and the original is the inner exception.</exception>
+    public ExitCode CodeUnder(IExitCodePolicy<TResult> policy)
+    {
+        Argument.NotNull(policy);
+        try
+        {
+            return policy.CodeFor(_result);
+        }
+        catch (Exception failure) when (failure is not CommandOutcomeException && !FatalFailures.Includes(failure))
+        {
+            throw new CommandOutcomeException(
+                Explanations.Of(policy),
+                TypeNames.Of(typeof(TResult)),
+                failure,
+                FailureMessage.From(failure).ToString());
+        }
+    }
 }
