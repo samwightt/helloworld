@@ -28,6 +28,7 @@ internal static class LuaGameFunctions
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
         new("tsp", args => Tsp(args)),
+        new("sorting", args => Sorting(args)),
         new("subset", args => Subset(args)),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
@@ -102,5 +103,21 @@ internal static class LuaGameFunctions
         var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TravellingSalesman.Parse).ToList();
         var tour = TravellingSalesman.Solve(points, !Flag(args, 1));
         return $"{string.Join(" -> ", tour.Order.Select(point => point.Name))}\n{tour.Length.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}";
+    }
+
+    private static string Sorting(IReadOnlyList<object?> args)
+    {
+        var numbers = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : throw new ArgumentException($"'{word}' is not a whole number."))
+            .ToList();
+        var algorithm = TextOr(args, 1, "bubble").ToLowerInvariant() switch
+        {
+            "bubble" => SortTrace.Algorithm.Bubble,
+            "insertion" => SortTrace.Algorithm.Insertion,
+            "selection" => SortTrace.Algorithm.Selection,
+            var other => throw new ArgumentException($"unknown algorithm '{other}'. Choose one of: bubble, insertion, selection."),
+        };
+        var result = SortTrace.Sort(algorithm, numbers);
+        return string.Join('\n', result.Passes.Select(pass => string.Join(' ', pass.State)).Append($"{result.Comparisons} comparisons, {result.Swaps} swaps"));
     }
 }
