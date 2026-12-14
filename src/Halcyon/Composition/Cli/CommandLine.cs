@@ -110,6 +110,9 @@ internal abstract class CommandLine
     /// <summary>The option that keeps only the first few names.</summary>
     public const string LimitOption = "--limit";
 
+    /// <summary>The option that leaves some names out.</summary>
+    public const string ExcludeOption = "--exclude";
+
     /// <summary>The most names <c>--limit</c> may ask for.</summary>
     public const int MostNames = 1000;
 
@@ -117,7 +120,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -273,6 +276,20 @@ internal abstract class CommandLine
         if (values.ContainsKey(UniqueOption))
         {
             names = names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        if (values.TryGetValue(ExcludeOption, out var excluded))
+        {
+            if (!NameList.TrySplit(excluded, out var left))
+            {
+                return Rejected($"{ExcludeOption} has an empty name in its list.");
+            }
+
+            names = names.Where(name => !left.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
+            if (names.Count == 0)
+            {
+                return Rejected($"{ExcludeOption} leaves no one to greet.");
+            }
         }
 
         if (values.TryGetValue(OrderOption, out var orderName))

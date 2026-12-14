@@ -62,6 +62,7 @@ public class CommandLineTests
     [InlineData("--group")]
     [InlineData("--order")]
     [InlineData("--limit")]
+    [InlineData("--exclude")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -97,6 +98,7 @@ public class CommandLineTests
     [InlineData("--group")]
     [InlineData("--order")]
     [InlineData("--limit")]
+    [InlineData("--exclude")]
     [InlineData("--time-of-day")]
     [InlineData("--separator")]
     [InlineData("--terminator")]
@@ -171,6 +173,26 @@ public class CommandLineTests
     [InlineData("two")]
     public void Parse_WithABadLimit_SaysWhatIsAllowed(string value) =>
         Assert.Equal($"--limit needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--limit", value));
+
+    [Fact]
+    public void Parse_WithExclude_LeavesOutThoseNamesIgnoringCase() =>
+        Assert.Equal(GreetingOf("--name", "Ada,Zed"), GreetingOf("--name", "Ada,Grace,Zed", "--exclude", "grace"));
+
+    [Fact]
+    public void Parse_WithExcludeAndLimit_ExcludesFirst() =>
+        Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Ada,Grace,Zed", "--exclude", "Ada", "--limit", "1"));
+
+    [Fact]
+    public void Parse_WithExcludeOfNobodyListed_ChangesNothing() =>
+        Assert.Equal(GreetingOf("--name", "Ada"), GreetingOf("--name", "Ada", "--exclude", "Bob"));
+
+    [Fact]
+    public void Parse_WithExcludeOfEveryone_IsRefused() =>
+        Assert.Equal("--exclude leaves no one to greet.", ProblemOf("--name", "Ada", "--exclude", "ADA"));
+
+    [Fact]
+    public void Parse_WithAnEmptyExcludedName_IsRefused() =>
+        Assert.Equal("--exclude has an empty name in its list.", ProblemOf("--exclude", "Ada,,Bob"));
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

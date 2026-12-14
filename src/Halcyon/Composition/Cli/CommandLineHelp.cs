@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--list <topic>] [--help] [--version]";
 
     /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
     public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
@@ -34,6 +34,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",
         $"  {CommandLine.LimitOption} <n>           Greet only the first n names, 1 to {CommandLine.MostNames}, after --unique and --order (default: all).",
+        $"  {CommandLine.ExcludeOption} <names>     Leave out these comma-separated names, ignoring case, before --order and --limit.",
         $"  {CommandLine.SeparatorOption} <text>    Text between the salutation and the name; may be empty; overrides --style.",
         $"  {CommandLine.TerminatorOption} <text>   Text at the end of the line; may be empty; overrides --style.",
         $"  {CommandLine.AlignOption} <where>       Place each line: {string.Join(", ", GreetingAlignments.Names)} (default: left).",
