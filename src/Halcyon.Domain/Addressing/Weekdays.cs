@@ -22,6 +22,8 @@ internal static class Weekdays
         ["icelandic"] = ["G\u00f3\u00f0an m\u00e1nudag", "G\u00f3\u00f0an \u00feri\u00f0judag", "G\u00f3\u00f0an mi\u00f0vikudag", "G\u00f3\u00f0an fimmtudag", "G\u00f3\u00f0an f\u00f6studag", "G\u00f3\u00f0an laugardag", "G\u00f3\u00f0an sunnudag"],
         ["bulgarian"] = ["\u0425\u0443\u0431\u0430\u0432 \u043f\u043e\u043d\u0435\u0434\u0435\u043b\u043d\u0438\u043a", "\u0425\u0443\u0431\u0430\u0432 \u0432\u0442\u043e\u0440\u043d\u0438\u043a", "\u0425\u0443\u0431\u0430\u0432\u0430 \u0441\u0440\u044f\u0434\u0430", "\u0425\u0443\u0431\u0430\u0432 \u0447\u0435\u0442\u0432\u044a\u0440\u0442\u044a\u043a", "\u0425\u0443\u0431\u0430\u0432 \u043f\u0435\u0442\u044a\u043a", "\u0425\u0443\u0431\u0430\u0432\u0430 \u0441\u044a\u0431\u043e\u0442\u0430", "\u0425\u0443\u0431\u0430\u0432\u0430 \u043d\u0435\u0434\u0435\u043b\u044f"],
         ["croatian"] = ["Sretan ponedjeljak", "Sretan utorak", "Sretna srijeda", "Sretan \u010detvrtak", "Sretan petak", "Sretna subota", "Sretna nedjelja"],
+        ["czech"] = ["Hezk\u00e9 pond\u011bl\u00ed", "Hezk\u00e9 \u00fater\u00fd", "Hezkou st\u0159edu", "Hezk\u00fd \u010dtvrtek", "Hezk\u00fd p\u00e1tek", "Hezkou sobotu", "Hezkou ned\u011bli"],
+        ["norwegian"] = ["God mandag", "God tirsdag", "God onsdag", "God torsdag", "God fredag", "God l\u00f8rdag", "God s\u00f8ndag"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     };
 
