@@ -1,7 +1,7 @@
 # Halcyon
 
 A small C# command-line application for generating text. Its original command prints greetings; subcommands
-(`halcyon lorem`, `halcyon markov`, `halcyon lua`) generate other kinds of text.
+(`halcyon lorem`, `halcyon markov`, `halcyon pattern`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -28,9 +28,15 @@ subcommand's usage on standard error and exits with code 2.
   or standard input) and writes new text in its style: a word-level Markov chain whose `--order` (1 to 5, default 2) is how
   many words of context decide the next one, `--words` how many to write (default 50, up to 100000), and `--seed` makes
   the result repeatable. `cat essay.txt | halcyon markov --words 80 --wrap 60`. It pipes into the other subcommands too.
+- `halcyon pattern <pattern> [--count <n>] [--seed <n>] [--unique]` writes lines made from a pattern of literal text and
+  random generators: `{word}` (a lorem word), `{int:1-99}` (a whole number in a range), `{pick:a|b|c}` (one of the
+  choices), `{hex:8}` (hexadecimal digits) and `{alpha:5}` (lower-case letters); `{{` and `}}` are literal braces.
+  `--count` writes up to 100000 lines, `--seed` makes them repeatable and `--unique` makes every line different (it fails
+  with exit code 1 when the pattern cannot make enough different lines).
+  `halcyon pattern 'user-{alpha:4}-{int:10-99}@{pick:example|test}.com' --count 3`
 - `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
   standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
-  `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.wrap(text, width)`,
+  `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.markov(sample, words [, seed [, order]])`, `halcyon.pattern(pattern [, seed])`, `halcyon.wrap(text, width)`,
   `halcyon.case(case, text)` and `halcyon.greeting([language])`. Scripts run in a sandbox with no file, operating-system or
   module access; a script error prints its message and exits with code 1.
   `halcyon lua -e 'for i = 1, 3 do print(halcyon.case("upper", halcyon.lorem_words(2, i))) end'`
@@ -422,7 +428,7 @@ GitHub Actions (`.github/workflows/test.yml`).
   `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem`, `halcyon markov`, `halcyon pattern` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 

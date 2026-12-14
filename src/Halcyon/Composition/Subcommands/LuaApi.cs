@@ -18,6 +18,7 @@ internal static class LuaApi
         new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
         new("lorem_paragraphs", args => LoremIpsum.Paragraphs(Count(args, 0), Seed(args, 1))),
         new("markov", args => MarkovChain.Learn(Text(args, 0), args.Count > 3 && args[3] is not null ? Count(args, 3) : 2).Generate(Count(args, 1), Seed(args, 2))),
+        new("pattern", args => Pattern.Parse(Text(args, 0)).Generate(new Random(Seed(args, 1)))),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),

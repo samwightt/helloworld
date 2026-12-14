@@ -70,12 +70,22 @@ public class LuaSubcommandTests
         Assert.Equal("a b c a b c\n", output);
     }
 
+    [Fact]
+    public void ThePatternFunction_FillsInTheGenerators()
+    {
+        var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("id-5-x-{y}\n", output);
+    }
+
     [Theory]
     [InlineData("halcyon.lorem_words('x')", "halcyon.lorem_words: argument 1 must be a whole number.")]
     [InlineData("halcyon.lorem_words(1.5)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.lorem_words(0)", "Ask for between 1 and 10000 items.")]
     [InlineData("halcyon.markov('one two', 5, 1)", "The sample needs more than 2 words to learn from.")]
     [InlineData("halcyon.markov('a b c d', 0, 1)", "Ask for between 1 and 100000 words.")]
+    [InlineData("halcyon.pattern('{nope}')", "Unknown generator '{nope}' at position 1.")]
     [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
