@@ -2,6 +2,7 @@ using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain.Addressing;
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Generation;
+using Halcyon.Domain.Lines;
 using Halcyon.Domain.Tables;
 using Halcyon.Scripting.Lua;
 
@@ -27,6 +28,9 @@ internal static class LuaApi
         new("words", args => TextStatistics.Of(Text(args, 0)).Words),
         new("sentences", args => TextStatistics.Of(Text(args, 0)).Sentences),
         new("table", args => TextTable.Render(DelimitedText.Parse(Text(args, 0), ','), TableStyle.Plain, true, CellAlignment.Left)),
+        new("maze", args => Maze.Create(Count(args, 0), Count(args, 1), new Random(Seed(args, 2))).Render(args.Count > 3 && args[3] is true)),
+        new("wordsearch", args => WordSearch.Create(Text(args, 0).Split(' ', StringSplitOptions.RemoveEmptyEntries), Count(args, 1), new Random(Seed(args, 2))).Render(false)),
+        new("diff", Diff),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),
@@ -42,6 +46,10 @@ internal static class LuaApi
 
     private static int Seed(IReadOnlyList<object?> args, int index) =>
         args.Count > index && args[index] is not null ? Count(args, index) : 0;
+
+    private static object? Diff(IReadOnlyList<object?> args) =>
+        string.Join('\n', LineDiff.Compute(LineSplitter.Split(Text(args, 0)), LineSplitter.Split(Text(args, 1)))
+            .Select(line => (line.Kind switch { DiffKind.Removed => "- ", DiffKind.Added => "+ ", _ => "  " }) + line.Text));
 
     private static object? Cipher(IReadOnlyList<object?> args)
     {

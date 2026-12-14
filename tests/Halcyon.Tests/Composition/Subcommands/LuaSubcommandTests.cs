@@ -105,6 +105,29 @@ public class LuaSubcommandTests
         Assert.Equal("5\n2\n", Run(["-e", "local t = 'One two. Three four five!' print(halcyon.words(t)) print(halcyon.sentences(t))"]).Out);
 
     [Fact]
+    public void TheMazeFunction_DrawsASeededMaze()
+    {
+        var plain = Run(["-e", "print(halcyon.maze(5, 4, 3))"]).Out;
+
+        Assert.Equal(plain, Run(["-e", "print(halcyon.maze(5, 4, 3))"]).Out);
+        Assert.Equal(9, plain.TrimEnd().Split('\n').Length);
+        Assert.Contains('.', Run(["-e", "print(halcyon.maze(5, 4, 3, true))"]).Out);
+    }
+
+    [Fact]
+    public void TheWordsearchFunction_HidesTheWords()
+    {
+        var grid = Run(["-e", "print(halcyon.wordsearch('cat dog', 6, 1))"]).Out.TrimEnd().Split('\n');
+
+        Assert.Equal(6, grid.Length);
+        Assert.All(grid, row => Assert.Equal(11, row.Length));
+    }
+
+    [Fact]
+    public void TheDiffFunction_MarksTheLines() =>
+        Assert.Equal("  a\n- b\n+ c\n", Run(["-e", "print(halcyon.diff('a\\nb', 'a\\nc'))"]).Out);
+
+    [Fact]
     public void ThePatternFunction_FillsInTheGenerators()
     {
         var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
@@ -125,6 +148,10 @@ public class LuaSubcommandTests
     [InlineData("halcyon.cipher('vigenere', 'x')", "vigenere needs a key word.")]
     [InlineData("halcyon.madlib('{nope}')", "Unknown kind of word")]
     [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
+    [InlineData("halcyon.maze(1, 5)", "must be greater than or equal to '2'.")]
+    [InlineData("halcyon.maze('a', 5)", "argument 1 must be a whole number.")]
+    [InlineData("halcyon.wordsearch('', 5)", "Give between 1 and 50 words.")]
+    [InlineData("halcyon.diff('a')", "argument 2 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
