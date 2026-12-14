@@ -1,9 +1,11 @@
+using Halcyon.Domain.Patterns.Guarding;
+using Halcyon.Domain.Patterns.Concurrency.Flags;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Gates;
 
 /// <summary>
 /// Runs work that must not be started again while it is still running: a call made from inside the
@@ -47,12 +49,12 @@ internal sealed class ReentryGuard : WorkGate
     {
         if (reentered is null)
         {
-            throw new ArgumentNullException(nameof(reentered), "A re-entry guard needs the breach to raise when it is re-entered.");
+            throw Absence.Needed("A re-entry guard", "the breach to raise when it is re-entered", nameof(reentered));
         }
 
         if (inner is null)
         {
-            throw new ArgumentNullException(nameof(inner), "A re-entry guard needs the object it guards, to name it when it is re-entered.");
+            throw Absence.Needed("A re-entry guard", "the object it guards, to name it when it is re-entered", nameof(inner));
         }
 
         var about = reentered.About(inner);

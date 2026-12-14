@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Holders;
 using Halcyon.Domain.Patterns.Lazy;
 
 namespace Halcyon.Domain.Rendering.Templates;

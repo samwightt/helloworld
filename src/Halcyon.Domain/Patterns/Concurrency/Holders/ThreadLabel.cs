@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Guarding;
 
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Holders;
 
 /// <summary>
 /// Words which thread a concurrency failure is about, the same way everywhere: a gate that was held too

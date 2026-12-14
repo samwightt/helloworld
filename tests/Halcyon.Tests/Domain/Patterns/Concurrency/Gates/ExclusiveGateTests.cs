@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Gates;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Concurrency;
 

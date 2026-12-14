@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Flags;
 
 /// <summary>
 /// A boolean state whose changes are atomic (a small state object over an interlocked integer).
@@ -54,7 +54,6 @@ internal sealed class AtomicFlag
             return null;
         }
 
-        var scope = FlagScope.Raising(static () => { }, Lower);
-        return scope;
+        return FlagScope.Adopting(Lower);
     }
 }

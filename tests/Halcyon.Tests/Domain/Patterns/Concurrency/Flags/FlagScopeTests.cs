@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Flags;
 using Halcyon.Domain.Patterns.Concurrency;
 
 namespace Halcyon.Tests.Domain.Patterns.Concurrency;
@@ -123,5 +124,39 @@ public class FlagScopeTests
 
         Assert.Equal(1, lowered);
         Assert.False(scope.IsOpen);
+    }
+}
+
+public class FlagScopeAdoptingTests
+{
+    [Fact]
+    public void Adopting_LowersOnceWhenDisposedAndDoesNotRaise()
+    {
+        var lowered = 0;
+        var scope = FlagScope.Adopting(() => lowered++);
+        Assert.True(scope.IsOpen);
+        Assert.Equal(0, lowered);
+        scope.Dispose();
+        scope.Dispose();
+        Assert.Equal(1, lowered);
+        Assert.False(scope.IsOpen);
+    }
+
+    [Fact]
+    public void Adopting_RefusesAMissingLowering() =>
+        Assert.Throws<ArgumentNullException>(() => FlagScope.Adopting(null!));
+
+    [Fact]
+    public void TryHold_ReturnsAScopeThatLowersTheFlag()
+    {
+        var flag = new AtomicFlag();
+        using (var scope = flag.TryHold())
+        {
+            Assert.NotNull(scope);
+            Assert.True(flag.IsRaised);
+            Assert.Null(flag.TryHold());
+        }
+
+        Assert.False(flag.IsRaised);
     }
 }

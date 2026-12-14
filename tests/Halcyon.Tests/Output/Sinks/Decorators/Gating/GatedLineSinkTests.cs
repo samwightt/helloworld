@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Gates;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Output.Sinks;
 using Halcyon.Output.Sinks.Decorators;

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns.Guarding;
 
 namespace Halcyon.Domain.Text.Rules;
@@ -27,5 +28,5 @@ internal readonly record struct RulePlace
 
     /// <summary>Describes the place as "the only rule" or "rule 2 of 5".</summary>
     /// <returns>The words for the place.</returns>
-    public override string ToString() => Count == 1 ? "the only rule" : $"rule {Position + 1} of {Count}";
+    public override string ToString() => Count == 1 ? "the only rule" : new Ordinal(Position, Count).Of("rule");
 }

@@ -1,8 +1,9 @@
+using Halcyon.Domain.Patterns.Concurrency.Holders;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Guarding;
 
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Gates;
 
 /// <summary>
 /// A mutual-exclusion gate: work passed to <see cref="Run{TState}"/> runs one caller at a time.

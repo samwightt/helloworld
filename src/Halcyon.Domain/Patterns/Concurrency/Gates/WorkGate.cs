@@ -1,5 +1,5 @@
 using Halcyon.Domain.Patterns.Guarding;
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Gates;
 
 /// <summary>
 /// Base for objects that decide whether, and how, a piece of work may run: an

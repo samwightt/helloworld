@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Gates;
 using Halcyon.Application.Delivery.Observation;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;

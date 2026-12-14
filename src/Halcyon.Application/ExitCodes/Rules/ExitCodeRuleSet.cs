@@ -74,7 +74,7 @@ internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>, IExplai
         catch (Exception failure) when (!FatalFailures.Includes(failure))
         {
             throw new InvalidOperationException(
-                $"Rule {position + 1} of {_rules.Links.Count} ({Explanations.Of(rule)}) failed: {FailureMessage.From(failure)}", failure);
+                $"{new Ordinal(position, _rules.Links.Count).Starting("rule")} ({Explanations.Of(rule)}) failed: {FailureMessage.From(failure)}", failure);
         }
     }
 

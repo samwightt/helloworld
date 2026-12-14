@@ -172,7 +172,7 @@ internal sealed class Chain<TLink>
     /// <returns>A sentence giving each link's place counted from the innermost, or saying that it is not in the chain.</returns>
     private string Positions(TLink outer, int outerAt, TLink inner, int innerAt)
     {
-        string Say(TLink link, int at) => at < 0 ? $"{TypeNames.Of(link)} is not in the chain" : $"{TypeNames.Of(link)} is layer {at + 1} of {Links.Count}";
+        string Say(TLink link, int at) => at < 0 ? $"{TypeNames.Of(link)} is not in the chain" : $"{TypeNames.Of(link)} is {new Sequencing.Ordinal(at, Links.Count).Of("layer")}";
         return $"{Say(outer, outerAt)} and {Say(inner, innerAt)}.";
     }
 
@@ -287,10 +287,10 @@ internal sealed class Chain<TLink>
         {
             position++;
             var wrapped = WrapOne(subject, link, context, wrap, position)
-                ?? throw Breach.Of($"Layer {position} of {Links.Count} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
+                ?? throw Breach.Of($"{Sequencing.Ordinal.Numbered(position, Links.Count).Starting("layer")} ({TypeNames.Of(link)}) returned nothing. Stack: {Describe()}.").ToException();
             if (!Decorations.Keeps(wrapped, subject))
             {
-                throw Decorations.Lost($"Layer {position} of {Links.Count} ({TypeNames.Of(link)})", wrapped, subject, $"Stack: {Describe()}.");
+                throw Decorations.Lost($"{Sequencing.Ordinal.Numbered(position, Links.Count).Starting("layer")} ({TypeNames.Of(link)})", wrapped, subject, $"Stack: {Describe()}.");
             }
 
             subject = wrapped;

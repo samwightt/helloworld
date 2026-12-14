@@ -50,20 +50,12 @@ internal sealed class LayerFailure : InvalidOperationException
     private static string Word(int position, int layers, string layer, string stack, string built, Exception cause)
     {
         var reason = LineText.Squeeze(cause.Message ?? string.Empty, LongestReason);
-        return $"Layer {position} of {layers}{Place(position, layers)} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Built so far: {built}. Stack: {stack}.";
+        var ordinal = Ordinal.Numbered(position, layers);
+        return $"{ordinal.Starting("layer")}{Place(ordinal)} ({layer}) failed: {(reason.Length == 0 ? cause.GetType().Name : reason)} Built so far: {built}. Stack: {stack}.";
     }
 
     /// <summary>Says when a layer is at an end of its stack, where a failure is most telling.</summary>
-    /// <param name="position">The one-based position of the layer.</param>
-    /// <param name="layers">How many layers the stack has.</param>
+    /// <param name="ordinal">The place of the layer.</param>
     /// <returns>" (innermost)" or " (outermost)" at the ends, otherwise nothing; a lone layer is neither.</returns>
-    private static string Place(int position, int layers)
-    {
-        if (layers == 1)
-        {
-            return string.Empty;
-        }
-
-        return position == 1 ? " innermost" : position == layers ? " outermost" : string.Empty;
-    }
+    private static string Place(Ordinal ordinal) => ordinal.IsFirst ? " innermost" : ordinal.IsLast ? " outermost" : string.Empty;
 }

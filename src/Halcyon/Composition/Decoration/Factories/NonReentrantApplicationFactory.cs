@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Gates;
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
 using Halcyon.Composition.Support;

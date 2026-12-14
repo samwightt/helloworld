@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Holders;
 
 /// <summary>
 /// Who is inside a gate or flag and since when, kept as one immutable record so that a caller who is

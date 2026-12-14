@@ -1,4 +1,7 @@
-namespace Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Patterns.Guarding;
+using Halcyon.Domain.Patterns.Concurrency.Gates;
+using Halcyon.Domain.Patterns.Concurrency.Holders;
+namespace Halcyon.Domain.Patterns.Concurrency.Flags;
 
 /// <summary>
 /// A flag that is raised for exactly as long as some work runs and is always lowered afterwards,
@@ -27,7 +30,7 @@ internal sealed class ScopedFlag
     {
         if (work is null)
         {
-            throw new ArgumentNullException(nameof(work), "A scoped flag cannot be held without the work to do while it is raised.");
+            throw Absence.Without("A scoped flag cannot be held", "the work to do while it is raised", nameof(work));
         }
 
         using var scope = Raise();
@@ -56,7 +59,7 @@ internal sealed class ScopedFlag
     {
         if (work is null)
         {
-            throw new ArgumentNullException(nameof(work), "A scoped flag cannot be tried without the work to do while it is raised.");
+            throw Absence.Without("A scoped flag cannot be tried", "the work to do while it is raised", nameof(work));
         }
 
         using var scope = TryRaise();

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Gates;
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Domain.Patterns;

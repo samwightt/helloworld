@@ -85,7 +85,7 @@ internal static class LayerOrder
         {
             if (ReferenceEquals(layers.Links[place], layer))
             {
-                return $"It is layer {place + 1} of {layers.Links.Count}, counted from the innermost.";
+                return $"It is {new Ordinal(place, layers.Links.Count).Of("layer")}, counted from the innermost.";
             }
         }
 

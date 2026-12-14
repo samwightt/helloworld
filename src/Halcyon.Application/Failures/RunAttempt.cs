@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Flags;
 using System.Diagnostics;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;

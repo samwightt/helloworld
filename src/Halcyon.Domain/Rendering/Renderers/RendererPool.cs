@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Holders;
 using Halcyon.Domain.Rendering.Renderers.Stacking;
 using Halcyon.Domain.Patterns.Lazy;
 

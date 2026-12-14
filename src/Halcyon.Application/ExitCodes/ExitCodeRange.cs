@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Holders;
 using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Application.ExitCodes;
 

@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Patterns.Concurrency;
+namespace Halcyon.Domain.Patterns.Concurrency.Flags;
 
 /// <summary>
 /// The span during which a flag is raised (the Scope Guard / RAII idiom): created with the flag
@@ -19,6 +19,16 @@ internal sealed class FlagScope : IDisposable
     /// <param name="lower">Lowers the flag.</param>
     /// <exception cref="ArgumentNullException"><paramref name="lower"/> is <see langword="null"/>.</exception>
     private FlagScope(Action lower) => _lower = Argument.NotNull(lower, typeof(FlagScope));
+
+    /// <summary>Takes over a flag that is already raised, returning the scope that will lower it.</summary>
+    /// <param name="lower">Lowers the flag; run once, when the scope is disposed.</param>
+    /// <returns>A scope that owns the lowering of a flag its caller raised.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="lower"/> is <see langword="null"/>.</exception>
+    public static FlagScope Adopting(Action lower)
+    {
+        Argument.NotNull(lower, typeof(FlagScope));
+        return new FlagScope(lower);
+    }
 
     /// <summary>Raises a flag and returns the scope that will lower it.</summary>
     /// <param name="raise">Raises the flag.</param>
