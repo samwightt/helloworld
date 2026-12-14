@@ -60,6 +60,7 @@ internal static class GeneratorSubcommands
         new TictactoeSubcommand(),
         new KnightSubcommand(),
         new BrainfuckSubcommand(),
+        new TuringSubcommand(),
         new SequenceSubcommand(),
         new BaseSubcommand(),
         new FactorSubcommand(),
