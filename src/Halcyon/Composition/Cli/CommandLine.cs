@@ -61,6 +61,9 @@ internal abstract class CommandLine
     /// <summary>The option that numbers the lines of a round.</summary>
     public const string NumberOption = "--number";
 
+    /// <summary>The option that chooses what kind of line is written.</summary>
+    public const string FormatOption = "--format";
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -82,7 +85,8 @@ internal abstract class CommandLine
         ("groups", GreetingGroupings.Names),
         ("alignments", GreetingAlignments.Names),
         ("output-modes", GreetingOutputModes.Names),
-        ("numberings", GreetingNumberings.Names));
+        ("numberings", GreetingNumberings.Names),
+        ("formats", GreetingFormats.Names));
 
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
@@ -91,7 +95,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -334,6 +338,21 @@ internal abstract class CommandLine
             opening = dayWords;
         }
 
+        var format = LineFormat.Text;
+        if (values.TryGetValue(FormatOption, out var formatName))
+        {
+            if (!GreetingFormats.TryFind(formatName, out format))
+            {
+                return Rejected($"Unknown format '{formatName}'. Choose one of: {string.Join(", ", GreetingFormats.Names)}.");
+            }
+
+            var clash = new[] { StyleOption, SeparatorOption, TerminatorOption }.FirstOrDefault(values.ContainsKey);
+            if (format == LineFormat.Json && clash is not null)
+            {
+                return Rejected($"{clash} has no effect on --format json, which writes its own line; leave {clash} out.");
+            }
+        }
+
         var numbering = LineNumbering.None;
         if (values.TryGetValue(NumberOption, out var numberName) && !GreetingNumberings.TryFind(numberName, out numbering))
         {
@@ -352,7 +371,7 @@ internal abstract class CommandLine
         var recipients = each ? names : [NameList.Phrase(names)];
         return new Accepted(new GreetingRequest(
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
-            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment),
+            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format),
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
             numbering));

@@ -48,6 +48,12 @@ bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `2) Hello, Grace!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.
 
+`--format json` writes each greeting as one line of JSON for other programs to
+read: `{"salutation":"Hello","recipient":"Ada","text":"Hello, Ada!"}` (non-ASCII
+text is escaped, so the line is plain ASCII). `--style`, `--separator` and
+`--terminator` do nothing to it and are refused alongside it; `--prefix`,
+`--number` and `--align` still apply.
+
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
 on standard error and exits with code 1. `--output-mode append` adds to the
@@ -69,7 +75,7 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages|times|groups|alignments|output-modes|numberings` prints the valid choices for an option, one
+`--list styles|cases|languages|times|groups|alignments|output-modes|numberings|formats` prints the valid choices for an option, one
 per line.
 
 Every option except `--list` can also be set with an environment variable named

@@ -32,6 +32,22 @@ public class LinePresentationTests
     }
 
     [Fact]
+    public void ByDefault_IsTextFormat() =>
+        Assert.Equal(LineFormat.Text, new LinePresentation(GreetingLayout.Classic).Format);
+
+    [Fact]
+    public void JsonFormat_IgnoresTheLayoutAndStillFrames()
+    {
+        var presentation = new LinePresentation(new GreetingLayout(" - ", "?"), new LineFrame("> ", ""), null, LineFormat.Json);
+
+        Assert.Equal("> {\"salutation\":\"Hello\",\"recipient\":\"Ada\",\"text\":\"Hello, Ada!\"}", presentation.Formatter.Format(Ada));
+    }
+
+    [Fact]
+    public void WithLeadingText_KeepsTheFormat() =>
+        Assert.Equal(LineFormat.Json, new LinePresentation(GreetingLayout.Classic, null, null, LineFormat.Json).WithLeadingText("1. ").Format);
+
+    [Fact]
     public void WithLeadingText_WithNothing_ReturnsTheSamePresentation()
     {
         var presentation = new LinePresentation(GreetingLayout.Classic);

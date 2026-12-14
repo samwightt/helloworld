@@ -13,13 +13,18 @@ internal sealed record LinePresentation
     /// <param name="layout">The punctuation of the line.</param>
     /// <param name="frame">What goes around the line; <see langword="null"/> for <see cref="LineFrame.None"/>.</param>
     /// <param name="alignment">Where the framed line sits; <see langword="null"/> for <see cref="LineAlignment.None"/>.</param>
+    /// <param name="format">What kind of line is written; for <see cref="LineFormat.Json"/> the layout is not used.</param>
     /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
-    public LinePresentation(GreetingLayout layout, LineFrame? frame = null, LineAlignment? alignment = null)
+    public LinePresentation(GreetingLayout layout, LineFrame? frame = null, LineAlignment? alignment = null, LineFormat format = LineFormat.Text)
     {
+        Format = format;
         Layout = layout ?? throw new ArgumentNullException(nameof(layout), "A line presentation needs a layout.");
         Frame = frame ?? LineFrame.None;
         Alignment = alignment ?? LineAlignment.None;
     }
+
+    /// <summary>What kind of line is written.</summary>
+    public LineFormat Format { get; }
 
     /// <summary>The punctuation of the line.</summary>
     public GreetingLayout Layout { get; }
@@ -30,8 +35,8 @@ internal sealed record LinePresentation
     /// <summary>Where the framed line sits within a width.</summary>
     public LineAlignment Alignment { get; }
 
-    /// <summary>The formatter that writes a line this way: the layout, framed, then placed.</summary>
-    public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Layout));
+    /// <summary>The formatter that writes a line this way: the layout (or JSON), framed, then placed.</summary>
+    public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Format == LineFormat.Json ? JsonGreetingFormatter.Instance : Layout));
 
     /// <summary>Copies the presentation with text added in front of the frame's prefix.</summary>
     /// <param name="text">What to put before everything the frame already puts before the line, such as a number.</param>
@@ -44,6 +49,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment);
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format);
     }
 }

@@ -70,6 +70,7 @@ public class CommandLineTests
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
+    [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -102,6 +103,7 @@ public class CommandLineTests
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
+    [InlineData("--format")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -471,6 +473,40 @@ public class CommandLineTests
         Assert.Equal(["none", "dot", "paren"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Parse_WithNoFormat_IsText() =>
+        Assert.Equal(LineFormat.Text, RequestOf()!.Presentation.Format);
+
+    [Theory]
+    [InlineData("text", LineFormat.Text)]
+    [InlineData("json", LineFormat.Json)]
+    [InlineData("JSON", LineFormat.Json)]
+    public void Parse_WithAFormat_UsesIt(string name, LineFormat expected) =>
+        Assert.Equal(expected, RequestOf("--format", name)!.Presentation.Format);
+
+    [Fact]
+    public void Parse_WithAnUnknownFormat_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown format 'xml'. Choose one of: text, json.", ProblemOf("--format", "xml"));
+
+    [Theory]
+    [InlineData("--style", "formal")]
+    [InlineData("--separator", "-")]
+    [InlineData("--terminator", "?")]
+    public void Parse_WithJsonAndPunctuation_SaysThePunctuationHasNoEffect(string option, string value) =>
+        Assert.Equal($"{option} has no effect on --format json, which writes its own line; leave {option} out.", ProblemOf("--format", "json", option, value));
+
+    [Fact]
+    public void Parse_WithTextAndPunctuation_IsFine() =>
+        Assert.Null(ProblemOf("--format", "text", "--style", "formal"));
+
+    [Fact]
+    public void Parse_WithJsonAndAFrameOrAlignment_IsFine() =>
+        Assert.Null(ProblemOf("--format", "json", "--prefix", "> ", "--align", "right"));
+
+    [Fact]
+    public void Parse_WithListFormats_ListsThem() =>
+        Assert.Equal(["text", "json"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -514,7 +550,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--number", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--number", "--format", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }
@@ -593,7 +629,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes, numberings.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes, numberings, formats.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

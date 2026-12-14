@@ -605,6 +605,36 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithFormatJson_PrintsOneObjectPerGreeting()
+    {
+        var (code, output, error) = RunWithArgs("--format", "json", "--name", "Ada,Grace", "--group", "each", "--salutation", "Hi");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(
+            "{\"salutation\":\"Hi\",\"recipient\":\"Ada\",\"text\":\"Hi, Ada!\"}\n{\"salutation\":\"Hi\",\"recipient\":\"Grace\",\"text\":\"Hi, Grace!\"}\n",
+            output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithFormatJsonAndNumber_NumbersTheLines()
+    {
+        var (_, output, _) = RunWithArgs("--format", "json", "--number", "dot");
+
+        Assert.StartsWith("1. {\"salutation\":\"Hello\"", output);
+    }
+
+    [Fact]
+    public void Run_WithFormatJsonAndAStyle_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--format", "json", "--style", "formal");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --style has no effect on --format json", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgumentAndAnOutput_NeverOpensTheFile()
     {
         var (code, _, _, files) = RunWithFiles(null, "--output", "out.txt", "--bogus");
@@ -654,6 +684,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--list <topic>] [--help] [--version]\n", error);
     }
 }
