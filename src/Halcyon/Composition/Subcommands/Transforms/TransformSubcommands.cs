@@ -48,6 +48,7 @@ internal static class TransformSubcommands
         new SoundexSubcommand(),
         new TfidfSubcommand(),
         new FitSubcommand(),
+        new InterpolateSubcommand(),
         new SpectrumSubcommand(),
         new FilterSubcommand(),
         new EntropySubcommand(),
