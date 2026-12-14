@@ -39,6 +39,12 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.calc('sqrt(16)') + 1)", "5\n")]
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
 
+    [Theory]
+    [InlineData("print(halcyon.lsystem('A', 'A=AB,B=A', 5))", "ABAABABAABAAB\n")]
+    [InlineData("print(halcyon.lsystem('A', 'A=AB,B=A'))", "ABAABABA\n")]
+    [InlineData("print(halcyon.lsystem('FX'))", "FX\n")]
+    public void LSystem_GrowsTheString(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
+
     [Fact]
     public void Automaton_DrawsRule90() =>
         Assert.Equal("   #   \n  # #  \n #   # \n# # # #\n", Run(["-e", "print(halcyon.automaton(90, 7, 4))"]).Out);
@@ -285,6 +291,9 @@ public class LuaSubcommandTests
     [InlineData("halcyon.anagram('a', 5)", "argument 2 must be a string.")]
     [InlineData("halcyon.terrain(2, 2)", "greater than or equal to")]
     [InlineData("halcyon.automaton(300, 9, 3)", "rule")]
+    [InlineData("halcyon.lsystem('')", "axiom")]
+    [InlineData("halcyon.lsystem('A', 'AB=C')", "one symbol")]
+    [InlineData("halcyon.lsystem('A', 'A=AAAAAA', 20)", "halcyon.lsystem")]
     [InlineData("halcyon.automaton('a', 9, 3)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.terrain('a', 9)", "argument 1 must be a whole number.")]
     [InlineData("halcyon.calc('1 / 0')", "division by zero")]
