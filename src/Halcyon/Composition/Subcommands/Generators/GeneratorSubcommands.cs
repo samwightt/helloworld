@@ -63,6 +63,7 @@ internal static class GeneratorSubcommands
         new ModpowSubcommand(),
         new RsaSubcommand(),
         new JosephusSubcommand(),
+        new CfracSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
