@@ -54,6 +54,7 @@ internal static class GeneratorSubcommands
         new SequenceSubcommand(),
         new BaseSubcommand(),
         new FactorSubcommand(),
+        new PrimeSubcommand(),
         new DigitsSubcommand(),
         new CoinsSubcommand(),
         new GcdSubcommand(),
