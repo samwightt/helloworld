@@ -1,4 +1,5 @@
 using Halcyon.Composition.Cli.Choices;
+using Halcyon.Domain.Text.Casing;
 using Halcyon.Output.Formatting;
 
 namespace Halcyon.Composition.Cli.Options;
@@ -41,7 +42,7 @@ internal static class LineFormatOptions
             return true;
         }
 
-        if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem, modifier => GreetingCases.TryFind(modifier, out var rule) ? rule : null))
+        if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem, modifier => LetterCases.TryFind(modifier, out var rule) ? rule : null))
         {
             problem = $"{CommandLine.TemplateOption} cannot be used: {templateProblem}";
             return false;

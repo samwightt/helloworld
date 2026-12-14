@@ -5,6 +5,37 @@ namespace Halcyon.Domain.Text.Casing;
 /// <summary>The ways text can be rewritten in another letter case; each is a function from text to text, so callers choose one and apply it.</summary>
 internal static class LetterCases
 {
+    /// <summary>The cases by name, in the order they are listed in messages.</summary>
+    private static readonly (string Name, Func<string, string> Rule)[] Catalogue =
+    [
+        ("upper", Upper), ("lower", Lower), ("title", Title), ("swap", Swap), ("mocking", Mocking), ("snake", Snake),
+        ("kebab", Kebab), ("camel", Camel), ("pascal", Pascal), ("reverse", Reverse), ("sentence", Sentence), ("train", Train),
+    ];
+
+    /// <summary>The names of the cases, in the order they are listed in messages.</summary>
+    public static IReadOnlyList<string> Names { get; } = Catalogue.Select(entry => entry.Name).ToArray();
+
+    /// <summary>Finds the rewriting rule a case name stands for; this is what a template's <c>{name:upper}</c> modifier uses.</summary>
+    /// <param name="name">The case name, in any case.</param>
+    /// <param name="rule">The rule, when the name is known.</param>
+    /// <returns><see langword="true"/> when <paramref name="name"/> names a case.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static bool TryFind(string name, out Func<string, string> rule)
+    {
+        Argument.NotNull(name, typeof(LetterCases));
+        foreach (var entry in Catalogue)
+        {
+            if (string.Equals(entry.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                rule = entry.Rule;
+                return true;
+            }
+        }
+
+        rule = static text => text;
+        return false;
+    }
+
     /// <summary>Writes every letter in capitals.</summary>
     /// <param name="text">The text to rewrite.</param>
     /// <returns>The text in upper case: <c>HELLO</c>.</returns>

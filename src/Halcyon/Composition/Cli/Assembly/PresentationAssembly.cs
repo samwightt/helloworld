@@ -1,0 +1,45 @@
+using Halcyon.Composition.Cli.Choices;
+using Halcyon.Composition.Cli.Options;
+using Halcyon.Output.Formatting;
+
+namespace Halcyon.Composition.Cli.Assembly;
+
+/// <summary>Reads every option that decides how a line looks (style, punctuation, frame, alignment, indent, clip, format and template) into one <see cref="LinePresentation"/>.</summary>
+internal static class PresentationAssembly
+{
+    /// <summary>Reads the presentation options from the scanned values.</summary>
+    /// <param name="values">The scanned option values.</param>
+    /// <param name="presentation">How each line looks; the default layout when no option was given.</param>
+    /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when every presentation option is valid.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    public static bool TryRead(IReadOnlyDictionary<string, string> values, out LinePresentation presentation, out string? problem)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        presentation = new LinePresentation(GreetingRequest.Default.Layout);
+        var layout = GreetingRequest.Default.Layout;
+        if (values.TryGetValue(CommandLine.StyleOption, out var style) && !GreetingStyles.TryFind(style, out layout))
+        {
+            problem = $"Unknown style '{style}'. Choose one of: {string.Join(", ", GreetingStyles.Names)}.";
+            return false;
+        }
+
+        if (!PrintableTextOptions.TryRead(values, [CommandLine.SeparatorOption, CommandLine.TerminatorOption], out problem)
+            || !PrintableTextOptions.TryRead(values, [CommandLine.PrefixOption, CommandLine.SuffixOption], out problem)
+            || !AlignmentOptions.TryRead(values, out var alignment, out problem)
+            || !WholeNumberOption.TryRead(values, CommandLine.IndentOption, 0, CommandLine.MostIndent, out var indent, out problem)
+            || !WholeNumberOption.TryRead(values, CommandLine.ClipOption, CommandLine.MostClip.Least, CommandLine.MostClip.Most, out var clip, out problem)
+            || !LineFormatOptions.TryRead(values, out var format, out var template, out problem))
+        {
+            return false;
+        }
+
+        layout = new GreetingLayout(
+            values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
+            values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
+        var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip };
+        return true;
+    }
+}

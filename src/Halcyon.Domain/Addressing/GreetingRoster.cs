@@ -1,0 +1,69 @@
+namespace Halcyon.Domain.Addressing;
+
+/// <summary>
+/// The people being greeted, worked out from the names the user gave: the names are grouped into
+/// lines, phrased (Ada, Grace and Linus), written in their letter case and made into recipients.
+/// From there the roster says whether anyone given special treatment is not among them, and greets
+/// everyone with the salutations a <see cref="SalutationPlan"/> picks. It is the domain's assembly
+/// of a greeting; the command line only reads the choices and hands them over.
+/// </summary>
+internal sealed class GreetingRoster
+{
+    /// <summary>Creates a roster from recipients and the phrases they were made from.</summary>
+    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<Recipient> recipients, NameCasing casing)
+    {
+        Phrases = phrases;
+        Recipients = recipients;
+        Casing = casing;
+    }
+
+    /// <summary>The lines of names before their letter case is applied, in the order greeted.</summary>
+    public IReadOnlyList<string> Phrases { get; }
+
+    /// <summary>Who is greeted, one recipient per phrase, with letter case applied.</summary>
+    public IReadOnlyList<Recipient> Recipients { get; }
+
+    /// <summary>The rules that decided how each name is written.</summary>
+    public NameCasing Casing { get; }
+
+    /// <summary>Works out who is greeted.</summary>
+    /// <param name="names">The names, after any filtering and ordering.</param>
+    /// <param name="grouping">How names are grouped into lines.</param>
+    /// <param name="conjunction">The word before the last name of a line, such as <c>and</c>.</param>
+    /// <param name="oxfordComma">Whether a comma goes before the conjunction of three or more names.</param>
+    /// <param name="casing">How each name is written.</param>
+    /// <param name="whole">The letter-case rule applied to every name last.</param>
+    /// <returns>The roster.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static GreetingRoster Of(IReadOnlyList<string> names, NameGrouping grouping, string conjunction, bool oxfordComma, NameCasing casing, Func<string, string> whole)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        ArgumentNullException.ThrowIfNull(grouping);
+        ArgumentNullException.ThrowIfNull(conjunction);
+        ArgumentNullException.ThrowIfNull(casing);
+        ArgumentNullException.ThrowIfNull(whole);
+
+        var phrases = NamePhrasing.Lines(names, grouping, conjunction, oxfordComma);
+        var recipients = phrases.Select(phrase => new Recipient(whole(casing.Apply(phrase)))).ToArray();
+        return new GreetingRoster(phrases, recipients, casing);
+    }
+
+    /// <summary>Finds the first person with their own letter case who is not being greeted.</summary>
+    /// <returns>The name, or <see langword="null"/> when every one is greeted.</returns>
+    public string? AbsentFromCasing() => Casing.Unmatched(Phrases).FirstOrDefault();
+
+    /// <summary>Finds the first person given their own salutation who is not being greeted.</summary>
+    /// <param name="opener">The salutation everyone else gets.</param>
+    /// <param name="own">The people with their own salutation.</param>
+    /// <returns>The name, or <see langword="null"/> when every one is greeted.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public string? AbsentFromSalutations(Salutation opener, IEnumerable<KeyValuePair<string, Salutation>> own) =>
+        new SalutationPlan(opener, own).Unmatched(Recipients).FirstOrDefault();
+
+    /// <summary>Greets everyone.</summary>
+    /// <param name="plan">Which salutation each person gets.</param>
+    /// <returns>One greeting per recipient, in order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<Greeting> Greet(SalutationPlan plan) =>
+        Argument.NotNull(plan, typeof(GreetingRoster)).Greet(Recipients);
+}

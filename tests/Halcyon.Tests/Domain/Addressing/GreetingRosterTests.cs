@@ -1,0 +1,66 @@
+using Halcyon.Domain;
+using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Text.Casing;
+
+namespace Halcyon.Tests.Domain.Addressing;
+
+public class GreetingRosterTests
+{
+    private static readonly Func<string, string> AsTyped = text => text;
+
+    private static GreetingRoster Roster(NameGrouping grouping, NameCasing? casing = null, Func<string, string>? whole = null, params string[] names) =>
+        GreetingRoster.Of(names, grouping, "and", false, casing ?? new NameCasing(AsTyped, []), whole ?? AsTyped);
+
+    [Fact]
+    public void Of_PhrasesTheNamesTogether()
+    {
+        var roster = Roster(NameGrouping.Together, null, null, "Ada", "Grace", "Linus");
+        Assert.Equal(["Ada, Grace and Linus"], roster.Phrases);
+        Assert.Equal(["Ada, Grace and Linus"], roster.Recipients.Select(recipient => recipient.ToString()));
+    }
+
+    [Fact]
+    public void Of_WritesEachPersonInTheirCaseThenTheWholeCase()
+    {
+        var casing = new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("Ada", LetterCases.Upper)]);
+        var roster = Roster(NameGrouping.Each, casing, LetterCases.Reverse, "Ada", "Grace");
+        Assert.Equal(["ADA", "ecarg"], roster.Recipients.Select(recipient => recipient.ToString()));
+        Assert.Equal(["Ada", "Grace"], roster.Phrases);
+    }
+
+    [Fact]
+    public void AbsentFromCasing_NamesAPersonNotGreeted()
+    {
+        var casing = new NameCasing(AsTyped, [KeyValuePair.Create<string, Func<string, string>>("Bob", LetterCases.Upper)]);
+        Assert.Equal("Bob", Roster(NameGrouping.Each, casing, null, "Ada").AbsentFromCasing());
+        Assert.Null(Roster(NameGrouping.Each, casing, null, "bob").AbsentFromCasing());
+    }
+
+    [Fact]
+    public void AbsentFromSalutations_NamesAPersonNotGreeted()
+    {
+        var roster = Roster(NameGrouping.Each, null, null, "Ada");
+        Assert.Equal("Bob", roster.AbsentFromSalutations(Salutation.Hello, [KeyValuePair.Create("Bob", new Salutation("Hi"))]));
+        Assert.Null(roster.AbsentFromSalutations(Salutation.Hello, [KeyValuePair.Create("ada", new Salutation("Hi"))]));
+    }
+
+    [Fact]
+    public void Greet_UsesThePlan()
+    {
+        var roster = Roster(NameGrouping.Each, null, null, "Ada", "Grace");
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("Grace", new Salutation("Ahoy"))]));
+        Assert.Equal(["Hello", "Ahoy"], greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Members_RejectNulls()
+    {
+        var casing = new NameCasing(AsTyped, []);
+        Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(null!, NameGrouping.Each, "and", false, casing, AsTyped));
+        Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(["a"], null!, "and", false, casing, AsTyped));
+        Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(["a"], NameGrouping.Each, null!, false, casing, AsTyped));
+        Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(["a"], NameGrouping.Each, "and", false, null!, AsTyped));
+        Assert.Throws<ArgumentNullException>(() => GreetingRoster.Of(["a"], NameGrouping.Each, "and", false, casing, null!));
+        Assert.Throws<ArgumentNullException>(() => Roster(NameGrouping.Each, null, null, "a").Greet(null!));
+    }
+}
