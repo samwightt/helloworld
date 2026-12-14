@@ -27,6 +27,25 @@ internal sealed class MonteCarloExperiment
     /// <summary>Gets the true value being estimated.</summary>
     public double Exact { get; }
 
+    /// <summary>Gets the names of the experiments <see cref="Create" /> knows.</summary>
+    public static IReadOnlyList<string> Names { get; } = ["pi", "buffon", "birthday", "monty", "coupon"];
+
+    /// <summary>Creates an experiment by name.</summary>
+    /// <param name="name">One of <see cref="Names" />, in any letter case.</param>
+    /// <param name="size">The group size for <c>birthday</c> (default 23) or the coupon count for <c>coupon</c> (default 10); ignored by the others.</param>
+    /// <returns>The experiment.</returns>
+    /// <exception cref="ArgumentException">The name is unknown.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The size is out of range for the experiment.</exception>
+    public static MonteCarloExperiment Create(string name, int? size = null) => name?.ToLowerInvariant() switch
+    {
+        "pi" => Pi(),
+        "buffon" => Buffon(),
+        "birthday" => Birthday(size ?? 23),
+        "monty" => Monty(),
+        "coupon" => Coupon(size ?? 10),
+        _ => throw new ArgumentException($"'{name}' is not an experiment; choose {string.Join(", ", Names)}.", nameof(name)),
+    };
+
     /// <summary>Creates the dart-throwing estimate of π: a random point in a square lies inside the quarter circle with probability π/4.</summary>
     /// <returns>The experiment.</returns>
     public static MonteCarloExperiment Pi() =>

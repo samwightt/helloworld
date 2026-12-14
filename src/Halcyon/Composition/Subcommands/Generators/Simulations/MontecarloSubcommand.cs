@@ -7,8 +7,6 @@ namespace Halcyon.Composition.Subcommands.Generators.Simulations;
 /// <summary><c>halcyon montecarlo</c>: runs random experiments (darts, Buffon's needle, birthdays, Monty Hall, coupons) and watches the estimate settle.</summary>
 internal sealed class MontecarloSubcommand : OperandsSubcommand<(int Trials, int Seed, int? Size), MonteCarloExperiment>
 {
-    private static readonly string[] Names = ["pi", "buffon", "birthday", "monty", "coupon"];
-
     private const string Trials = "--trials";
     private const string Seed = "--seed";
     private const string Size = "--size";
@@ -20,10 +18,10 @@ internal sealed class MontecarloSubcommand : OperandsSubcommand<(int Trials, int
     public override string Summary => "Estimate pi, the birthday paradox, Monty Hall and more by random experiment, and watch the estimate settle.";
 
     /// <inheritdoc />
-    public override string Usage => $"Usage: halcyon montecarlo <{string.Join('|', Names)}>... [{Trials} <n>] [{Seed} <n>] [{Size} <n>]   (default 100000 trials; {Size} is the people for birthday, 23, or the coupons, 10)";
+    public override string Usage => $"Usage: halcyon montecarlo <{string.Join('|', MonteCarloExperiment.Names)}>... [{Trials} <n>] [{Seed} <n>] [{Size} <n>]   (default 100000 trials; {Size} is the people for birthday, 23, or the coupons, 10)";
 
     /// <inheritdoc />
-    protected override string MissingOperands => $"Name at least one experiment: {string.Join(", ", Names)}.";
+    protected override string MissingOperands => $"Name at least one experiment: {string.Join(", ", MonteCarloExperiment.Names)}.";
 
     /// <inheritdoc />
     protected override IReadOnlyList<string> ValueOptions => [Trials, Seed, Size];
@@ -60,15 +58,7 @@ internal sealed class MontecarloSubcommand : OperandsSubcommand<(int Trials, int
         problem = null;
         try
         {
-            operand = text.ToLowerInvariant() switch
-            {
-                "pi" => MonteCarloExperiment.Pi(),
-                "buffon" => MonteCarloExperiment.Buffon(),
-                "birthday" => MonteCarloExperiment.Birthday(options.Size ?? 23),
-                "monty" => MonteCarloExperiment.Monty(),
-                "coupon" => MonteCarloExperiment.Coupon(options.Size ?? 10),
-                _ => throw new ArgumentException($"'{text}' is not an experiment; choose {string.Join(", ", Names)}."),
-            };
+            operand = MonteCarloExperiment.Create(text, options.Size);
         }
         catch (ArgumentException exception)
         {

@@ -1,4 +1,6 @@
+using System.Globalization;
 using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Calendars;
 using Halcyon.Domain.Dice;
 using Halcyon.Domain.Generation.Prose;
@@ -16,6 +18,7 @@ internal static class LuaGeneratorFunctions
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("ulam", args => string.Join('\n', UlamSpiral.Render(CountOr(args, 0, 31), args.Count > 1 && args[1] is not null ? Count(args, 1) : 1, '#', '.'))),
+        new("montecarlo", args => Guard(() => MonteCarlo(args))),
         new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
         new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
         new("lorem_paragraphs", args => LoremIpsum.Paragraphs(Count(args, 0), Seed(args, 1))),
@@ -65,5 +68,12 @@ internal static class LuaGeneratorFunctions
         return Languages.TryFind(language, out var word)
             ? word
             : throw new ArgumentException($"unknown language '{language}'.");
+    }
+
+    private static string MonteCarlo(IReadOnlyList<object?> args)
+    {
+        var experiment = MonteCarloExperiment.Create(Text(args, 0), args.Count > 3 && args[3] is not null ? Count(args, 3) : null);
+        var estimate = experiment.Run(CountOr(args, 1, 10_000), new Random(Seed(args, 2)))[^1].Estimate;
+        return $"{estimate.ToString("0.#####", CultureInfo.InvariantCulture)} {experiment.Exact.ToString("0.#####", CultureInfo.InvariantCulture)}";
     }
 }
