@@ -273,7 +273,7 @@ to the screen or a file.
 `--language` opens the greeting in another language: `english` (default),
 `spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`,
 `korean`, `lao`, `japanese`, `russian`, `hindi`, `dutch`, `swedish`, `polish`,
-`turkish`, `swahili`, `greek`, `arabic`, `thai`, `hebrew`, `indonesian`, `czech`, `finnish`, `norwegian`, `hungarian`, `danish`, `romanian`, `icelandic`, `catalan`, `slovak`, `bulgarian`, `lithuanian`, `estonian`, `latvian`, `croatian`, `slovenian`, `serbian`, `afrikaans`, `tagalog`, `welsh`, `maltese`, `basque`, `galician`, `persian`, `esperanto`, `albanian`, `georgian`, `armenian`, `mongolian`, `uzbek`, `nepali`, `kazakh`, `bengali`, `tamil`, `urdu`, `malay` or `amharic`, `telugu`, `marathi`, `kannada`, `gujarati`, `punjabi` (`Hola, Ada!`). Each language may
+`turkish`, `swahili`, `greek`, `arabic`, `thai`, `hebrew`, `indonesian`, `czech`, `finnish`, `norwegian`, `hungarian`, `danish`, `romanian`, `icelandic`, `catalan`, `slovak`, `bulgarian`, `lithuanian`, `estonian`, `latvian`, `croatian`, `slovenian`, `serbian`, `afrikaans`, `tagalog`, `welsh`, `maltese`, `basque`, `galician`, `persian`, `esperanto`, `albanian`, `georgian`, `armenian`, `mongolian`, `uzbek`, `nepali`, `kazakh`, `bengali`, `tamil`, `urdu`, `malay` or `amharic`, `telugu`, `marathi`, `kannada`, `gujarati`, `punjabi`, `malayalam` (`Hola, Ada!`). Each language may
 also be given by its two-letter code (`--language fr`; `--list codes` shows them). With several names,
 `--language` also chooses the word that joins the last two (`--language french --name Ada,Grace,Linus`
 greets `Ada, Grace et Linus`) unless `--conjunction` says otherwise.

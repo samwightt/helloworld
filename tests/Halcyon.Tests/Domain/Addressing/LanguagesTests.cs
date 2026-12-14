@@ -70,6 +70,7 @@ public class LanguagesTests
     [InlineData("urdu", "\u0627\u0644\u0633\u0644\u0627\u0645\u0020\u0639\u0644\u06cc\u06a9\u0645")]
     [InlineData("malay", "Salam")]
     [InlineData("amharic", "\u1230\u120b\u121d")]
+    [InlineData("malayalam", "\u0d28\u0d2e\u0d38\u0d4d\u0d15\u0d3e\u0d30\u0d02")]
     [InlineData("punjabi", "\u0a38\u0a24 \u0a38\u0a4d\u0a30\u0a40 \u0a05\u0a15\u0a3e\u0a32")]
     [InlineData("gujarati", "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7")]
     [InlineData("kannada", "\u0ca8\u0cae\u0cb8\u0ccd\u0c95\u0cbe\u0cb0")]
@@ -114,7 +115,7 @@ public class LanguagesTests
     public void EveryLanguage_HasALocaleCode()
     {
         var found = new List<string>();
-        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn", "gu", "pa" })
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu", "gl", "fa", "eo", "sq", "ka", "hy", "mn", "uz", "ne", "kk", "bn", "ta", "ur", "ms", "am", "te", "mr", "kn", "gu", "pa", "ml" })
         {
             Assert.True(Languages.TryFindByLocale(code, out var name), code);
             found.Add(name);
@@ -223,6 +224,7 @@ public class LanguagesTests
     [InlineData("ur", "\u0627\u0648\u0631")]
     [InlineData("ms", "dan")]
     [InlineData("am", "\u12a5\u1293")]
+    [InlineData("ml", "\u0d12\u0d2a\u0d4d\u0d2a\u0d02")]
     [InlineData("pa", "\u0a05\u0a24\u0a47")]
     [InlineData("gu", "\u0a85\u0aa8\u0ac7")]
     [InlineData("kn", "\u0cae\u0ca4\u0ccd\u0ca4\u0cc1")]
