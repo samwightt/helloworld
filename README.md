@@ -12,6 +12,18 @@ version is pinned in `mise.toml`; if you use [mise](https://mise.jdx.dev/),
 dotnet run --project src/Halcyon
 ```
 
+## What it does
+
+Halcyon prints a greeting to standard output: `Hello, World!` by default. Use
+`--name` to greet someone else:
+
+```sh
+dotnet run --project src/Halcyon -- --name Ada   # Hello, Ada!
+```
+
+An unknown option, or a missing or blank name, prints the problem and a usage
+line on standard error and exits with code 2.
+
 ## Testing
 
 ```sh

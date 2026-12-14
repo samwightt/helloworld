@@ -6,6 +6,7 @@ using Halcyon.Application.Stacking;
 using Halcyon.Composition.Support;
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
+using Halcyon.Domain;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Decoration;
 using Halcyon.Composition.Observation;
@@ -63,6 +64,13 @@ internal sealed class ApplicationHost
     /// <summary>Creates the host for the real process: the console application on standard output and error.</summary>
     /// <returns>A host over <see cref="ConsoleApplicationFactory.Standard"/> whose observers are combined in a <see cref="CompositeApplicationObserver"/> (none yet).</returns>
     public static ApplicationHost Console() => new ApplicationHost(ConsoleApplicationFactory.Standard()).Observing(CompositeApplicationObserver.Silent());
+
+    /// <summary>Creates the host for the real process, greeting a chosen recipient.</summary>
+    /// <param name="recipient">Whom to greet.</param>
+    /// <returns>A console host like <see cref="Console()"/> whose greeting is addressed to <paramref name="recipient"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
+    public static ApplicationHost Console(Recipient recipient) =>
+        new ApplicationHost(ConsoleApplicationFactory.Standard(recipient)).Observing(CompositeApplicationObserver.Silent());
 
     /// <summary>Copies the host with a different observer, keeping its factory.</summary>
     /// <param name="observer">The observer to tell when applications start and finish.</param>

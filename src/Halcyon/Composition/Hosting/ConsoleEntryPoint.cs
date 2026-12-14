@@ -16,6 +16,30 @@ internal static class ConsoleEntryPoint
     public static ExitCode Run() => Run(ApplicationHost.Console());
 
     /// <summary>
+    /// Runs the console application as the command line asks. A bad command line prints what was
+    /// wrong and the usage on the standard error and ends with <see cref="UsageError"/>, without
+    /// building an application.
+    /// </summary>
+    /// <param name="args">The process's command-line arguments.</param>
+    /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments were not understood.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
+    public static ExitCode Run(string[] args)
+    {
+        var commandLine = CommandLine.Parse(args);
+        if (commandLine.Problem is not null)
+        {
+            Console.Error.WriteLine($"halcyon: {commandLine.Problem}");
+            Console.Error.WriteLine(CommandLine.Usage);
+            return UsageError;
+        }
+
+        return Run(ApplicationHost.Console(commandLine.Recipient));
+    }
+
+    /// <summary>The exit code for a command line that was not understood, following the usual convention of 2.</summary>
+    public static ExitCode UsageError { get; } = ExitCode.Of(2);
+
+    /// <summary>
     /// Runs the application of a given host. The seam the parameterless <see cref="Run()"/> goes
     /// through, so the entry logic can be exercised with any host (a fake, a differently wired
     /// one) without touching the real console.

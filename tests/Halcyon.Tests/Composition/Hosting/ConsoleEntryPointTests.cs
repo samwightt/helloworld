@@ -86,14 +86,63 @@ public class ConsoleEntryPointTests
 
     [Fact]
     public void Run_WithAHost_RejectsNull() =>
-        Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run(null!));
+        Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run((ApplicationHost)null!));
 
     [Fact]
     public void Run_NamesTheMissingHost()
     {
-        var failure = Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run(null!));
+        var failure = Assert.Throws<ArgumentNullException>(() => ConsoleEntryPoint.Run((ApplicationHost)null!));
 
         Assert.Equal("host", failure.ParamName);
         Assert.Contains("has no application host to run", failure.Message);
+    }
+
+    private static (ExitCode Code, string Out, string Err) RunWithArgs(params string[] args)
+    {
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        var output = new StringWriter { NewLine = "\n" };
+        var error = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+            Console.SetError(error);
+            return (ConsoleEntryPoint.Run(args), output.ToString(), error.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
+    [Fact]
+    public void Run_WithNoArguments_GreetsTheWorld()
+    {
+        var (code, output, error) = RunWithArgs();
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, World!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithAName_GreetsThatName()
+    {
+        var (code, output, error) = RunWithArgs("--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
+    public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
+    {
+        var (code, output, error) = RunWithArgs("--bogus");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>]\n", error);
     }
 }
