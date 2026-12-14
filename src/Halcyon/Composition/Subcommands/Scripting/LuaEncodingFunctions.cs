@@ -1,6 +1,7 @@
 using Halcyon.Domain.Ciphers;
 using Halcyon.Domain.Text.Barcodes;
 using Halcyon.Domain.Text.Codecs;
+using Halcyon.Domain.Text.Compression;
 using Halcyon.Domain.Text.RunLength;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
@@ -17,10 +18,32 @@ internal static class LuaEncodingFunctions
             ? TextCodec.Decode(Text(args, 1), Choice<CodecFormat>(args, 0, CodecFormat.Base64))
             : TextCodec.Encode(Text(args, 1), Choice<CodecFormat>(args, 0, CodecFormat.Base64)))),
         new("rle", args => Convert(() => Flag(args, 1) ? RunLengthCodec.Decode(Text(args, 0)) : RunLengthCodec.Encode(Text(args, 0)))),
+        new("bwt", args => Convert(() => Flag(args, 1) ? Unbwt(Text(args, 0)) : Bwt(Text(args, 0)))),
+        new("mtf", args => Convert(() => Flag(args, 1) ? Unmtf(Text(args, 0)) : Mtf(Text(args, 0)))),
         new("cryptogram", Cryptogram),
         new("barcode", args => Convert(() => string.Join('\n', Code39.Render(Text(args, 0), CountOr(args, 1, 1), CountOr(args, 2, 5), Flag(args, 3) ? '#' : '█')))),
         new("barcode_read", args => Convert(() => Code39Reader.Read(Text(args, 0)))),
     ];
+
+    private static string Bwt(string text)
+    {
+        var (last, row) = BurrowsWheelerTransform.Encode(text);
+        return $"{row}:{last}";
+    }
+
+    private static string Unbwt(string text)
+    {
+        var colon = text.IndexOf(':', StringComparison.Ordinal);
+        return colon < 1 || !int.TryParse(text[..colon], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var row)
+            ? throw new FormatException("expected row:text, such as 3:nnbaaa")
+            : BurrowsWheelerTransform.Decode(text[(colon + 1)..], row);
+    }
+
+    private static string Mtf(string text) => string.Join(' ', MoveToFront.Encode(System.Text.Encoding.UTF8.GetBytes(text)));
+
+    private static string Unmtf(string text) =>
+        System.Text.Encoding.UTF8.GetString(MoveToFront.Decode([.. text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => int.TryParse(word, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var position) ? position : throw new FormatException($"'{word}' is not a number from 0 to 255"))]));
 
     private static object? Cryptogram(IReadOnlyList<object?> args)
     {

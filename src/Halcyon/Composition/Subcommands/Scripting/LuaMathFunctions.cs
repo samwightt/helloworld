@@ -9,6 +9,12 @@ namespace Halcyon.Composition.Subcommands.Scripting;
 /// <summary>The <c>halcyon.*</c> functions for numbers and combinatorics (bases, factors, digits, coins, tours, sorting and the like): the Lua counterparts of the <c>Generators/Mathematics</c> subcommands and their puzzle-flavoured neighbours.</summary>
 internal static class LuaMathFunctions
 {
+    private enum StirlingKind
+    {
+        Second,
+        First,
+    }
+
     /// <summary>Gets the functions, in the order they are documented.</summary>
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
@@ -27,6 +33,10 @@ internal static class LuaMathFunctions
         new("partition_count", args => Guard(() => IntegerPartitions.Count(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2)).ToString())),
         new("gray", args => Guard(() => (Flag(args, 1) ? GrayCode.Decode(ParseBig(args, 0)) : GrayCode.Encode(ParseBig(args, 0))).ToString())),
         new("zeckendorf", args => Guard(() => string.Join(' ', Zeckendorf.Terms(ParseBig(args, 0))))),
+        new("stirling", args => Guard(() => string.Join(' ', Choice(args, 1, StirlingKind.Second) == StirlingKind.First ? StirlingNumbers.FirstKind(Count(args, 0)) : StirlingNumbers.SecondKind(Count(args, 0))))),
+        new("bell", args => Guard(() => StirlingNumbers.Bell(Count(args, 0)).ToString())),
+        new("dyck", args => Guard(() => Dyck(args))),
+        new("dyck_at", args => Guard(() => DyckPaths.At(Count(args, 0), ParseBig(args, 1)))),
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
@@ -55,6 +65,13 @@ internal static class LuaMathFunctions
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
         return string.Join('\n', IntegerPartitions.List(Count(args, 0), CountOr(args, 1, IntegerPartitions.Most), Flag(args, 2))
             .Take(limit).Select(parts => string.Join(' ', parts)));
+    }
+
+    private static string Dyck(IReadOnlyList<object?> args)
+    {
+        var limit = CountOr(args, 1, 100);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        return string.Join('\n', DyckPaths.List(Count(args, 0)).Take(limit));
     }
 
     private static string Egyptian(string text)
