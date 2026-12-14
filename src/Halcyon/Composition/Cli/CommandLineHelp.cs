@@ -24,7 +24,7 @@ internal static class CommandLineHelp
         "Prints a greeting. With no options it prints \"Hello, World!\".",
         "",
         "Options:",
-        $"  {CommandLine.NameOption} <name>         Whom to greet; separate several with commas, use - to read names from input, or @file to read them from a file, one per line (default: World).",
+        $"  {CommandLine.NameOption} <name>         Whom to greet; separate several with commas, use - to read names from input, @file to read them from a file, one per line, or :user for you (default: World).",
         $"  {CommandLine.SalutationOption} <word>   The opening word (default: Hello).",
         $"  {CommandLine.StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",

@@ -22,7 +22,7 @@ internal sealed class ExpansionPipeline
     }
 
     /// <summary>
-    /// The expanders every run uses: <c>--name @file</c>, <c>--timestamp</c>, <c>--name -</c> and
+    /// The expanders every run uses: <c>--name @file</c>, <c>--name :user</c>, <c>--timestamp</c>, <c>--name -</c> and
     /// <c>--time-of-day auto</c>, in that order.
     /// </summary>
     public static ExpansionPipeline Standard { get; } = new(
@@ -32,6 +32,7 @@ internal sealed class ExpansionPipeline
             var result = NameFile.Expand(args, context.OpenInputFile);
             return From(result.Args, result.Problem);
         }),
+        new CurrentUserExpander(),
         new DelegateExpander((args, context) =>
         {
             var result = TimestampOption.Expand(args, context.Now);
