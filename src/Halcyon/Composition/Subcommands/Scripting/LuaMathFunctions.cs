@@ -54,6 +54,8 @@ internal static class LuaMathFunctions
             return string.Join(' ', OutlierDetector.Find(SeriesFilter.Parse(Text(args, 0)), method, RealOr(args, 2, OutlierDetector.DefaultThreshold(method))).Select(o => o.Index));
         })),
         new("interpolate", args => Guard(() => Interpolation.Through(PolynomialFit.ParsePoints(Text(args, 0)), Choice(args, 2, InterpolationMethod.Spline)).At(Real(args, 1)))),
+        new("lp", args => Guard(() => Optimum(args)?.Values is { } values ? string.Join(' ', values.Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))) : null)),
+        new("lp_value", args => Guard(() => Optimum(args)?.Objective)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -63,6 +65,12 @@ internal static class LuaMathFunctions
         var tones = Words(args, 0).Select(SignalSynthesizer.ParseTone).ToList();
         var samples = SignalSynthesizer.Synthesize(tones, Choice(args, 4, Waveform.Sine), CountOr(args, 1, 64), RealOr(args, 2, 1), RealOr(args, 5, 0), RealOr(args, 6, 0), new Random(Seed(args, 3)));
         return string.Join('\n', samples.Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    private static LinearSolution? Optimum(IReadOnlyList<object?> args)
+    {
+        var solution = LinearProgram.Parse(Text(args, 0)).Solve();
+        return solution.Outcome == LinearOutcome.Optimal ? solution : null;
     }
 
     private static object? Autocorrelate(IReadOnlyList<object?> args)
