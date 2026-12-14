@@ -22,6 +22,25 @@ public class NameSelectionTests
         Assert.Equal(["B", "A"], Run(["B", "A"]).Names);
 
     [Fact]
+    public void Apply_WithEvery_KeepsEveryNthNameFromTheFirst() =>
+        Assert.Equal(["a", "c", "e"], Run(["a", "b", "c", "d", "e"], "--every", "2").Names);
+
+    [Fact]
+    public void Apply_WithEveryOne_KeepsAllNames() =>
+        Assert.Equal(["a", "b"], Run(["a", "b"], "--every", "1").Names);
+
+    [Fact]
+    public void Apply_WithEvery_RunsAfterSkipAndBeforeLimit() =>
+        Assert.Equal(["b", "d"], Run(["a", "b", "c", "d", "e", "f"], "--skip", "1", "--every", "2", "--limit", "2").Names);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("x")]
+    [InlineData("-1")]
+    public void Apply_WithABadEvery_IsAProblem(string value) =>
+        Assert.Equal($"--every needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--every", value).Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");
