@@ -66,8 +66,11 @@ internal sealed class FitSubcommand : TextInputSubcommand<(int Degree, int Digit
             var points = PolynomialFit.ParsePoints(text);
             var fit = PolynomialFit.Fit(points, options.Degree);
             string Show(double value) => value.ToString("G" + options.Digits, CultureInfo.InvariantCulture);
-            io.Out.WriteLine(fit.Equation(options.Digits));
-            io.Out.WriteLine($"R² = {Show(fit.RSquared)}, rmse = {Show(fit.RootMeanSquareError)}, {fit.Points} points");
+            foreach (var line in fit.Describe(options.Digits))
+            {
+                io.Out.WriteLine(line);
+            }
+
             foreach (var x in options.At)
             {
                 io.Out.WriteLine($"f({Show(x)}) = {Show(fit.Predict(x))}");

@@ -37,6 +37,8 @@ internal static class LuaAnalysisFunctions
         new("integral", args => Guard(() => NumericalAnalysis.Integral(NumericalAnalysis.FunctionOf(Text(args, 0)), Real(args, 1), Real(args, 2)))),
         new("derivative", args => Guard(() => NumericalAnalysis.Derivative(NumericalAnalysis.FunctionOf(Text(args, 0)), Real(args, 1)))),
         new("extremum", args => Guard(() => Extremum(args))),
+        new("fit", args => Guard(() => string.Join('\n', PolynomialFit.Fit(PolynomialFit.ParsePoints(Text(args, 0)), CountOr(args, 1, 1)).Describe(CountOr(args, 2, 6))))),
+        new("scatter", args => Guard(() => Scatter(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -84,6 +86,13 @@ internal static class LuaAnalysisFunctions
     {
         var top = args.Count > 2 && args[2] is not null ? Count(args, 2) : 10;
         return string.Join('\n', FrequencyCounter.Count(Text(args, 0), Choice(args, 1, FrequencyUnit.Words), Flag(args, 3)).Take(Math.Max(0, top)).Select(entry => $"{entry.Item} {entry.Count}"));
+    }
+
+    private static object? Scatter(IReadOnlyList<object?> args)
+    {
+        var points = PolynomialFit.ParsePoints(Text(args, 0));
+        var curve = args.Count > 1 && args[1] is not null ? PolynomialFit.Fit(points, Count(args, 1)).Predict : (Func<double, double>?)null;
+        return string.Join('\n', ScatterPlot.Render(points, curve, CountOr(args, 2, 61), CountOr(args, 3, 21)));
     }
 
     private static object? Extremum(IReadOnlyList<object?> args)

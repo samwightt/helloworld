@@ -96,7 +96,9 @@ internal sealed class PolynomialFit
         var mean = points.Average(point => point.Y);
         var residual = points.Sum(point => Math.Pow(point.Y - Evaluate(coefficients, point.X), 2));
         var total = points.Sum(point => Math.Pow(point.Y - mean, 2));
-        return new PolynomialFit(coefficients, total == 0 ? 1 : 1 - residual / total, Math.Sqrt(residual / points.Count), points.Count);
+        var error = Math.Sqrt(residual / points.Count);
+        var negligible = 1e-9 * Math.Max(1, points.Max(point => Math.Abs(point.Y)));
+        return new PolynomialFit(coefficients, total == 0 ? 1 : 1 - residual / total, error < negligible ? 0 : error, points.Count);
     }
 
     /// <summary>Evaluates the fitted polynomial.</summary>
@@ -126,6 +128,15 @@ internal sealed class PolynomialFit
         }
 
         return wrote ? text.ToString() : "y = 0";
+    }
+
+    /// <summary>Describes the fit in two lines.</summary>
+    /// <param name="digits">Significant digits for each number.</param>
+    /// <returns>The <see cref="Equation" />, then <c>R² = …, rmse = …, N points</c>.</returns>
+    public IReadOnlyList<string> Describe(int digits)
+    {
+        string Show(double value) => value.ToString("G" + digits, CultureInfo.InvariantCulture);
+        return [Equation(digits), $"R² = {Show(RSquared)}, rmse = {Show(RootMeanSquareError)}, {Points} points"];
     }
 
     private static double Evaluate(double[] coefficients, double x)

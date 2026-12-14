@@ -14,7 +14,7 @@ public class PolynomialFitTests
         Assert.Equal(1, fit.Coefficients[0], 10);
         Assert.Equal(2, fit.Coefficients[1], 10);
         Assert.Equal(1, fit.RSquared, 10);
-        Assert.Equal(0, fit.RootMeanSquareError, 8);
+        Assert.Equal(0, fit.RootMeanSquareError);
         Assert.Equal(4, fit.Points);
     }
 
