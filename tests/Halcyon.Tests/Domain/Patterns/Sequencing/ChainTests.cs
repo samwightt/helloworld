@@ -60,9 +60,10 @@ public class ChainTests
     {
         var chain = Chain<string>.Of(["a", "b"]);
 
-        var result = chain.Wrapped(new Tag("seed"), static (subject, link) => new Tag($"{subject.Name}-{link}"));
+        var result = chain.Wrapped(new Tag("seed"), static (subject, link) => link == "b" ? new LoudTag($"{subject.Name}-{link}") : new Tag($"{subject.Name}-{link}"));
 
         Assert.Equal("seed-a-b", result.Name);
+        Assert.IsType<LoudTag>(result);
     }
 
     [Fact]
@@ -151,9 +152,10 @@ public class ChainTests
     [Fact]
     public void WrappedOnce_WrapsASubjectThatIsNotYetOutermost()
     {
-        var result = Chain<string>.Of(["a", "b"]).WrappedOnce<Tag, LoudTag>(new Tag("seed"), static (subject, link) => new Tag($"{subject.Name}-{link}"));
+        var result = Chain<string>.Of(["a", "b"]).WrappedOnce<Tag, LoudTag>(new Tag("seed"), static (subject, link) => link == "b" ? new LoudTag($"{subject.Name}-{link}") : new Tag($"{subject.Name}-{link}"));
 
         Assert.Equal("seed-a-b", result.Name);
+        Assert.IsType<LoudTag>(result);
     }
 
     [Fact]
@@ -217,5 +219,17 @@ public class ChainTests
         Assert.Throws<ArgumentNullException>(() => chain.RequireOutside(null!, "a", "why"));
         Assert.Throws<ArgumentNullException>(() => chain.RequireOutside("b", null!, "why"));
         Assert.Throws<ArgumentNullException>(() => chain.RequireOutside("b", "a", null!));
+    }
+
+    [Fact]
+    public void WrappedOnce_RefusesAChainWhoseLastLinkDoesNotMakeTheMarkingType()
+    {
+        var chain = Chain<string>.Of(["a", "b"]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            chain.WrappedOnce<object, string>(new object(), (subject, link) => link == "b" ? new object() : "first"));
+
+        Assert.Contains("marks a subject as already wrapped", failure.Message);
+        Assert.Contains("not the String", failure.Message);
     }
 }

@@ -15,7 +15,8 @@ internal static class DeliveryObserverStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IDeliveryObserverLayer> Layers =
-        Chain<IDeliveryObserverLayer>.Of([DeliveryObserverLayers.OnceOnly, DeliveryObserverLayers.Guarded]);
+        Chain<IDeliveryObserverLayer>.Of([DeliveryObserverLayers.OnceOnly, DeliveryObserverLayers.Guarded])
+            .ArgumentGuardOutermost(DeliveryObserverLayers.Guarded);
 
     /// <summary>Wraps an observer in the standard layers.</summary>
     /// <param name="observer">The observer to make safe.</param>

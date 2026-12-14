@@ -43,13 +43,39 @@ internal static class LayerOrder
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The layer is missing or is not the last one.</exception>
     public static Chain<TLayer> ArgumentGuardOutermost<TLayer>(this Chain<TLayer> layers, TLayer argumentGuard)
+        where TLayer : class =>
+        Outermost(layers, argumentGuard, "so a missing argument never reaches the layers beneath it");
+
+    /// <summary>
+    /// Asserts that the layer which refuses re-entry is the outermost, so a nested call is turned away
+    /// before it can touch any other layer, and so the stack can recognise a subject it already wrapped.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="reentryGuard">The layer that refuses re-entry.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The layer is missing or is not the last one.</exception>
+    public static Chain<TLayer> ReentryGuardOutermost<TLayer>(this Chain<TLayer> layers, TLayer reentryGuard)
+        where TLayer : class =>
+        Outermost(layers, reentryGuard, "so a nested call is refused before it reaches the layers beneath it");
+
+    /// <summary>Asserts that a layer is the last, outermost one, giving the reason a violation is explained with.</summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="layer">The layer that must be outermost.</param>
+    /// <param name="why">What the position is for, finishing the sentence "it must be the outermost layer ...".</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The layer is missing or is not the last one.</exception>
+    private static Chain<TLayer> Outermost<TLayer>(Chain<TLayer> layers, TLayer layer, string why)
         where TLayer : class
     {
         ArgumentNullException.ThrowIfNull(layers);
-        ArgumentNullException.ThrowIfNull(argumentGuard);
+        ArgumentNullException.ThrowIfNull(layer);
         var outermost = layers.Links.Count > 0 ? layers.Links[^1] : null;
-        Breach.Of($"{TypeNames.Of(argumentGuard)} must be the outermost layer so a missing argument never reaches the layers beneath it.")
-            .UnlessHolds(ReferenceEquals(outermost, argumentGuard));
+        Breach.Of($"{TypeNames.Of(layer)} must be the outermost layer {why}.")
+            .UnlessHolds(ReferenceEquals(outermost, layer));
         return layers;
     }
 

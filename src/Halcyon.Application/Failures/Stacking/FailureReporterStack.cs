@@ -12,7 +12,8 @@ internal static class FailureReporterStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IFailureReporterLayer> Layers =
-        Chain<IFailureReporterLayer>.Of([FailureReporterLayers.NonReentrant, FailureReporterLayers.Guarded]);
+        Chain<IFailureReporterLayer>.Of([FailureReporterLayers.NonReentrant, FailureReporterLayers.Guarded])
+            .ArgumentGuardOutermost(FailureReporterLayers.Guarded);
 
     /// <summary>Wraps a reporter in the standard layers.</summary>
     /// <param name="reporter">The reporter to make safe.</param>

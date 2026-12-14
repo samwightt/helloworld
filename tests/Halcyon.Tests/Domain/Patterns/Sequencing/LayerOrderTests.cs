@@ -99,6 +99,31 @@ public class LayerOrderTests
     }
 
     [Fact]
+    public void ReentryGuardOutermost_AcceptsTheLastLayer()
+    {
+        var chain = Chain<string>.Of(["checked", "reentry"]);
+
+        Assert.Same(chain, chain.ReentryGuardOutermost("reentry"));
+    }
+
+    [Fact]
+    public void ReentryGuardOutermost_ExplainsAGuardWithLayersOutsideIt()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            Chain<string>.Of(["reentry", "other"]).ReentryGuardOutermost("reentry"));
+
+        Assert.Contains("must be the outermost layer so a nested call is refused", failure.Message);
+    }
+
+    [Fact]
+    public void ReentryGuardOutermost_RefusesEmptyAndRejectsNulls()
+    {
+        Assert.Throws<InvalidOperationException>(() => Chain<string>.Of([]).ReentryGuardOutermost("reentry"));
+        Assert.Throws<ArgumentNullException>(() => ((Chain<string>)null!).ReentryGuardOutermost("a"));
+        Assert.Throws<ArgumentNullException>(() => Chain<string>.Of(["a"]).ReentryGuardOutermost(null!));
+    }
+
+    [Fact]
     public void EveryStandardStack_BuildsWithItsLockOutsideItsGuard()
     {
         // Each stack checks its order in its static initialiser; using one proves the rule holds.

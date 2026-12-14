@@ -11,7 +11,8 @@ internal static class GreetingWriterFactoryStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IGreetingWriterFactoryLayer> Layers =
-        Chain<IGreetingWriterFactoryLayer>.Of([GreetingWriterFactoryLayers.Checked, GreetingWriterFactoryLayers.NonReentrant]);
+        Chain<IGreetingWriterFactoryLayer>.Of([GreetingWriterFactoryLayers.Checked, GreetingWriterFactoryLayers.NonReentrant])
+            .ReentryGuardOutermost(GreetingWriterFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>

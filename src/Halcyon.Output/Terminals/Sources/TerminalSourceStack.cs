@@ -17,7 +17,8 @@ internal static class TerminalSourceStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ITerminalSourceLayer> Layers =
-        Chain<ITerminalSourceLayer>.Of([TerminalSourceLayers.Checked, TerminalSourceLayers.NonReentrant]);
+        Chain<ITerminalSourceLayer>.Of([TerminalSourceLayers.Checked, TerminalSourceLayers.NonReentrant])
+            .ReentryGuardOutermost(TerminalSourceLayers.NonReentrant);
 
     /// <summary>Wraps a terminal source in the standard layers.</summary>
     /// <param name="source">The source to make safe.</param>

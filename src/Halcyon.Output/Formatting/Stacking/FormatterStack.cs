@@ -18,7 +18,8 @@ internal static class FormatterStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ITextFormatterLayer> Layers =
-        Chain<ITextFormatterLayer>.Of([TextFormatterLayers.Checked, TextFormatterLayers.NonReentrant, TextFormatterLayers.Guarded]);
+        Chain<ITextFormatterLayer>.Of([TextFormatterLayers.Checked, TextFormatterLayers.NonReentrant, TextFormatterLayers.Guarded])
+            .ArgumentGuardOutermost(TextFormatterLayers.Guarded);
 
     /// <summary>Wraps a formatter in the standard layers.</summary>
     /// <typeparam name="T">The type of value the formatter renders.</typeparam>

@@ -13,7 +13,8 @@ internal static class FailurePolicyStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<IFailurePolicyLayer> Layers =
-        Chain<IFailurePolicyLayer>.Of([FailurePolicyLayers.Checked, FailurePolicyLayers.NonReentrant, FailurePolicyLayers.Guarded]);
+        Chain<IFailurePolicyLayer>.Of([FailurePolicyLayers.Checked, FailurePolicyLayers.NonReentrant, FailurePolicyLayers.Guarded])
+            .ArgumentGuardOutermost(FailurePolicyLayers.Guarded);
 
     /// <summary>Wraps a policy in the standard layers.</summary>
     /// <param name="policy">The policy to make safe.</param>

@@ -29,7 +29,15 @@ internal static class ExitCodePolicyStack
     private static class StandardLayers<TResult>
     {
         /// <summary>The ordered chain of layers, innermost first.</summary>
-        public static readonly Chain<IExitCodePolicyLayer<TResult>> Chain =
-            Chain<IExitCodePolicyLayer<TResult>>.Of([ExitCodePolicyLayers.Checked<TResult>(), ExitCodePolicyLayers.NonReentrant<TResult>()]);
+        public static readonly Chain<IExitCodePolicyLayer<TResult>> Chain = Standard();
+
+        /// <summary>Builds the chain, checking that the re-entrancy guard (a layer made fresh for each chain) is outermost.</summary>
+        /// <returns>The checked chain of layers, innermost first.</returns>
+        private static Chain<IExitCodePolicyLayer<TResult>> Standard()
+        {
+            var nonReentrant = ExitCodePolicyLayers.NonReentrant<TResult>();
+            return Chain<IExitCodePolicyLayer<TResult>>.Of([ExitCodePolicyLayers.Checked<TResult>(), nonReentrant])
+                .ReentryGuardOutermost(nonReentrant);
+        }
     }
 }

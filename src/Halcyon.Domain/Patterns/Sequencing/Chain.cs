@@ -108,13 +108,21 @@ internal sealed class Chain<TLink>
     /// <param name="wrap">Wraps the subject so far in one link.</param>
     /// <returns><paramref name="seed"/> itself when it is already a <typeparamref name="TOutermost"/>; otherwise the subject after every link.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="seed"/> or <paramref name="wrap"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    /// <exception cref="InvalidOperationException">A link returned nothing, or the last link did not make a <typeparamref name="TOutermost"/> (which would let the stack be applied twice).</exception>
     public TSubject WrappedOnce<TSubject, TOutermost>(TSubject seed, Func<TSubject, TLink, TSubject?> wrap)
         where TSubject : class
         where TOutermost : TSubject
     {
         ArgumentNullException.ThrowIfNull(seed);
-        return seed is TOutermost ? seed : Wrapped(seed, wrap);
+        if (seed is TOutermost)
+        {
+            return seed;
+        }
+
+        var wrapped = Wrapped(seed, wrap);
+        Breach.Of($"The outermost layer of the chain made a {TypeNames.Of(wrapped)}, not the {TypeNames.Of(typeof(TOutermost))} that marks a subject as already wrapped.")
+            .UnlessHolds(wrapped is TOutermost);
+        return wrapped;
     }
 
     /// <summary>

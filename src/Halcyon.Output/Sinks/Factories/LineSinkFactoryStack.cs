@@ -16,7 +16,8 @@ internal static class LineSinkFactoryStack
 {
     /// <summary>The standard layers, innermost first; the order is the stack's one rule and is stated here once.</summary>
     private static readonly Chain<ILineSinkFactoryLayer> Layers =
-        Chain<ILineSinkFactoryLayer>.Of([LineSinkFactoryLayers.Checked, LineSinkFactoryLayers.NonReentrant]);
+        Chain<ILineSinkFactoryLayer>.Of([LineSinkFactoryLayers.Checked, LineSinkFactoryLayers.NonReentrant])
+            .ReentryGuardOutermost(LineSinkFactoryLayers.NonReentrant);
 
     /// <summary>Wraps a sink factory in the standard layers.</summary>
     /// <param name="factory">The factory to make safe.</param>
