@@ -43,6 +43,7 @@ internal static class TransformSubcommands
         new BracketSubcommand(),
         new MarkdownSubcommand(),
         new FuzzySubcommand(),
+        new SpellSubcommand(),
         new LadderSubcommand(),
         new BoggleSubcommand(),
         new WordleSubcommand(),
