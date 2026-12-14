@@ -45,6 +45,6 @@ internal static class TrendTest
         var z = variance <= 0 ? 0 : (s - Math.Sign(s)) / Math.Sqrt(variance);
         var p = 2 * (1 - Distributions.NormalCdf(Math.Abs(z)));
         slopes.Sort();
-        return new TrendResult(n, s, s / (n * (n - 1) / 2.0), z, Math.Min(1, p), OutlierDetector.Quantile(slopes, 0.5));
+        return new TrendResult(n, s, s / (n * (n - 1) / 2.0), z, Math.Min(1, p), Quantiles.Of(slopes, 0.5));
     }
 }

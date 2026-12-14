@@ -56,23 +56,11 @@ internal static class OutlierDetector
         return method == OutlierMethod.Tukey ? Fences(values, threshold) : Scores(values, method, threshold);
     }
 
-    /// <summary>Computes a quantile by linear interpolation between the closest ranks.</summary>
-    /// <param name="sorted">The values in ascending order.</param>
-    /// <param name="fraction">The quantile, from 0 to 1.</param>
-    /// <returns>The quantile.</returns>
-    public static double Quantile(IReadOnlyList<double> sorted, double fraction)
-    {
-        var position = fraction * (sorted.Count - 1);
-        var below = (int)Math.Floor(position);
-        var above = Math.Min(below + 1, sorted.Count - 1);
-        return sorted[below] + ((position - below) * (sorted[above] - sorted[below]));
-    }
-
     private static List<Outlier> Fences(IReadOnlyList<double> values, double k)
     {
         var sorted = values.Order().ToList();
-        var q1 = Quantile(sorted, 0.25);
-        var q3 = Quantile(sorted, 0.75);
+        var q1 = Quantiles.Of(sorted, 0.25);
+        var q3 = Quantiles.Of(sorted, 0.75);
         var range = q3 - q1;
         var low = q1 - (k * range);
         var high = q3 + (k * range);
@@ -100,10 +88,8 @@ internal static class OutlierDetector
         }
         else
         {
-            var sorted = values.Order().ToList();
-            centre = Quantile(sorted, 0.5);
-            var deviations = values.Select(v => Math.Abs(v - centre)).Order().ToList();
-            spread = Quantile(deviations, 0.5) / 0.6745;
+            centre = Quantiles.Median(values);
+            spread = Quantiles.Median(values.Select(v => Math.Abs(v - centre))) / 0.6745;
         }
 
         var found = new List<Outlier>();

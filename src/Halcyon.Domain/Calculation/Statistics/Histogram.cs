@@ -47,7 +47,7 @@ internal static class Histogram
     public static int SuggestBins(IReadOnlyList<double> values)
     {
         var sorted = values.Order().ToList();
-        var iqr = OutlierDetector.Quantile(sorted, 0.75) - OutlierDetector.Quantile(sorted, 0.25);
+        var iqr = Quantiles.Of(sorted, 0.75) - Quantiles.Of(sorted, 0.25);
         var span = sorted[^1] - sorted[0];
         var suggestion = iqr > 0 && span > 0
             ? (int)Math.Ceiling(span / (2 * iqr / Math.Cbrt(values.Count)))

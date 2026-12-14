@@ -96,7 +96,7 @@ internal sealed class BootstrapEstimate
 
         Array.Sort(results);
         var tail = (1 - level) / 2;
-        return new BootstrapEstimate(Measure(values.ToArray(), statistic), results, OutlierDetector.Quantile(results, tail), OutlierDetector.Quantile(results, 1 - tail));
+        return new BootstrapEstimate(Measure(values.ToArray(), statistic), results, Quantiles.Of(results, tail), Quantiles.Of(results, 1 - tail));
     }
 
     /// <summary>Counts the resampled statistics into equal-width bins.</summary>
@@ -116,7 +116,7 @@ internal sealed class BootstrapEstimate
             case BootstrapStatistic.Mean:
                 return values.Average();
             case BootstrapStatistic.Median:
-                return OutlierDetector.Quantile([.. values.Order()], 0.5);
+                return Quantiles.Of([.. values.Order()], 0.5);
             default:
                 var mean = values.Average();
                 return Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / (values.Length - 1));

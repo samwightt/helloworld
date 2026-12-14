@@ -48,8 +48,8 @@ public class OutlierDetectorTests
     [Fact]
     public void QuantilesInterpolate()
     {
-        Assert.Equal(2.5, OutlierDetector.Quantile([1, 2, 3, 4], 0.5));
-        Assert.Equal(1.75, OutlierDetector.Quantile([1, 2, 3, 4], 0.25));
+        Assert.Equal(2.5, Quantiles.Of([1, 2, 3, 4], 0.5));
+        Assert.Equal(1.75, Quantiles.Of([1, 2, 3, 4], 0.25));
     }
 
     [Fact]

@@ -75,7 +75,7 @@ internal sealed class KernelDensity
         var mean = values.Average();
         var deviation = Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / (values.Count - 1));
         var sorted = values.Order().ToList();
-        var iqr = Quantile(sorted, 0.75) - Quantile(sorted, 0.25);
+        var iqr = Quantiles.InterquartileRange(sorted);
         var spread = iqr > 0 ? Math.Min(deviation, iqr / 1.34) : deviation;
         if (spread <= 0)
         {
@@ -83,13 +83,5 @@ internal sealed class KernelDensity
         }
 
         return 0.9 * spread * Math.Pow(values.Count, -0.2);
-    }
-
-    private static double Quantile(List<double> sorted, double q)
-    {
-        var position = q * (sorted.Count - 1);
-        var lower = (int)Math.Floor(position);
-        var upper = Math.Min(lower + 1, sorted.Count - 1);
-        return sorted[lower] + ((position - lower) * (sorted[upper] - sorted[lower]));
     }
 }
