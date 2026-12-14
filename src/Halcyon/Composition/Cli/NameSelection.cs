@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--rename</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--shuffle</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> <c>--truncate</c> and last <c>--title</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--rename</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--shuffle</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--tail</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> <c>--truncate</c> and last <c>--title</c>, in that order.
 /// </summary>
 /// <remarks>
 /// Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.
@@ -70,6 +70,7 @@ internal static class NameSelection
         Counting(CommandLine.SkipOption, (skip, names) => KeepMatching(names.Skip(skip).ToArray(), CommandLine.SkipOption, _ => true)),
         Counting(CommandLine.EveryOption, (step, names) => new Selected(names.Where((_, index) => index % step == 0).ToArray(), null)),
         Counting(CommandLine.LimitOption, (keep, names) => new Selected(names.Take(keep).ToArray(), null)),
+        Counting(CommandLine.TailOption, (keep, names) => new Selected(names.TakeLast(keep).ToArray(), null)),
         Reshaping(CommandLine.LastNamesOption, (_, names) => names.Select(LastName).ToArray()),
         Reshaping(CommandLine.FirstNamesOption, (_, names) => names.Select(FirstName).ToArray()),
         Reshaping(CommandLine.InitialsOption, (_, names) => names.Select(Initials).ToArray()),

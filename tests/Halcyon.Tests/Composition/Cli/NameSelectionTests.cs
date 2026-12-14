@@ -204,6 +204,24 @@ public class NameSelectionTests
         Assert.Equal($"--shuffle needs a whole number from 0 to {int.MaxValue}, not '{value}'.", Run(["a"], "--shuffle", value).Problem);
 
     [Fact]
+    public void Apply_WithTail_KeepsTheLastNames() =>
+        Assert.Equal(["c", "d"], Run(["a", "b", "c", "d"], "--tail", "2").Names);
+
+    [Fact]
+    public void Apply_WithTailLargerThanTheList_KeepsEveryone() =>
+        Assert.Equal(["a", "b"], Run(["a", "b"], "--tail", "5").Names);
+
+    [Fact]
+    public void Apply_WithTail_RunsAfterLimit() =>
+        Assert.Equal(["b", "c"], Run(["a", "b", "c", "d"], "--limit", "3", "--tail", "2").Names);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("end")]
+    public void Apply_WithABadTail_IsAProblem(string value) =>
+        Assert.Equal($"--tail needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--tail", value).Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

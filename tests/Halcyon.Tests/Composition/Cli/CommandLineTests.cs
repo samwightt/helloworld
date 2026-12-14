@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--tail")]
     [InlineData("--shuffle")]
     [InlineData("--title")]
     [InlineData("--rename")]
@@ -122,6 +123,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--tail")]
     [InlineData("--shuffle")]
     [InlineData("--title")]
     [InlineData("--rename")]
@@ -262,6 +264,10 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithShuffle_IsRepeatableForASeed() =>
         Assert.Equal(GreetingOf("--name", "a,b,c,d,e,f", "--shuffle", "5"), GreetingOf("--name", "a,b,c,d,e,f", "--shuffle", "5"));
+
+    [Fact]
+    public void Parse_WithTail_GreetsTheLastNames() =>
+        Assert.Equal(GreetingOf("--name", "Grace,Zed"), GreetingOf("--name", "Ada,Grace,Zed", "--tail", "2"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>
