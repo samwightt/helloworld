@@ -42,6 +42,7 @@ internal static class TransformSubcommands
         new GrepSubcommand(),
         new InspectSubcommand(),
         new HashSubcommand(),
+        new CrcSubcommand(),
         new FreqSubcommand(),
         new PaintSubcommand(),
         new AnagramSubcommand(),
