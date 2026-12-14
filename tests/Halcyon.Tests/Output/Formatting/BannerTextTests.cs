@@ -4,7 +4,7 @@ namespace Halcyon.Tests.Output.Formatting;
 
 public class BannerTextTests
 {
-    private static readonly BannerText.Facts Run = new(3, 2, "Ada", "Linus");
+    private static readonly BannerText.Facts Run = new(3, 2, "Ada", "Linus", ["Ada", "Grace", "Linus"]);
 
     [Theory]
     [InlineData("plain", "plain")]
@@ -15,6 +15,7 @@ public class BannerTextTests
     [InlineData("{count} of {total} in {rounds}", "3 of 6 in 2")]
     [InlineData("{first}", "Ada")]
     [InlineData("{last}", "Linus")]
+    [InlineData("{names}", "Ada, Grace, Linus")]
     [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
     [InlineData("{{count}}", "{count}")]
     [InlineData("a {{ b }} c", "a { b } c")]
@@ -43,5 +44,5 @@ public class BannerTextTests
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}"], BannerText.Placeholders);
 }

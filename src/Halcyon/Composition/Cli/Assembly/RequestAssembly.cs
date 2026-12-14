@@ -62,7 +62,7 @@ internal static class RequestAssembly
             return true;
         }
 
-        if (!BannerText.TryFill(typed, new BannerText.Facts(greetings.Count, delivery.Times, greetings[0].Recipient.ToString(), greetings[^1].Recipient.ToString()), out var filled, out var reason))
+        if (!BannerText.TryFill(typed, new BannerText.Facts(greetings.Count, delivery.Times, greetings[0].Recipient.ToString(), greetings[^1].Recipient.ToString(), greetings.Select(greeting => greeting.Recipient.ToString()).ToArray()), out var filled, out var reason))
         {
             problem = $"{option} cannot be used: {reason}";
             return false;

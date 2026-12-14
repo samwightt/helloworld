@@ -5,7 +5,7 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// The text of a header or footer, which may count what was printed: <c>{count}</c> is the number of
 /// greetings in a round, <c>{rounds}</c> how many rounds are printed and <c>{total}</c> the number of
-/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted.
+/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted and <c>{names}</c> lists everyone greeted, separated by commas.
 /// <c>{{</c> and <c>}}</c> write a brace.
 /// </summary>
 internal static class BannerText
@@ -15,7 +15,8 @@ internal static class BannerText
     /// <param name="Rounds">How many rounds are printed.</param>
     /// <param name="First">The first person greeted, as greeted.</param>
     /// <param name="Last">The last person greeted, as greeted.</param>
-    public readonly record struct Facts(int Greetings, int Rounds, string First, string Last);
+    /// <param name="Names">Everyone greeted, as greeted, in order.</param>
+    public readonly record struct Facts(int Greetings, int Rounds, string First, string Last, IReadOnlyList<string> Names);
 
     /// <summary>The placeholders and what each says, in the order they are listed.</summary>
     private static readonly (string Placeholder, Func<Facts, string> Value)[] Known =
@@ -25,6 +26,7 @@ internal static class BannerText
         ("{total}", facts => (facts.Greetings * facts.Rounds).ToString(System.Globalization.CultureInfo.InvariantCulture)),
         ("{first}", facts => facts.First),
         ("{last}", facts => facts.Last),
+        ("{names}", facts => string.Join(", ", facts.Names)),
     ];
 
     /// <summary>The placeholders a banner may use, in the order they are listed.</summary>
