@@ -52,6 +52,7 @@ internal static class TransformSubcommands
         new RanktestSubcommand(),
         new PermtestSubcommand(),
         new MultitestSubcommand(),
+        new NormtestSubcommand(),
         new InterpolateSubcommand(),
         new SpectrumSubcommand(),
         new FilterSubcommand(),
