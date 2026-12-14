@@ -620,6 +620,16 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithXmlFormat_WritesOneElementPerGreeting()
+    {
+        var (code, output, error) = RunWithArgs("--format", "xml", "--name", "Ada & Co");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("<greeting salutation=\"Hello\" recipient=\"Ada &amp; Co\">Hello, Ada &amp; Co!</greeting>\n", output);
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");

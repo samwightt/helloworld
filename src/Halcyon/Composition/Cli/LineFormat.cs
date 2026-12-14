@@ -11,4 +11,7 @@ public enum LineFormat
 
     /// <summary>Each greeting is one line of CSV: salutation, recipient, text.</summary>
     Csv,
+
+    /// <summary>Each greeting is one XML <c>greeting</c> element.</summary>
+    Xml,
 }

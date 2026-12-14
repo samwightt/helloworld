@@ -734,12 +734,13 @@ public class CommandLineTests
     [InlineData("json", LineFormat.Json)]
     [InlineData("JSON", LineFormat.Json)]
     [InlineData("csv", LineFormat.Csv)]
+    [InlineData("xml", LineFormat.Xml)]
     public void Parse_WithAFormat_UsesIt(string name, LineFormat expected) =>
         Assert.Equal(expected, RequestOf("--format", name)!.Presentation.Format);
 
     [Fact]
     public void Parse_WithAnUnknownFormat_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown format 'xml'. Choose one of: text, json, csv.", ProblemOf("--format", "xml"));
+        Assert.Equal("Unknown format 'yaml'. Choose one of: text, json, csv, xml.", ProblemOf("--format", "yaml"));
 
     [Theory]
     [InlineData("--style", "formal")]
@@ -762,7 +763,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListFormats_ListsThem() =>
-        Assert.Equal(["text", "json", "csv"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
+        Assert.Equal(["text", "json", "csv", "xml"], InformationOf("--list", "formats")!.Split(Environment.NewLine));
 
     [Fact]
     public void WithProblemSuffix_AddsToARefusedCommandLinesProblem() =>

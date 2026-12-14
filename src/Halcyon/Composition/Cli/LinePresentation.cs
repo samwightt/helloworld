@@ -35,14 +35,15 @@ internal sealed record LinePresentation
     /// <summary>Where the framed line sits within a width.</summary>
     public LineAlignment Alignment { get; }
 
-    /// <summary>The formatter that writes a line this way: the layout (or JSON or CSV), framed, then placed.</summary>
+    /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, then placed.</summary>
     public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Own));
 
-    /// <summary>The formatter that writes the line itself: JSON or CSV for those formats, otherwise the layout.</summary>
+    /// <summary>The formatter that writes the line itself: JSON, CSV or XML for those formats, otherwise the layout.</summary>
     private IGreetingFormatter Own => Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
+        LineFormat.Xml => XmlGreetingFormatter.Instance,
         _ => Layout,
     };
 

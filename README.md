@@ -55,7 +55,8 @@ given together.
 `2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, or letters: `c. Hello, Ada!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.
 
-`--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;
+`--format xml` writes `<greeting salutation="Hello" recipient="Ada">Hello, Ada!</greeting>`
+(reserved characters escaped). `--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;
 quoted as RFC 4180 says). `--format json` writes each greeting as one line of JSON for other programs to
 read: `{"salutation":"Hello","recipient":"Ada","text":"Hello, Ada!"}` (non-ASCII
 text is escaped, so the line is plain ASCII). `--style`, `--separator` and
