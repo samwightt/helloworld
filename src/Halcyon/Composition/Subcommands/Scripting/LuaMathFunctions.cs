@@ -25,6 +25,7 @@ internal static class LuaMathFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("crt", args => Guard(() => Crt(args))),
         new("hull", args => Guard(() => Hull(args))),
         new("tsp", args => Tsp(args)),
         new("sorting", args => Sorting(args)),
@@ -108,5 +109,11 @@ internal static class LuaMathFunctions
         var corners = ConvexHull.Hull(points);
         var area = ConvexHull.Area(corners).ToString("0.##", CultureInfo.InvariantCulture);
         return $"{string.Join(' ', corners.Select(point => $"{point.X}:{point.Y}"))}\n{area}";
+    }
+
+    private static object? Crt(IReadOnlyList<object?> args)
+    {
+        var congruences = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ChineseRemainder.Parse).ToList();
+        return ChineseRemainder.Solve(congruences) is { } solution ? $"{solution.Remainder} {solution.Modulus}" : null;
     }
 }
