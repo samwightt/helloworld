@@ -1,6 +1,7 @@
 # Halcyon
 
-A small C# command-line application.
+A small C# command-line application for generating text. Its original command prints greetings; subcommands
+(`halcyon lorem`, `halcyon lua`) generate other kinds of text.
 
 ## Running
 
@@ -13,6 +14,24 @@ dotnet run --project src/Halcyon
 ```
 
 ## What it does
+
+### Subcommands
+
+`halcyon <subcommand> ...` runs a command of its own with its own options; a wrong argument prints that
+subcommand's usage on standard error and exits with code 2.
+
+- `halcyon lorem [--words <n> | --sentences <n> | --paragraphs <n>] [--seed <n>] [--wrap <width>] [--case <case>]` writes
+  placeholder ("lorem ipsum") text: one paragraph by default, up to 10000 words, sentences or paragraphs. The same
+  `--seed` always gives the same text; `--wrap` breaks lines at a width from 8 to 1000 (blank lines between paragraphs are
+  kept); `--case` rewrites the letter case with any of the `--case` choices of the greeting command (`halcyon lorem --words 5 --case title`).
+- `halcyon lua (-e <code> | <file> | -)` runs a Lua script that generates text (code from the command line, a file, or
+  standard input with `-`). `print` writes a line; the `halcyon` table offers `halcyon.lorem_words(n [, seed])`,
+  `halcyon.lorem_sentences(n [, seed])`, `halcyon.lorem_paragraphs(n [, seed])`, `halcyon.wrap(text, width)`,
+  `halcyon.case(case, text)` and `halcyon.greeting([language])`. Scripts run in a sandbox with no file, operating-system or
+  module access; a script error prints its message and exits with code 1.
+  `halcyon lua -e 'for i = 1, 3 do print(halcyon.case("upper", halcyon.lorem_words(2, i))) end'`
+
+### Greetings (the root command)
 
 Halcyon prints a greeting to standard output: `Hello, World!` by default. Use
 `--name` to greet someone else and `--salutation` to change the opening word:
@@ -395,9 +414,11 @@ GitHub Actions (`.github/workflows/test.yml`).
   | `Halcyon.Output` | `Writers`, `Sinks`, `Formatting`, `Terminals`, `Concurrency` |
   | `Halcyon.Application` | `Delivery`, `Commands`, `ExitCodes`, `Failures` |
 
+- `src/Halcyon.Scripting`: a separate project that wraps the Lua interpreter (MoonSharp) in a sandboxed
+  `LuaEngine`; nothing else references the Lua library.
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
   together: `Hosting` runs the application, `Cli` parses the command line and
-  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest, `Cli/Options` reads each group of options, and `Subcommands` holds `halcyon lorem` and `halcyon lua`, `Cli/Assembly` combines those readers into the request: what is said, how a line looks and how it is delivered)
   and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 

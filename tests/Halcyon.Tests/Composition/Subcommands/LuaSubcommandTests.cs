@@ -1,0 +1,100 @@
+using Halcyon.Application.ExitCodes;
+using Halcyon.Composition.Subcommands;
+using Halcyon.Domain.Generation;
+
+namespace Halcyon.Tests.Composition.Subcommands;
+
+public class LuaSubcommandTests
+{
+    private static (ExitCode Code, string Out, string Error) Run(string[] args, string input = "", Dictionary<string, string>? files = null) =>
+        SubcommandTestHost.Run(new LuaSubcommand(), args, input, files);
+
+    [Fact]
+    public void Eval_RunsTheCodeAndPrints()
+    {
+        var (code, output, _) = Run(["-e", "print('hi') print(1 + 1)"]);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("hi\n2\n", output);
+    }
+
+    [Fact]
+    public void AFile_IsRead() =>
+        Assert.Equal("from file\n", Run(["s.lua"], files: new() { ["s.lua"] = "print('from file')" }).Out);
+
+    [Fact]
+    public void Dash_ReadsTheScriptFromStandardInput() =>
+        Assert.Equal("piped\n", Run(["-"], input: "print('piped')").Out);
+
+    [Fact]
+    public void AMissingFile_Fails()
+    {
+        var (code, _, error) = Run(["gone.lua"]);
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Contains("cannot read 'gone.lua'", error);
+    }
+
+    [Fact]
+    public void AScriptError_FailsAndSaysWhy()
+    {
+        var (code, output, error) = Run(["-e", "print('before') error('boom')"]);
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal("before\n", output);
+        Assert.Contains("boom", error);
+    }
+
+    [Fact]
+    public void TheHalcyonTable_OffersTheGenerators()
+    {
+        var script = "print(halcyon.lorem_words(3, 5)) print(halcyon.case('upper', 'abc')) print(halcyon.greeting('french')) print(halcyon.greeting())"
+            + " print(halcyon.wrap('aaa bbb ccc ddd', 8)) print(halcyon.lorem_sentences(1, 5)) print(halcyon.lorem_paragraphs(1, 5))";
+
+        var lines = Run(["-e", script]).Out.Split('\n');
+
+        Assert.Equal(LoremIpsum.Words(3, 5), lines[0]);
+        Assert.Equal("ABC", lines[1]);
+        Assert.Equal("Bonjour", lines[2]);
+        Assert.Equal("Hello", lines[3]);
+        Assert.Equal("aaa bbb", lines[4]);
+        Assert.Equal("ccc ddd", lines[5]);
+    }
+
+    [Theory]
+    [InlineData("halcyon.lorem_words('x')", "halcyon.lorem_words: argument 1 must be a whole number.")]
+    [InlineData("halcyon.lorem_words(1.5)", "argument 1 must be a whole number.")]
+    [InlineData("halcyon.lorem_words(0)", "Ask for between 1 and 10000 items.")]
+    [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
+    [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
+    [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
+    public void TheHostFunctions_RefuseBadArguments(string code, string message)
+    {
+        var (exit, _, error) = Run(["-e", code]);
+
+        Assert.Equal(ExitCode.Failure, exit);
+        Assert.Contains(message, error);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a.lua b.lua")]
+    [InlineData("-e x a.lua")]
+    [InlineData("--bogus")]
+    public void BadArguments_AreRefusedWithTheUsage(string spaced)
+    {
+        var (code, _, error) = Run(spaced.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        Assert.Equal(SubcommandCatalog.UsageError, code);
+        Assert.Contains("Usage: halcyon lua", error);
+    }
+
+    [Fact]
+    public void ItDescribesItself()
+    {
+        var command = new LuaSubcommand();
+
+        Assert.Equal("lua", command.Name);
+        Assert.NotEmpty(command.Summary);
+    }
+}

@@ -759,6 +759,43 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithTheLoremSubcommand_WritesPlaceholderText()
+    {
+        var (code, output, _) = RunWithArgs("lorem", "--words", "4", "--seed", "1");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(4, output.Trim().Split(' ').Length);
+    }
+
+    [Fact]
+    public void Run_WithTheLuaSubcommand_RunsTheScript()
+    {
+        var (code, output, _) = RunWithArgs("lua", "-e", "print(halcyon.case('upper', 'hi'))");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("HI\n", output);
+    }
+
+    [Fact]
+    public void Run_WithABadSubcommandArgument_ReportsItsUsageAndExitsWithTwo()
+    {
+        var (code, output, error) = RunWithArgs("lorem", "--bogus");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.Contains("halcyon lorem: Unknown argument '--bogus'.", error);
+    }
+
+    [Fact]
+    public void Run_WithHelp_ListsTheSubcommands()
+    {
+        var (_, output, _) = RunWithArgs("--help");
+
+        Assert.Contains("lorem", output);
+        Assert.Contains("lua", output);
+    }
+
+    [Fact]
     public void Run_WithRoundOrderRotate_StartsEachRoundOnTheNextName()
     {
         var (code, output, _) = RunWithArgs("--name", "Ada,Grace,Linus", "--group", "each", "--repeat", "3", "--round-order", "rotate", "--number", "dot");

@@ -2,6 +2,7 @@ using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting.Expansion;
 using Halcyon.Composition.Hosting.Rounds;
+using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Support;
 using Halcyon.Application.ExitCodes;
 
@@ -73,6 +74,11 @@ internal static class ConsoleEntryPoint
         if (context is null)
         {
             throw new ArgumentNullException(nameof(context), "The console entry point has no process context to run in.");
+        }
+
+        if (args.Length > 0 && Subcommands.SubcommandCatalog.TryFind(args[0], out var subcommand))
+        {
+            return subcommand.Run(args[1..], new SubcommandIo(Console.Out, Console.Error, context));
         }
 
         var configured = ConfigFile.Expand(args, context.OpenInputFile);

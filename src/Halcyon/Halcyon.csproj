@@ -11,6 +11,7 @@
     <ProjectReference Include="..\Halcyon.Domain\Halcyon.Domain.csproj" />
     <ProjectReference Include="..\Halcyon.Output\Halcyon.Output.csproj" />
     <ProjectReference Include="..\Halcyon.Application\Halcyon.Application.csproj" />
+    <ProjectReference Include="..\Halcyon.Scripting\Halcyon.Scripting.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Halcyon.Output", "src\Halcy
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Halcyon.Application", "src\Halcyon.Application\Halcyon.Application.csproj", "{792F365F-FEC1-40F0-BF5D-9A23495B29FB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Halcyon.Scripting", "src\Halcyon.Scripting\Halcyon.Scripting.csproj", "{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -87,6 +89,18 @@ Global
 		{792F365F-FEC1-40F0-BF5D-9A23495B29FB}.Release|x64.Build.0 = Release|Any CPU
 		{792F365F-FEC1-40F0-BF5D-9A23495B29FB}.Release|x86.ActiveCfg = Release|Any CPU
 		{792F365F-FEC1-40F0-BF5D-9A23495B29FB}.Release|x86.Build.0 = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|x64.Build.0 = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Debug|x86.Build.0 = Debug|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|x64.ActiveCfg = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|x64.Build.0 = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|x86.ActiveCfg = Release|Any CPU
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -97,5 +111,6 @@ Global
 		{5484970F-FD28-4518-BC99-DFBF19F2E033} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{C003D462-8A39-4F12-BD8D-9F464BAA1C24} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{792F365F-FEC1-40F0-BF5D-9A23495B29FB} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{52E29958-BD7A-41B2-9DE8-6E20F3AE8B38} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

@@ -162,7 +162,8 @@ internal static class CommandLineHelp
         "Precedence, highest first: arguments, the config file, environment variables, the defaults.",
         "",
         $"Environment: {string.Join(", ", EnvironmentDefaults.Variables)}",
-        "set the default for the matching option; an argument overrides them.");
+        "set the default for the matching option; an argument overrides them.",
+        string.Join(Environment.NewLine, Halcyon.Composition.Subcommands.SubcommandCatalog.HelpLines));
 
     /// <summary>Words the program's name and version the way <c>--version</c> prints them.</summary>
     /// <param name="version">The assembly's version, or <see langword="null"/> when it has none.</param>

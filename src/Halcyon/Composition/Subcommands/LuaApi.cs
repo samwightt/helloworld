@@ -1,0 +1,51 @@
+using Halcyon.Composition.Cli.Choices;
+using Halcyon.Domain.Addressing;
+using Halcyon.Domain.Generation;
+using Halcyon.Scripting.Lua;
+
+namespace Halcyon.Composition.Subcommands;
+
+/// <summary>
+/// What a Lua script can call as <c>halcyon.&lt;name&gt;</c>: the application's text generators, offered as plain functions.
+/// Each refuses bad arguments with a message naming the function, which the script sees as a Lua error.
+/// </summary>
+internal static class LuaApi
+{
+    /// <summary>The functions, in the order they are documented.</summary>
+    public static IReadOnlyList<LuaFunction> Functions { get; } =
+    [
+        new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
+        new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
+        new("lorem_paragraphs", args => LoremIpsum.Paragraphs(Count(args, 0), Seed(args, 1))),
+        new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
+        new("case", Recase),
+        new("greeting", Greeting),
+    ];
+
+    private static string Text(IReadOnlyList<object?> args, int index) =>
+        args.Count > index && args[index] is string text ? text : throw new ArgumentException($"argument {index + 1} must be a string.");
+
+    private static int Count(IReadOnlyList<object?> args, int index) =>
+        args.Count > index && args[index] is double number && number == Math.Floor(number) && Math.Abs(number) < int.MaxValue
+            ? (int)number
+            : throw new ArgumentException($"argument {index + 1} must be a whole number.");
+
+    private static int Seed(IReadOnlyList<object?> args, int index) =>
+        args.Count > index && args[index] is not null ? Count(args, index) : 0;
+
+    private static object? Recase(IReadOnlyList<object?> args)
+    {
+        var name = Text(args, 0);
+        return GreetingCases.TryFind(name, out var rule)
+            ? rule(Text(args, 1))
+            : throw new ArgumentException($"unknown case '{name}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
+    }
+
+    private static object? Greeting(IReadOnlyList<object?> args)
+    {
+        var language = args.Count > 0 && args[0] is not null ? Text(args, 0) : "english";
+        return Languages.TryFind(language, out var word)
+            ? word
+            : throw new ArgumentException($"unknown language '{language}'.");
+    }
+}

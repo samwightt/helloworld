@@ -1,0 +1,39 @@
+using Halcyon.Application.ExitCodes;
+
+namespace Halcyon.Composition.Subcommands;
+
+/// <summary>The catalogue of subcommands, and the exit code they share for arguments they do not understand.</summary>
+internal static class SubcommandCatalog
+{
+    /// <summary>Every subcommand, in the order the help lists them.</summary>
+    public static IReadOnlyList<ISubcommand> All { get; } = [new LoremSubcommand(), new LuaSubcommand()];
+
+    /// <summary>The exit code for arguments that were not understood, following the usual convention of 2.</summary>
+    public static ExitCode UsageError { get; } = ExitCode.Of(2);
+
+    /// <summary>Finds a subcommand by its name.</summary>
+    /// <param name="name">The first command-line argument.</param>
+    /// <param name="subcommand">The subcommand, when there is one by that name.</param>
+    /// <returns><see langword="true"/> when there is one; names are matched exactly.</returns>
+    public static bool TryFind(string? name, out ISubcommand subcommand)
+    {
+        subcommand = All.FirstOrDefault(candidate => candidate.Name == name)!;
+        return subcommand is not null;
+    }
+
+    /// <summary>The lines the help text adds to list the subcommands.</summary>
+    public static IReadOnlyList<string> HelpLines { get; } =
+        ["", "Subcommands (a wrong argument prints that subcommand's usage):", .. All.Select(command => $"  {command.Name,-8} {command.Summary}")];
+
+    /// <summary>Reports a mistake in a subcommand's arguments.</summary>
+    /// <param name="subcommand">The subcommand whose usage is shown.</param>
+    /// <param name="io">Where the report goes.</param>
+    /// <param name="problem">What was wrong, in a sentence.</param>
+    /// <returns><see cref="UsageError"/>.</returns>
+    public static ExitCode Refuse(ISubcommand subcommand, SubcommandIo io, string problem)
+    {
+        io.Error.WriteLine($"halcyon {subcommand.Name}: {problem}");
+        io.Error.WriteLine(subcommand.Usage);
+        return UsageError;
+    }
+}
