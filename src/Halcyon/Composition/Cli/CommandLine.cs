@@ -105,6 +105,9 @@ internal abstract class CommandLine
     /// <summary>The option that makes the line numbers start over after some number of lines.</summary>
     public const string NumberRestartOption = "--number-restart";
 
+    /// <summary>The flag that numbers the lines from the last to the first.</summary>
+    public const string NumberDownOption = "--number-down";
+
     /// <summary>The option that chooses what kind of line is written.</summary>
     public const string FormatOption = "--format";
 
@@ -148,7 +151,7 @@ internal abstract class CommandLine
     public const string CheckOption = "--check";
 
     /// <summary>The options that stand alone, taking no value.</summary>
-    private static readonly string[] FlagOptions = [DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption];
+    private static readonly string[] FlagOptions = [NumberDownOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption];
 
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
@@ -343,7 +346,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NumberStepOption, NumberWidthOption, NumberRestartOption, NameOption, SalutationOption, StyleOption, StyleForOption, MarkForOption, MarkCycleOption, TagForOption, TagCycleOption, StyleCycleOption, TemplateOption, TemplateForOption, TemplateCycleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, CaseCycleOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, SalutationCycleOption, TimeCycleOption, OnCycleOption, TimeForOption, OnForOption, EchoOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TimeOfDayOption, AtOption, OnOption, GroupOption, PerLineOption, OrderOption, PrioritiseOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, MinWordsOption, MaxWordsOption, ContainsOption, NotContainsOption, StartsWithOption, NotStartsWithOption, InitialInOption, EndsWithOption, NotEndsWithOption, SkipOption, SkipLastOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NumberDownOption, NumberStepOption, NumberWidthOption, NumberRestartOption, NameOption, SalutationOption, StyleOption, StyleForOption, MarkForOption, MarkCycleOption, TagForOption, TagCycleOption, StyleCycleOption, TemplateOption, TemplateForOption, TemplateCycleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, CaseCycleOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, SalutationCycleOption, TimeCycleOption, OnCycleOption, TimeForOption, OnForOption, EchoOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TimeOfDayOption, AtOption, OnOption, GroupOption, PerLineOption, OrderOption, PrioritiseOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, MinWordsOption, MaxWordsOption, ContainsOption, NotContainsOption, StartsWithOption, NotStartsWithOption, InitialInOption, EndsWithOption, NotEndsWithOption, SkipOption, SkipLastOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);

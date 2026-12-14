@@ -51,6 +51,7 @@ internal static class RequestAssembly
             NumberStep = delivery.NumberStep,
             NumberWidth = delivery.NumberWidth,
             NumberRestart = delivery.NumberRestart,
+            NumberDown = delivery.NumberDown,
             ToStandardError = delivery.ToStandardError,
             Header = header,
             Footer = footer,

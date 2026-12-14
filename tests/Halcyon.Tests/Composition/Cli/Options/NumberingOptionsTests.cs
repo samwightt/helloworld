@@ -134,6 +134,32 @@ public class NumberingOptionsTests
         Assert.Equal($"--number-restart needs a whole number from 1 to {GreetingRequest.MostNumberRestart}, not '{count}'.", ReadRestart(LineNumbering.Dot, "--number-restart", count).Problem);
 
     [Fact]
+    public void TryReadDown_WithoutTheFlag_CountsUp()
+    {
+        Assert.True(NumberingOptions.TryReadDown(new Dictionary<string, string>(), LineNumbering.Dot, out var down, out var problem));
+        Assert.False(down);
+        Assert.Null(problem);
+    }
+
+    [Fact]
+    public void TryReadDown_WithTheFlag_CountsDown()
+    {
+        Assert.True(NumberingOptions.TryReadDown(new Dictionary<string, string> { ["--number-down"] = "" }, LineNumbering.Dot, out var down, out _));
+        Assert.True(down);
+    }
+
+    [Fact]
+    public void TryReadDown_WithoutNumbering_IsRefused()
+    {
+        Assert.False(NumberingOptions.TryReadDown(new Dictionary<string, string> { ["--number-down"] = "" }, LineNumbering.None, out _, out var problem));
+        Assert.Equal("--number-down needs --number, to say how the lines are numbered.", problem);
+    }
+
+    [Fact]
+    public void TryReadDown_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadDown(null!, LineNumbering.Dot, out _, out _));
+
+    [Fact]
     public void TryReadRestart_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadRestart(null!, LineNumbering.Dot, out _, out _));
 

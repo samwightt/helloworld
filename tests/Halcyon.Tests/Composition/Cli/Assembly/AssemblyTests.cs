@@ -51,7 +51,7 @@ public class AssemblyTests
     public void Delivery_WithNothingGiven_PrintsOnceToTheScreen()
     {
         Assert.True(Delivery.TryRead(Values(), out var delivery, out _));
-        Assert.Equal(new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, 0, null, null), delivery with { Target = null });
+        Assert.Equal(new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, 0, false, null, null), delivery with { Target = null });
     }
 
     [Fact]

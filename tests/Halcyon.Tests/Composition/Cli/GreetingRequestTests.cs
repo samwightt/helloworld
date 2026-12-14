@@ -142,6 +142,29 @@ public class GreetingRequestTests
         Assert.Equal(["10. ", "15. ", "10. ", "15. ", "10. "], request.Singles().Select(single => single.Frame.Prefix));
     }
 
+    [Theory]
+    [InlineData(0, 5, "5. 4. 3. 2. 1. ")]
+    [InlineData(2, 5, "2. 1. 2. 1. 1. ")]
+    [InlineData(3, 4, "3. 2. 1. 1. ")]
+    [InlineData(10, 3, "3. 2. 1. ")]
+    public void Singles_WithNumberDown_CountDownWithinEachBlock(int restart, int count, string expected)
+    {
+        var names = Enumerable.Range(0, count).Select(index => To("N" + index)).ToArray();
+        var request = new GreetingRequest(names, new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberRestart = restart, NumberDown = true };
+
+        Assert.Equal(expected, string.Concat(request.Singles().Select(single => single.Frame.Prefix)));
+    }
+
+    [Fact]
+    public void Equality_ComparesNumberDown()
+    {
+        var up = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var down = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberDown = true };
+
+        Assert.NotEqual(up, down);
+        Assert.NotEqual(up.GetHashCode(), down.GetHashCode());
+    }
+
     [Fact]
     public void Equality_ComparesNumberRestart()
     {

@@ -4,7 +4,7 @@ using Halcyon.Composition.Cli.Choices;
 
 namespace Halcyon.Composition.Cli.Options;
 
-/// <summary>Reads the options that number the lines: <c>--number</c>, <c>--number-from</c>, <c>--number-step</c>, <c>--number-width</c> and <c>--number-restart</c>.</summary>
+/// <summary>Reads the options that number the lines: <c>--number</c>, <c>--number-from</c>, <c>--number-step</c>, <c>--number-width</c>, <c>--number-restart</c> and <c>--number-down</c>.</summary>
 internal static class NumberingOptions
 {
     /// <summary>Reads the numbering options from the scanned values.</summary>
@@ -142,6 +142,28 @@ internal static class NumberingOptions
             || every is < 1 or > GreetingRequest.MostNumberRestart)
         {
             problem = $"{CommandLine.NumberRestartOption} needs a whole number from 1 to {GreetingRequest.MostNumberRestart}, not '{everyText}'.";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads whether the lines are numbered from the last to the first.</summary>
+    /// <param name="values">The scanned option values.</param>
+    /// <param name="numbering">How lines are numbered, as read by <see cref="TryRead"/>.</param>
+    /// <param name="down">Whether <c>--number-down</c> was given.</param>
+    /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the flag is valid: given only when lines are numbered.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+    public static bool TryReadDown(IReadOnlyDictionary<string, string> values, LineNumbering numbering, out bool down, out string? problem)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        down = values.ContainsKey(CommandLine.NumberDownOption);
+        problem = null;
+        if (down && numbering == LineNumbering.None)
+        {
+            problem = $"{CommandLine.NumberDownOption} needs {CommandLine.NumberOption}, to say how the lines are numbered.";
             return false;
         }
 

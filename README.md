@@ -152,7 +152,9 @@ starts counting again each round. `--number-from <n>` (1 to 1000) starts the cou
 at n instead of 1, and `--number-step <n>` (1 to 100) counts in steps of n
 (`--number-from 10 --number-step 10` gives 10, 20, 30...); `--number-width <n>` (1 to 6) pads numbers
 with zeros to n digits (`--number-width 3` gives `001.`, `002.`; Roman numerals and letters are not padded); `--number-restart <n>` (1 to 1000) starts the
-count over after every n lines (`--number-restart 2` gives 1, 2, 1, 2, 1...).
+count over after every n lines (`--number-restart 2` gives 1, 2, 1, 2, 1...); the flag `--number-down` numbers the lines from
+the last to the first, so the first line carries the highest number (3., 2., 1.), and works
+within each block when combined with `--number-restart`.
 
 `--format xml` writes `<greeting salutation="Hello" recipient="Ada">Hello, Ada!</greeting>`
 (reserved characters escaped). `--format html` writes `<li>Hello, Ada!</li>` (escaped), ready to paste into a `<ul>`. `--format yaml` writes each greeting as a YAML list item,

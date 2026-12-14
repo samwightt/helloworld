@@ -115,6 +115,9 @@ internal sealed record GreetingRequest
     /// <summary>After how many lines of a round the numbering starts over at <see cref="NumberFrom"/> (0, meaning never, by default).</summary>
     public int NumberRestart { get; init; }
 
+    /// <summary>Whether the lines are numbered from the last to the first, so the first line of a round carries the highest number.</summary>
+    public bool NumberDown { get; init; }
+
     /// <summary>The most lines <c>--number-restart</c> may count before starting over.</summary>
     public const int MostNumberRestart = 1000;
 
@@ -179,8 +182,25 @@ internal sealed record GreetingRequest
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (NumberRestart == 0 ? index : index % NumberRestart) * NumberStep, NumberWidth)), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + PositionOf(index) * NumberStep, NumberWidth)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
+
+    /// <summary>Works out how many steps from <see cref="NumberFrom"/> a line's number is.</summary>
+    /// <param name="index">The line's place in the round, from 0.</param>
+    /// <returns>The place within its block of lines (the whole round, or <see cref="NumberRestart"/> lines), counted from the end instead when <see cref="NumberDown"/> is set.</returns>
+    private int PositionOf(int index)
+    {
+        var blockSize = NumberRestart == 0 ? Greetings.Count : NumberRestart;
+        var position = index % blockSize;
+        if (!NumberDown)
+        {
+            return position;
+        }
+
+        var blockStart = index - position;
+        var length = Math.Min(blockSize, Greetings.Count - blockStart);
+        return length - 1 - position;
+    }
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
     /// <param name="other">The request to compare with.</param>
@@ -197,6 +217,7 @@ internal sealed record GreetingRequest
         && NumberStep == other.NumberStep
         && NumberWidth == other.NumberWidth
         && NumberRestart == other.NumberRestart
+        && NumberDown == other.NumberDown
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -221,6 +242,7 @@ internal sealed record GreetingRequest
         hash.Add(NumberStep);
         hash.Add(NumberWidth);
         hash.Add(NumberRestart);
+        hash.Add(NumberDown);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
