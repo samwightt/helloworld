@@ -26,6 +26,9 @@ internal static class LuaMathFunctions
         new("spectrum", args => Guard(() => string.Join('\n', SpectrumAnalysis.Of(SpectrumAnalysis.ParseSamples(Text(args, 0)), RealOr(args, 1, 1), Choice(args, 3, SpectrumWindow.Hann)).Report(CountOr(args, 2, 5))))),
         new("filter", args => Guard(() => string.Join('\n', SeriesFilter.Apply(SeriesFilter.Parse(Text(args, 0)), Choice(args, 1, FilterMethod.MovingAverage), CountOr(args, 2, 5), RealOr(args, 3, 0.3)).Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture))))),
         new("autocorrelate", args => Guard(() => Autocorrelate(args))),
+        new("abtest_p", args => Guard(() => Abtest(args).PValue)),
+        new("abtest_lift", args => Guard(() => Abtest(args).Lift)),
+        new("abtest_chance", args => Guard(() => Abtest(args).ChanceBBeatsA)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -67,4 +70,12 @@ internal static class LuaMathFunctions
             throw new ArgumentException(failure.Message);
         }
     }
+
+    private static ConversionResult Abtest(IReadOnlyList<object?> args) =>
+        ConversionTest.Compare(WholeCount(args, 0), WholeCount(args, 1), WholeCount(args, 2), WholeCount(args, 3), 20000, new Random(Seed(args, 4)));
+
+    private static long WholeCount(IReadOnlyList<object?> args, int index) =>
+        Real(args, index) is var value && value == Math.Floor(value) && value >= 0 && value <= long.MaxValue
+            ? (long)value
+            : throw new ArgumentException($"argument {index + 1} must be a whole number that is not negative.");
 }
