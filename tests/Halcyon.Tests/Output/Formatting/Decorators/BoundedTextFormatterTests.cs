@@ -23,6 +23,33 @@ public class BoundedTextFormatterTests
     }
 
     [Fact]
+    public void Format_QuotesHowTheOverlongLineStartsAndWhereItGoesOver()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            Over("start-" + new string('a', BoundedTextFormatter<string>.LongestLine)).Format("x"));
+
+        Assert.Contains("It starts \"start-aaa", failure.Message);
+        Assert.Contains("too many", failure.Message);
+    }
+
+    [Fact]
+    public void Format_AcceptsWideTextWhoseUtf16LengthIsOverTheLimitButWhoseVisibleLengthIsNot()
+    {
+        var wide = string.Concat(Enumerable.Repeat("\U0001F600", BoundedTextFormatter<string>.LongestLine));
+
+        Assert.Equal(wide, Over(wide).Format("x"));
+    }
+
+    [Fact]
+    public void Format_NamesTheFormatterWhenItReturnsNoText()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Over(null).Format("x"));
+
+        Assert.Contains("returned no text", failure.Message);
+        Assert.Contains("Formatter", failure.Message);
+    }
+
+    [Fact]
     public void Format_RefusesOneCharacterMoreAndSaysByHowMuch()
     {
         var failure = Assert.Throws<InvalidOperationException>(() =>

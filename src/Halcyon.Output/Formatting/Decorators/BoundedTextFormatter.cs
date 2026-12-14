@@ -38,10 +38,31 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
     /// <exception cref="InvalidOperationException">The text is longer than <see cref="LongestLine"/> visible characters, or there is none.</exception>
     protected override string Review(string? text)
     {
-        var present = Breach.Of("The formatter returned no text.").About(Inner).Unless(text);
-        var length = TextRules.Measure(present);
-        Breach.Of($"The {TypeNames.Of(Inner)} formatter produced a line of {length} characters, {length - LongestLine} more than the {LongestLine} a line may have.")
-            .UnlessHolds(length <= LongestLine);
-        return present;
+        if (text is null)
+        {
+            throw Breach.Of("The formatter returned no text.").About(Inner).ToException();
+        }
+
+        // Most lines are far shorter than the limit, so the measuring (and the message) is only paid for when the cheap length check cannot clear the line.
+        if (text.Length <= LongestLine)
+        {
+            return text;
+        }
+
+        var length = TextRules.Measure(text);
+        if (length > LongestLine)
+        {
+            throw Breach.Of(TooLong(text, length)).ToException();
+        }
+
+        return text;
     }
+
+    /// <summary>Says how a formatter overran the line limit.</summary>
+    /// <param name="text">The line that is too long.</param>
+    /// <param name="length">Its length in visible characters.</param>
+    /// <returns>A sentence naming the wrapped formatter, the length, the limit, and where the line starts and goes over it.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    private string TooLong(string text, int length) =>
+        $"The {TypeNames.Of(Inner)} formatter produced a line of {length} characters, {length - LongestLine} more than the {LongestLine} a line may have. {TextRules.Overflow(text, LongestLine)}";
 }

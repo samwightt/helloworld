@@ -66,6 +66,14 @@ public class CheckedTextFormatterTests
     }
 
     [Fact]
+    public void Format_QuotesHowTheOffendingTextStarts()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter("Hello\u001b[31m")).Format(1));
+
+        Assert.Contains("The text starts \"Hello", failure.Message);
+    }
+
+    [Fact]
     public void Format_SaysEveryKindOfProblemAtOnce()
     {
         var failure = Assert.Throws<InvalidOperationException>(() => CheckedTextFormatter<int>.Over(new FixedFormatter("a\nb\u001b")).Format(1));

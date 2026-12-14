@@ -86,6 +86,32 @@ internal static class LineText
             : $"{visible.SubstringByTextElements(0, longest - 1).TrimEnd()}…";
     }
 
+    /// <summary>
+    /// Makes any text safe to quote inside a message that must itself be printable: like
+    /// <see cref="Squeeze"/>, but every control or invisible formatting character (an escape, a bell, a
+    /// right-to-left override) is shown as a middle dot, so quoting the culprit never re-introduces it.
+    /// </summary>
+    /// <param name="text">The text to quote.</param>
+    /// <param name="longest">The most visible characters to keep, the ellipsis included; positive.</param>
+    /// <returns>The squeezed text with each non-printable character replaced by <c>·</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
+    public static string Safely(string text, int longest = int.MaxValue)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var shown = string.Create(text.Length, text, static (span, source) =>
+        {
+            for (var i = 0; i < span.Length; i++)
+            {
+                var category = char.GetUnicodeCategory(source[i]);
+                var hidden = char.IsControl(source[i]) && !char.IsWhiteSpace(source[i])
+                    || category is System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.PrivateUse;
+                span[i] = hidden ? '·' : source[i];
+            }
+        });
+        return Squeeze(shown, longest);
+    }
+
     /// <summary>Joins problems into one phrase for a message.</summary>
     /// <param name="problems">The phrases from <see cref="ProblemsWith"/>.</param>
     /// <returns>The phrases joined with " and also ", or "nothing wrong" when there are none.</returns>

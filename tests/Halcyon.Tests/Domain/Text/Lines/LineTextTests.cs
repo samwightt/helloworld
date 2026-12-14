@@ -95,4 +95,22 @@ public class LineTextTests
         Assert.Throws<ArgumentNullException>(() => LineText.Squeeze(null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Squeeze("x", 0));
     }
+
+    [Theory]
+    [InlineData("plain", "plain")]
+    [InlineData("a\u001bb", "a·b")]
+    [InlineData("\u202eevil", "·evil")]
+    [InlineData("a\nb  c", "a b c")]
+    [InlineData("\u0007\u0000", "··")]
+    public void Safely_ShowsHiddenCharactersAsDotsAndSqueezesWhiteSpace(string text, string expected)
+    {
+        Assert.Equal(expected, LineText.Safely(text));
+    }
+
+    [Fact]
+    public void Safely_ShortensLikeSqueeze()
+    {
+        Assert.Equal("ab…", LineText.Safely("ab\u001bcdef", 3).Replace("·", ""));
+        Assert.Throws<ArgumentNullException>(() => LineText.Safely(null!));
+    }
 }

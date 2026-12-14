@@ -36,10 +36,25 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
     protected override string Review(string? text)
     {
-        var present = NoText.About(Inner).Unless(text);
-        var problems = LineText.ProblemsWith(present);
-        Breach.Of($"The {TypeNames.Of(Inner)} formatter produced text containing {LineText.Say(problems)}; a line must be one printable line.")
-            .UnlessHolds(problems.Count == 0);
-        return present;
+        if (text is null)
+        {
+            throw NoText.About(Inner).ToException();
+        }
+
+        var problems = LineText.ProblemsWith(text);
+        if (problems.Count > 0)
+        {
+            throw Breach.Of(Unprintable(text, problems)).ToException();
+        }
+
+        return text;
     }
+
+    /// <summary>Says why a formatter's text is not one printable line.</summary>
+    /// <param name="text">The offending text.</param>
+    /// <param name="problems">What is wrong with it, from <see cref="LineText.ProblemsWith"/>.</param>
+    /// <returns>A sentence naming the wrapped formatter, the problems, and how the text starts, so the culprit can be recognised.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    private string Unprintable(string text, IReadOnlyList<string> problems) =>
+        $"The {TypeNames.Of(Inner)} formatter produced text containing {LineText.Say(problems)}; a line must be one printable line. The text starts \"{LineText.Safely(text, 40)}\".";
 }
