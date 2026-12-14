@@ -22,6 +22,12 @@ internal sealed class TextRuleSet
     /// <summary>The standard rules plus a length limit: for a name, a salutation or a line, which are a word or a few, not a document. Messages (which may be long) use <see cref="Standard"/>.</summary>
     public static TextRuleSet Short { get; } = Standard.Then(TextRules.Bounded);
 
+    /// <summary>The standard rules plus a length limit of the caller's choosing.</summary>
+    /// <param name="limit">The most characters a value may have; positive.</param>
+    /// <returns>A rule set that applies <see cref="Standard"/> and then refuses text over <paramref name="limit"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="limit"/> is not positive.</exception>
+    public static TextRuleSet BoundedTo(int limit) => Standard.Then(TextRules.AtMost(limit));
+
     /// <summary>Creates a set over rules that have already been chained.</summary>
     /// <param name="rules">The rules, in order.</param>
     private TextRuleSet(Chain<ITextRule> rules) => _rules = OfDistinctKinds(rules);

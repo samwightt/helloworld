@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Text.Rules;
@@ -46,16 +47,41 @@ internal static class TextRules
     }
 
     /// <summary>The rule that refuses text longer than <see cref="LongestText"/> characters.</summary>
-    public static ITextRule Bounded { get; } = new BoundedRule();
+    public static ITextRule Bounded { get; } = new BoundedRule(LongestText);
 
-    /// <summary>The rule behind <see cref="Bounded"/>.</summary>
-    private sealed class BoundedRule() : Named("Bounded"), ITextRule
+    /// <summary>Makes a rule that refuses text longer than a limit, for values whose natural size is not that of a name.</summary>
+    /// <param name="limit">The most characters allowed; positive.</param>
+    /// <returns>A rule named "Bounded" that refuses longer text and says by how much.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="limit"/> is not positive.</exception>
+    public static ITextRule AtMost(int limit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        return new BoundedRule(limit);
+    }
+
+    /// <summary>
+    /// Measures text the way a reader counts it: in visible characters (Unicode text elements), so
+    /// a letter with a combining accent, an emoji or a flag counts as one however many UTF-16 code
+    /// units it takes, and a limit means the same for every script.
+    /// </summary>
+    /// <param name="text">The text to measure.</param>
+    /// <returns>How many visible characters the text has.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static int Measure(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return new System.Globalization.StringInfo(text).LengthInTextElements;
+    }
+
+    /// <summary>The rule behind <see cref="Bounded"/> and <see cref="AtMost"/>.</summary>
+    /// <param name="limit">The most characters allowed.</param>
+    private sealed class BoundedRule(int limit) : Named("Bounded"), ITextRule
     {
         /// <inheritdoc />
         /// <exception cref="ArgumentException">The text is longer than the limit; the message says by how much.</exception>
-        public string? Apply(string? text) => text is null || text.Length <= LongestText
+        public string? Apply(string? text) => text is null || Measure(text) <= limit
             ? text
-            : throw new ArgumentException($"Text is at most {LongestText} characters long. This is {text.Length - LongestText} too many.", "value");
+            : throw new ArgumentException($"Text is at most {limit} characters long. This is {Measure(text) - limit} too many.", "value");
     }
 
     /// <summary>The rule that refuses control and invisible formatting characters.</summary>

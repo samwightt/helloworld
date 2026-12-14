@@ -1,6 +1,7 @@
+using Halcyon.Domain.Text;
 using System.Globalization;
 
-namespace Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Lines;
 
 /// <summary>
 /// The rule that text meant to be shown must be shown: free of control characters (an escape or a

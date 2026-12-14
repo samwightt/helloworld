@@ -1,9 +1,10 @@
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain;
 using Halcyon.Domain.Rendering;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Tests.Domain.Text;
+namespace Halcyon.Tests.Domain.Text.Lines;
 
 public class SingleLineTextTests
 {

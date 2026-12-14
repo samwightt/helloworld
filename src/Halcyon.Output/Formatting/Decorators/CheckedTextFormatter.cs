@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Output.Formatting;
 using Halcyon.Output.Formatting.Decorators;
 using Halcyon.Domain.Patterns;

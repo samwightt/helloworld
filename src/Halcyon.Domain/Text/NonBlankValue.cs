@@ -16,9 +16,18 @@ public abstract record NonBlankValue
     /// <param name="value">The raw text; surrounding whitespace is trimmed.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="value"/> is empty or only whitespace.</exception>
-    protected NonBlankValue(string value)
+    protected NonBlankValue(string value) : this(value, TextRuleSet.Short)
     {
-        _value = NonBlankText.NormalizeShort(value);
+    }
+
+    /// <summary>Validates and stores the given text by the rules of a kind of value whose size differs from a name's.</summary>
+    /// <param name="value">The raw text.</param>
+    /// <param name="rules">The rules this kind of value must satisfy.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> or <paramref name="rules"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="value"/> breaks a rule.</exception>
+    private protected NonBlankValue(string value, TextRuleSet rules)
+    {
+        _value = NonBlankText.Normalize(value, rules);
     }
 
     /// <summary>The validated text, trimmed and never blank.</summary>

@@ -37,6 +37,13 @@ internal sealed class LineWriteException : IOException
 
     /// <summary>Shortens a line to something that fits in a message.</summary>
     /// <param name="line">The line.</param>
-    /// <returns>The line, or its first characters and an ellipsis when longer than the limit.</returns>
-    private static string Preview(string line) => line.Length <= Quoted ? line : $"{line[..(Quoted - 1)]}…";
+    /// <returns>
+    /// The line, or its first visible characters and an ellipsis when it has more than the limit. The cut is
+    /// made between visible characters, so an emoji or an accented letter is never split in half.
+    /// </returns>
+    private static string Preview(string line)
+    {
+        var visible = new System.Globalization.StringInfo(line);
+        return visible.LengthInTextElements <= Quoted ? line : $"{visible.SubstringByTextElements(0, Quoted - 1)}…";
+    }
 }

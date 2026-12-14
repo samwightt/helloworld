@@ -15,11 +15,12 @@ internal static class NonBlankText
     public static string Normalize(string value) =>
         TextRuleSet.Standard.Apply(value);
 
-    /// <summary>Normalizes a short value such as a name or a salutation: the standard rules, and not longer than <see cref="TextRules.LongestText"/>.</summary>
+    /// <summary>Normalizes a value by the rules of its kind.</summary>
     /// <param name="value">The raw text.</param>
-    /// <returns>The trimmed, composed, single-line, printable text.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="value"/> is blank, has a line break or unprintable character, is invalid Unicode, or is too long.</exception>
-    public static string NormalizeShort(string value) =>
-        TextRuleSet.Short.Apply(value);
+    /// <param name="rules">The rules for this kind of value.</param>
+    /// <returns>The text after every rule.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> or <paramref name="rules"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A rule refuses <paramref name="value"/>.</exception>
+    public static string Normalize(string value, TextRuleSet rules) =>
+        Argument.NotNull(rules).Apply(value);
 }

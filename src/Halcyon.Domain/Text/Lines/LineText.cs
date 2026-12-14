@@ -1,4 +1,5 @@
-namespace Halcyon.Domain.Text;
+using Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Lines;
 
 /// <summary>
 /// The checks that make text fit to be one printed line, gathered: no line break

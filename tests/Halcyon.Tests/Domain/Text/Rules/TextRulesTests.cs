@@ -100,4 +100,50 @@ public class TextRulesTests
     [Fact]
     public void TheStandardRulesRefuseAnOverlongName() =>
         Assert.Throws<ArgumentException>(() => new Halcyon.Domain.Recipient(new string('x', TextRules.LongestText + 1)));
+
+    [Fact]
+    public void AtMost_BoundsByTheGivenLimitAndSaysByHowMuch()
+    {
+        var rule = TextRules.AtMost(5);
+
+        Assert.Equal("12345", rule.Apply("12345"));
+        Assert.Contains("at most 5 characters", Assert.Throws<ArgumentException>(() => rule.Apply("1234567")).Message);
+        Assert.Equal("Bounded", Halcyon.Domain.Patterns.Diagnostics.Explanations.Of(rule));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public void AtMost_RefusesALimitThatAdmitsNothing(int limit) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => TextRules.AtMost(limit));
+
+    [Fact]
+    public void BoundedTo_AppliesTheStandardRulesAndTheLimit()
+    {
+        var set = TextRuleSet.BoundedTo(4);
+
+        Assert.Equal("abc", set.Apply("  abc "));
+        Assert.Throws<ArgumentException>(() => set.Apply("abcde"));
+        Assert.Throws<ArgumentException>(() => set.Apply("   "));
+    }
+
+    [Fact]
+    public void Measure_CountsVisibleCharactersNotCodeUnits()
+    {
+        Assert.Equal(0, TextRules.Measure(""));
+        Assert.Equal(5, TextRules.Measure("World"));
+        Assert.Equal(1, TextRules.Measure("e\u0301"));
+        Assert.Equal(1, TextRules.Measure("\U0001F600"));
+        Assert.Equal(1, TextRules.Measure("\U0001F468\u200D\U0001F469\u200D\U0001F467"));
+        Assert.Throws<ArgumentNullException>(() => TextRules.Measure(null!));
+    }
+
+    [Fact]
+    public void AtMost_CountsAnEmojiAsOneCharacter()
+    {
+        var rule = TextRules.AtMost(3);
+
+        Assert.Equal("\U0001F600\U0001F600\U0001F600", rule.Apply("\U0001F600\U0001F600\U0001F600"));
+        Assert.Contains("1 too many", Assert.Throws<ArgumentException>(() => rule.Apply("\U0001F600\U0001F600\U0001F600\U0001F600")).Message);
+    }
 }

@@ -110,6 +110,27 @@ public class TextWriterLineSinkTests
     }
 
     [Fact]
+    public void WriteLine_NeverSplitsAnEmojiWhenQuotingALongLine()
+    {
+        var line = string.Concat(Enumerable.Repeat("\U0001F600", 60));
+
+        var failure = Assert.Throws<LineWriteException>(() => new TextWriterLineSink(new FailingWriter(new IOException("no"))).WriteLine(line));
+
+        Assert.Contains($"({'"'}{string.Concat(Enumerable.Repeat("\U0001F600", 39))}…{'"'})", failure.Message);
+        Assert.DoesNotContain("\uFFFD", failure.Message);
+    }
+
+    [Fact]
+    public void WriteLine_QuotesAShortEmojiLineWhole()
+    {
+        var line = string.Concat(Enumerable.Repeat("\U0001F600", 40));
+
+        var failure = Assert.Throws<LineWriteException>(() => new TextWriterLineSink(new FailingWriter(new IOException("no"))).WriteLine(line));
+
+        Assert.Contains($"({'"'}{line}{'"'})", failure.Message);
+    }
+
+    [Fact]
     public void WriteLine_DoesNotWrapOtherFailures() =>
         Assert.Throws<ObjectDisposedException>(() => new TextWriterLineSink(new FailingWriter(new ObjectDisposedException("writer"))).WriteLine("x"));
 

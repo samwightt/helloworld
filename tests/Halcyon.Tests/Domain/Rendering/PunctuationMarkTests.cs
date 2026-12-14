@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Rendering;
 
 namespace Halcyon.Tests.Domain.Rendering;
@@ -88,4 +89,8 @@ public class PunctuationMarkTests
     [Fact]
     public void FramedTemplatesPrintTheirMarksThroughTheTokens() =>
         Assert.Equal("a; b?", new Punctuation("; ", "?").Apply("a", "b"));
+
+    [Fact]
+    public void AMarkOfMaximalLengthInVisibleCharactersIsAcceptedWhateverItsCodeUnits() =>
+        Assert.Equal(PunctuationMark.LongestMark, TextRules.Measure(new Separator(string.Concat(Enumerable.Repeat("\U0001F600", PunctuationMark.LongestMark))).Text));
 }

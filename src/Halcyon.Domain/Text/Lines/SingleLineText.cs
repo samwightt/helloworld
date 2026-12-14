@@ -1,4 +1,5 @@
-namespace Halcyon.Domain.Text;
+using Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Lines;
 
 /// <summary>
 /// The rule that a piece of a greeting line stays on its line. A greeting is written as one line

@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text.Rules;
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Rendering.Templates;
 using Halcyon.Domain.Text;
 
@@ -31,7 +33,7 @@ internal abstract record PunctuationMark
     /// <exception cref="ArgumentException"><paramref name="text"/> is longer than <see cref="LongestMark"/>; the message says by how much.</exception>
     private static string RequireShort(string text)
     {
-        var excess = text.Length - LongestMark;
+        var excess = TextRules.Measure(text) - LongestMark;
         return excess <= 0 ? text : throw new ArgumentException($"Punctuation is at most {LongestMark} characters long. This is {excess} too many.", nameof(text));
     }
 
