@@ -1,0 +1,49 @@
+using Halcyon.Output.Formatting;
+
+namespace Halcyon.Composition.Cli;
+
+/// <summary>
+/// How a line looks: its layout (the punctuation), the frame around it and where it is placed. The
+/// three always travel together and are applied in one order (layout, then frame, then alignment), so
+/// they are one value with one <see cref="Formatter"/> instead of three loose pieces on every request.
+/// </summary>
+internal sealed record LinePresentation
+{
+    /// <summary>Creates a presentation from its three parts.</summary>
+    /// <param name="layout">The punctuation of the line.</param>
+    /// <param name="frame">What goes around the line; <see langword="null"/> for <see cref="LineFrame.None"/>.</param>
+    /// <param name="alignment">Where the framed line sits; <see langword="null"/> for <see cref="LineAlignment.None"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public LinePresentation(GreetingLayout layout, LineFrame? frame = null, LineAlignment? alignment = null)
+    {
+        Layout = layout ?? throw new ArgumentNullException(nameof(layout), "A line presentation needs a layout.");
+        Frame = frame ?? LineFrame.None;
+        Alignment = alignment ?? LineAlignment.None;
+    }
+
+    /// <summary>The punctuation of the line.</summary>
+    public GreetingLayout Layout { get; }
+
+    /// <summary>What goes around the line.</summary>
+    public LineFrame Frame { get; }
+
+    /// <summary>Where the framed line sits within a width.</summary>
+    public LineAlignment Alignment { get; }
+
+    /// <summary>The formatter that writes a line this way: the layout, framed, then placed.</summary>
+    public IGreetingFormatter Formatter => Alignment.Apply(Frame.Apply(Layout));
+
+    /// <summary>Copies the presentation with text added in front of the frame's prefix.</summary>
+    /// <param name="text">What to put before everything the frame already puts before the line, such as a number.</param>
+    /// <returns>A new presentation; this instance is unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public LinePresentation WithLeadingText(string text)
+    {
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
+        }
+
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment);
+    }
+}

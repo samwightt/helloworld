@@ -40,36 +40,36 @@ public class GreetingRequestTests
     public void Equality_ComparesTheAlignment()
     {
         var left = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var right = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 40));
+        var right = new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, null, new LineAlignment(GreetingAlignment.Right, 40)));
 
         Assert.NotEqual(left, right);
-        Assert.Equal(right, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 40)));
+        Assert.Equal(right, new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, null, new LineAlignment(GreetingAlignment.Right, 40))));
     }
 
     [Fact]
     public void Equality_ComparesTheOutputPath()
     {
         var screen = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var file = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt");
+        var file = new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, OutputTarget.File("out.txt"));
 
         Assert.NotEqual(screen, file);
-        Assert.Equal(file, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt"));
-        Assert.Equal(file.GetHashCode(), new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, "out.txt").GetHashCode());
+        Assert.Equal(file, new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, OutputTarget.File("out.txt")));
+        Assert.Equal(file.GetHashCode(), new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic), 1, OutputTarget.File("out.txt")).GetHashCode());
     }
 
     [Fact]
     public void Equality_ComparesTheFrame()
     {
         var plain = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
-        var framed = new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, null, false, new LineFrame("> ", ""));
+        var framed = new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", "")));
 
         Assert.NotEqual(plain, framed);
-        Assert.Equal(framed, new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, null, null, false, new LineFrame("> ", "")));
+        Assert.Equal(framed, new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", ""))));
     }
 
     [Fact]
     public void Formatter_FramesTheLayoutThenAlignsTheWholeLine() =>
-        Assert.Equal("   > Hello, Ada!", new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 16), null, false, new LineFrame("> ", "")).Formatter.Format(To("Ada")));
+        Assert.Equal("   > Hello, Ada!", new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", ""), new LineAlignment(GreetingAlignment.Right, 16))).Formatter.Format(To("Ada")));
 
     [Fact]
     public void Formatter_IsTheLayoutWhenUnaligned() =>
@@ -77,7 +77,43 @@ public class GreetingRequestTests
 
     [Fact]
     public void Formatter_PlacesTheLayoutsLineWhenAligned() =>
-        Assert.Equal("   Hello, Ada!", new GreetingRequest(To("Ada"), GreetingLayout.Classic, 1, new LineAlignment(GreetingAlignment.Right, 14)).Formatter.Format(To("Ada")));
+        Assert.Equal("   Hello, Ada!", new GreetingRequest(To("Ada"), new LinePresentation(GreetingLayout.Classic, null, new LineAlignment(GreetingAlignment.Right, 14))).Formatter.Format(To("Ada")));
+
+    [Fact]
+    public void Equality_ComparesTheNumbering()
+    {
+        var plain = new GreetingRequest([To("Ada")], new LinePresentation(GreetingLayout.Classic));
+        var numbered = new GreetingRequest([To("Ada")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot);
+
+        Assert.NotEqual(plain, numbered);
+        Assert.NotEqual(plain.GetHashCode(), numbered.GetHashCode());
+    }
+
+    [Theory]
+    [InlineData(LineNumbering.None, "Hello, Ada!", "Hello, Grace!")]
+    [InlineData(LineNumbering.Dot, "1. Hello, Ada!", "2. Hello, Grace!")]
+    [InlineData(LineNumbering.Paren, "1) Hello, Ada!", "2) Hello, Grace!")]
+    public void Singles_NumberEachLineFromOne(LineNumbering numbering, string first, string second)
+    {
+        var singles = new GreetingRequest([To("Ada"), To("Grace")], new LinePresentation(GreetingLayout.Classic), 1, null, numbering).Singles();
+
+        Assert.Equal(first, singles[0].Formatter.Format(singles[0].Greeting));
+        Assert.Equal(second, singles[1].Formatter.Format(singles[1].Greeting));
+    }
+
+    [Fact]
+    public void Singles_PutTheNumberBeforeTheUsersPrefix()
+    {
+        var single = new GreetingRequest([To("Ada")], new LinePresentation(GreetingLayout.Classic, new LineFrame("> ", "")), 1, null, LineNumbering.Dot).Singles()[0];
+
+        Assert.Equal("1. > Hello, Ada!", single.Formatter.Format(single.Greeting));
+    }
+
+    [Fact]
+    public void Singles_KeepTheTarget() =>
+        Assert.All(
+            new GreetingRequest([To("A"), To("B")], new LinePresentation(GreetingLayout.Classic), 1, OutputTarget.File("o", append: true)).Singles(),
+            single => Assert.Equal(OutputTarget.File("o", append: true), single.Target));
 
     [Fact]
     public void Constructors_RejectMissingParts()
@@ -85,6 +121,7 @@ public class GreetingRequestTests
         Assert.Equal("greetings", Assert.Throws<ArgumentNullException>(() => new GreetingRequest((IReadOnlyList<Greeting>)null!, GreetingLayout.Classic)).ParamName);
         Assert.Equal("greetings", Assert.Throws<ArgumentException>(() => new GreetingRequest(Array.Empty<Greeting>(), GreetingLayout.Classic)).ParamName);
         Assert.Equal("greeting", Assert.Throws<ArgumentNullException>(() => new GreetingRequest((Greeting)null!, GreetingLayout.Classic)).ParamName);
-        Assert.Equal("layout", Assert.Throws<ArgumentNullException>(() => new GreetingRequest(To("Ada"), null!)).ParamName);
+        Assert.Equal("layout", Assert.Throws<ArgumentNullException>(() => new GreetingRequest(To("Ada"), (GreetingLayout)null!)).ParamName);
+        Assert.Equal("presentation", Assert.Throws<ArgumentNullException>(() => new GreetingRequest(To("Ada"), (LinePresentation)null!)).ParamName);
     }
 }

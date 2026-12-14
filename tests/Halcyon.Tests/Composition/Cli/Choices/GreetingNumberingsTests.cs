@@ -1,0 +1,25 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
+
+namespace Halcyon.Tests.Composition.Cli.Choices;
+
+public class GreetingNumberingsTests
+{
+    [Theory]
+    [InlineData("none", LineNumbering.None)]
+    [InlineData("dot", LineNumbering.Dot)]
+    [InlineData("PAREN", LineNumbering.Paren)]
+    public void TryFind_FindsANumberingInAnyCase(string name, LineNumbering expected)
+    {
+        Assert.True(GreetingNumberings.TryFind(name, out var found));
+        Assert.Equal(expected, found);
+    }
+
+    [Fact]
+    public void TryFind_RefusesAnUnknownName() =>
+        Assert.False(GreetingNumberings.TryFind("roman", out _));
+
+    [Fact]
+    public void Names_AreInOrder() =>
+        Assert.Equal(["none", "dot", "paren"], GreetingNumberings.Names);
+}

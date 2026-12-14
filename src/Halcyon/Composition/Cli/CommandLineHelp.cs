@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--list <topic>] [--help] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--list <topic>] [--help] [--version]";
 
     /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
     public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
@@ -40,7 +40,8 @@ internal static class CommandLineHelp
         $"  {CommandLine.OutputModeOption} <mode>   With --output: {string.Join(", ", GreetingOutputModes.Names)} the file (default: replace).",
         $"  {CommandLine.PrefixOption} <text>       Text before every line, such as a bullet; may be empty.",
         $"  {CommandLine.SuffixOption} <text>       Text after every line; may be empty.",
-        $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, alignments or output-modes, one per line.",
+        $"  {CommandLine.NumberOption} <style>      Number the lines of each round: {string.Join(", ", GreetingNumberings.Names)} (default: none).",
+        $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, groups, alignments, output-modes or numberings, one per line.",
         "  -h, --help               Show this help and exit.",
         $"  {CommandLine.VersionOption}               Show the version and exit.",
         "",

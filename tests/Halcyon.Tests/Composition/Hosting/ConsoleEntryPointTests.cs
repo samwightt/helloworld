@@ -571,6 +571,40 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithNumberDot_NumbersEachLineOfAGroup()
+    {
+        var (code, output, _) = RunWithArgs("--number", "dot", "--name", "Ada,Grace,Linus", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("1. Hello, Ada!\n2. Hello, Grace!\n3. Hello, Linus!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithNumberAndRepeat_RestartsTheNumbersEachRound()
+    {
+        var (_, output, _) = RunWithArgs("--number", "paren", "--name", "Ada,Grace", "--group", "each", "--repeat", "2");
+
+        Assert.Equal("1) Hello, Ada!\n2) Hello, Grace!\n1) Hello, Ada!\n2) Hello, Grace!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithNumberAndAPrefix_PutsTheNumberFirst()
+    {
+        var (_, output, _) = RunWithArgs("--number", "dot", "--prefix", "> ");
+
+        Assert.Equal("1. > Hello, World!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithNumberAndAnOutputFile_NumbersTheFileLines()
+    {
+        var (_, output, _, files) = RunWithFiles(null, "--output", "o.txt", "--number", "dot", "--name", "A,B", "--group", "each");
+
+        Assert.Equal("", output);
+        Assert.Equal("1. Hello, A!\n2. Hello, B!\n", files["o.txt"].ToString());
+    }
+
+    [Fact]
     public void Run_WithABadArgumentAndAnOutput_NeverOpensTheFile()
     {
         var (code, _, _, files) = RunWithFiles(null, "--output", "out.txt", "--bogus");
@@ -620,6 +654,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

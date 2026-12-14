@@ -69,6 +69,7 @@ public class CommandLineTests
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
     [InlineData("--suffix")]
+    [InlineData("--number")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -100,6 +101,7 @@ public class CommandLineTests
     [InlineData("--output-mode")]
     [InlineData("--prefix")]
     [InlineData("--suffix")]
+    [InlineData("--number")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -450,6 +452,25 @@ public class CommandLineTests
         Assert.All(RequestOf("--name", "A,B", "--group", "each", "--prefix", "- ")!.Singles(), single => Assert.Equal("- ", single.Frame.Prefix));
 
     [Fact]
+    public void Parse_WithNoNumber_DoesNotNumber() =>
+        Assert.Equal(LineNumbering.None, RequestOf()!.Numbering);
+
+    [Theory]
+    [InlineData("none", LineNumbering.None)]
+    [InlineData("dot", LineNumbering.Dot)]
+    [InlineData("paren", LineNumbering.Paren)]
+    public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
+        Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
+
+    [Fact]
+    public void Parse_WithAnUnknownNumbering_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown numbering 'roman'. Choose one of: none, dot, paren.", ProblemOf("--number", "roman"));
+
+    [Fact]
+    public void Parse_WithListNumberings_ListsThem() =>
+        Assert.Equal(["none", "dot", "paren"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
+
+    [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
         Assert.Null(GreetingOf("--bogus"));
@@ -493,7 +514,7 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--separator", "--terminator", "--align", "--width", "--output", "--output-mode", "--prefix", "--suffix", "--number", "--list", "--help", "--version" })
         {
             Assert.Contains(option, CommandLineHelp.HelpText);
         }
@@ -572,7 +593,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, alignments, output-modes, numberings.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

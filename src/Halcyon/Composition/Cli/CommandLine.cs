@@ -58,6 +58,9 @@ internal abstract class CommandLine
     /// <summary>The option that puts text after every line.</summary>
     public const string SuffixOption = "--suffix";
 
+    /// <summary>The option that numbers the lines of a round.</summary>
+    public const string NumberOption = "--number";
+
     /// <summary>The option that asks for the program's version.</summary>
     public const string VersionOption = "--version";
 
@@ -78,7 +81,8 @@ internal abstract class CommandLine
         ("times", GreetingDayParts.Names),
         ("groups", GreetingGroupings.Names),
         ("alignments", GreetingAlignments.Names),
-        ("output-modes", GreetingOutputModes.Names));
+        ("output-modes", GreetingOutputModes.Names),
+        ("numberings", GreetingNumberings.Names));
 
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
@@ -87,7 +91,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, ListOption];
 
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
@@ -330,6 +334,12 @@ internal abstract class CommandLine
             opening = dayWords;
         }
 
+        var numbering = LineNumbering.None;
+        if (values.TryGetValue(NumberOption, out var numberName) && !GreetingNumberings.TryFind(numberName, out numbering))
+        {
+            return Rejected($"Unknown numbering '{numberName}'. Choose one of: {string.Join(", ", GreetingNumberings.Names)}.");
+        }
+
         var times = 1;
         if (values.TryGetValue(RepeatOption, out var repeat)
             && (!int.TryParse(repeat, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out times)
@@ -342,12 +352,10 @@ internal abstract class CommandLine
         var recipients = each ? names : [NameList.Phrase(names)];
         return new Accepted(new GreetingRequest(
             recipients.Select(name => Greeting.Of(opener, new Recipient(recase(name)))).ToArray(),
-            layout,
+            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment),
             times,
-            alignment,
-            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? output : null,
-            append,
-            new LineFrame(prefix ?? "", suffix ?? "")));
+            values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
+            numbering));
     }
 
     /// <summary>Puts a user's own separator and terminator over a style's.</summary>

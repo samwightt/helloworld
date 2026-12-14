@@ -44,6 +44,10 @@ may be empty.
 bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `--align`, which pads the whole framed line.
 
+`--number dot|paren` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`); the number comes before any `--prefix`, and a `--repeat`
+starts counting again each round.
+
 `--output <file>` writes the greetings to a file (replacing it) instead of the
 screen; `-` means the screen. If the file cannot be written, `halcyon` says why
 on standard error and exits with code 1. `--output-mode append` adds to the
@@ -65,7 +69,7 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages|times|groups|alignments|output-modes` prints the valid choices for an option, one
+`--list styles|cases|languages|times|groups|alignments|output-modes|numberings` prints the valid choices for an option, one
 per line.
 
 Every option except `--list` can also be set with an environment variable named
