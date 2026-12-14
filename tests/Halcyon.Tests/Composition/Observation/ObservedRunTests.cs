@@ -89,6 +89,46 @@ public class ObservedRunTests
 
         var failure = Assert.Throws<InvalidOperationException>(run.Execute);
 
-        Assert.Contains("Announcing while Performing", failure.Message);
+        Assert.Contains("failed while Performing cannot be carried on", failure.Message);
+        Assert.Contains("asked to enter Announcing", failure.Message);
+    }
+
+    [Fact]
+    public void Execute_AfterTheObserverThrewOnStarting_NamesTheAnnouncingStage()
+    {
+        var run = ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), new ThrowingObserver());
+        Assert.Throws<InvalidOperationException>(run.Execute);
+
+        var failure = Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.Contains("failed while Announcing", failure.Message);
+    }
+
+    [Fact]
+    public void Execute_RemembersOnlyTheFirstFailure()
+    {
+        var run = ObservedRun.Of(new LoggingApp([], () => throw new InvalidOperationException("boom")), new LoggingObserver([]));
+        Assert.Throws<InvalidOperationException>(run.Execute);
+        Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.Contains("failed while Performing", Assert.Throws<InvalidOperationException>(run.Execute).Message);
+    }
+
+    [Fact]
+    public void Execute_ASecondTimeSaysWhatTheCompletedRunMayDo()
+    {
+        var run = ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), new LoggingObserver([]));
+        run.Execute();
+
+        Assert.Contains("which may do nothing more, the run is complete", Assert.Throws<InvalidOperationException>(run.Execute).Message);
+    }
+
+    private sealed class ThrowingObserver : IApplicationObserver
+    {
+        public void Starting() => throw new InvalidOperationException("no");
+
+        public void Finished(ExitCode outcome)
+        {
+        }
     }
 }

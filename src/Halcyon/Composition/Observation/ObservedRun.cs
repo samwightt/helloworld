@@ -25,6 +25,9 @@ internal sealed class ObservedRun
     /// <summary>How far this run has got; it only ever moves forward, one stage at a time.</summary>
     private RunPhase _phase = RunPhase.Pending;
 
+    /// <summary>The stage the run was in when something threw, or <see langword="null"/> while it has not failed.</summary>
+    private RunPhase? _failedIn;
+
     /// <summary>Creates a run of an application under an observer.</summary>
     /// <param name="application">The application to run.</param>
     /// <param name="observer">Told when the run starts and finishes.</param>
@@ -49,10 +52,25 @@ internal sealed class ObservedRun
     /// <exception cref="Exception">Whatever the application or the observer throws propagates; the outcome is not reported after a failure.</exception>
     public ExitCode Execute()
     {
-        Announce();
-        var outcome = Perform();
-        Conclude(outcome);
-        return outcome;
+        try
+        {
+            Announce();
+            var outcome = Perform();
+            Conclude(outcome);
+            return outcome;
+        }
+        catch (Exception) when (RecordFailure())
+        {
+            throw;
+        }
+    }
+
+    /// <summary>Notes the stage a failure happened in, for an exception filter, without catching anything.</summary>
+    /// <returns>Always <see langword="false"/>, so the exception carries on unchanged.</returns>
+    private bool RecordFailure()
+    {
+        _failedIn ??= _phase;
+        return false;
     }
 
     /// <summary>Tells the observer the application is about to run.</summary>
@@ -80,10 +98,12 @@ internal sealed class ObservedRun
 
     /// <summary>Moves the run to its next stage, refusing any other move, so a run is announced, performed and concluded once each, in that order.</summary>
     /// <param name="next">The stage being entered; it must be the one right after the current stage.</param>
-    /// <exception cref="InvalidOperationException">The run is not at the stage before <paramref name="next"/>, such as a run executed a second time.</exception>
+    /// <exception cref="InvalidOperationException">The run is not at the stage before <paramref name="next"/> (such as a run executed a second time), or an earlier stage failed.</exception>
     private void Enter(RunPhase next)
     {
-        Breach.Of($"An observed run goes through its stages once, in order. It was asked to enter {next} while {_phase}.")
+        Breach.Of($"An observed run that failed while {_failedIn} cannot be carried on. It was asked to enter {next}.")
+            .UnlessHolds(_failedIn is null);
+        Breach.Of($"An observed run goes through its stages once, in order. It was asked to enter {next} while {_phase}, which may {_phase.WhatMayFollow()}.")
             .UnlessHolds(next.Follows(_phase));
         _phase = next;
     }

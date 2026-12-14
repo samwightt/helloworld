@@ -21,4 +21,12 @@ public class RunPhasesTests
         Assert.False(RunPhase.Announcing.Follows(RunPhase.Concluding));
         Assert.False(RunPhase.Pending.Follows(RunPhase.Concluding));
     }
+
+    [Theory]
+    [InlineData(0, "enter Announcing")]
+    [InlineData(1, "enter Performing")]
+    [InlineData(2, "enter Concluding")]
+    [InlineData(3, "do nothing more, the run is complete")]
+    public void WhatMayFollow_NamesTheNextStageOrSaysTheRunIsComplete(int phase, string expected) =>
+        Assert.Equal(expected, ((RunPhase)phase).WhatMayFollow());
 }
