@@ -498,6 +498,15 @@ public class CommandLineTests
         Assert.Equal(CommandLine.EnvironmentVariables, InformationOf("--list", "variables")!.Split(Environment.NewLine));
 
     [Fact]
+    public void Help_MentionsEveryListTopic()
+    {
+        foreach (var topic in new[] { "styles", "cases", "languages", "times", "groups", "orders", "alignments", "output-modes", "numberings", "formats", "options", "timestamps", "variables", "placeholders", "modifiers" })
+        {
+            Assert.Contains(topic, CommandLineHelp.HelpText);
+        }
+    }
+
+    [Fact]
     public void Parse_WithListPlaceholders_ListsWhatATemplateCanFillIn() =>
         Assert.Equal(["{salutation}", "{name}"], InformationOf("--list", "placeholders")!.Split(Environment.NewLine));
 
