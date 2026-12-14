@@ -16,4 +16,10 @@ internal interface ILineToken
     /// <returns><paramref name="line"/>, with this token's text added.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     StringBuilder AppendTo(StringBuilder line, LineParts parts);
+
+    /// <summary>Says how many characters this token will append, so the line can be allocated once at its final size.</summary>
+    /// <param name="parts">The parts the line is being made from.</param>
+    /// <returns>The length of the text <see cref="AppendTo"/> adds for <paramref name="parts"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
+    int LengthFor(LineParts parts);
 }

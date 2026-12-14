@@ -70,4 +70,67 @@ public class LineTemplateTests
         Assert.Same(line, result);
         Assert.Equal("> b", line.ToString());
     }
+
+    [Fact]
+    public void LengthFor_MatchesWhatEachTokenAppends()
+    {
+        var parts = LineParts.Of("Hello", "World");
+        ILineToken[] tokens = [LineTokens.First, LineTokens.Second, LineTokens.Literal(", "), LineTokens.Literal(string.Empty)];
+
+        foreach (var token in tokens)
+        {
+            Assert.Equal(token.AppendTo(new StringBuilder(), parts).Length, token.LengthFor(parts));
+        }
+    }
+
+    [Fact]
+    public void LengthFor_RejectsMissingParts()
+    {
+        Assert.Throws<ArgumentNullException>(() => LineTokens.First.LengthFor(null!));
+        Assert.Throws<ArgumentNullException>(() => LineTokens.Second.LengthFor(null!));
+    }
+
+    [Fact]
+    public void Fill_ProducesTheSameLineWhetherPartsAreShortOrLong()
+    {
+        var template = LineTemplate.Framed(Separator.CommaSpace(), Terminator.ExclamationMark());
+        var long_ = new string('x', 5000);
+
+        Assert.Equal($"{long_}, {long_}!", template.Fill(LineParts.Of(long_, long_)));
+        Assert.Equal(", !", template.Fill(LineParts.Of(string.Empty, string.Empty)));
+    }
+
+    [Fact]
+    public void Of_RefusesASlotUsedTwice()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => LineTemplate.Of([LineTokens.First, LineTokens.Literal("-"), LineTokens.First]));
+
+        Assert.Equal("A line template may use each slot once. Repeated: first part.", failure.Message);
+    }
+
+    [Fact]
+    public void Of_NamesEveryRepeatedSlot()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(
+            () => LineTemplate.Of([LineTokens.Second, LineTokens.Second, LineTokens.First, LineTokens.First]));
+
+        Assert.Equal("A line template may use each slot once. Repeated: first part, second part.", failure.Message);
+    }
+
+    [Fact]
+    public void Of_AllowsTheSameLiteralTwiceAndTemplatesWithoutSlots()
+    {
+        var dash = LineTokens.Literal("-");
+
+        Assert.Equal("--", LineTemplate.Of([dash, dash]).Fill(LineParts.Of("a", "b")));
+        Assert.Equal("a", LineTemplate.Of([LineTokens.First]).Fill(LineParts.Of("a", "b")));
+    }
+
+    [Fact]
+    public void Slots_ListsFirstThenSecondWithTheirNames()
+    {
+        Assert.Equal(["first part", "second part"], LineTokens.Slots.Select(slot => slot.Name));
+        Assert.Same(LineTokens.First, LineTokens.Slots[0].Token);
+        Assert.Same(LineTokens.Second, LineTokens.Slots[1].Token);
+    }
 }
