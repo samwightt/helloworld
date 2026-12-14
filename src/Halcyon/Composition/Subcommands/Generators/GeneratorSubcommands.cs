@@ -23,6 +23,7 @@ internal static class GeneratorSubcommands
         new SudokuSubcommand(),
         new SudokuSolveSubcommand(),
         new LifeSubcommand(),
+        new LifeFateSubcommand(),
         new CalendarSubcommand(),
         new DiceSubcommand(),
         new OddsSubcommand(),
