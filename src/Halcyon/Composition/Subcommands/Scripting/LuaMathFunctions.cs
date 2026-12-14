@@ -56,6 +56,7 @@ internal static class LuaMathFunctions
         new("interpolate", args => Guard(() => Interpolation.Through(PolynomialFit.ParsePoints(Text(args, 0)), Choice(args, 2, InterpolationMethod.Spline)).At(Real(args, 1)))),
         new("lp", args => Guard(() => Optimum(args)?.Values is { } values ? string.Join(' ', values.Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))) : null)),
         new("lp_value", args => Guard(() => Optimum(args)?.Objective)),
+        new("bayes", args => Guard(() => new DiagnosticTest(Real(args, 0), Real(args, 1), Real(args, 2)).Sequence(args.Count > 3 && args[3] is not null ? Words(args, 3).Select(ParseResult) : [true]).Last())),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -66,6 +67,13 @@ internal static class LuaMathFunctions
         var samples = SignalSynthesizer.Synthesize(tones, Choice(args, 4, Waveform.Sine), CountOr(args, 1, 64), RealOr(args, 2, 1), RealOr(args, 5, 0), RealOr(args, 6, 0), new Random(Seed(args, 3)));
         return string.Join('\n', samples.Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)));
     }
+
+    private static bool ParseResult(string word) => word.ToLowerInvariant() switch
+    {
+        "positive" => true,
+        "negative" => false,
+        _ => throw new ArgumentException($"A result must be positive or negative, not '{word}'."),
+    };
 
     private static LinearSolution? Optimum(IReadOnlyList<object?> args)
     {
