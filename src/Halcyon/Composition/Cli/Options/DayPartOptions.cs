@@ -24,7 +24,8 @@ internal static class DayPartOptions
         var hasHour = values.TryGetValue(CommandLine.AtOption, out var hourText);
         if (hasPart && !hasHour)
         {
-            if (!DayParts.TryFind(dayPart!, out words))
+            values.TryGetValue(CommandLine.LanguageOption, out var language);
+            if (!DayParts.TryFind(dayPart!, language, out words))
             {
                 problem = $"Unknown time of day '{dayPart}'. Choose one of: {string.Join(", ", DayParts.Names)}, {AutomaticDayPart.Marker}.";
                 return false;
@@ -38,7 +39,8 @@ internal static class DayPartOptions
                 return false;
             }
 
-            DayParts.TryFind(DayParts.At(hour), out words);
+            values.TryGetValue(CommandLine.LanguageOption, out var hourLanguage);
+            DayParts.TryFind(DayParts.At(hour), hourLanguage, out words);
         }
 
         return true;

@@ -30,8 +30,10 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 `--time-of-day morning|afternoon|evening|night|auto` opens with "Good morning" and
 so on; `auto` picks the part of the day from the local clock (morning 5-11,
 afternoon 12-16, evening 17-20, night otherwise). `--at <hour>` (0 to 23, or 1 to 12 with `am`/`pm`) picks the same words from an hour you choose
-(`--at 14` or `--at 2pm` says `Good afternoon`) and beats `--time-of-day` (so it can override a default from a config file or the environment). It beats `--language`, and an
-explicit `--salutation` beats it.
+(`--at 14` or `--at 2pm` says `Good afternoon`) and beats `--time-of-day` (so it can override a default from a config file or the environment). It beats `--language`'s plain
+opening, but when the language has day-part greetings of its own (`spanish`, `french`, `german`, `italian` and
+`portuguese`) the two combine: `--language french --time-of-day evening` says `Bonsoir`. Other languages fall back to the English
+words. An explicit `--salutation` beats it.
 
 `--on <day>` opens for a day of the week (`--on friday` says `Happy Friday`; `--on auto` uses today's day; `--on 2026-12-25` uses the day of that date; `--list days` shows them). It beats
 `--time-of-day`, `--at` and `--language` for the opening words, and an explicit `--salutation` beats it.

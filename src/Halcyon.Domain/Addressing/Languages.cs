@@ -72,6 +72,19 @@ internal static class Languages
         return false;
     }
 
+    /// <summary>Finds a language's name from its name or its two-letter code.</summary>
+    /// <param name="nameOrCode">The language name (<c>french</c>) or code (<c>fr</c>), in any case.</param>
+    /// <param name="name">The language's name in lower case, when the language is known.</param>
+    /// <returns><see langword="true"/> when <paramref name="nameOrCode"/> names a language.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="nameOrCode"/> is <see langword="null"/>.</exception>
+    public static bool TryFindName(string nameOrCode, out string name)
+    {
+        Argument.NotNull(nameOrCode, typeof(Languages));
+        var typed = Codes.TryGetValue(nameOrCode.Trim(), out var named) ? named : nameOrCode.Trim();
+        name = Names.FirstOrDefault(known => string.Equals(known, typed, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+        return name.Length > 0;
+    }
+
     /// <summary>Finds a language's word for "and", the one that joins the last two names of a list.</summary>
     /// <param name="nameOrCode">The language name (<c>french</c>) or code (<c>fr</c>), in any case.</param>
     /// <param name="conjunction">The word for "and", when the language is known.</param>

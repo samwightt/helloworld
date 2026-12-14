@@ -83,4 +83,37 @@ public class DayPartsTests
     [Fact]
     public void TryFind_RejectsNull() =>
         Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => DayParts.TryFind(null!, out _)).ParamName);
+
+    [Theory]
+    [InlineData("morning", "french", "Bonjour")]
+    [InlineData("evening", "FR", "Bonsoir")]
+    [InlineData("night", "spanish", "Buenas noches")]
+    [InlineData("afternoon", "de", "Guten Tag")]
+    [InlineData("evening", "italian", "Buonasera")]
+    [InlineData("night", "pt", "Boa noite")]
+    [InlineData("morning", "japanese", "Good morning")]
+    [InlineData("morning", "klingon", "Good morning")]
+    [InlineData("morning", null, "Good morning")]
+    public void TryFind_InALanguage_UsesItsOwnWordsOrFallsBackToEnglish(string part, string? language, string expected)
+    {
+        Assert.True(DayParts.TryFind(part, language, out var words));
+        Assert.Equal(expected, words);
+    }
+
+    [Fact]
+    public void TryFind_InALanguage_RefusesAnUnknownPart() =>
+        Assert.False(DayParts.TryFind("dusk", "french", out _));
+
+    [Fact]
+    public void EveryLocalLanguage_HasAWordForEveryPart()
+    {
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese" })
+        {
+            foreach (var part in DayParts.Names)
+            {
+                Assert.True(DayParts.TryFind(part, language, out var words), language + " " + part);
+                Assert.NotEmpty(words);
+            }
+        }
+    }
 }

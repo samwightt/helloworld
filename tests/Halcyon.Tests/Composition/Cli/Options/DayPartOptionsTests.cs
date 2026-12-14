@@ -60,4 +60,15 @@ public class DayPartOptionsTests
     [Fact]
     public void TryRead_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => DayPartOptions.TryRead(null!, out _, out _));
+
+    [Fact]
+    public void TryRead_WithALanguage_UsesItsDayPartWords()
+    {
+        Assert.Equal((true, (string?)"Bonsoir", (string?)null), Read("--language", "french", "--time-of-day", "evening"));
+        Assert.Equal((true, (string?)"Guten Morgen", (string?)null), Read("--language", "de", "--at", "8"));
+    }
+
+    [Fact]
+    public void TryRead_WithALanguageWithoutDayPartWords_FallsBackToEnglish() =>
+        Assert.Equal((true, (string?)"Good evening", (string?)null), Read("--language", "japanese", "--time-of-day", "evening"));
 }

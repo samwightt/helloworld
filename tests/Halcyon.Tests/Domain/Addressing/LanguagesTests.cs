@@ -47,6 +47,24 @@ public class LanguagesTests
         Assert.Equal(expected, word);
     }
 
+    [Theory]
+    [InlineData("french", "french")]
+    [InlineData("FR", "french")]
+    [InlineData(" de ", "german")]
+    public void TryFindName_FindsALanguageByNameOrCode(string typed, string expected)
+    {
+        Assert.True(Languages.TryFindName(typed, out var name));
+        Assert.Equal(expected, name);
+    }
+
+    [Fact]
+    public void TryFindName_RefusesUnknownAndNull()
+    {
+        Assert.False(Languages.TryFindName("klingon", out var name));
+        Assert.Equal("", name);
+        Assert.Throws<ArgumentNullException>(() => Languages.TryFindName(null!, out _));
+    }
+
     [Fact]
     public void Names_AreUniqueAndEnglishComesFirst()
     {

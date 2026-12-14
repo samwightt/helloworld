@@ -14,6 +14,16 @@ internal static class DayParts
         ("night", "Good night"),
     ];
 
+    /// <summary>What is said in each part of the day, in the order of <see cref="Names"/>, in the languages that have their own day-part greetings.</summary>
+    private static readonly Dictionary<string, string[]> Local = new()
+    {
+        ["spanish"] = ["Buenos d\u00edas", "Buenas tardes", "Buenas tardes", "Buenas noches"],
+        ["french"] = ["Bonjour", "Bonjour", "Bonsoir", "Bonne nuit"],
+        ["german"] = ["Guten Morgen", "Guten Tag", "Guten Abend", "Gute Nacht"],
+        ["italian"] = ["Buongiorno", "Buon pomeriggio", "Buonasera", "Buonanotte"],
+        ["portuguese"] = ["Bom dia", "Boa tarde", "Boa noite", "Boa noite"],
+    };
+
     /// <summary>The part names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names { get; } = Parts.Select(part => part.Name).ToArray();
 
@@ -36,6 +46,27 @@ internal static class DayParts
 
         words = string.Empty;
         return false;
+    }
+
+    /// <summary>Finds the words for a part of the day in a language, falling back to English when the language has none of its own.</summary>
+    /// <param name="name">The part's name, in any case.</param>
+    /// <param name="language">A language name or two-letter code, or <see langword="null"/> for English.</param>
+    /// <param name="words">The opening words, when the part is known.</param>
+    /// <returns><see langword="true"/> when <paramref name="name"/> names a part of the day.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static bool TryFind(string name, string? language, out string words)
+    {
+        if (!TryFind(name, out words))
+        {
+            return false;
+        }
+
+        if (language is not null && Languages.TryFindName(language, out var known) && Local.TryGetValue(known, out var local))
+        {
+            words = local[Array.FindIndex(Parts, part => string.Equals(part.Name, name, StringComparison.OrdinalIgnoreCase))];
+        }
+
+        return true;
     }
 
     /// <summary>Names the part of the day an hour belongs to: morning 5 to 11, afternoon 12 to 16, evening 17 to 20, otherwise night.</summary>

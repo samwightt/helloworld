@@ -360,7 +360,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAtAndALanguage_LetsTheDayPartWin() =>
-        Assert.Equal("Good morning", GreetingOf("--language", "french", "--at", "9")!.Salutation.ToString());
+        Assert.Equal("Good morning", GreetingOf("--language", "japanese", "--at", "9")!.Salutation.ToString());
 
     [Fact]
     public void Parse_WithAtAndASalutation_LetsTheSalutationWin() =>
@@ -929,6 +929,17 @@ public class CommandLineTests
     public void Parse_WithABadEchoCycle_SaysSo(string value) =>
         Assert.StartsWith("--echo-cycle needs whole numbers from 1 to 10, not '", ProblemOf("--name", "A", "--group", "each", "--echo-cycle", value));
 
+    [Theory]
+    [InlineData("french", "--time-of-day", "evening", "Bonsoir")]
+    [InlineData("es", "--at", "9", "Buenos d\u00edas")]
+    [InlineData("japanese", "--at", "9", "Good morning")]
+    public void Parse_WithALanguageAndATimeOfDay_CombinesThem(string language, string option, string value, string expected) =>
+        Assert.Equal(expected, GreetingOf("--language", language, option, value)!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageAndTimeOfDayAndASalutation_LetsTheSalutationWin() =>
+        Assert.Equal("Yo", GreetingOf("--language", "french", "--time-of-day", "evening", "--salutation", "Yo")!.Salutation.ToString());
+
     [Fact]
     public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
     {
@@ -1455,7 +1466,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithATimeOfDayAndALanguage_TheTimeOfDayWins() =>
-        Assert.Equal("Good evening", GreetingOf("--language", "spanish", "--time-of-day", "evening")!.Salutation.ToString());
+        Assert.Equal("Good evening", GreetingOf("--language", "japanese", "--time-of-day", "evening")!.Salutation.ToString());
 
     [Fact]
     public void Parse_WithATimeOfDayAndASalutation_TheSalutationWins() =>

@@ -81,9 +81,9 @@ public class AssemblyTests
     [Fact]
     public void Greetings_OpenWithSalutationOverDayPartOverLanguage()
     {
-        Assert.True(GreetingAssembly.TryRead(Values("--language", "french", "--at", "9"), out var byHour, out _));
+        Assert.True(GreetingAssembly.TryRead(Values("--language", "japanese", "--at", "9"), out var byHour, out _));
         Assert.Equal("Good morning", byHour[0].Salutation.ToString());
-        Assert.True(GreetingAssembly.TryRead(Values("--language", "french", "--at", "9", "--salutation", "Yo"), out var chosen, out _));
+        Assert.True(GreetingAssembly.TryRead(Values("--language", "japanese", "--at", "9", "--salutation", "Yo"), out var chosen, out _));
         Assert.Equal("Yo", chosen[0].Salutation.ToString());
     }
 

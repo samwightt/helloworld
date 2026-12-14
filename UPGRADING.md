@@ -56,6 +56,13 @@ Lines containing control characters, including tabs, are refused, so options suc
 as `--prefix`, `--separator` and `--template` cannot introduce tabs. `--format`
 offers `text`, `json`, `csv`, `xml` and `yaml`.
 
+## Day parts in other languages
+
+`--time-of-day` and `--at` used to replace the `--language` word with English
+("Good evening") whatever the language. For `spanish`, `french`, `german`, `italian` and
+`portuguese` they now combine: `--language french --time-of-day evening` says `Bonsoir`.
+Other languages still get the English words. Pass `--salutation` to pin exact words.
+
 ## `--summary` wording
 
 `--summary` used to say only `halcyon: printed 4 lines.` Runs of more than one line
