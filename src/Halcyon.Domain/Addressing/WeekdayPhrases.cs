@@ -27,6 +27,7 @@ internal static class WeekdayPhrases
         ["finnish"] = ["Hyv\u00e4\u00e4 maanantaita", "Hyv\u00e4\u00e4 tiistaita", "Hyv\u00e4\u00e4 keskiviikkoa", "Hyv\u00e4\u00e4 torstaita", "Hyv\u00e4\u00e4 perjantaita", "Hyv\u00e4\u00e4 lauantaita", "Hyv\u00e4\u00e4 sunnuntaita"],
         ["afrikaans"] = ["Lekker Maandag", "Lekker Dinsdag", "Lekker Woensdag", "Lekker Donderdag", "Lekker Vrydag", "Lekker Saterdag", "Lekker Sondag"],
         ["tagalog"] = ["Maligayang Lunes", "Maligayang Martes", "Maligayang Miyerkules", "Maligayang Huwebes", "Maligayang Biyernes", "Maligayang Sabado", "Maligayang Linggo"],
+        ["galician"] = ["Feliz luns", "Feliz martes", "Feliz m\u00e9rcores", "Feliz xoves", "Feliz venres", "Feliz s\u00e1bado", "Feliz domingo"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     });
 }
