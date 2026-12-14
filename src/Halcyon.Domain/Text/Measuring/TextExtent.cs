@@ -29,6 +29,17 @@ internal static class TextExtent
         return IsPlain(text) ? text.Length : new System.Globalization.StringInfo(text).LengthInTextElements;
     }
 
+    /// <summary>Takes the first few visible characters of a text.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="count">How many visible characters to take.</param>
+    /// <returns>The first <paramref name="count"/> visible characters, or the whole text when it is shorter.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Take(string text, int count)
+    {
+        var length = Measure(text);
+        return count >= length ? text : new System.Globalization.StringInfo(text).SubstringByTextElements(0, count);
+    }
+
     /// <summary>Says whether a text has more visible characters than a limit allows, measuring only when the cheap length test cannot settle it.</summary>
     /// <param name="text">The text to judge.</param>
     /// <param name="limit">The most visible characters allowed.</param>

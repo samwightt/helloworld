@@ -1,0 +1,145 @@
+using Halcyon.Domain.Patterns.Rules;
+using Halcyon.Domain.Text.Measuring;
+
+namespace Halcyon.Domain.Addressing;
+
+/// <summary>The catalogue of things that can be done to a list of names: the rules behind the name-shaping options. Each method makes one <see cref="INameStep"/>; the command line only chooses which to run, and with what.</summary>
+internal static class NameSteps
+{
+    /// <summary>What marks a name that <see cref="Truncating"/> cut short.</summary>
+    public const string Ellipsis = "...";
+
+    /// <summary>Keeps each name once, the first spelling, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Unique(string label) =>
+        NameStep.Reshaping(label, names => names.DistinctBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray());
+
+    /// <summary>Keeps only the listed people, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="wanted">The people to keep.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Only(string label, IReadOnlyList<string> wanted) =>
+        NameStep.Filtering(label, Specification<string>.Where("listed", name => wanted.Contains(name, StringComparer.OrdinalIgnoreCase)));
+
+    /// <summary>Leaves out the listed people, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="left">The people to leave out.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Exclude(string label, IReadOnlyList<string> left) =>
+        NameStep.Filtering(label, Specification<string>.Where("not listed", name => !left.Contains(name, StringComparer.OrdinalIgnoreCase)));
+
+    /// <summary>Swaps people for other names, matching ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="swaps">Each old name with its new one; a later pair for the same old name wins.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Rename(string label, IEnumerable<(string Old, string New)> swaps)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (old, replacement) in Argument.NotNull(swaps, typeof(NameSteps)))
+        {
+            map[old] = replacement;
+        }
+
+        return NameStep.Rewriting(label, name => map.GetValueOrDefault(name, name));
+    }
+
+    /// <summary>Leaves out names with fewer visible characters than a minimum.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="shortest">The fewest visible characters a name may have.</param>
+    /// <returns>The step.</returns>
+    public static INameStep MinLength(string label, int shortest) =>
+        NameStep.Filtering(label, Specification<string>.Where("long enough", name => TextExtent.Measure(name) >= shortest));
+
+    /// <summary>Leaves out names with more visible characters than a maximum.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="longest">The most visible characters a name may have.</param>
+    /// <returns>The step.</returns>
+    public static INameStep MaxLength(string label, int longest) =>
+        NameStep.Filtering(label, Specification<string>.Where("short enough", name => TextExtent.Measure(name) <= longest));
+
+    /// <summary>Keeps names containing some text, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="part">The text a name must contain.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Containing(string label, string part) =>
+        NameStep.Filtering(label, Specification<string>.Where("containing", name => name.Contains(part, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>Keeps names that begin with some text, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="prefix">The text a name must begin with.</param>
+    /// <returns>The step.</returns>
+    public static INameStep StartingWith(string label, string prefix) =>
+        NameStep.Filtering(label, Specification<string>.Where("starting with", name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>Keeps names that end with some text, ignoring case.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="suffix">The text a name must end with.</param>
+    /// <returns>The step.</returns>
+    public static INameStep EndingWith(string label, string suffix) =>
+        NameStep.Filtering(label, Specification<string>.Where("ending with", name => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>Puts the names in an order.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="order">The ordering, such as <see cref="NameOrders.Ascending"/>.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Ordered(string label, Func<IReadOnlyList<string>, IReadOnlyList<string>> order) => NameStep.Reshaping(label, order);
+
+    /// <summary>Mixes the names up, repeatably.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="seed">What fixes the mix.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Shuffle(string label, int seed) => NameStep.Reshaping(label, names => NameOrders.Shuffled(names, seed));
+
+    /// <summary>Drops the first few names.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="count">How many to drop.</param>
+    /// <returns>The step, which fails when it drops everyone.</returns>
+    public static INameStep Skip(string label, int count) => NameStep.Selecting(label, names => names.Skip(count).ToArray());
+
+    /// <summary>Keeps every nth name, starting with the first.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="step">The spacing between the names kept; 1 keeps all.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Every(string label, int step) => NameStep.Reshaping(label, names => names.Where((_, index) => index % step == 0).ToArray());
+
+    /// <summary>Keeps only the first few names.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="count">How many to keep.</param>
+    /// <returns>The step.</returns>
+    public static INameStep First(string label, int count) => NameStep.Reshaping(label, names => names.Take(count).ToArray());
+
+    /// <summary>Keeps only the last few names.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="count">How many to keep.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Last(string label, int count) => NameStep.Reshaping(label, names => names.TakeLast(count).ToArray());
+
+    /// <summary>Reduces each name to its first word.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep FirstWords(string label) => NameStep.Rewriting(label, NameParts.First);
+
+    /// <summary>Reduces each name to its last word.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep LastWords(string label) => NameStep.Rewriting(label, NameParts.Last);
+
+    /// <summary>Reduces each name to its initials.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Initials(string label) => NameStep.Rewriting(label, NameParts.Initials);
+
+    /// <summary>Cuts long names short, counting visible characters.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="longest">The most visible characters kept before the <see cref="Ellipsis"/>.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Truncating(string label, int longest) =>
+        NameStep.Rewriting(label, name => TextExtent.Measure(name) > longest ? TextExtent.Take(name, longest) + Ellipsis : name);
+
+    /// <summary>Puts a title in front of each name.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="title">The title, such as <c>Dr</c>.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Titled(string label, string title) => NameStep.Rewriting(label, name => title + " " + name);
+}

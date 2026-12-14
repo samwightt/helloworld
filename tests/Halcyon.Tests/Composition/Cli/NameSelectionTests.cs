@@ -142,8 +142,12 @@ public class NameSelectionTests
     }
 
     [Fact]
-    public void Apply_StopsAtTheFirstProblem_WithoutRunningLaterSteps() =>
-        Assert.Equal("--only leaves no one to greet.", Run(["Ada"], "--only", "Zed", "--skip", "x").Problem);
+    public void Apply_StopsAtTheFirstStepThatLeavesNoOne_WithoutRunningLaterSteps() =>
+        Assert.Equal("--only leaves no one to greet.", Run(["Ada"], "--only", "Zed", "--skip", "1").Problem);
+
+    [Fact]
+    public void Apply_ReportsABadOptionValueBeforeRunningAnyStep() =>
+        Assert.Equal($"--skip needs a whole number from 1 to {CommandLine.MostNames}, not 'x'.", Run(["Ada"], "--only", "Zed", "--skip", "x").Problem);
 
     [Fact]
     public void Apply_WithRename_SwapsMatchingNamesIgnoringCase() =>

@@ -1,0 +1,65 @@
+using Halcyon.Domain.Text.Measuring;
+
+namespace Halcyon.Domain.Addressing;
+
+/// <summary>The ways several names can be put in order; each is a function from the names as given to the names as greeted.</summary>
+internal static class NameOrders
+{
+    /// <summary>Keeps the given order.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names as they are.</returns>
+    public static IReadOnlyList<string> Given(IReadOnlyList<string> names) => Argument.NotNull(names, typeof(NameOrders));
+
+    /// <summary>Sorts by name, ignoring case.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names in ascending order; equal names keep their given order.</returns>
+    public static IReadOnlyList<string> Ascending(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+
+    /// <summary>Sorts by name backwards, ignoring case.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names in descending order; equal names keep their given order.</returns>
+    public static IReadOnlyList<string> Descending(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+
+    /// <summary>Flips the given order without sorting.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names last to first.</returns>
+    public static IReadOnlyList<string> Reversed(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).Reverse().ToArray();
+
+    /// <summary>Sorts the shortest name first, counting visible characters.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by length; names of equal length keep their given order.</returns>
+    public static IReadOnlyList<string> Shortest(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderBy(TextExtent.Measure).ToArray();
+
+    /// <summary>Sorts the longest name first, counting visible characters.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by length, longest first; names of equal length keep their given order.</returns>
+    public static IReadOnlyList<string> Longest(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(TextExtent.Measure).ToArray();
+
+    /// <summary>Sorts by each name's last word, ignoring case.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by surname; people sharing one keep their given order.</returns>
+    public static IReadOnlyList<string> BySurname(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderBy(NameParts.Surname, StringComparer.OrdinalIgnoreCase).ToArray();
+
+    /// <summary>Mixes the names up, the same way every time for the same seed.</summary>
+    /// <param name="names">The names.</param>
+    /// <param name="seed">What fixes the mix; the same seed and names always give the same order.</param>
+    /// <returns>The names shuffled by a Fisher-Yates shuffle driven by a random generator started from <paramref name="seed"/>.</returns>
+    public static IReadOnlyList<string> Shuffled(IReadOnlyList<string> names, int seed)
+    {
+        var random = new Random(seed);
+        var shuffled = Argument.NotNull(names, typeof(NameOrders)).ToArray();
+        for (var i = shuffled.Length - 1; i > 0; i--)
+        {
+            var j = random.Next(i + 1);
+            (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+        }
+
+        return shuffled;
+    }
+}
