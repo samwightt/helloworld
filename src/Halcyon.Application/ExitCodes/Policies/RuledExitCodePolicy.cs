@@ -1,4 +1,3 @@
-using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Domain.Patterns;
@@ -18,21 +17,21 @@ internal sealed class RuledExitCodePolicy<TResult> : IExitCodePolicy<TResult>
     private static readonly Breach Undecided = Breach.Of("No exit code rule decided the exit code.");
 
     /// <summary>The rules, in the order they are asked.</summary>
-    private readonly Chain<IExitCodeRule<TResult>> _rules;
+    private readonly ExitCodeRuleSet<TResult> _rules;
 
     /// <summary>Creates a policy over a chain of rules.</summary>
     /// <param name="rules">The rules, in order.</param>
-    private RuledExitCodePolicy(Chain<IExitCodeRule<TResult>> rules) => _rules = rules;
+    private RuledExitCodePolicy(ExitCodeRuleSet<TResult> rules) => _rules = rules;
 
     /// <summary>Makes a policy from rules.</summary>
     /// <param name="rules">The rules, in the order they are asked.</param>
     /// <returns>A policy answering with the first code a rule names.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> or one of its elements is <see langword="null"/>.</exception>
     public static RuledExitCodePolicy<TResult> Of(IEnumerable<IExitCodeRule<TResult>> rules) =>
-        new(Chain<IExitCodeRule<TResult>>.Of(Argument.NotNull(rules)));
+        new(ExitCodeRuleSet<TResult>.Of(rules));
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">No rule decided the code.</exception>
     public ExitCode CodeFor(TResult result) =>
-        Undecided.Unless(_rules.Fold<ExitCode?>(null, (decided, rule) => decided ?? rule.Decide(result)));
+        _rules.Decide(result) ?? throw Breach.Of($"{Undecided.Message} Consulted: {_rules.Describe()}.").ToException();
 }

@@ -61,6 +61,25 @@ public class RuledExitCodePolicyTests
         var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of([new DecliningRule()]).CodeFor("x"));
 
         Assert.Contains("No exit code rule", failure.Message);
+        Assert.EndsWith("Consulted: DecliningRule.", failure.Message);
+    }
+
+    [Fact]
+    public void CodeFor_ListsEveryConsultedRuleInOrder()
+    {
+        var policy = RuledExitCodePolicy<string>.Of([new MatchingRule("a", ExitCode.Failure), new DecliningRule()]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => policy.CodeFor("b"));
+
+        Assert.EndsWith("Consulted: MatchingRule, DecliningRule.", failure.Message);
+    }
+
+    [Fact]
+    public void CodeFor_WithNoRulesSaysNoneWereConsulted()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of([]).CodeFor("x"));
+
+        Assert.EndsWith("Consulted: none.", failure.Message);
     }
 
     [Fact]
