@@ -58,6 +58,7 @@ internal static class GeneratorSubcommands
         new CoinsSubcommand(),
         new GcdSubcommand(),
         new CrtSubcommand(),
+        new ModpowSubcommand(),
         new PermuteSubcommand(),
         new SubsetSubcommand(),
         new KnapsackSubcommand(),
