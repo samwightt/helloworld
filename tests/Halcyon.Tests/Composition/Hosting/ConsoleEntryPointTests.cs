@@ -842,6 +842,15 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithAnExcludeFile_LeavesThoseNamesOut()
+    {
+        var (code, output, _) = RunWithConfig("Grace\n", null, "--name", "Ada,Grace,Zed", "--exclude", "@blocked.txt", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada!\nHello, Zed!\n", output);
+    }
+
+    [Fact]
     public void Run_WithAMissingNamesFile_ReportsUsage()
     {
         var (code, output, error) = RunWithConfig(null, null, "--name", "@nope.txt");

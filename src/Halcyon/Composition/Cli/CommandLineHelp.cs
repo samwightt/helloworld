@@ -35,7 +35,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",
         $"  {CommandLine.LimitOption} <n>           Greet only the first n names, 1 to {CommandLine.MostNames}, after --unique and --order (default: all).",
-        $"  {CommandLine.ExcludeOption} <names>     Leave out these comma-separated names, ignoring case, before --order and --limit.",
+        $"  {CommandLine.ExcludeOption} <names>     Leave out these comma-separated names (or @file, one per line), ignoring case, before --order and --limit.",
         $"  {CommandLine.SkipOption} <n>            Skip the first n names, 1 to {CommandLine.MostNames}, after --order and before --limit.",
         $"  {CommandLine.TruncateOption} <n>        Cut each name longer than n characters (1 to {CommandLine.MostNames}) and add \"...\".",
         $"  {CommandLine.ConjunctionOption} <word>  The word before the last of several names, together (default: {NameList.Conjunction}).",

@@ -1,7 +1,7 @@
 namespace Halcyon.Composition.Cli;
 
 /// <summary>
-/// Lets <c>--name @people.txt</c> mean "read the names from that file, one per line", so a long guest list
+/// Lets <c>--name @people.txt</c> (and <c>--exclude @blocked.txt</c>) mean "read the names from that file, one per line", so a long guest list
 /// need not be typed on the command line. Like <see cref="StandardInputNames"/> and <see cref="ConfigFile"/>,
 /// the file is read before parsing and handed to the parser as an ordinary comma list, so the parser stays a
 /// pure function of its arguments.
@@ -29,9 +29,34 @@ internal static class NameFile
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(open);
 
+        var current = args;
+        foreach (var option in new[] { CommandLine.NameOption, CommandLine.ExcludeOption })
+        {
+            var result = ExpandOption(current, option, open);
+            if (result.Problem is not null)
+            {
+                return result;
+            }
+
+            current = result.Args!;
+        }
+
+        return new Result(current, null);
+    }
+
+    /// <summary>Replaces one option's <c>@file</c> value with the names in the file.</summary>
+    /// <param name="args">The arguments to rewrite.</param>
+    /// <param name="option">The option whose value may be <c>@file</c>.</param>
+    /// <param name="open">Opens a file for reading.</param>
+    /// <returns>
+    /// The rewritten arguments; for <c>--exclude</c> an empty file removes the option altogether (nobody is excluded), where for
+    /// <c>--name</c> it leaves a blank value for the parser to refuse. Or the problem when the file cannot be read.
+    /// </returns>
+    private static Result ExpandOption(IReadOnlyList<string> args, string option, Func<string, TextReader> open)
+    {
         var at = Enumerable.Range(0, Math.Max(args.Count - 1, 0))
             .Cast<int?>()
-            .FirstOrDefault(i => args[i!.Value] == CommandLine.NameOption && args[i.Value + 1].Length > 1 && args[i.Value + 1][0] == Marker);
+            .FirstOrDefault(i => args[i!.Value] == option && args[i.Value + 1].Length > 1 && args[i.Value + 1][0] == Marker);
         if (at is null)
         {
             return new Result(args, null);
@@ -51,7 +76,15 @@ internal static class NameFile
             }
 
             var expanded = args.ToList();
-            expanded[at.Value + 1] = string.Join(NameList.Separator, names);
+            if (names.Count == 0 && option == CommandLine.ExcludeOption)
+            {
+                expanded.RemoveRange(at.Value, 2);
+            }
+            else
+            {
+                expanded[at.Value + 1] = string.Join(NameList.Separator, names);
+            }
+
             return new Result(expanded, null);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

@@ -87,7 +87,9 @@ the program, from `USER` (or `USERNAME`), and `:host` greets the computer, from
 `HOSTNAME` (or `COMPUTERNAME`); it is a usage error when none of those is set.
 
 `--name @guests.txt` reads the names from a file, one per line (like `--name -`
-for standard input); a file that cannot be read is a usage error.
+for standard input); a file that cannot be read is a usage error. `--exclude
+@blocked.txt` reads the names to leave out from a file the same way (an empty
+file excludes nobody).
 
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before

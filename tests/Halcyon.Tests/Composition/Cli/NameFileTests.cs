@@ -52,6 +52,28 @@ public class NameFileTests
     }
 
     [Fact]
+    public void Expand_ReplacesAnExcludeFileToo()
+    {
+        var opened = new List<string>();
+        var result = NameFile.Expand(["--name", "@guests", "--exclude", "@blocked"], path => { opened.Add(path); return new StringReader(path == "guests" ? "Ada\nGrace\nZed" : " Zed \n\nBob"); });
+
+        Assert.Equal(["guests", "blocked"], opened);
+        Assert.Equal(["--name", "Ada,Grace,Zed", "--exclude", "Zed,Bob"], result.Args);
+    }
+
+    [Fact]
+    public void Expand_WithAnEmptyExcludeFile_ExcludesNobodyByDroppingTheOption() =>
+        Assert.Equal(["--name", "Ada", "--style", "formal"], NameFile.Expand(["--name", "Ada", "--exclude", "@none", "--style", "formal"], Files("\n \n")).Args);
+
+    [Fact]
+    public void Expand_WithAnUnreadableExcludeFile_SaysSo()
+    {
+        var result = NameFile.Expand(["--exclude", "@b.txt"], _ => throw new FileNotFoundException("nope"));
+
+        Assert.Equal("cannot read the names file 'b.txt': nope", result.Problem);
+    }
+
+    [Fact]
     public void Expand_WithNullArguments_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => NameFile.Expand(null!, Unopenable));
