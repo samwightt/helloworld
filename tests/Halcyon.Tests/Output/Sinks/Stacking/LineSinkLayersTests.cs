@@ -71,4 +71,61 @@ public class LineSinkLayersTests
         Assert.Equal(100, writer.Flushes);
         Assert.Equal(100, writer.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
     }
+
+    private sealed class WritesBackIntoItself : ILineSink
+    {
+        public ILineSink? Outer { get; set; }
+
+        public void WriteLine(string line) => Outer!.WriteLine(line);
+    }
+
+    [Fact]
+    public void NonReentrant_PassesLinesThroughInOrder()
+    {
+        var inner = new RecordingSink();
+        var sink = LineSinkLayers.NonReentrant.Wrap(inner, new StringWriter());
+
+        sink.WriteLine("a");
+        sink.WriteLine("b");
+
+        Assert.Equal(["a", "b"], inner.Lines);
+    }
+
+    [Fact]
+    public void NonReentrant_RefusesAWriteStartedFromInsideAWriteAndNamesTheSink()
+    {
+        var inner = new WritesBackIntoItself();
+        var sink = LineSinkLayers.NonReentrant.Wrap(inner, new StringWriter());
+        inner.Outer = sink;
+
+        var failure = Assert.Throws<InvalidOperationException>(() => sink.WriteLine("loop"));
+
+        Assert.Equal("The line sink was asked to write while it was already writing a line. [WritesBackIntoItself]", failure.Message);
+    }
+
+    [Fact]
+    public void NonReentrant_WorksAgainAfterAFailedWrite()
+    {
+        var inner = new WritesBackIntoItself();
+        var sink = LineSinkLayers.NonReentrant.Wrap(inner, new StringWriter());
+        inner.Outer = sink;
+        Assert.Throws<InvalidOperationException>(() => sink.WriteLine("loop"));
+        var recording = new RecordingSink();
+
+        Assert.Equal(["ok"], WriteOnce(LineSinkLayers.NonReentrant.Wrap(recording, new StringWriter()), recording));
+        Assert.Throws<InvalidOperationException>(() => sink.WriteLine("loop again"));
+    }
+
+    private static List<string> WriteOnce(ILineSink sink, RecordingSink recording)
+    {
+        sink.WriteLine("ok");
+        return recording.Lines;
+    }
+
+    [Fact]
+    public void NonReentrant_RejectsMissingArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(null!, new StringWriter()));
+        Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(new RecordingSink(), null!));
+    }
 }

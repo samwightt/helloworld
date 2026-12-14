@@ -58,6 +58,25 @@ public class LineSinkStackTests
         Assert.IsType<SynchronizedLineSink>(LineSinkStack.For(new StringWriter()));
 
     [Fact]
+    public void For_RefusesAWriterThatWritesBackThroughTheSameStack()
+    {
+        var writer = new ReentrantWriter();
+        var sink = LineSinkStack.For(writer);
+        writer.Sink = sink;
+
+        var failure = Assert.Throws<InvalidOperationException>(() => sink.WriteLine("loop"));
+
+        Assert.Contains("already writing a line", failure.Message);
+    }
+
+    private sealed class ReentrantWriter : StringWriter
+    {
+        public ILineSink? Sink { get; set; }
+
+        public override void WriteLine(string? value) => Sink!.WriteLine(value!);
+    }
+
+    [Fact]
     public void For_RejectsNullWriter() =>
         Assert.Throws<ArgumentNullException>(() => LineSinkStack.For(null!));
 

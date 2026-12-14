@@ -17,6 +17,7 @@ internal static class LineSinkStack
     private static readonly Chain<ILineSinkLayer> Layers = Chain<ILineSinkLayer>.Of(
     [
         LineSinkLayers.Flushing,
+        LineSinkLayers.NonReentrant,
         LineSinkLayers.Synchronized,
     ]);
 

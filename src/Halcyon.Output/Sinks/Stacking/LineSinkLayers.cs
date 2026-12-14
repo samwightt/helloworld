@@ -13,6 +13,9 @@ internal static class LineSinkLayers
     /// <summary>The layer that flushes the stack's writer after every line, so output is visible at once.</summary>
     public static ILineSinkLayer Flushing { get; } = new FlushingLayer();
 
+    /// <summary>The layer that refuses a write started from inside a write, reporting a looping sink by name.</summary>
+    public static ILineSinkLayer NonReentrant { get; } = new NonReentrantLayer();
+
     /// <summary>The layer that serialises writes so concurrent callers take turns.</summary>
     public static ILineSinkLayer Synchronized { get; } = new SynchronizedLayer();
 
@@ -21,6 +24,18 @@ internal static class LineSinkLayers
     {
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer) => FlushingLineSink.Over(inner, writer);
+    }
+
+    /// <summary>The layer that refuses a write started from inside a write.</summary>
+    private sealed class NonReentrantLayer : ILineSinkLayer
+    {
+        /// <inheritdoc />
+        public ILineSink Wrap(ILineSink inner, TextWriter writer)
+        {
+            ArgumentNullException.ThrowIfNull(inner);
+            ArgumentNullException.ThrowIfNull(writer);
+            return NonReentrantLineSink.Over(inner);
+        }
     }
 
     /// <summary>The layer that serialises writes.</summary>
