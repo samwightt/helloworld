@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--template")]
     [InlineData("--language-for")]
     [InlineData("--tail")]
     [InlineData("--shuffle")]
@@ -124,6 +125,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--template")]
     [InlineData("--language-for")]
     [InlineData("--tail")]
     [InlineData("--shuffle")]
@@ -298,6 +300,42 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithLanguageForAnUnknownLanguage_ListsTheChoices() =>
         Assert.StartsWith("Unknown language 'klingon'. Choose one of:", ProblemOf("--name", "Ada", "--group", "each", "--language-for", "Ada=klingon"));
+
+    [Fact]
+    public void Parse_WithTemplate_WritesTheLineFromIt()
+    {
+        var request = RequestOf("--name", "Ada", "--template", "{salutation}, dear {name}!")!;
+
+        Assert.Equal("Hello, dear Ada!", request.Presentation.Formatter.Format(request.Greeting));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateAndCase_FillsInTheRecasedParts()
+    {
+        var request = RequestOf("--name", "ada", "--case", "upper", "--template", "<{name}|{salutation}>")!;
+
+        Assert.Equal("<ADA|HELLO>", request.Presentation.Formatter.Format(request.Greeting));
+    }
+
+    [Fact]
+    public void Parse_WithTemplateAndPrefix_StillFramesTheLine()
+    {
+        var request = RequestOf("--name", "Ada", "--template", "{name}", "--prefix", "> ")!;
+
+        Assert.Equal("> Ada", request.Presentation.Formatter.Format(request.Greeting));
+    }
+
+    [Fact]
+    public void Parse_WithABadTemplate_SaysWhy() =>
+        Assert.Equal("--template cannot be used: The template must contain {name}, to say who is greeted.", ProblemOf("--template", "hello"));
+
+    [Theory]
+    [InlineData("--style", "formal")]
+    [InlineData("--separator", "-")]
+    [InlineData("--terminator", "?")]
+    [InlineData("--format", "json")]
+    public void Parse_WithTemplateAndAClashingOption_IsRefused(string option, string value) =>
+        Assert.Equal($"{option} has no effect with --template, which writes its own line; leave one out.", ProblemOf("--template", "{name}", option, value));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

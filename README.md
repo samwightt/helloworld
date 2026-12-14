@@ -200,6 +200,12 @@ the variable, and a blank variable is ignored.
 `--help` (or `-h`) lists the options and `--version` prints the version
 (`halcyon 1.0.0`); both exit successfully without greeting anyone.
 
+`--template <text>` writes each line from your own template: `{salutation}` and `{name}`
+are filled in and `{{`/`}}` write braces, so `--template "{salutation}, dear {name}!"`
+prints `Hello, dear Ada!`. It must contain `{name}`, and cannot be combined with
+`--style`, `--separator`, `--terminator` or `--format`; `--case`, `--prefix`, `--align`
+and the other line options still apply.
+
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
 `formal` (`Hello, World.`), `excited` (`Hello, World!!!`), `casual`
 (`Hello World`), `question` (`Hello, World?`), `dramatic` (`Hello, World...`) or

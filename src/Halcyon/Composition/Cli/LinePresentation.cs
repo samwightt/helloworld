@@ -41,6 +41,9 @@ internal sealed record LinePresentation
     /// <summary>Where the framed line sits within a width.</summary>
     public LineAlignment Alignment { get; }
 
+    /// <summary>A template that writes the line itself, in place of the layout; <see langword="null"/> to use the layout.</summary>
+    public TemplateGreetingFormatter? Template { get; init; }
+
     /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, placed, then indented.</summary>
     public IGreetingFormatter Formatter => Indented(Alignment.Apply(Frame.Apply(Own)));
 
@@ -50,8 +53,8 @@ internal sealed record LinePresentation
     private IGreetingFormatter Indented(IGreetingFormatter formatter) =>
         Indent == 0 ? formatter : new IndentedGreetingFormatter(formatter, Indent);
 
-    /// <summary>The formatter that writes the line itself: JSON, CSV, XML or YAML for those formats, otherwise the layout.</summary>
-    private IGreetingFormatter Own => Format switch
+    /// <summary>The formatter that writes the line itself: a template when one was given, JSON, CSV, XML or YAML for those formats, otherwise the layout.</summary>
+    private IGreetingFormatter Own => Template is not null ? Template : Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
@@ -71,6 +74,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent);
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template };
     }
 }

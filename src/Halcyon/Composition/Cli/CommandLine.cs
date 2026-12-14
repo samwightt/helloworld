@@ -137,6 +137,9 @@ internal abstract class CommandLine
     /// <summary>The option that greets particular people in a language of their own.</summary>
     public const string LanguageForOption = "--language-for";
 
+    /// <summary>The option that writes each line from a template with placeholders.</summary>
+    public const string TemplateOption = "--template";
+
     /// <summary>The option that lists the choices of another option.</summary>
     public const string ListOption = "--list";
 
@@ -201,7 +204,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, LanguageForOption, TimeOfDayOption, GroupOption, OrderOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, ContainsOption, StartsWithOption, EndsWithOption, SkipOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -474,6 +477,21 @@ internal abstract class CommandLine
             }
         }
 
+        TemplateGreetingFormatter? template = null;
+        if (values.TryGetValue(TemplateOption, out var templateText))
+        {
+            if (!TemplateGreetingFormatter.TryParse(templateText, out template, out var templateProblem))
+            {
+                return Rejected($"{TemplateOption} cannot be used: {templateProblem}");
+            }
+
+            var templateClash = new[] { StyleOption, SeparatorOption, TerminatorOption, FormatOption }.FirstOrDefault(values.ContainsKey);
+            if (templateClash is not null)
+            {
+                return Rejected($"{templateClash} has no effect with {TemplateOption}, which writes its own line; leave one out.");
+            }
+        }
+
         var numbering = LineNumbering.None;
         if (values.TryGetValue(NumberOption, out var numberName) && !GreetingNumberings.TryFind(numberName, out numbering))
         {
@@ -551,7 +569,7 @@ internal abstract class CommandLine
 
         return new Accepted(new GreetingRequest(
             plan.Greet(recipients),
-            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent),
+            new LinePresentation(layout, new LineFrame(prefix ?? "", suffix ?? ""), alignment, format, indent) { Template = template },
             times,
             values.TryGetValue(OutputOption, out var output) && output != StandardOutputMarker ? OutputTarget.File(output, append) : OutputTarget.Screen,
             numbering,
