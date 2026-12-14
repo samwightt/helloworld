@@ -81,6 +81,13 @@ internal static class LuaMathFunctions
             return string.Join('\n', ScatterPlot.Render(plot.Points, x => plot.Intercept + (plot.Slope * x), CountOr(args, 1, 60), CountOr(args, 2, 20)));
         })),
         new("qq_straightness", args => Guard(() => QuantilePlot.Of(SeriesFilter.Parse(Text(args, 0))).Correlation)),
+        new("boxcox", args => Guard(() =>
+        {
+            var values = SeriesFilter.Parse(Text(args, 0));
+            var transform = args.Count > 1 && args[1] is not null ? BoxCoxTransform.With(Real(args, 1)) : BoxCoxTransform.Fit(values);
+            return string.Join(' ', transform.Transform(values).Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)));
+        })),
+        new("boxcox_lambda", args => Guard(() => BoxCoxTransform.Fit(SeriesFilter.Parse(Text(args, 0))).Lambda)),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
