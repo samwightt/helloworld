@@ -115,6 +115,13 @@ public class DayPartsTests
     }
 
     [Fact]
+    public void TryFind_InLithuanian_UsesTheLocalWords()
+    {
+        Assert.True(DayParts.TryFind("morning", "lt", out var words));
+        Assert.Equal("Labas rytas", words);
+    }
+
+    [Fact]
     public void TryFind_InBulgarian_UsesTheLocalWords()
     {
         Assert.True(DayParts.TryFind("night", "bg", out var words));
@@ -163,7 +170,7 @@ public class DayPartsTests
     [Fact]
     public void EveryLocalLanguage_HasAWordForEveryPart()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "norwegian", "finnish", "czech", "russian", "indonesian", "turkish", "hungarian", "danish", "romanian", "icelandic", "catalan", "slovak", "bulgarian" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "norwegian", "finnish", "czech", "russian", "indonesian", "turkish", "hungarian", "danish", "romanian", "icelandic", "catalan", "slovak", "bulgarian", "lithuanian" })
         {
             foreach (var part in DayParts.Names)
             {
