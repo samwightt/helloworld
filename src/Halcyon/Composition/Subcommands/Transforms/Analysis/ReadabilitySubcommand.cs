@@ -1,4 +1,3 @@
-using System.Globalization;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Text.Readability;
 
@@ -29,13 +28,11 @@ internal sealed class ReadabilitySubcommand : PlainTextSubcommand
             return SubcommandCatalog.Refuse(this, io, failure);
         }
 
-        io.Out.WriteLine($"words {report.Words}, sentences {report.Sentences}, syllables {report.Syllables}");
-        io.Out.WriteLine($"reading ease {Format(report.ReadingEase)} ({report.Verdict})");
-        io.Out.WriteLine($"Flesch-Kincaid grade {Format(report.GradeLevel)}");
-        io.Out.WriteLine($"automated readability index {Format(report.AutomatedReadability)}");
-        io.Out.WriteLine($"Coleman-Liau index {Format(report.ColemanLiau)}");
+        foreach (var line in report.Describe())
+        {
+            io.Out.WriteLine(line);
+        }
+
         return ExitCode.Success;
     }
-
-    private static string Format(double value) => value.ToString("0.0", CultureInfo.InvariantCulture);
 }

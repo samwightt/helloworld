@@ -1,3 +1,4 @@
+using Halcyon.Domain.Ciphers;
 using Halcyon.Domain.Text.Codecs;
 using Halcyon.Domain.Text.RunLength;
 using Halcyon.Scripting.Lua;
@@ -15,7 +16,15 @@ internal static class LuaEncodingFunctions
             ? TextCodec.Decode(Text(args, 1), Choice<CodecFormat>(args, 0, CodecFormat.Base64))
             : TextCodec.Encode(Text(args, 1), Choice<CodecFormat>(args, 0, CodecFormat.Base64)))),
         new("rle", args => Convert(() => Flag(args, 1) ? RunLengthCodec.Decode(Text(args, 0)) : RunLengthCodec.Encode(Text(args, 0)))),
+        new("cryptogram", Cryptogram),
     ];
+
+    private static object? Cryptogram(IReadOnlyList<object?> args)
+    {
+        var text = Text(args, 0);
+        var cipher = args.Count > 1 && args[1] is string key ? new SubstitutionCipher(key) : new SubstitutionCipher(SubstitutionCipher.RandomKey(new Random(Seed(args, 1))));
+        return Flag(args, 2) ? cipher.Decode(text) : cipher.Encode(text);
+    }
 
     private static object? Convert(Func<string> conversion)
     {

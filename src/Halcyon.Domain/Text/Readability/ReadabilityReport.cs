@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Halcyon.Domain.Text.Readability;
@@ -24,6 +25,21 @@ internal sealed record ReadabilityReport(int Words, int Sentences, int Syllables
         >= 30 => "difficult",
         _ => "very difficult",
     };
+
+    /// <summary>Writes the report out.</summary>
+    /// <returns>Five lines: the counts, then the reading ease with its verdict and the three grade-level indexes, each to one decimal place.</returns>
+    public IReadOnlyList<string> Describe()
+    {
+        static string Number(double value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+        return
+        [
+            $"words {Words}, sentences {Sentences}, syllables {Syllables}",
+            $"reading ease {Number(ReadingEase)} ({Verdict})",
+            $"Flesch-Kincaid grade {Number(GradeLevel)}",
+            $"automated readability index {Number(AutomatedReadability)}",
+            $"Coleman-Liau index {Number(ColemanLiau)}",
+        ];
+    }
 
     /// <summary>Measures a text.</summary>
     /// <param name="text">The text to measure.</param>

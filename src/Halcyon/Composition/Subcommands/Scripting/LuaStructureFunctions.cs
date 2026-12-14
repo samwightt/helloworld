@@ -7,6 +7,7 @@ using Halcyon.Domain.Graphs;
 using Halcyon.Domain.Text.Alignment;
 using Halcyon.Domain.Text.Concordance;
 using Halcyon.Domain.Text.Huffman;
+using Halcyon.Domain.Text.Readability;
 using Halcyon.Domain.Text.Symmetry;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
@@ -28,6 +29,7 @@ internal static class LuaStructureFunctions
         new("factor", args => Guard(() => Factor(args))),
         new("palindrome", args => Guard(() => string.Join('\n', PalindromeFinder.Find(Text(args, 0), CountOr(args, 1, 5), CountOr(args, 2, 5)).Select(found => $"{found.Letters} {found.Text.ReplaceLineEndings(" ")}")))),
         new("odds", args => Guard(() => string.Join('\n', DiceExpression.Parse(Text(args, 0)).Distribution().Render(CountOr(args, 1, 40), Flag(args, 2))))),
+        new("readability", args => Guard(() => string.Join('\n', ReadabilityReport.Measure(Text(args, 0)).Describe()))),
         new("life_fate", args => Guard(() => LifeFateFinder.Find(Life.Parse(Text(args, 0)), CountOr(args, 1, 500)).Describe())),
     ];
 

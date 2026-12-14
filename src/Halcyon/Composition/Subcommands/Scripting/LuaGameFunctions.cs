@@ -21,6 +21,7 @@ internal static class LuaGameFunctions
         new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), CountOr(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
         new("queens", args => NQueens.Solution(Count(args, 0), CountOr(args, 1, 1) - 1) is { } solution ? NQueens.Render(solution, 'Q', '.') : throw new ArgumentException("there is no such solution.")),
         new("roundrobin", RoundRobinFixtures),
+        new("minesweeper", args => Minesweeper.Create(CountOr(args, 0, 9), CountOr(args, 1, 9), CountOr(args, 2, 10), new Random(Seed(args, 3))).Render(Flag(args, 4))),
         new("hanoi", args => TowersOfHanoi.Render(TowersOfHanoi.Position(CountOr(args, 0, 3), CountOr(args, 1, 0)), CountOr(args, 0, 3))),
         new("knight", args => KnightsTour.Find(CountOr(args, 0, 8), CountOr(args, 0, 8) - 1, 0) is { } tour ? KnightsTour.Render(tour) : throw new ArgumentException("there is no knight's tour for that board.")),
         new("brainfuck", Brainfuck),
