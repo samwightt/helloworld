@@ -69,7 +69,11 @@ internal static class TextRules
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static int Measure(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "There is no text to measure.");
+        }
+
         return IsPlain(text) ? text.Length : new System.Globalization.StringInfo(text).LengthInTextElements;
     }
 

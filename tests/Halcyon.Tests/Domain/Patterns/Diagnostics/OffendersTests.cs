@@ -98,4 +98,19 @@ public class OffendersTests
         Assert.Contains("Repeated: a, b.", error.Message);
         Assert.EndsWith("Note.", error.Message);
     }
+
+    [Fact]
+    public void NullArguments_SayWhatTheyWereFor()
+    {
+        var offenders = new Offenders();
+        var name = Assert.Throws<ArgumentNullException>(() => offenders.Add(true, null!));
+        var items = Assert.Throws<ArgumentNullException>(() => offenders.AddEach<int>(null!, n => "x"));
+        var naming = Assert.Throws<ArgumentNullException>(() => offenders.AddEach([1], null!));
+        var report = Assert.Throws<ArgumentNullException>(() => offenders.Report(null!, "Repeated"));
+
+        Assert.Contains("without the name to list it under", name.Message);
+        Assert.Contains("no items to record offenders from", items.Message);
+        Assert.Contains("without a naming function", naming.Message);
+        Assert.Contains("needs a way to make the breach", report.Message);
+    }
 }

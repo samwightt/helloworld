@@ -207,4 +207,14 @@ public class CheckedSequenceTests
         Assert.Contains("at most 64 items, but 65 were given", tooMany.Message);
         Assert.Contains("String", tooMany.Message);
     }
+
+    [Fact]
+    public void EachAndFold_NameTheElementTypeWhenTheirFunctionIsMissing()
+    {
+        var each = Assert.Throws<ArgumentNullException>(() => CheckedSequence<string>.Of("a").Each(0, null!));
+        var fold = Assert.Throws<ArgumentNullException>(() => CheckedSequence<string>.Of("a").Fold(0, null!));
+
+        Assert.Contains("A sequence of String was asked to run a missing action", each.Message);
+        Assert.Contains("A sequence of String was asked to fold with a missing step", fold.Message);
+    }
 }

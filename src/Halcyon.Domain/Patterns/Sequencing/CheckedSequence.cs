@@ -72,7 +72,11 @@ internal sealed class CheckedSequence<T>
     /// </exception>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        if (action is null)
+        {
+            throw new ArgumentNullException(nameof(action), $"A sequence of {TypeNames.Of(typeof(T))} was asked to run a missing action on each element.");
+        }
+
         List<(int Position, Exception Failure)>? failures = null;
         for (var position = 0; position < _items.Length; position++)
         {
@@ -117,7 +121,11 @@ internal sealed class CheckedSequence<T>
     /// <exception cref="Exception">Whatever <paramref name="step"/> throws propagates; later elements are not reached.</exception>
     public TResult Fold<TResult>(TResult seed, Func<TResult, T, TResult> step)
     {
-        ArgumentNullException.ThrowIfNull(step);
+        if (step is null)
+        {
+            throw new ArgumentNullException(nameof(step), $"A sequence of {TypeNames.Of(typeof(T))} was asked to fold with a missing step.");
+        }
+
         var value = seed;
         foreach (var item in _items)
         {

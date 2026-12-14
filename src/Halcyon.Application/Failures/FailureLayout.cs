@@ -15,7 +15,11 @@ public sealed record FailureLayout : IFailureFormatter
     /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is <see langword="null"/>.</exception>
     public FailureLayout(string prefix)
     {
-        ArgumentNullException.ThrowIfNull(prefix);
+        if (prefix is null)
+        {
+            throw new ArgumentNullException(nameof(prefix), "A failure layout needs the prefix to print before a failure message; use an empty one for none.");
+        }
+
         Prefix = prefix;
     }
 
@@ -25,7 +29,11 @@ public sealed record FailureLayout : IFailureFormatter
     /// <inheritdoc />
     public string Format(Exception failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), "A failure layout has no failure to format.");
+        }
+
         return $"{Prefix}{FailureMessage.From(failure)}";
     }
 }

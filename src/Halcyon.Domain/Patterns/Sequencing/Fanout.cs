@@ -42,7 +42,11 @@ internal sealed class Fanout<T>
     /// <exception cref="Exception">Every member is visited; failures are rethrown afterwards.</exception>
     public void Each(Action<T> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        if (action is null)
+        {
+            throw new ArgumentNullException(nameof(action), $"A fanout of {TypeNames.Of(typeof(T))} was asked to run a missing action on each member.");
+        }
+
         Each(action, static (member, run) => run(member));
     }
 

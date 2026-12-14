@@ -25,7 +25,11 @@ internal sealed class Offenders
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public bool Add(bool offended, string name)
     {
-        ArgumentNullException.ThrowIfNull(name);
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name), "An offender cannot be recorded without the name to list it under.");
+        }
+
         if (offended && !_names.Contains(name, StringComparer.Ordinal))
         {
             _names.Add(name);
@@ -42,8 +46,16 @@ internal sealed class Offenders
     /// <exception cref="ArgumentNullException"><paramref name="items"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
     public int AddEach<T>(IEnumerable<T> items, Func<T, string> name)
     {
-        ArgumentNullException.ThrowIfNull(items);
-        ArgumentNullException.ThrowIfNull(name);
+        if (items is null)
+        {
+            throw new ArgumentNullException(nameof(items), "There are no items to record offenders from.");
+        }
+
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name), "The offenders from a set of items cannot be named without a naming function.");
+        }
+
         var given = 0;
         foreach (var item in items)
         {
@@ -66,7 +78,11 @@ internal sealed class Offenders
     /// <exception cref="InvalidOperationException">At least one offender was recorded.</exception>
     public void Report(Func<Breach> breach, string label, Func<string>? note = null)
     {
-        ArgumentNullException.ThrowIfNull(breach);
+        if (breach is null)
+        {
+            throw new ArgumentNullException(nameof(breach), "A report of offenders needs a way to make the breach it would raise.");
+        }
+
         if (Count == 0)
         {
             return;

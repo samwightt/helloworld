@@ -107,4 +107,12 @@ public class FailureMessageTests
         Assert.EndsWith("[2 handlers failed in turn, after: the run]", text);
         Assert.DoesNotContain("handlers failed in turn", FailureMessage.From(once).Text);
     }
+
+    [Fact]
+    public void From_SaysThereIsNoFailure()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => FailureMessage.From(null!));
+
+        Assert.Contains("cannot be made from a missing failure", failure.Message);
+    }
 }

@@ -166,4 +166,12 @@ public class FanoutTests
 
         Assert.Equal(2, seen.Count);
     }
+
+    [Fact]
+    public void Each_NamesTheMemberTypeWhenTheActionIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Fanout<string>.Of("a").Each(null!));
+
+        Assert.Contains("A fanout of String was asked to run a missing action", failure.Message);
+    }
 }

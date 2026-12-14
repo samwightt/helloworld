@@ -23,4 +23,14 @@ public class FailureLayoutTests
     [Fact]
     public void Constructor_RejectsNullPrefix() =>
         Assert.Throws<ArgumentNullException>(() => new FailureLayout(null!));
+
+    [Fact]
+    public void NullArguments_SayWhatTheLayoutNeeds()
+    {
+        var prefix = Assert.Throws<ArgumentNullException>(() => new FailureLayout(null!));
+        var failure = Assert.Throws<ArgumentNullException>(() => FailureLayout.Error.Format(null!));
+
+        Assert.Contains("needs the prefix to print before a failure message", prefix.Message);
+        Assert.Contains("has no failure to format", failure.Message);
+    }
 }

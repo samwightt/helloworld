@@ -205,4 +205,12 @@ public class TextRulesTests
     [InlineData("\u0080")]
     public void Measure_AgreesWithCountingVisibleCharacters(string text) =>
         Assert.Equal(new System.Globalization.StringInfo(text).LengthInTextElements, TextRules.Measure(text));
+
+    [Fact]
+    public void Measure_SaysThereIsNoText()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => TextRules.Measure(null!));
+
+        Assert.Contains("no text to measure", failure.Message);
+    }
 }

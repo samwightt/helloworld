@@ -15,7 +15,11 @@ internal sealed record FailureMessage
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     private FailureMessage(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text), "A failure message cannot be made from missing text.");
+        }
+
         Text = text;
     }
 
@@ -35,7 +39,11 @@ internal sealed record FailureMessage
     /// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
     public static FailureMessage From(Exception failure)
     {
-        ArgumentNullException.ThrowIfNull(failure);
+        if (failure is null)
+        {
+            throw new ArgumentNullException(nameof(failure), "A failure message cannot be made from a missing failure.");
+        }
+
         var text = failure is DoubleFailureException doubled ? Describe(doubled) : Say(failure);
         return new FailureMessage(LineText.Squeeze(text, LongestShown));
     }
