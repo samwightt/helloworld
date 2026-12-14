@@ -1,3 +1,4 @@
+using Halcyon.Composition.Observation.Running;
 using Halcyon.Composition.Observation;
 
 namespace Halcyon.Tests.Composition.Observation;

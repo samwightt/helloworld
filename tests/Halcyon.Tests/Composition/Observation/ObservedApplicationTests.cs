@@ -1,3 +1,4 @@
+using Halcyon.Composition.Observation.Running;
 using Halcyon.Application.Stacking;
 using Halcyon.Application;
 using Halcyon.Composition;

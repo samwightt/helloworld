@@ -1,9 +1,11 @@
+using Halcyon.Composition.Observation.Stacking;
+using Halcyon.Composition.Observation;
 using Halcyon.Application.Stacking;
 using Halcyon.Composition.Support;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Running;
 
 /// <summary>
 /// Decorates an <see cref="IApplication"/> so an <see cref="IApplicationObserver"/> hears when it

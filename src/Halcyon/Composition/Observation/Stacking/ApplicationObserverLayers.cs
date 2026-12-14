@@ -1,5 +1,7 @@
+using Halcyon.Composition.Observation.Observers;
+using Halcyon.Composition.Observation;
 using Halcyon.Domain.Patterns.Diagnostics;
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Stacking;
 
 /// <summary>The standard layers of the application observer stack, one named instance per concern.</summary>
 internal static class ApplicationObserverLayers

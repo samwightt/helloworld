@@ -1,8 +1,10 @@
+using Halcyon.Composition.Observation.Observers;
+using Halcyon.Composition.Observation;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Composition.Support;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Stacking;
 
 /// <summary>
 /// Assembles the production layers around an application observer, in one place, like the stacks

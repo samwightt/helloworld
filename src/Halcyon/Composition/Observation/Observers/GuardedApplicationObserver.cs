@@ -1,8 +1,9 @@
+using Halcyon.Composition.Observation;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Observers;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationObserver"/> so a missing outcome is refused before any

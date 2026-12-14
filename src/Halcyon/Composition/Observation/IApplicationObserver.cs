@@ -1,3 +1,4 @@
+using Halcyon.Composition.Observation.Running;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 

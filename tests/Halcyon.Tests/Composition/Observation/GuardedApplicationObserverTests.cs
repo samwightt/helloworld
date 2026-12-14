@@ -1,3 +1,6 @@
+using Halcyon.Composition.Observation.Running;
+using Halcyon.Composition.Observation.Stacking;
+using Halcyon.Composition.Observation.Observers;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Observation;

@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Observation;
+using Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Stacking;
 
 /// <summary>
 /// One layer of the standard application observer stack (a Strategy for how to wrap an observer):

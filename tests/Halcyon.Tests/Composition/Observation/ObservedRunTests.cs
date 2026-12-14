@@ -1,3 +1,4 @@
+using Halcyon.Composition.Observation.Running;
 using Halcyon.Application;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition;
@@ -66,6 +67,45 @@ public class ObservedRunTests
     {
         Assert.Throws<ArgumentNullException>(() => ObservedRun.Of(null!, new LoggingObserver([])));
         Assert.Throws<ArgumentNullException>(() => ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), null!));
+    }
+
+    [Fact]
+    public void Execute_ASecondTime_SaysWhichStagesTheFirstRunWentThrough()
+    {
+        var run = ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), new LoggingObserver([]));
+        run.Execute();
+
+        var failure = Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.EndsWith("Stages so far: Announcing, Performing, Concluding. The application ended with 0 (success).", failure.Message);
+    }
+
+    [Fact]
+    public void Execute_AfterAStageFailed_SaysHowFarTheRunGot()
+    {
+        var starting = ObservedRun.Of(new LoggingApp([], () => ExitCode.Success), new ThrowingObserver());
+        Assert.Throws<InvalidOperationException>(starting.Execute);
+        var performing = ObservedRun.Of(new LoggingApp([], () => throw new InvalidOperationException("x")), new LoggingObserver([]));
+        Assert.Throws<InvalidOperationException>(performing.Execute);
+
+        Assert.EndsWith("Stages so far: Announcing. The first failure was a InvalidOperationException.", Assert.Throws<InvalidOperationException>(starting.Execute).Message);
+        Assert.EndsWith("Stages so far: Announcing, Performing. The first failure was a InvalidOperationException.", Assert.Throws<InvalidOperationException>(performing.Execute).Message);
+    }
+
+    [Fact]
+    public void Execute_RemembersTheKindOfTheFirstFailureOnly()
+    {
+        var first = true;
+        var run = ObservedRun.Of(
+            new LoggingApp([], () => first ? throw new IOException("a") : throw new TimeoutException("b")),
+            new LoggingObserver([]));
+        Assert.Throws<IOException>(run.Execute);
+        first = false;
+
+        var failure = Assert.Throws<InvalidOperationException>(run.Execute);
+
+        Assert.Contains("The first failure was a IOException.", failure.Message);
+        Assert.DoesNotContain("TimeoutException", failure.Message);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
+using Halcyon.Composition.Observation;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Observers;
 
 /// <summary>
 /// The observer that observes nothing (the Null Object): the default for a host, so the host

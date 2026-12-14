@@ -1,10 +1,11 @@
+using Halcyon.Composition.Observation;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Observers;
 
 /// <summary>
 /// Decorates an <see cref="IApplicationObserver"/> so it is only ever told about a run in order: a

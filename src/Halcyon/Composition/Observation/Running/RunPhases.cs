@@ -1,4 +1,4 @@
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Running;
 
 /// <summary>The one rule about <see cref="RunPhase"/>s: which stage may follow which.</summary>
 internal static class RunPhases

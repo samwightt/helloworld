@@ -1,8 +1,9 @@
+using Halcyon.Composition.Observation;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Observers;
 
 /// <summary>
 /// An observer that fans each notification out to several observers (the Composite pattern),

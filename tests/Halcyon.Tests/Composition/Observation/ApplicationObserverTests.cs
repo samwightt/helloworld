@@ -1,3 +1,4 @@
+using Halcyon.Composition.Observation.Observers;
 using Halcyon.Composition.Factories;
 using Halcyon.Composition.Hosting;
 using Halcyon.Application;

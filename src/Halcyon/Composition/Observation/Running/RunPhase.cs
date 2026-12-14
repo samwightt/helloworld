@@ -1,4 +1,4 @@
-namespace Halcyon.Composition.Observation;
+namespace Halcyon.Composition.Observation.Running;
 
 /// <summary>
 /// The stages one observed run passes through, in the only order it may (the states of a State
