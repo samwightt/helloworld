@@ -79,7 +79,7 @@ public class ProfileRequirementsTests
         var error = Assert.Throws<InvalidOperationException>(() => ProfileRequirements.Standard.Verify(builder, "Draft"));
 
         Assert.Equal(
-            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft. Decided: IGreetingSource.",
+            "A profile must choose every required aspect. Missing: IGreetingFormatter, FailureHandling. Profile: Draft. Decided: IGreetingSource (by DeliveringStep).",
             error.Message);
     }
 

@@ -100,7 +100,7 @@ internal sealed class ProfileRequirements
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
-        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}. {Decided(builder.Decided.Names)}");
+        Demand(_decided.Unmet(builder.Decided.Names), $"Profile: {profile}. Decided: {builder.Decided.Provenance()}.");
         return builder;
     }
 

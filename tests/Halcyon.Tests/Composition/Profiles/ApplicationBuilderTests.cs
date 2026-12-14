@@ -188,7 +188,7 @@ public class ApplicationBuilderTests
         var error = Assert.Throws<InvalidOperationException>(
             () => builder.Then(new DeliveringStep(Salutation.Hello.Greet(new Recipient("Sam")))));
 
-        Assert.Equal("A builder may have each aspect chosen by a profile step once. Already decided: IGreetingSource.", error.Message);
+        Assert.Equal("A builder may have each aspect chosen by a profile step once. Already decided: IGreetingSource (already chosen by DeliveringStep).", error.Message);
     }
 
     [Fact]
