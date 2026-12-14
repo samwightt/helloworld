@@ -14,7 +14,7 @@ public class LocaleLanguageExpanderTests
     public void Expand_WithoutTheMarker_DoesNotReadTheEnvironment()
     {
         var args = new[] { "--language", "german", "--name", "auto" };
-        var context = ProcessContext.Real.WithEnvironment(_ => throw new InvalidOperationException("The environment must not be read."));
+        var context = ProcessContext.Real.WithEnvironment(name => name == "HALCYON_LANGUAGE" ? null : throw new InvalidOperationException("The locale must not be read."));
 
         Assert.Same(args, expander.Expand(args, context).Args);
     }
@@ -46,6 +46,22 @@ public class LocaleLanguageExpanderTests
     [Fact]
     public void Expand_WithNothingSet_FallsBackToEnglish() =>
         Assert.Equal(["--language", "english"], expander.Expand(["--language", "auto"], With()).Args);
+
+    [Fact]
+    public void Expand_WithTheVariableSetToAuto_AddsTheLanguageArgument() =>
+        Assert.Equal(["--name", "Ada", "--language", "french"], expander.Expand(["--name", "Ada"], With(("HALCYON_LANGUAGE", " Auto "), ("LANG", "fr_FR"))).Args);
+
+    [Fact]
+    public void Expand_WithTheVariableSetToAuto_LeavesAnExplicitLanguageToWin() =>
+        Assert.Equal(["--language", "spanish"], expander.Expand(["--language", "spanish"], With(("HALCYON_LANGUAGE", "auto"), ("LANG", "fr_FR"))).Args);
+
+    [Fact]
+    public void Expand_WithTheVariableSetToAnotherLanguage_ChangesNothing()
+    {
+        var args = new[] { "--name", "Ada" };
+
+        Assert.Same(args, expander.Expand(args, With(("HALCYON_LANGUAGE", "german"), ("LANG", "fr_FR"))).Args);
+    }
 
     [Fact]
     public void Expand_WithNullArguments_Throws()

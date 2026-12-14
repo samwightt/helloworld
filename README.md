@@ -124,7 +124,8 @@ screen or a file.
 `korean`, `lao`, `japanese`, `russian`, `hindi`, `dutch`, `swedish`, `polish`,
 `turkish` or `swahili` (`Hola, Ada!`). An explicit `--salutation` overrides it. `--language auto` uses the language of
 your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
-`french`), and `english` when it names none that is known.
+`french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
+same when no `--language` is given.
 
 `--case upper|lower|title|swap|mocking` rewrites the letter case of the greeting's
 words (`HELLO, ADA!`); `swap` flips each letter's case and `mocking` alternates
