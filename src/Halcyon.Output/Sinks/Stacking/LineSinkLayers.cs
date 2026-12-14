@@ -64,4 +64,18 @@ internal static class LineSinkLayers
             return SingleLineSink.Over(inner);
         }
     }
+
+    /// <summary>The layer that refuses a line containing a control or invisible formatting character.</summary>
+    public static ILineSinkLayer Printable { get; } = new PrintableLayer();
+
+    /// <summary>The layer that keeps every line printable.</summary>
+    private sealed class PrintableLayer() : Named("Printable"), ILineSinkLayer
+    {
+        /// <inheritdoc />
+        public ILineSink Wrap(ILineSink inner, TextWriter writer)
+        {
+            ArgumentNullException.ThrowIfNull(writer);
+            return PrintableLineSink.Over(inner);
+        }
+    }
 }

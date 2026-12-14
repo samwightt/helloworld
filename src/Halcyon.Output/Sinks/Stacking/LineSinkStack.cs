@@ -17,11 +17,12 @@ internal static class LineSinkStack
     private static readonly Chain<ILineSinkLayer> Layers = Chain<ILineSinkLayer>.Of(
     [
         LineSinkLayers.SingleLine,
+        LineSinkLayers.Printable,
         LineSinkLayers.Flushing,
         LineSinkLayers.NonReentrant,
         LineSinkLayers.Synchronized,
     ]).LockOutsideGuard(LineSinkLayers.Synchronized, LineSinkLayers.NonReentrant)
-        .ValidatorInnermost(LineSinkLayers.SingleLine).DistinctLayerTypes();
+        .ValidatorsInnermost(LineSinkLayers.SingleLine, LineSinkLayers.Printable).DistinctLayerTypes();
 
     /// <summary>Builds the standard sink stack over a text writer.</summary>
     /// <param name="writer">The writer lines are written to, one line at a time.</param>

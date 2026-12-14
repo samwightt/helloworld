@@ -108,6 +108,32 @@ internal static class LayerOrder
     }
 
     /// <summary>
+    /// Asserts that several validating layers are the innermost ones, in the order given, so every
+    /// check judges exactly what reaches the subject and no other layer sits between two of them
+    /// or beneath them. The several-validator form of <see cref="ValidatorInnermost{TLayer}"/>.
+    /// </summary>
+    /// <typeparam name="TLayer">The type of layer in the chain.</typeparam>
+    /// <param name="layers">The stack's layers, innermost first.</param>
+    /// <param name="validators">The layers that must be the first ones, innermost first.</param>
+    /// <returns><paramref name="layers"/>, once checked.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The stack does not start with exactly these layers in this order; the message names the one out of place.</exception>
+    public static Chain<TLayer> ValidatorsInnermost<TLayer>(this Chain<TLayer> layers, params TLayer[] validators)
+        where TLayer : class
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        ArgumentNullException.ThrowIfNull(validators);
+        for (var place = 0; place < validators.Length; place++)
+        {
+            var found = place < layers.Links.Count ? layers.Links[place] : null;
+            Breach.Of($"{Explanations.Of(validators[place])} must be innermost layer {place + 1} so it checks exactly what reaches the subject. Stack: {layers.Describe()}.")
+                .UnlessHolds(ReferenceEquals(found, validators[place]));
+        }
+
+        return layers;
+    }
+
+    /// <summary>
     /// Asserts that no kind of layer appears twice, even as two different instances (which the
     /// by-reference repeat check cannot see). A second instance of the same layer wraps the subject
     /// a second time, doubling its checks and, for a guard, making the outer copy see the inner one

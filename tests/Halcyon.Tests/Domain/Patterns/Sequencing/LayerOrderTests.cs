@@ -196,6 +196,40 @@ public class LayerOrderTests
     }
 
     [Fact]
+    public void ValidatorsInnermost_AcceptsTheValidatorsFirstInOrder()
+    {
+        var one = new Echo("One");
+        var two = new OtherEcho("Two");
+        var chain = Chain<object>.Of([one, two, new SameKind()]);
+
+        Assert.Same(chain, chain.ValidatorsInnermost(one, two));
+    }
+
+    [Fact]
+    public void ValidatorsInnermost_RefusesAnotherLayerBetweenOrBeneathThemAndNamesThePlace()
+    {
+        var one = new Echo("One");
+        var two = new OtherEcho("Two");
+
+        var between = Assert.Throws<InvalidOperationException>(() => Chain<object>.Of([one, new SameKind(), two]).ValidatorsInnermost(one, two));
+        var swapped = Assert.Throws<InvalidOperationException>(() => Chain<object>.Of([two, one]).ValidatorsInnermost(one, two));
+
+        Assert.Contains("Two must be innermost layer 2", between.Message);
+        Assert.Contains("One must be innermost layer 1", swapped.Message);
+    }
+
+    [Fact]
+    public void ValidatorsInnermost_RefusesAStackShorterThanTheValidators() =>
+        Assert.Throws<InvalidOperationException>(() => Chain<object>.Of([]).ValidatorsInnermost(new Echo("One")));
+
+    [Fact]
+    public void ValidatorsInnermost_RejectsNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((Chain<object>)null!).ValidatorsInnermost());
+        Assert.Throws<ArgumentNullException>(() => Chain<object>.Of([]).ValidatorsInnermost(null!));
+    }
+
+    [Fact]
     public void DistinctLayerTypes_AcceptsAnEmptyStackAndRejectsNull()
     {
         Assert.NotNull(Chain<object>.Of([]).DistinctLayerTypes());
