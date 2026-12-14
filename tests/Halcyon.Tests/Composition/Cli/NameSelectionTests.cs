@@ -89,6 +89,24 @@ public class NameSelectionTests
         Assert.Equal($"--max-length needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--max-length", value).Problem);
 
     [Fact]
+    public void Apply_WithMaxWords_KeepsSingleWordNames() =>
+        Assert.Equal(["Ada", "Zed"], Run(["Ada", "Grace Hopper", "Zed"], "--max-words", "1").Names);
+
+    [Fact]
+    public void Apply_WithMinWords_KeepsFullNames() =>
+        Assert.Equal(["Grace Hopper"], Run(["Ada", "Grace Hopper", "Zed"], "--min-words", "2").Names);
+
+    [Fact]
+    public void Apply_WithMinWordsThatLeavesNoOne_IsAProblem() =>
+        Assert.Equal("--min-words leaves no one to greet.", Run(["Ada"], "--min-words", "2").Problem);
+
+    [Theory]
+    [InlineData("--min-words", "0")]
+    [InlineData("--max-words", "many")]
+    public void Apply_WithABadWordCount_IsAProblem(string option, string value) =>
+        Assert.Equal($"{option} needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], option, value).Problem);
+
+    [Fact]
     public void Apply_WithContains_KeepsMatchingNamesIgnoringCase() =>
         Assert.Equal(["Ana", "Grant"], Run(["Ana", "Bo", "Grant"], "--contains", "AN").Names);
 

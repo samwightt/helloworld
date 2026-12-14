@@ -176,7 +176,8 @@ one (`--only 'A*'`, `--exclude '*son'`, `--rename 'Rob*=Bob'`), the same pattern
 ignoring case (`--rename Bob=Robert,Liz=Elizabeth`), applied after `--only` and
 `--exclude`. `--min-length <n>` leaves out names shorter than n characters (after `--exclude`;
 leaving out everyone is a usage error). `--max-length <n>` is the mirror image and leaves out names longer than n, so
-`--min-length 3 --max-length 6` keeps names of 3 to 6 characters. `--contains <text>` keeps only names containing the text, ignoring case
+`--min-length 3 --max-length 6` keeps names of 3 to 6 characters. `--min-words <n>` and `--max-words <n>` do the same for
+the number of words, so `--max-words 1` keeps only single-word names and `--min-words 2` only full names. `--contains <text>` keeps only names containing the text, ignoring case
 (`--contains an` keeps `Ana` and `Grant`). `--starts-with <text>` keeps only names that begin with the text, ignoring case
 (`--starts-with g` keeps `Grace`). `--ends-with <text>` keeps only names that end with the text (`--ends-with ce`
 keeps `Grace`). `--every <n>` keeps every nth name, starting

@@ -53,6 +53,8 @@ internal static class NameSelection
         Flag(CommandLine.UnaccentOption, NameSteps.Unaccented),
         Count(CommandLine.MinLengthOption, NameSteps.MinLength),
         Count(CommandLine.MaxLengthOption, NameSteps.MaxLength),
+        Count(CommandLine.MinWordsOption, NameSteps.MinWords),
+        Count(CommandLine.MaxWordsOption, NameSteps.MaxWords),
         Text(CommandLine.ContainsOption, NameSteps.Containing),
         Text(CommandLine.StartsWithOption, NameSteps.StartingWith),
         Text(CommandLine.EndsWithOption, NameSteps.EndingWith),

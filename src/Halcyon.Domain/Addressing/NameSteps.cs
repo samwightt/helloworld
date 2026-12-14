@@ -60,6 +60,22 @@ internal static class NameSteps
     public static INameStep MaxLength(string label, int longest) =>
         NameStep.Filtering(label, Specification<string>.Where("short enough", name => TextExtent.Measure(name) <= longest));
 
+    /// <summary>Leaves out names with fewer words (runs of non-space characters) than a minimum.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="fewest">The fewest words a name may have.</param>
+    /// <returns>The step.</returns>
+    public static INameStep MinWords(string label, int fewest) =>
+        NameStep.Filtering(label, Specification<string>.Where("enough words", name => WordCount(name) >= fewest));
+
+    /// <summary>Leaves out names with more words (runs of non-space characters) than a maximum.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="most">The most words a name may have.</param>
+    /// <returns>The step.</returns>
+    public static INameStep MaxWords(string label, int most) =>
+        NameStep.Filtering(label, Specification<string>.Where("few enough words", name => WordCount(name) <= most));
+
+    private static int WordCount(string name) => name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+
     /// <summary>Keeps names containing some text, ignoring case.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="part">The text a name must contain.</param>
