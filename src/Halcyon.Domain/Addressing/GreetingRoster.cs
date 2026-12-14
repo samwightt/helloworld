@@ -10,15 +10,19 @@ namespace Halcyon.Domain.Addressing;
 internal sealed class GreetingRoster
 {
     /// <summary>Creates a roster from recipients and the phrases they were made from.</summary>
-    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<string> cased, IReadOnlyList<Recipient> recipients, NameCasing casing, PersonalRules<string> titles, Func<string, string> whole)
+    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<string> cased, IReadOnlyList<Recipient> recipients, NameCasing casing, PersonalRules<string> titles, IReadOnlyList<string> titleCycle, Func<string, string> whole)
     {
         Phrases = phrases;
         this.cased = cased;
         Recipients = recipients;
         Casing = casing;
         this.titles = titles;
+        titleFor = AssignTitles(phrases, titles, titleCycle);
         this.whole = whole;
     }
+
+    /// <summary>The title each person gets (or <see langword="null"/>), by position.</summary>
+    private readonly IReadOnlyList<string?> titleFor;
 
     /// <summary>The phrases written in their letter case before the whole-name rule and any title.</summary>
     private readonly IReadOnlyList<string> cased;
@@ -46,9 +50,10 @@ internal sealed class GreetingRoster
     /// <param name="casing">How each name is written.</param>
     /// <param name="whole">The letter-case rule applied to every name last.</param>
     /// <param name="titles">Titles that go before particular people's names, by name or <see cref="NamePattern"/>; the later of several matching entries wins. <see langword="null"/> for none.</param>
+    /// <param name="titleCycle">Titles handed out in turn, by position, to the people without a title of their own (the first to the first such person and so on, starting over after the last); <see langword="null"/> or empty for none.</param>
     /// <returns>The roster.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static GreetingRoster Of(IReadOnlyList<string> names, NameGrouping grouping, string conjunction, bool oxfordComma, NameCasing casing, Func<string, string> whole, IEnumerable<KeyValuePair<string, string>>? titles = null)
+    public static GreetingRoster Of(IReadOnlyList<string> names, NameGrouping grouping, string conjunction, bool oxfordComma, NameCasing casing, Func<string, string> whole, IEnumerable<KeyValuePair<string, string>>? titles = null, IReadOnlyList<string>? titleCycle = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(grouping);
@@ -59,7 +64,7 @@ internal sealed class GreetingRoster
         var phrases = NamePhrasing.Lines(names, grouping, conjunction, oxfordComma);
         var cased = casing.ApplyAll(phrases);
         var recipients = cased.Select(name => new Recipient(whole(name))).ToArray();
-        return new GreetingRoster(phrases, cased, recipients, casing, new PersonalRules<string>(titles ?? []), whole);
+        return new GreetingRoster(phrases, cased, recipients, casing, new PersonalRules<string>(titles ?? []), titleCycle ?? [], whole);
     }
 
     /// <summary>Finds the first person with their own letter case who is not being greeted.</summary>
@@ -98,9 +103,19 @@ internal sealed class GreetingRoster
 
     /// <summary>Puts a person's title, if they have one, before their name.</summary>
     private Greeting Titled(Greeting greeting, int index) =>
-        titles.TryFind(Phrases[index], out var title)
+        titleFor[index] is { } title
             ? Greeting.Of(greeting.Salutation, new Recipient(whole(title + " " + cased[index])))
             : greeting;
+
+    /// <summary>Works out each person's title: their own first, then the next one of the cycle, else none.</summary>
+    private static string?[] AssignTitles(IReadOnlyList<string> phrases, PersonalRules<string> own, IReadOnlyList<string> cycle)
+    {
+        var turn = 0;
+        return phrases.Select(phrase =>
+            own.TryFind(phrase, out var title) ? title
+            : cycle.Count > 0 ? cycle[turn++ % cycle.Count]
+            : null).ToArray();
+    }
 
     /// <summary>Finds the first title entry that picks out nobody being greeted.</summary>
     /// <returns>The name or pattern, or <see langword="null"/> when each matches someone.</returns>

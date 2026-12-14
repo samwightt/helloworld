@@ -904,6 +904,28 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--title-cycle", "Dr,Prof")!;
+        Assert.Equal(["Dr Ada", "Prof Grace", "Dr Linus"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithATitleCycleAndTitleFor_LetsTitleForWinWithoutUsingATurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--title-cycle", "Dr,Prof", "--title-for", "Ada=Sir")!;
+        Assert.Equal(["Sir Ada", "Dr Grace", "Prof Linus"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithATitleCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--title-cycle needs --group each, to put a title before each person's name.", ProblemOf("--name", "Ada", "--title-cycle", "Dr"));
+
+    [Fact]
+    public void Parse_WithAnEmptyTitleInTheTitleCycle_SaysSo() =>
+        Assert.Equal("--title-cycle has an empty title in its list.", ProblemOf("--name", "Ada", "--group", "each", "--title-cycle", "Dr,"));
+
+    [Fact]
     public void Parse_WithACaseCycle_WritesNamesInTurn()
     {
         var request = RequestOf("--name", "ada,grace,linus,ken", "--group", "each", "--case-cycle", "upper,title")!;
@@ -1825,7 +1847,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--title-cycle", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

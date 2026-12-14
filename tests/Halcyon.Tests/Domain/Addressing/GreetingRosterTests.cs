@@ -109,6 +109,14 @@ public class GreetingRosterTests
     }
 
     [Fact]
+    public void Greet_WithATitleCycle_HandsTitlesOutInTurnAndOwnTitlesSkipATurn()
+    {
+        var roster = GreetingRoster.Of(["Ada", "Grace", "Linus", "Ken"], NameGrouping.Each, "and", false, new NameCasing(AsTyped, []), AsTyped, [KeyValuePair.Create("Grace", "Sir")], ["Dr", "Prof"]);
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, []));
+        Assert.Equal(["Dr Ada", "Sir Grace", "Prof Linus", "Dr Ken"], greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
     public void AbsentFromTitles_NamesATitleNobodyGreetedHas()
     {
         var roster = GreetingRoster.Of(["Ada"], NameGrouping.Each, "and", false, new NameCasing(AsTyped, []), AsTyped, [KeyValuePair.Create("Z*", "Dr")]);

@@ -103,6 +103,25 @@ internal static class PerPersonAssembly
         return TitleOverrides.TryRead(typed, out titles, out problem);
     }
 
+    /// <summary>Reads <c>--title-cycle</c>, the titles handed out in turn.</summary>
+    public static bool TryReadTitleCycle(IReadOnlyDictionary<string, string> values, NameGrouping grouping, out IReadOnlyList<string> cycle, out string? problem)
+    {
+        problem = null;
+        cycle = [];
+        if (!values.TryGetValue(CommandLine.TitleCycleOption, out var typed))
+        {
+            return true;
+        }
+
+        if (!grouping.EachPerson)
+        {
+            problem = $"{CommandLine.TitleCycleOption} needs {CommandLine.GroupOption} each, to put a title before each person's name.";
+            return false;
+        }
+
+        return TitleCycle.TryRead(typed, out cycle, out problem);
+    }
+
     /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
     public static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
     {

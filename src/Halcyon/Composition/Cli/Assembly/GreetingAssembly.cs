@@ -25,12 +25,13 @@ internal static class GreetingAssembly
             || !TryReadOpening(values, cases, out var opener, out problem)
             || !PrintableTextOptions.TryRead(values, [CommandLine.ConjunctionOption], out problem)
             || !PerPersonAssembly.TryReadCasing(values, cases, grouping, out var casing, out problem)
-            || !PerPersonAssembly.TryReadTitles(values, grouping, out var titles, out problem))
+            || !PerPersonAssembly.TryReadTitles(values, grouping, out var titles, out problem)
+            || !PerPersonAssembly.TryReadTitleCycle(values, grouping, out var titleCycle, out problem))
         {
             return false;
         }
 
-        var roster = GreetingRoster.Of(names, grouping, ConjunctionFor(values), values.ContainsKey(CommandLine.OxfordCommaOption), casing, cases.Whole, titles);
+        var roster = GreetingRoster.Of(names, grouping, ConjunctionFor(values), values.ContainsKey(CommandLine.OxfordCommaOption), casing, cases.Whole, titles, titleCycle);
         if (roster.AbsentFromCasing() is { } absent)
         {
             problem = $"{CommandLine.CaseForOption} names '{absent}', who is not being greeted.";
