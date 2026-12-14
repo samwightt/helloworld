@@ -36,6 +36,11 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 `--list styles|cases|languages` prints the valid choices for an option, one
 per line.
 
+Every option except `--list` can also be set with an environment variable named
+after it (`HALCYON_NAME`, `HALCYON_SALUTATION`, `HALCYON_STYLE`, `HALCYON_REPEAT`,
+`HALCYON_CASE`, `HALCYON_LANGUAGE`); an argument on the command line overrides
+the variable, and a blank variable is ignored.
+
 `--help` (or `-h`) lists the options and `--version` prints the version
 (`halcyon 1.0.0`); both exit successfully without greeting anyone.
 

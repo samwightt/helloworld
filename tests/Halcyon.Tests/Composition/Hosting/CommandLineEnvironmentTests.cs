@@ -1,0 +1,100 @@
+using Halcyon.Composition.Hosting;
+using Halcyon.Domain;
+
+namespace Halcyon.Tests.Composition.Hosting;
+
+public class CommandLineEnvironmentTests
+{
+    private static Func<string, string?> Env(params (string Name, string Value)[] variables)
+    {
+        var map = variables.ToDictionary(variable => variable.Name, variable => variable.Value);
+        return name => map.GetValueOrDefault(name);
+    }
+
+    private static GreetingRequest? RequestOf(Func<string, string?> env, params string[] args) =>
+        CommandLine.Parse(args, env).Match<GreetingRequest?>(request => request, _ => null, _ => null);
+
+    private static string? ProblemOf(Func<string, string?> env, params string[] args) =>
+        CommandLine.Parse(args, env).Match<string?>(_ => null, problem => problem, _ => null);
+
+    [Theory]
+    [InlineData("--name", "HALCYON_NAME")]
+    [InlineData("--salutation", "HALCYON_SALUTATION")]
+    [InlineData("--language", "HALCYON_LANGUAGE")]
+    [InlineData("--list", "HALCYON_LIST")]
+    public void VariableFor_NamesTheVariableAfterTheOption(string option, string variable) =>
+        Assert.Equal(variable, CommandLine.VariableFor(option));
+
+    [Fact]
+    public void VariableFor_RejectsNull() =>
+        Assert.Equal("option", Assert.Throws<ArgumentNullException>(() => CommandLine.VariableFor(null!)).ParamName);
+
+    [Fact]
+    public void NothingSet_ChangesNothing() =>
+        Assert.Equal(GreetingRequest.Default, RequestOf(Env()));
+
+    [Fact]
+    public void Variables_SupplyTheDefaults()
+    {
+        var request = RequestOf(Env(
+            ("HALCYON_NAME", "Ada"), ("HALCYON_LANGUAGE", "spanish"), ("HALCYON_STYLE", "excited"),
+            ("HALCYON_REPEAT", "2"), ("HALCYON_CASE", "upper")))!;
+
+        Assert.Equal("HOLA", request.Greeting.Salutation.ToString());
+        Assert.Equal("ADA", request.Greeting.Recipient.ToString());
+        Assert.Equal("!!!", request.Layout.Terminator);
+        Assert.Equal(2, request.Times);
+    }
+
+    [Fact]
+    public void AnArgument_BeatsItsVariable() =>
+        Assert.Equal(new Recipient("Grace"), RequestOf(Env(("HALCYON_NAME", "Ada")), "--name", "Grace")!.Greeting.Recipient);
+
+    [Fact]
+    public void AVariable_OnlyFillsWhatTheArgumentsLeaveOut()
+    {
+        var greeting = RequestOf(Env(("HALCYON_NAME", "Ada"), ("HALCYON_SALUTATION", "Hi")), "--name", "Grace")!.Greeting;
+
+        Assert.Equal("Grace", greeting.Recipient.ToString());
+        Assert.Equal("Hi", greeting.Salutation.ToString());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ABlankVariable_CountsAsUnset(string blank) =>
+        Assert.Equal(GreetingRequest.Default, RequestOf(Env(("HALCYON_NAME", blank))));
+
+    [Fact]
+    public void ABadVariable_IsBlamedOnTheEnvironment() =>
+        Assert.Equal(
+            "Unknown style 'loud'. Choose one of: classic, formal, excited, casual. (Check the environment: HALCYON_STYLE.)",
+            ProblemOf(Env(("HALCYON_STYLE", "loud"))));
+
+    [Fact]
+    public void ABadVariable_IsIgnoredWhenAnArgumentOverridesIt() =>
+        Assert.Equal(GreetingRequest.Default.Layout, RequestOf(Env(("HALCYON_STYLE", "loud")), "--style", "classic")!.Layout);
+
+    [Fact]
+    public void AMistakeInTheArguments_IsReportedWithoutBlamingTheEnvironment() =>
+        Assert.Equal("Unknown argument '--bogus'.", ProblemOf(Env(("HALCYON_NAME", "Ada")), "--bogus"));
+
+    [Fact]
+    public void Help_StillWinsOverTheEnvironment() =>
+        Assert.Equal(
+            CommandLine.HelpText,
+            CommandLine.Parse(["--help"], Env(("HALCYON_STYLE", "loud"))).Match<string?>(_ => null, _ => null, text => text));
+
+    [Fact]
+    public void Parse_RejectsANullEnvironment() =>
+        Assert.Equal("environment", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse([], null!)).ParamName);
+
+    [Fact]
+    public void HelpText_NamesTheEnvironmentVariables()
+    {
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language" })
+        {
+            Assert.Contains(CommandLine.VariableFor(option), CommandLine.HelpText);
+        }
+    }
+}

@@ -23,9 +23,19 @@ internal static class ConsoleEntryPoint
     /// <param name="args">The process's command-line arguments.</param>
     /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments were not understood.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
-    public static ExitCode Run(string[] args)
+    public static ExitCode Run(string[] args) => Run(args, Environment.GetEnvironmentVariable);
+
+    /// <summary>
+    /// Runs the console application as the command line and the given environment ask. Options left
+    /// off the command line take their default from <c>HALCYON_*</c> variables (see <see cref="CommandLine"/>).
+    /// </summary>
+    /// <param name="args">The process's command-line arguments.</param>
+    /// <param name="environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
+    /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments or the environment were not understood.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static ExitCode Run(string[] args, Func<string, string?> environment)
     {
-        return CommandLine.Parse(args).Match(
+        return CommandLine.Parse(args, environment).Match(
             request => RunRepeatedly(ApplicationHost.Console(request), request.Times),
             ReportUsage,
             Show);

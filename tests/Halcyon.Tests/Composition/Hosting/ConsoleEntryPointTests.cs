@@ -274,6 +274,47 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithAnEnvironment_UsesItsDefaultsUnlessArgumentsOverrideThem()
+    {
+        var originalOut = Console.Out;
+        var output = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+            Func<string, string?> env = name => name == "HALCYON_NAME" ? "Ada" : name == "HALCYON_LANGUAGE" ? "french" : null;
+
+            ConsoleEntryPoint.Run([], env);
+            ConsoleEntryPoint.Run(["--name", "Grace"], env);
+
+            Assert.Equal("Bonjour, Ada!\nBonjour, Grace!\n", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void Run_WithABadVariable_ReportsUsageNamingIt()
+    {
+        var originalError = Console.Error;
+        var error = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetError(error);
+
+            var code = ConsoleEntryPoint.Run([], name => name == "HALCYON_REPEAT" ? "0" : null);
+
+            Assert.Equal(ConsoleEntryPoint.UsageError, code);
+            Assert.Contains("(Check the environment: HALCYON_REPEAT.)", error.ToString());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");

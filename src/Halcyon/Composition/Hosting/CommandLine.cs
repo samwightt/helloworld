@@ -63,7 +63,10 @@ internal abstract class CommandLine
         $"  {LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
         $"  {ListOption} <topic>        List the choices for styles, cases or languages, one per line.",
         "  -h, --help               Show this help and exit.",
-        $"  {VersionOption}               Show the version and exit.");
+        $"  {VersionOption}               Show the version and exit.",
+        "",
+        "Environment: HALCYON_NAME, HALCYON_SALUTATION, HALCYON_STYLE, HALCYON_REPEAT, HALCYON_CASE and",
+        "HALCYON_LANGUAGE set the default for the matching option; an argument overrides them.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
     public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--list <topic>] [--help] [--version]";
@@ -87,6 +90,73 @@ internal abstract class CommandLine
     /// <returns>Whatever the chosen path returned.</returns>
     /// <exception cref="ArgumentNullException">Any path is <see langword="null"/>.</exception>
     public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed);
+
+    /// <summary>The options whose default may come from an environment variable (every one that takes a value except <c>--list</c>).</summary>
+    private static readonly string[] EnvironmentOptions = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption];
+
+    /// <summary>Names the environment variable that supplies an option's default.</summary>
+    /// <param name="option">The option, such as <c>--name</c>.</param>
+    /// <returns>The variable, such as <c>HALCYON_NAME</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="option"/> is <see langword="null"/>.</exception>
+    public static string VariableFor(string option)
+    {
+        if (option is null)
+        {
+            throw new ArgumentNullException(nameof(option), "There is no option to name an environment variable for.");
+        }
+
+        return "HALCYON_" + option.TrimStart('-').ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Reads the arguments, filling in any value-taking option they leave out from its environment
+    /// variable (<c>HALCYON_NAME</c>, <c>HALCYON_STYLE</c> and so on). An argument always beats the
+    /// environment, and a blank variable counts as unset. The arguments are checked on their own first, so
+    /// a mistake in them is reported as it always was; only a problem that appears once the environment
+    /// is added is blamed on the environment, naming the variables that were used.
+    /// </summary>
+    /// <param name="args">The arguments, as the runtime hands them over.</param>
+    /// <param name="environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
+    /// <returns>The parsed command line, as <see cref="Parse(IReadOnlyList{string})"/> gives it.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static CommandLine Parse(IReadOnlyList<string> args, Func<string, string?> environment)
+    {
+        if (environment is null)
+        {
+            throw new ArgumentNullException(nameof(environment), "There is no environment to read defaults from.");
+        }
+
+        var parsed = Parse(args);
+        if (!parsed.Match(_ => true, _ => false, _ => false))
+        {
+            return parsed;
+        }
+
+        var added = new List<string>();
+        var used = new List<string>();
+        foreach (var option in EnvironmentOptions.Where(option => !args.Contains(option)))
+        {
+            var variable = VariableFor(option);
+            var value = environment(variable);
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                added.Add(option);
+                added.Add(value);
+                used.Add(variable);
+            }
+        }
+
+        if (used.Count == 0)
+        {
+            return parsed;
+        }
+
+        var combined = Parse([.. args, .. added]);
+        return combined.Match(
+            _ => combined,
+            problem => Rejected($"{problem} (Check the environment: {string.Join(", ", used)}.)"),
+            _ => combined);
+    }
 
     /// <summary>Reads the arguments the process was started with.</summary>
     /// <param name="args">The arguments, as the runtime hands them over.</param>
