@@ -334,6 +334,46 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithNameDash_GreetsTheNamesReadFromInput()
+    {
+        var originalOut = Console.Out;
+        var output = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+
+            var code = ConsoleEntryPoint.Run(["--name", "-"], _ => null, new StringReader("Ada\nGrace\nLinus\n"));
+
+            Assert.Equal(ExitCode.Success, code);
+            Assert.Equal("Hello, Ada, Grace and Linus!\n", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void Run_WithNameDashAndEmptyInput_ReportsUsage()
+    {
+        var originalError = Console.Error;
+        var error = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetError(error);
+
+            var code = ConsoleEntryPoint.Run(["--name", "-"], _ => null, new StringReader(""));
+
+            Assert.Equal(ConsoleEntryPoint.UsageError, code);
+            Assert.StartsWith("halcyon: --name needs a value that is not blank.", error.ToString());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");

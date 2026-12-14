@@ -33,9 +33,20 @@ internal static class ConsoleEntryPoint
     /// <param name="environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
     /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments or the environment were not understood.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static ExitCode Run(string[] args, Func<string, string?> environment)
+    public static ExitCode Run(string[] args, Func<string, string?> environment) => Run(args, environment, Console.In);
+
+    /// <summary>
+    /// Runs the console application as the command line, the given environment and the given input ask.
+    /// <c>--name -</c> reads the names to greet from the input, one per line.
+    /// </summary>
+    /// <param name="args">The process's command-line arguments.</param>
+    /// <param name="environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
+    /// <param name="input">Where names are read from when <c>--name -</c> is given; not read otherwise.</param>
+    /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments, the environment or the input were not understood.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static ExitCode Run(string[] args, Func<string, string?> environment, TextReader input)
     {
-        return CommandLine.Parse(args, environment).Match(
+        return CommandLine.Parse(StandardInputNames.Expand(args, input), environment).Match(
             request => RunRepeatedly(ApplicationHost.Console(request), request.Times),
             ReportUsage,
             Show);

@@ -27,6 +27,10 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 `--name` takes several names separated by commas and greets them together:
 `--name Ada,Grace,Linus` prints `Hello, Ada, Grace and Linus!`.
 
+`--name -` reads the names from standard input, one per line, so
+`printf 'Ada\nGrace\n' | dotnet run --project src/Halcyon -- --name -` prints
+`Hello, Ada and Grace!`.
+
 `--language` opens the greeting in another language: `english` (default),
 `spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`
 or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.

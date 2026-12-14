@@ -55,7 +55,7 @@ internal abstract class CommandLine
         "Prints a greeting. With no options it prints \"Hello, World!\".",
         "",
         "Options:",
-        $"  {NameOption} <name>         Whom to greet; separate several with commas (default: World).",
+        $"  {NameOption} <name>         Whom to greet; separate several with commas, or use - to read names from input (default: World).",
         $"  {SalutationOption} <word>   The opening word (default: Hello).",
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
