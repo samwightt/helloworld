@@ -39,6 +39,7 @@ internal static class DayParts
         ["lithuanian"] = ["Labas rytas", "Laba diena", "Labas vakaras", "Labanakt"],
         ["estonian"] = ["Tere hommikust", "Tere p\u00e4evast", "Tere \u00f5htust", "Head \u00f6\u00f6d"],
         ["latvian"] = ["Labr\u012bt", "Labdien", "Labvakar", "Ar labu nakti"],
+        ["croatian"] = ["Dobro jutro", "Dobar dan", "Dobra ve\u010der", "Laku no\u0107"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     };
 
