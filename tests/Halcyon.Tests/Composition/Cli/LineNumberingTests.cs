@@ -20,6 +20,7 @@ public class LineNumberingTests
     [InlineData(LineNumbering.Plus, 4, "4+ ")]
     [InlineData(LineNumbering.EqualsSign, 4, "4= ")]
     [InlineData(LineNumbering.Tilde, 4, "4~ ")]
+    [InlineData(LineNumbering.Caret, 4, "4^ ")]
     [InlineData(LineNumbering.Padded, 7, "07. ")]
     [InlineData(LineNumbering.Padded, 12, "12. ")]
     [InlineData(LineNumbering.Padded, 123, "123. ")]

@@ -61,6 +61,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>3~ Hello</c>.</summary>
     Tilde,
+
+    /// <summary>Lines read <c>3^ Hello</c>.</summary>
+    Caret,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -80,6 +83,7 @@ internal static class LineNumberings
         [LineNumbering.Plus] = "+ ",
         [LineNumbering.EqualsSign] = "= ",
         [LineNumbering.Tilde] = "~ ",
+        [LineNumbering.Caret] = "^ ",
     };
 
     /// <summary>Words the number of a line in a numbering.</summary>
