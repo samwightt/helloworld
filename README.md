@@ -109,6 +109,9 @@ stays), and takes `@file` too. `--exclude
 @blocked.txt` reads the names to leave out from a file the same way (an empty
 file excludes nobody).
 
+`--per-line <n>` greets n names on each line, in between: `--name Ada,Grace,Linus --per-line 2`
+prints `Hello, Ada and Grace!` then `Hello, Linus!` (`--conjunction` and `--oxford-comma` apply
+to each line; it cannot be combined with `--group each`, which is `--per-line 1`).
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 `--order ascending` or `descending` sorts several names (ignoring case) before
 they are greeted; `reversed` flips the typed order without sorting; `shortest` and `longest` order

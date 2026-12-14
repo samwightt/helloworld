@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--per-line")]
     [InlineData("--at")]
     [InlineData("--template")]
     [InlineData("--language-for")]
@@ -126,6 +127,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--per-line")]
     [InlineData("--at")]
     [InlineData("--template")]
     [InlineData("--language-for")]
@@ -354,6 +356,29 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithABadAt_SaysSo() =>
         Assert.Equal("--at needs an hour from 0 to 23, not '25'.", ProblemOf("--at", "25"));
+
+    [Fact]
+    public void Parse_WithPerLine_GreetsAFewNamesPerLine() =>
+        Assert.Equal(["Ada and Grace", "Linus"], RequestOf("--name", "Ada,Grace,Linus", "--per-line", "2")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithPerLineAndAConjunction_UsesItOnEveryLine() =>
+        Assert.Equal(["Ada & Grace", "Linus & Alan"], RequestOf("--name", "Ada,Grace,Linus,Alan", "--per-line", "2", "--conjunction", "&")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Fact]
+    public void Parse_WithPerLineAfterNameShaping_GroupsTheSelectedNames() =>
+        Assert.Equal(["Grace and Linus"], RequestOf("--name", "Ada,Grace,Linus", "--skip", "1", "--per-line", "5")!.Greetings.Select(greeting => greeting.Recipient.ToString()));
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("many")]
+    [InlineData("1001")]
+    public void Parse_WithABadPerLine_IsAProblem(string value) =>
+        Assert.Equal($"--per-line needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--per-line", value));
+
+    [Fact]
+    public void Parse_WithPerLineAndGroupEach_IsRefused() =>
+        Assert.Equal("--per-line already says how many names share a line; leave out --group each.", ProblemOf("--per-line", "2", "--group", "each"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

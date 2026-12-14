@@ -55,6 +55,28 @@ internal static class NameList
             : $"{string.Join(", ", names.Take(names.Count - 1))}{(oxfordComma && names.Count > 2 ? "," : "")} {conjunction} {names[^1]}";
     }
 
+    /// <summary>Words the names a few at a time, one phrase per line.</summary>
+    /// <param name="names">The names, at least one.</param>
+    /// <param name="perLine">How many names share a phrase; at least 1. The last phrase has the leftovers.</param>
+    /// <param name="conjunction">The word that joins the last name of a phrase to the rest.</param>
+    /// <param name="oxfordComma">Whether a phrase of three or more names gets a comma before the conjunction.</param>
+    /// <returns>For example <c>Ada and Grace</c>, <c>Linus and Alan</c>, <c>Edsger</c> for five names two at a time.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> or <paramref name="conjunction"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="names"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="perLine"/> is less than 1.</exception>
+    public static IReadOnlyList<string> Phrases(IReadOnlyList<string> names, int perLine, string conjunction = Conjunction, bool oxfordComma = false)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        ArgumentOutOfRangeException.ThrowIfLessThan(perLine, 1);
+
+        if (names.Count == 0)
+        {
+            throw new ArgumentException("There is no name to word.", nameof(names));
+        }
+
+        return names.Chunk(perLine).Select(chunk => Phrase(chunk, conjunction, oxfordComma)).ToArray();
+    }
+
     /// <summary>Splits a typed list into its names and words them as one phrase.</summary>
     /// <param name="text">What the user typed after <c>--name</c>, such as <c>Ada, Grace,Linus</c>.</param>
     /// <param name="phrase">The names worded as one phrase, such as <c>Ada, Grace and Linus</c>; one name is returned as typed (trimmed).</param>

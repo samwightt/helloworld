@@ -84,4 +84,24 @@ public class NameListConjunctionTests
     [Fact]
     public void Phrase_WithTwoNames_JoinsThemWithTheConjunction() =>
         Assert.Equal("Ada or Grace", NameList.Phrase(["Ada", "Grace"], "or"));
+
+    [Fact]
+    public void Phrases_WordsTheNamesAFewAtATime() =>
+        Assert.Equal(["a and b", "c and d", "e"], NameList.Phrases(["a", "b", "c", "d", "e"], 2));
+
+    [Fact]
+    public void Phrases_WithOneLine_IsThePhrase() =>
+        Assert.Equal(["a, b and c"], NameList.Phrases(["a", "b", "c"], 3));
+
+    [Fact]
+    public void Phrases_UsesTheConjunctionAndOxfordCommaOnEachLine() =>
+        Assert.Equal(["a, b, or c", "d"], NameList.Phrases(["a", "b", "c", "d"], 3, "or", true));
+
+    [Fact]
+    public void Phrases_Rejects()
+    {
+        Assert.Throws<ArgumentNullException>(() => NameList.Phrases(null!, 2));
+        Assert.Throws<ArgumentException>(() => NameList.Phrases([], 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => NameList.Phrases(["a"], 0));
+    }
 }
