@@ -181,6 +181,16 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithVersion_PrintsTheVersionOnOutputAndSucceeds()
+    {
+        var (code, output, error) = RunWithArgs("--version");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(CommandLine.VersionText + Environment.NewLine, output.Replace("\n", Environment.NewLine));
+        Assert.Equal("", error);
+    }
+
+    [Fact]
     public void Run_WithHelp_DoesNotPrintAGreeting() =>
         Assert.NotEqual("Hello, World!\n", RunWithArgs("--help").Out);
 
@@ -211,6 +221,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help] [--version]\n", error);
     }
 }

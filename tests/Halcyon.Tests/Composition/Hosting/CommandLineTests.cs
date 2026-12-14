@@ -7,13 +7,13 @@ namespace Halcyon.Tests.Composition.Hosting;
 public class CommandLineTests
 {
     private static string? ProblemOf(params string[] args) =>
-        CommandLine.Parse(args).Match<string?>(_ => null, problem => problem, () => null);
+        CommandLine.Parse(args).Match<string?>(_ => null, problem => problem, _ => null);
 
     private static Greeting? GreetingOf(params string[] args) =>
         RequestOf(args)?.Greeting;
 
     private static GreetingRequest? RequestOf(params string[] args) =>
-        CommandLine.Parse(args).Match<GreetingRequest?>(request => request, _ => null, () => null);
+        CommandLine.Parse(args).Match<GreetingRequest?>(request => request, _ => null, _ => null);
 
     [Fact]
     public void Parse_WithNoArguments_IsHelloWorld()
@@ -134,12 +134,12 @@ public class CommandLineTests
         var accepted = CommandLine.Parse([]);
         var refused = CommandLine.Parse(["--bogus"]);
 
-        Assert.Equal("accepted", Assert.Throws<ArgumentNullException>(() => accepted.Match<int>(null!, _ => 0, () => 0)).ParamName);
-        Assert.Equal("rejected", Assert.Throws<ArgumentNullException>(() => refused.Match<int>(_ => 0, null!, () => 0)).ParamName);
+        Assert.Equal("accepted", Assert.Throws<ArgumentNullException>(() => accepted.Match<int>(null!, _ => 0, _ => 0)).ParamName);
+        Assert.Equal("rejected", Assert.Throws<ArgumentNullException>(() => refused.Match<int>(_ => 0, null!, _ => 0)).ParamName);
     }
 
     private static bool AsksForHelp(params string[] args) =>
-        CommandLine.Parse(args).Match(_ => false, _ => false, () => true);
+        CommandLine.Parse(args).Match(_ => false, _ => false, _ => true);
 
     [Theory]
     [InlineData("--help")]
@@ -159,13 +159,13 @@ public class CommandLineTests
         Assert.False(AsksForHelp("--name", "Ada"));
 
     [Fact]
-    public void Match_RejectsAMissingHelpPath() =>
-        Assert.Equal("helpRequested", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse(["-h"]).Match<int>(_ => 0, _ => 0, null!)).ParamName);
+    public void Match_RejectsAMissingInformedPath() =>
+        Assert.Equal("informed", Assert.Throws<ArgumentNullException>(() => CommandLine.Parse(["-h"]).Match<int>(_ => 0, _ => 0, null!)).ParamName);
 
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--help" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--help", "--version" })
         {
             Assert.Contains(option, CommandLine.HelpText);
         }
@@ -175,6 +175,41 @@ public class CommandLineTests
             Assert.Contains(style, CommandLine.HelpText);
         }
     }
+
+    private static string? InformationOf(params string[] args) =>
+        CommandLine.Parse(args).Match<string?>(_ => null, _ => null, text => text);
+
+    [Fact]
+    public void Parse_WithHelp_InformsWithTheHelpText() =>
+        Assert.Equal(CommandLine.HelpText, InformationOf("--help"));
+
+    [Fact]
+    public void Parse_WithVersion_InformsWithTheVersion()
+    {
+        Assert.Equal(CommandLine.VersionText, InformationOf("--version"));
+        Assert.Matches(@"^halcyon \d+\.\d+\.\d+$", CommandLine.VersionText);
+    }
+
+    [Fact]
+    public void Parse_WithHelpAndVersion_HelpWins() =>
+        Assert.Equal(CommandLine.HelpText, InformationOf("--version", "--help"));
+
+    [Fact]
+    public void Parse_WithVersionAmongOtherProblems_StillInformsWithTheVersion() =>
+        Assert.Equal(CommandLine.VersionText, InformationOf("--bogus", "--version"));
+
+    [Theory]
+    [InlineData(1, 2, 3, "halcyon 1.2.3")]
+    public void VersionOf_WordsTheNameAndVersion(int major, int minor, int build, string expected) =>
+        Assert.Equal(expected, CommandLine.VersionOf(new Version(major, minor, build)));
+
+    [Fact]
+    public void VersionOf_WithoutABuildNumber_UsesZero() =>
+        Assert.Equal("halcyon 1.0.0", CommandLine.VersionOf(new Version(1, 0)));
+
+    [Fact]
+    public void VersionOf_WithNoVersion_SaysUnknown() =>
+        Assert.Equal("halcyon unknown", CommandLine.VersionOf(null));
 
     [Fact]
     public void Parse_RejectsNull()

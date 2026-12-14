@@ -23,8 +23,14 @@ internal abstract class CommandLine
     /// <summary>The option that says how many times to print the greeting.</summary>
     public const string RepeatOption = "--repeat";
 
+    /// <summary>The option that asks for the program's version.</summary>
+    public const string VersionOption = "--version";
+
     /// <summary>The long and short options that ask for the help text.</summary>
     private static readonly string[] HelpOptions = ["--help", "-h"];
+
+    /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
+    public static string VersionText { get; } = VersionOf(typeof(CommandLine).Assembly.GetName().Version);
 
     /// <summary>The full help text: the usage line and what each option does.</summary>
     public static string HelpText { get; } = string.Join(
@@ -38,10 +44,11 @@ internal abstract class CommandLine
         $"  {SalutationOption} <word>   The opening word (default: Hello).",
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
-        "  -h, --help               Show this help and exit.");
+        "  -h, --help               Show this help and exit.",
+        $"  {VersionOption}               Show the version and exit.");
 
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--help] [--version]";
 
     /// <summary>The options the command line understands.</summary>
     private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption];
@@ -58,14 +65,14 @@ internal abstract class CommandLine
     /// <typeparam name="TResult">What each path produces.</typeparam>
     /// <param name="accepted">Called with what to print, and how, when the arguments were understood.</param>
     /// <param name="rejected">Called with a sentence saying what was wrong when they were not.</param>
-    /// <param name="helpRequested">Called when the user asked for the help text instead of a greeting.</param>
+    /// <param name="informed">Called with the text to show when the user asked for information (help, the version) instead of a greeting.</param>
     /// <returns>Whatever the chosen path returned.</returns>
     /// <exception cref="ArgumentNullException">Any path is <see langword="null"/>.</exception>
-    public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested);
+    public abstract TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed);
 
     /// <summary>Reads the arguments the process was started with.</summary>
     /// <param name="args">The arguments, as the runtime hands them over.</param>
-    /// <returns>An accepted command line holding the request, a help-asked one when <c>--help</c> or <c>-h</c> appears anywhere (help wins over any other problem), or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
+    /// <returns>An accepted command line holding the request, an informing one when <c>--help</c>, <c>-h</c> or <c>--version</c> appears anywhere (help wins over version, and both win over any other problem), or a rejected one saying what was wrong: an unknown argument, a missing or blank value, or an option given twice.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
     public static CommandLine Parse(IReadOnlyList<string> args)
     {
@@ -76,7 +83,12 @@ internal abstract class CommandLine
 
         if (args.Any(arg => HelpOptions.Contains(arg)))
         {
-            return new HelpAsked();
+            return new Informing(HelpText);
+        }
+
+        if (args.Contains(VersionOption))
+        {
+            return new Informing(VersionText);
         }
 
         var values = new Dictionary<string, string>();
@@ -139,7 +151,7 @@ internal abstract class CommandLine
     private sealed class Accepted(GreetingRequest request) : CommandLine
     {
         /// <inheritdoc />
-        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed) =>
             Required(accepted)(request);
     }
 
@@ -148,16 +160,17 @@ internal abstract class CommandLine
     private sealed class Refused(string problem) : CommandLine
     {
         /// <inheritdoc />
-        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed) =>
             Required(rejected)(problem);
     }
 
-    /// <summary>A command line that asked for the help text.</summary>
-    private sealed class HelpAsked : CommandLine
+    /// <summary>A command line that asked to be told something rather than to greet.</summary>
+    /// <param name="text">What to tell the user.</param>
+    private sealed class Informing(string text) : CommandLine
     {
         /// <inheritdoc />
-        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<TResult> helpRequested) =>
-            Required(helpRequested)();
+        public override TResult Match<TResult>(Func<GreetingRequest, TResult> accepted, Func<string, TResult> rejected, Func<string, TResult> informed) =>
+            Required(informed)(text);
     }
 
     /// <summary>Insists a path was given.</summary>
@@ -169,4 +182,10 @@ internal abstract class CommandLine
     private static TDelegate Required<TDelegate>(TDelegate? path, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(path))] string? name = null)
         where TDelegate : class =>
         path ?? throw new ArgumentNullException(name, "A command line needs a path for each outcome.");
+
+    /// <summary>Words the program's name and version the way <c>--version</c> prints them.</summary>
+    /// <param name="version">The assembly's version, or <see langword="null"/> when it has none.</param>
+    /// <returns>For example <c>halcyon 1.2.3</c>; <c>halcyon unknown</c> when there is no version.</returns>
+    internal static string VersionOf(Version? version) =>
+        version is null ? "halcyon unknown" : $"halcyon {version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
 }

@@ -26,7 +26,8 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--help` (or `-h`) lists the options and exits successfully.
+`--help` (or `-h`) lists the options and `--version` prints the version
+(`halcyon 1.0.0`); both exit successfully without greeting anyone.
 
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
 `formal` (`Hello, World.`), `excited` (`Hello, World!!!`) or `casual`

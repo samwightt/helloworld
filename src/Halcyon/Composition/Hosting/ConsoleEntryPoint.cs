@@ -18,7 +18,7 @@ internal static class ConsoleEntryPoint
     /// <summary>
     /// Runs the console application as the command line asks. A bad command line prints what was
     /// wrong and the usage on the standard error and ends with <see cref="UsageError"/>, without
-    /// building an application; <c>--help</c> prints the help text and succeeds.
+    /// building an application; <c>--help</c> and <c>--version</c> print their text and succeed.
     /// </summary>
     /// <param name="args">The process's command-line arguments.</param>
     /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments were not understood.</returns>
@@ -28,7 +28,7 @@ internal static class ConsoleEntryPoint
         return CommandLine.Parse(args).Match(
             request => RunRepeatedly(ApplicationHost.Console(request), request.Times),
             ReportUsage,
-            ShowHelp);
+            Show);
     }
 
     /// <summary>Runs a host's application one time after another, stopping at the first that does not succeed.</summary>
@@ -49,11 +49,12 @@ internal static class ConsoleEntryPoint
         return ExitCode.Success;
     }
 
-    /// <summary>Prints the help text on the standard output, where a user who asked for it expects it.</summary>
+    /// <summary>Prints the information the user asked for (help, the version) on the standard output, where they expect it.</summary>
+    /// <param name="text">What to print.</param>
     /// <returns><see cref="ExitCode.Success"/>.</returns>
-    private static ExitCode ShowHelp()
+    private static ExitCode Show(string text)
     {
-        Console.Out.WriteLine(CommandLine.HelpText);
+        Console.Out.WriteLine(text);
         return ExitCode.Success;
     }
 
