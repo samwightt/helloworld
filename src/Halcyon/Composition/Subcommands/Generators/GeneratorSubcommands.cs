@@ -41,6 +41,7 @@ internal static class GeneratorSubcommands
         new TerrainSubcommand(),
         new VoronoiSubcommand(),
         new DlaSubcommand(),
+        new ChaosSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
