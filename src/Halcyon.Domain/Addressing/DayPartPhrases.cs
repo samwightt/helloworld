@@ -35,6 +35,7 @@ internal static class DayPartPhrases
         ["welsh"] = ["Bore da", "Prynhawn da", "Noswaith dda", "Nos da"],
         ["basque"] = ["Egun on", "Eguerdi on", "Arratsalde on", "Gabon"],
         ["esperanto"] = ["Bonan matenon", "Bonan posttagmezon", "Bonan vesperon", "Bonan nokton"],
+        ["uzbek"] = ["Xayrli tong", "Xayrli kun", "Xayrli kech", "Xayrli tun"],
         ["georgian"] = ["\u10d3\u10d8\u10da\u10d0 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10d3\u10e6\u10d4 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10e1\u10d0\u10e6\u10d0\u10db\u10dd \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10e6\u10d0\u10db\u10d4 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     });
