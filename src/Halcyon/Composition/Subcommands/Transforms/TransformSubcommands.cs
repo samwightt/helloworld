@@ -42,6 +42,7 @@ internal static class TransformSubcommands
         new PassphraseSubcommand(),
         new DigestSubcommand(),
         new BracketSubcommand(),
+        new RoundRobinSubcommand(),
         new MarkdownSubcommand(),
         new FuzzySubcommand(),
         new SpellSubcommand(),
