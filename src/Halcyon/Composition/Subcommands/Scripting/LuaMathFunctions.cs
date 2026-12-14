@@ -61,6 +61,8 @@ internal static class LuaMathFunctions
         new("chisq_p", args => Guard(() => ChiSquareTest.Test(ChiSquareTest.Parse(Text(args, 0))).PValue)),
         new("chisq_v", args => Guard(() => ChiSquareTest.Test(ChiSquareTest.Parse(Text(args, 0))).EffectSize)),
         new("chisq_cdf", args => Guard(() => 1 - TestDistributions.ChiSquareUpperTail(Real(args, 0), Real(args, 1)))),
+        new("regress", args => Guard(() => RegressionStatistic(args))),
+        new("regress_predict", args => Guard(() => MultipleRegression.Fit(MultipleRegression.Parse(Text(args, 0))).Predict(Words(args, 1).Select(w => double.Parse(w, System.Globalization.CultureInfo.InvariantCulture)).ToList()))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -96,6 +98,26 @@ internal static class LuaMathFunctions
     {
         var solution = LinearProgram.Parse(Text(args, 0)).Solve();
         return solution.Outcome == LinearOutcome.Optimal ? solution : null;
+    }
+
+    private static object? RegressionStatistic(IReadOnlyList<object?> args)
+    {
+        var model = MultipleRegression.Fit(MultipleRegression.Parse(Text(args, 0)));
+        var what = TextOr(args, 1, "r2").ToLowerInvariant();
+        if (what.StartsWith("coef", StringComparison.Ordinal) || what == "p-values")
+        {
+            return string.Join(' ', model.Terms.Select(t => (what == "p-values" ? t.PValue : t.Value).ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        return what switch
+        {
+            "r2" => model.RSquared,
+            "adjusted" => model.AdjustedRSquared,
+            "f" => model.F,
+            "p" => model.FPValue,
+            "error" => model.ResidualStandardError,
+            _ => throw new ArgumentException("The statistic must be r2, adjusted, f, p, error, coefficients or p-values."),
+        };
     }
 
     private static object? Autocorrelate(IReadOnlyList<object?> args)
