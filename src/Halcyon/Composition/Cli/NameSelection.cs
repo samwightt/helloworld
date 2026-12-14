@@ -69,6 +69,7 @@ internal static class NameSelection
         Count(CommandLine.LimitOption, NameSteps.First),
         Count(CommandLine.TailOption, NameSteps.Last),
         Flag(CommandLine.SurnameFirstOption, NameSteps.SurnameFirst),
+        Flag(CommandLine.ReverseWordsOption, NameSteps.ReversedWords),
         Flag(CommandLine.LastNamesOption, NameSteps.LastWords),
         Flag(CommandLine.FirstNamesOption, NameSteps.FirstWords),
         Flag(CommandLine.InitialsOption, NameSteps.Initials),
@@ -92,6 +93,11 @@ internal static class NameSelection
         if (values.ContainsKey(CommandLine.FirstNamesOption) && values.ContainsKey(CommandLine.LastNamesOption))
         {
             return new Selected(names, $"{CommandLine.FirstNamesOption} and {CommandLine.LastNamesOption} cannot be used together.");
+        }
+
+        if (values.ContainsKey(CommandLine.SurnameFirstOption) && values.ContainsKey(CommandLine.ReverseWordsOption))
+        {
+            return new Selected(names, $"{CommandLine.SurnameFirstOption} and {CommandLine.ReverseWordsOption} cannot be used together.");
         }
 
         var steps = new List<INameStep>();

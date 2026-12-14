@@ -35,6 +35,14 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.OutsideIn(names));
     }
 
+    [Theory]
+    [InlineData("Ada Lovelace", "Lovelace Ada")]
+    [InlineData("Ada  Byron   Lovelace", "Lovelace Byron Ada")]
+    [InlineData("Ada", "Ada")]
+    [InlineData("", "")]
+    public void ReverseWords_WritesTheWordsBackwards(string name, string expected) =>
+        Assert.Equal(expected, NameParts.ReverseWords(name));
+
     [Fact]
     public void Orders_PutNamesInOrder()
     {

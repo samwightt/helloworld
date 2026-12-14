@@ -10,7 +10,7 @@ public class NameSelectionTests
         var values = new Dictionary<string, string>();
         for (var i = 0; i < options.Length; i++)
         {
-            var flag = options[i] is "--unique" or "--initials" or "--first-names" or "--last-names";
+            var flag = options[i] is "--unique" or "--initials" or "--first-names" or "--last-names" or "--surname-first" or "--reverse-words";
             values[options[i]] = flag ? "" : options[++i];
         }
 
@@ -109,6 +109,14 @@ public class NameSelectionTests
     [Fact]
     public void Apply_WithContains_KeepsMatchingNamesIgnoringCase() =>
         Assert.Equal(["Ana", "Grant"], Run(["Ana", "Bo", "Grant"], "--contains", "AN").Names);
+
+    [Fact]
+    public void Apply_WithReverseWords_WritesTheWordsOfEachNameBackwards() =>
+        Assert.Equal(["Lovelace Ada", "Bo", "Hopper Murray Grace"], Run(["Ada Lovelace", "Bo", "Grace Murray Hopper"], "--reverse-words").Names);
+
+    [Fact]
+    public void Apply_WithReverseWordsAndSurnameFirst_IsAProblem() =>
+        Assert.Equal("--surname-first and --reverse-words cannot be used together.", Run(["Ada Lovelace"], "--surname-first", "--reverse-words").Problem);
 
     [Fact]
     public void Apply_WithNotContains_DropsMatchingNamesIgnoringCase() =>

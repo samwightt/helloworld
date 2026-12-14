@@ -129,6 +129,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.TidyOption}                Collapse runs of white space inside names to one space (Ada   Lovelace becomes Ada Lovelace), before the other name options; a flag with no value.",
         $"  {CommandLine.UnaccentOption}            Write names without accents (Jos\u00e9 becomes Jose), after --rename and before the length filters; a flag with no value.",
         $"  {CommandLine.SurnameFirstOption}       Write each name surname first (Ada Lovelace becomes Lovelace, Ada), before --first-names, --last-names and --initials; a flag with no value.",
+        $"  {CommandLine.ReverseWordsOption}       Write the words of each name in the opposite order (Ada Lovelace becomes Lovelace Ada); not with --surname-first; a flag with no value.",
         $"  {CommandLine.InitialsOption}            Greet each name by its initials (Ada Lovelace becomes A.L.), before --truncate; a flag with no value.",
         $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times, days, groups, orders, alignments, output-modes, numberings, formats, options (every option), timestamps, variables (every environment variable), placeholders or modifiers (what a --template can use), codes (the two-letter language codes) or per-person (the options that take name=value pairs), one per line.",
         "  -h, --help               Show this help and exit.",

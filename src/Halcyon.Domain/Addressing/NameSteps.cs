@@ -185,6 +185,11 @@ internal static class NameSteps
     /// <returns>The step.</returns>
     public static INameStep SurnameFirst(string label) => NameStep.Rewriting(label, NameParts.SurnameFirst);
 
+    /// <summary>Writes the words of every name in the opposite order (<c>Ada Lovelace</c> becomes <c>Lovelace Ada</c>).</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <returns>The step.</returns>
+    public static INameStep ReversedWords(string label) => NameStep.Rewriting(label, NameParts.ReverseWords);
+
     /// <summary>Writes each name without accents.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <returns>The step.</returns>

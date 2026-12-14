@@ -82,7 +82,8 @@ before every other name option so `--surname-first` and `--initials` see single 
 runs after `--rename` and before the length filters, so `--max-length` sees the plain spelling.
 
 `--surname-first` writes each name surname first (`Ada Lovelace` becomes `Lovelace, Ada`), after
-`--order` and before `--first-names`, `--last-names` and `--initials`.
+`--order` and before `--first-names`, `--last-names` and `--initials`. `--reverse-words` writes the words of each name
+the other way round without a comma (`Ada Lovelace` becomes `Lovelace Ada`); it cannot be combined with `--surname-first`.
 
 `--template-for 'Ada={name}, welcome back!;G*=Dear {name}'` (pairs are separated by semicolons, since templates use commas) writes particular people's lines from templates of their own (the
 same placeholders as `--template`; names may be patterns, the later entry wins; it needs `--group each`),

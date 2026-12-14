@@ -46,6 +46,16 @@ internal static class NameParts
         return space <= 0 || space == name.Length - 1 ? name : name[(space + 1)..] + ", " + name[..space].TrimEnd();
     }
 
+    /// <summary>Writes the words of a name in the opposite order: <c>Ada Byron Lovelace</c> becomes <c>Lovelace Byron Ada</c>.</summary>
+    /// <param name="name">The name; words are separated by spaces.</param>
+    /// <returns>The words last to first, separated by single spaces; the name as it is when it has fewer than two words.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public static string ReverseWords(string name)
+    {
+        var words = Argument.NotNull(name, typeof(NameParts)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Length < 2 ? name : string.Join(' ', words.Reverse());
+    }
+
     /// <summary>Reduces a name to its initials: <c>Ada Lovelace</c> becomes <c>A.L.</c>.</summary>
     /// <param name="name">The name; its parts are the pieces between spaces and hyphens.</param>
     /// <returns>The first letter of each part, upper-cased, each followed by a full stop; the name as it is when no part starts with a letter.</returns>
