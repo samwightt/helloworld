@@ -55,6 +55,7 @@ internal static class TransformSubcommands
         new ChangepointSubcommand(),
         new SurvivalSubcommand(),
         new AnovaSubcommand(),
+        new CorrelateSubcommand(),
         new ClusterSubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),

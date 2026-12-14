@@ -35,6 +35,16 @@ internal static class LuaMathFunctions
         new("changepoints", args => Guard(() => string.Join(' ', ChangePointDetector.Detect(SeriesFilter.Parse(Text(args, 0)), CountOr(args, 1, 3), RealOr(args, 2, 1)).Skip(1).Select(segment => segment.Start)))),
         new("survival_median", args => Guard(() => KaplanMeier.Median(KaplanMeier.Estimate(KaplanMeier.Parse(Text(args, 0)))))),
         new("anova_p", args => Guard(() => GroupComparison.Compare(GroupComparison.ParseGroups(Text(args, 0))).FPValue)),
+        new("correlate", args => Guard(() =>
+        {
+            var result = Correlation.Of(PolynomialFit.ParsePoints(Text(args, 0)));
+            return TextOr(args, 1, "pearson").ToLowerInvariant() switch
+            {
+                "pearson" => result.Pearson.Coefficient,
+                "spearman" => result.Spearman.Coefficient,
+                _ => throw new ArgumentException("The method must be pearson or spearman."),
+            };
+        })),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
