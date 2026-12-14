@@ -1146,7 +1146,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownDay_SaysSo() =>
-        Assert.Equal("Unknown day 'funday'. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday, auto.", ProblemOf("--on", "funday"));
+        Assert.Equal("Unknown day 'funday'. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday, a date (yyyy-MM-dd), auto.", ProblemOf("--on", "funday"));
 
     [Fact]
     public void Parse_WithListDays_ListsTheDays() =>

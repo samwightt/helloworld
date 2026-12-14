@@ -35,4 +35,21 @@ public class WeekdaysTests
         Assert.False(Weekdays.TryFind("funday", out _));
         Assert.Throws<ArgumentNullException>(() => Weekdays.TryFind(null!, out _));
     }
+
+    [Theory]
+    [InlineData("2026-12-25", "Happy Friday")]
+    [InlineData(" 2026-12-14 ", "Happy Monday")]
+    [InlineData("2024-02-29", "Happy Thursday")]
+    public void TryFind_ReadsADateAsItsDayOfTheWeek(string date, string expected)
+    {
+        Assert.True(Weekdays.TryFind(date, out var words));
+        Assert.Equal(expected, words);
+    }
+
+    [Theory]
+    [InlineData("2026-02-30")]
+    [InlineData("25-12-2026")]
+    [InlineData("2026-12")]
+    public void TryFind_RejectsAnInvalidDate(string date) =>
+        Assert.False(Weekdays.TryFind(date, out _));
 }
