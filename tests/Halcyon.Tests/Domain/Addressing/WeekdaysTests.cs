@@ -74,10 +74,20 @@ public class WeekdaysTests
     public void TryFind_InALanguage_RefusesAnUnknownDay() =>
         Assert.False(Weekdays.TryFind("funday", "french", out _));
 
+    [Theory]
+    [InlineData("monday", "dutch", "Fijne maandag")]
+    [InlineData("saturday", "swedish", "Trevlig l\u00f6rdag")]
+    [InlineData("friday", "hu", "Kellemes p\u00e9ntek\u0065t")]
+    public void TryFind_InTheNewerLanguages_UsesTheLocalWords(string day, string language, string expected)
+    {
+        Assert.True(Weekdays.TryFind(day, language, out var words));
+        Assert.Equal(expected, words);
+    }
+
     [Fact]
     public void EveryLocalLanguage_HasAGreetingForEveryDay()
     {
-        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese" })
+        foreach (var language in new[] { "spanish", "french", "german", "italian", "portuguese", "dutch", "swedish", "hungarian" })
         {
             var greetings = Weekdays.Names.Select(day => { Assert.True(Weekdays.TryFind(day, language, out var words)); return words; }).ToArray();
             Assert.Equal(7, greetings.Distinct().Count());
