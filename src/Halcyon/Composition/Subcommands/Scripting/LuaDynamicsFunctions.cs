@@ -22,6 +22,11 @@ internal static class LuaDynamicsFunctions
         new("flock", args => Guard(() => Flock(args))),
         new("pendulum", args => Guard(() => Pendulum(args))),
         new("pendulum_divergence", args => Guard(() => DivergenceOf(args))),
+        new("queue_wait", args => Guard(() => RunQueue(args).MeanWait)),
+        new("queue_utilisation", args => Guard(() => RunQueue(args).Utilisation)),
+        new("queue_theory", args => Guard(() => QueueSimulation.TheoreticalWait(Real(args, 0), RealOr(args, 1, 1), CountOr(args, 2, 1)))),
+        new("newton", args => Guard(() => string.Join('\n', RunNewton(args).Render()))),
+        new("newton_shares", args => Guard(() => string.Join(",", RunNewton(args).BasinShares().Select(share => share.ToString("0.####", CultureInfo.InvariantCulture))))),
         new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
         new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
@@ -33,6 +38,10 @@ internal static class LuaDynamicsFunctions
         var (x, y) = Curve(args).At(Real(args, 1));
         return string.Create(CultureInfo.InvariantCulture, $"{x:G10},{y:G10}");
     }
+
+    private static QueueReport RunQueue(IReadOnlyList<object?> args) => QueueSimulation.Run(Real(args, 0), RealOr(args, 1, 1), CountOr(args, 2, 1), CountOr(args, 3, 5000), new Random(Seed(args, 4)));
+
+    private static NewtonFractal RunNewton(IReadOnlyList<object?> args) => NewtonFractal.Compute(CountOr(args, 0, 3), CountOr(args, 2, 70), CountOr(args, 3, 28), RealOr(args, 1, 1), RealOr(args, 4, 0), RealOr(args, 5, 0), RealOr(args, 6, 1));
 
     private static object? Flock(IReadOnlyList<object?> args)
     {
