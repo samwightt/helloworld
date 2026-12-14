@@ -54,6 +54,7 @@ internal static class GeneratorSubcommands
         new LightsoutSubcommand(),
         new SlideSubcommand(),
         new PegSubcommand(),
+        new MastermindSubcommand(),
         new MagicSubcommand(),
         new NimSubcommand(),
         new TictactoeSubcommand(),
