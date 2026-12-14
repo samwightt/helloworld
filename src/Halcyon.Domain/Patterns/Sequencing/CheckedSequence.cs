@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text;
+
 namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
@@ -56,16 +58,16 @@ internal sealed class CheckedSequence<T>
     public void Each<TState>(TState state, Action<T, TState> action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        List<Exception>? failures = null;
-        foreach (var item in _items)
+        List<(int Position, Exception Failure)>? failures = null;
+        for (var position = 0; position < _items.Length; position++)
         {
             try
             {
-                action(item, state);
+                action(_items[position], state);
             }
             catch (Exception failure)
             {
-                (failures ??= []).Add(failure);
+                (failures ??= []).Add((position, failure));
             }
         }
 
@@ -76,19 +78,19 @@ internal sealed class CheckedSequence<T>
     }
 
     /// <summary>Rethrows what went wrong while visiting: the lone failure itself, or all of them together.</summary>
-    /// <param name="failures">The failures collected, at least one, in visiting order.</param>
+    /// <param name="failures">The failures collected, at least one, in visiting order, each with its element's position.</param>
     /// <exception cref="Exception">The only failure, rethrown with its original stack trace.</exception>
-    /// <exception cref="AggregateException">There were several failures.</exception>
-    private void Escalate(List<Exception> failures)
+    /// <exception cref="BroadcastFailure">There were several failures.</exception>
+    private void Escalate(List<(int Position, Exception Failure)> failures)
     {
         if (failures.Count == 1)
         {
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failures[0]).Throw();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failures[0].Failure).Throw();
         }
 
-        throw new AggregateException(
-            $"{failures.Count} of {_items.Length} elements failed.",
-            failures);
+        throw BroadcastFailure.Of(
+            _items.Length,
+            failures.Select(failed => (failed.Position + 1, TypeNames.Of(_items[failed.Position]), failed.Failure)).ToList());
     }
 
     /// <summary>Threads a value through every element in order.</summary>

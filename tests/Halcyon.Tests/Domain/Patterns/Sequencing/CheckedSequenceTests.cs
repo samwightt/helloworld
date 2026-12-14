@@ -147,7 +147,7 @@ public class CheckedSequenceTests
         var first = new InvalidOperationException("first");
         var second = new ArgumentException("second");
 
-        var thrown = Assert.Throws<AggregateException>(() =>
+        var thrown = Assert.ThrowsAny<AggregateException>(() =>
             CheckedSequence<string>.Of("a", "b", "c", "d").Each(0, (item, _) =>
             {
                 if (item == "a") { throw first; }
@@ -155,7 +155,10 @@ public class CheckedSequenceTests
             }));
 
         Assert.Equal([first, second], thrown.InnerExceptions);
-        Assert.StartsWith("2 of 4 elements failed.", thrown.Message);
+        var broadcast = Assert.IsType<BroadcastFailure>(thrown);
+        Assert.Equal([1, 3], broadcast.Positions);
+        Assert.Equal(4, broadcast.Members);
+        Assert.StartsWith("2 of 4 elements failed: #1 String: first. #3 String: second.", thrown.Message);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Halcyon.Output.Sinks.Stacking;
+using Halcyon.Output.Writers.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
@@ -28,5 +29,5 @@ internal static class GreetingWriterStack
     /// <returns>A synchronised, re-entrancy-guarded composite whose only destination is <paramref name="text"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static IGreetingWriter Around(IGreetingWriter text) =>
-        Layers.Wrapped(Argument.NotNull(text), static (writer, layer) => layer.Wrap(writer));
+        Layers.WrappedOnce<IGreetingWriter, GuardedGreetingWriter>(Argument.NotNull(text), static (writer, layer) => layer.Wrap(writer));
 }

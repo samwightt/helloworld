@@ -41,6 +41,18 @@ public class CompositeGreetingWriterTests
     }
 
     [Fact]
+    public void Write_NamesEachFailingWriterWhenSeveralFail()
+    {
+        var composite = CompositeGreetingWriter.Of(new Failing(), new Recording("b", new List<string>()), new Failing());
+
+        var failure = Assert.ThrowsAny<AggregateException>(() => composite.Write(Greeting.HelloWorld));
+
+        Assert.Contains("#1 Failing", failure.Message);
+        Assert.Contains("#3 Failing", failure.Message);
+        Assert.DoesNotContain("#2", failure.Message);
+    }
+
+    [Fact]
     public void Write_RejectsNullGreeting() =>
         Assert.Throws<ArgumentNullException>(() => CompositeGreetingWriter.Of().Write(null!));
 

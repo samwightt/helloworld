@@ -31,6 +31,14 @@ public class GreetingWriterStackTests
     }
 
     [Fact]
+    public void Around_ReturnsAnAlreadyStackedWriterUnchanged()
+    {
+        var stacked = GreetingWriterStack.Around(new RecordingWriter());
+
+        Assert.Same(stacked, GreetingWriterStack.Around(stacked));
+    }
+
+    [Fact]
     public void Around_RefusesAGreetingWrittenWhileOneIsBeingDelivered()
     {
         var text = new ReenteringWriter();
