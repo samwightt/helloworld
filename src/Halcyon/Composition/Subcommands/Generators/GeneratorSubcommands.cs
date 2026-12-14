@@ -55,6 +55,7 @@ internal static class GeneratorSubcommands
         new FlockSubcommand(),
         new PendulumSubcommand(),
         new IsingSubcommand(),
+        new QueueSubcommand(),
         new NewtonSubcommand(),
         new AntSubcommand(),
         new KuramotoSubcommand(),
