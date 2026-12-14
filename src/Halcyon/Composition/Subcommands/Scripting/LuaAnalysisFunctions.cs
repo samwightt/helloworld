@@ -1,5 +1,6 @@
 using Halcyon.Domain.Analysis;
 using Halcyon.Domain.Calculation;
+using Halcyon.Domain.Elections;
 using Halcyon.Domain.Lines;
 using Halcyon.Domain.Text.Anagrams;
 using Halcyon.Domain.Text.Hashing;
@@ -31,6 +32,8 @@ internal static class LuaAnalysisFunctions
         new("cluster", args => Guard(() => string.Join('\n', KMeansClustering.Render(PolynomialFit.ParsePoints(Text(args, 0)), KMeansClustering.Cluster(PolynomialFit.ParsePoints(Text(args, 0)), CountOr(args, 1, 3), new Random(Seed(args, 2))), 60, 20)))),
         new("cluster_sizes", args => Guard(() => string.Join(",", KMeansClustering.Cluster(PolynomialFit.ParsePoints(Text(args, 0)), CountOr(args, 1, 3), new Random(Seed(args, 2))).Sizes.Order()))),
         new("cluster_elbow", args => Guard(() => string.Join(",", KMeansClustering.Elbow(PolynomialFit.ParsePoints(Text(args, 0)), CountOr(args, 1, 6), Seed(args, 2)).Select(sum => sum.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))))),
+        new("match", args => Guard(() => string.Join('\n', StableMatching.Parse(Text(args, 0)).Solve(Flag(args, 1)).Select(pair => $"{pair.First}-{pair.Second}")))),
+        new("match_stable", args => Guard(() => StableMatching.Parse(Text(args, 0)) is var problem && problem.BlockingPairs(problem.Solve(Flag(args, 1))).Count == 0)),
         new("entropy_report", args => Guard(() => string.Join('\n', TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Report(CountOr(args, 2, 2))))),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
