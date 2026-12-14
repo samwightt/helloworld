@@ -51,8 +51,8 @@ given together.
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 
-`--number dot|paren|bracket|roman` numbers the lines of each round (`1. Hello, Ada!`,
-`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`); the number comes before any `--prefix`, and a `--repeat`
+`--number dot|paren|bracket|roman|letter` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, or letters: `c. Hello, Ada!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.
 
 `--format csv` writes `Hello,Ada,"Hello, Ada!"` (salutation, recipient, sentence;

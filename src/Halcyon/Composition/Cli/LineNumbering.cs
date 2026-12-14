@@ -19,6 +19,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>iii. Hello</c>, in lower-case Roman numerals.</summary>
     Roman,
+
+    /// <summary>Lines read <c>c. Hello</c>, in lower-case letters (<c>a</c> to <c>z</c>, then <c>aa</c>, <c>ab</c> and so on, like a spreadsheet's columns).</summary>
+    Letter,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -44,8 +47,25 @@ internal static class LineNumberings
             LineNumbering.Paren => digits + ") ",
             LineNumbering.Bracket => "[" + digits + "] ",
             LineNumbering.Roman => ToRoman(number) + ". ",
+            LineNumbering.Letter => ToLetters(number) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
+    }
+
+    /// <summary>Writes a number as lower-case letters in bijective base 26.</summary>
+    /// <param name="number">The number, at least 1.</param>
+    /// <returns>For example <c>a</c> for 1, <c>z</c> for 26, <c>aa</c> for 27.</returns>
+    private static string ToLetters(int number)
+    {
+        var letters = new System.Text.StringBuilder();
+        while (number > 0)
+        {
+            number--;
+            letters.Insert(0, (char)('a' + (number % 26)));
+            number /= 26;
+        }
+
+        return letters.ToString();
     }
 
     /// <summary>The Roman numeral values, largest first, with the letters that write them.</summary>

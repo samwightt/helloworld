@@ -11,6 +11,7 @@ public class GreetingNumberingsTests
     [InlineData("PAREN", LineNumbering.Paren)]
     [InlineData("bracket", LineNumbering.Bracket)]
     [InlineData("Roman", LineNumbering.Roman)]
+    [InlineData("LETTER", LineNumbering.Letter)]
     public void TryFind_FindsANumberingInAnyCase(string name, LineNumbering expected)
     {
         Assert.True(GreetingNumberings.TryFind(name, out var found));
@@ -23,5 +24,5 @@ public class GreetingNumberingsTests
 
     [Fact]
     public void Names_AreInOrder() =>
-        Assert.Equal(["none", "dot", "paren", "bracket", "roman"], GreetingNumberings.Names);
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter"], GreetingNumberings.Names);
 }
