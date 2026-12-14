@@ -1,6 +1,7 @@
 using Halcyon.Composition.Cli;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting.Expansion;
+using Halcyon.Composition.Hosting.Rounds;
 using Halcyon.Composition.Support;
 using Halcyon.Application.ExitCodes;
 
@@ -171,68 +172,13 @@ internal static class ConsoleEntryPoint
         }
     }
 
-    /// <summary>
-    /// Runs each host's application in order, the whole round repeated, stopping at the first that does not succeed: the
-    /// header first, the footer last (only after a success), each round's own header line, and the gap's blank lines between the rounds.
-    /// </summary>
-    /// <param name="hostFor">Makes the host that prints one greeting; called once for each distinct list of greetings, so rounds that greet in the same order share their hosts.</param>
+    /// <summary>Plays the request's rounds with a <see cref="RoundRunner{TStep}"/> that runs one host per greeting.</summary>
+    /// <param name="hostFor">Makes the host that prints one greeting.</param>
     /// <param name="request">Says how many rounds to make, what separates them, and any header and footer.</param>
     /// <param name="destination">Where the header, footer and blank lines go: the same place as the greetings.</param>
     /// <returns>The first non-success outcome, or <see cref="ExitCode.Success"/> when every run succeeded.</returns>
-    private static ExitCode RunRepeatedly(Func<GreetingRequest, ApplicationHost> hostFor, GreetingRequest request, TextWriter destination)
-    {
-        var built = new Dictionary<object, ApplicationHost[]>(ReferenceEqualityComparer.Instance);
-        var rounds = request.SinglesByRound()
-            .Select(singles => built.TryGetValue(singles, out var hosts) ? hosts : built[singles] = singles.Select(hostFor).ToArray())
-            .ToArray();
-
-        if (request.Header is not null)
-        {
-            destination.WriteLine(request.Header);
-        }
-
-        for (var round = 0; round < request.Times; round++)
-        {
-            if (round > 0)
-            {
-                for (var blank = 0; blank < request.RoundGap; blank++)
-                {
-                    destination.WriteLine();
-                }
-
-                if (request.RoundDividers.Count > 0)
-                {
-                    destination.WriteLine(request.RoundDividers[round]);
-                }
-            }
-
-            if (request.RoundHeaders.Count > 0)
-            {
-                destination.WriteLine(request.RoundHeaders[round]);
-            }
-
-            foreach (var host in rounds[round])
-            {
-                var code = Run(host);
-                if (code != ExitCode.Success)
-                {
-                    return code;
-                }
-            }
-
-            if (request.RoundFooters.Count > 0)
-            {
-                destination.WriteLine(request.RoundFooters[round]);
-            }
-        }
-
-        if (request.Footer is not null)
-        {
-            destination.WriteLine(request.Footer);
-        }
-
-        return ExitCode.Success;
-    }
+    private static ExitCode RunRepeatedly(Func<GreetingRequest, ApplicationHost> hostFor, GreetingRequest request, TextWriter destination) =>
+        new RoundRunner<ApplicationHost>(hostFor, Run, destination).Play(request);
 
     /// <summary>Prints the information the user asked for (help, the version) on the standard output, where they expect it.</summary>
     /// <param name="text">What to print.</param>
