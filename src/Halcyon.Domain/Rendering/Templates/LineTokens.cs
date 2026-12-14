@@ -24,10 +24,55 @@ internal static class LineTokens
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static ILineToken Literal(string text) => new LiteralToken(Argument.NotNull(text));
 
+    /// <summary>
+    /// Compiles a sequence of tokens into the shortest one that fills the same line: fixed text that
+    /// sits side by side becomes one literal and empty literals vanish, so filling a line visits
+    /// fewer tokens. Slots keep their places and their order.
+    /// </summary>
+    /// <param name="tokens">The tokens, in the order they appear in the line.</param>
+    /// <returns>Tokens that fill every line exactly as <paramref name="tokens"/> would.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<ILineToken> Compact(IEnumerable<ILineToken> tokens)
+    {
+        var compacted = new List<ILineToken>();
+        var fixedText = new StringBuilder();
+        foreach (var token in Argument.NotNull(tokens))
+        {
+            if (token is LiteralToken literal)
+            {
+                fixedText.Append(literal.Text);
+                continue;
+            }
+
+            Flush(fixedText, compacted);
+            compacted.Add(token);
+        }
+
+        Flush(fixedText, compacted);
+        return compacted;
+    }
+
+    /// <summary>Moves gathered fixed text into the compacted tokens as one literal.</summary>
+    /// <param name="fixedText">The text gathered so far; emptied.</param>
+    /// <param name="compacted">The tokens being built.</param>
+    private static void Flush(StringBuilder fixedText, List<ILineToken> compacted)
+    {
+        if (fixedText.Length == 0)
+        {
+            return;
+        }
+
+        compacted.Add(Literal(fixedText.ToString()));
+        fixedText.Clear();
+    }
+
     /// <summary>The token for fixed text.</summary>
     /// <param name="text">The text to append.</param>
     private sealed class LiteralToken(string text) : ILineToken
     {
+        /// <summary>The fixed text.</summary>
+        public string Text => text;
+
         /// <inheritdoc />
         public StringBuilder AppendTo(StringBuilder line, LineParts parts) => Argument.NotNull(line).Append(text);
 

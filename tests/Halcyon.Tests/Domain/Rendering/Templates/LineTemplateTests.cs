@@ -133,4 +133,19 @@ public class LineTemplateTests
         Assert.Same(LineTokens.First, LineTokens.Slots[0].Token);
         Assert.Same(LineTokens.Second, LineTokens.Slots[1].Token);
     }
+
+    [Fact]
+    public void Of_FillsTheSameLineWhetherOrNotLiteralsSitSideBySide()
+    {
+        var split = LineTemplate.Of([LineTokens.Literal("<"), LineTokens.Literal(""), LineTokens.Literal("<"), LineTokens.First, LineTokens.Literal(""), LineTokens.Second, LineTokens.Literal(">"), LineTokens.Literal(">")]);
+        var joined = LineTemplate.Of([LineTokens.Literal("<<"), LineTokens.First, LineTokens.Second, LineTokens.Literal(">>")]);
+        var parts = LineParts.Of("a", "b");
+
+        Assert.Equal("<<ab>>", split.Fill(parts));
+        Assert.Equal(joined.Fill(parts), split.Fill(parts));
+    }
+
+    [Fact]
+    public void Of_StillRefusesARepeatedSlotWhenLiteralsAreMerged() =>
+        Assert.Throws<InvalidOperationException>(() => LineTemplate.Of([LineTokens.First, LineTokens.Literal("-"), LineTokens.Literal("-"), LineTokens.First]));
 }

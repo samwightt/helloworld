@@ -26,9 +26,9 @@ internal sealed class LineTemplate
 
     /// <summary>Makes a template from tokens.</summary>
     /// <param name="tokens">The tokens, in the order they appear in the line.</param>
-    /// <returns>A template over a copy of <paramref name="tokens"/>.</returns>
+    /// <returns>A template over a compacted copy of <paramref name="tokens"/>: adjacent fixed text is joined and empty text dropped, which cannot change any line it fills.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> or one of its elements is <see langword="null"/>.</exception>
-    public static LineTemplate Of(IEnumerable<ILineToken> tokens) => new(UsingEachSlotOnce(Chain<ILineToken>.Of(Argument.NotNull(tokens))));
+    public static LineTemplate Of(IEnumerable<ILineToken> tokens) => new(Chain<ILineToken>.Of(LineTokens.Compact(UsingEachSlotOnce(Chain<ILineToken>.Of(Argument.NotNull(tokens))).Links)));
 
     /// <summary>Checks that neither part is placed in the line more than once, naming every slot that is.</summary>
     /// <param name="tokens">The chained tokens.</param>
