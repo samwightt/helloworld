@@ -106,6 +106,9 @@ internal abstract class CommandLine
     /// <summary>The options the command line understands.</summary>
     private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, ListOption];
 
+    /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
+    private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
+
     /// <summary>Creates a command line; private so the only kinds are the nested ones.</summary>
     private CommandLine()
     {
@@ -214,40 +217,13 @@ internal abstract class CommandLine
             return new Informing(CommandLineHelp.VersionText);
         }
 
-        var values = new Dictionary<string, string>();
-        for (var i = 0; i < args.Count; i++)
+        var scanned = Scanner.Scan(args);
+        if (scanned.Problem is not null)
         {
-            var option = args[i];
-            if (!Options.Contains(option))
-            {
-                return Rejected($"Unknown argument '{option}'.");
-            }
-
-            if (values.ContainsKey(option))
-            {
-                return Rejected($"{option} was given more than once.");
-            }
-
-            if (FlagOptions.Contains(option))
-            {
-                values[option] = "";
-                continue;
-            }
-
-            if (i + 1 >= args.Count)
-            {
-                return Rejected($"{option} needs a value.");
-            }
-
-            var value = args[++i];
-            if (string.IsNullOrWhiteSpace(value) && !BlankAllowedOptions.Contains(option))
-            {
-                return Rejected($"{option} needs a value that is not blank.");
-            }
-
-            values[option] = value;
+            return Rejected(scanned.Problem);
         }
 
+        var values = scanned.Values;
         if (values.TryGetValue(ListOption, out var topic))
         {
             return Listings.TryFind(topic, out var listed)
