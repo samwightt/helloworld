@@ -58,6 +58,9 @@ internal static class LuaMathFunctions
         new("lp_value", args => Guard(() => Optimum(args)?.Objective)),
         new("bayes", args => Guard(() => new DiagnosticTest(Real(args, 0), Real(args, 1), Real(args, 2)).Sequence(args.Count > 3 && args[3] is not null ? Words(args, 3).Select(ParseResult) : [true]).Last())),
         new("trend", args => Guard(() => Trend(args))),
+        new("chisq_p", args => Guard(() => ChiSquareTest.Test(ChiSquareTest.Parse(Text(args, 0))).PValue)),
+        new("chisq_v", args => Guard(() => ChiSquareTest.Test(ChiSquareTest.Parse(Text(args, 0))).EffectSize)),
+        new("chisq_cdf", args => Guard(() => 1 - TestDistributions.ChiSquareUpperTail(Real(args, 0), Real(args, 1)))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];

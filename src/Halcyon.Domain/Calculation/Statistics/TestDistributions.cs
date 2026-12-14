@@ -68,8 +68,13 @@ internal static class TestDistributions
     /// <param name="chiSquare">The statistic, not negative.</param>
     /// <param name="degreesOfFreedom">The degrees of freedom, positive.</param>
     /// <returns>The chance of a statistic at least this large if the null hypothesis holds.</returns>
-    public static double ChiSquareUpperTail(double chiSquare, double degreesOfFreedom) =>
-        1 - RegularizedGammaP(degreesOfFreedom / 2, chiSquare / 2);
+    /// <exception cref="ArgumentOutOfRangeException">The statistic is negative or the degrees of freedom are not positive.</exception>
+    public static double ChiSquareUpperTail(double chiSquare, double degreesOfFreedom)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(chiSquare);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(degreesOfFreedom);
+        return 1 - RegularizedGammaP(degreesOfFreedom / 2, chiSquare / 2);
+    }
 
     /// <summary>Computes the regularised lower incomplete gamma function P(a, x).</summary>
     /// <param name="a">The shape, positive.</param>
