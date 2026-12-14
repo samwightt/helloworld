@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--max-length")]
     [InlineData("--min-length")]
     [InlineData("--every")]
     [InlineData("--truncate")]
@@ -115,6 +116,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--max-length")]
     [InlineData("--min-length")]
     [InlineData("--every")]
     [InlineData("--time-of-day")]
@@ -220,6 +222,10 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithMinLength_DropsShortNames() =>
         Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Al,Grace", "--min-length", "3"));
+
+    [Fact]
+    public void Parse_WithMaxLength_DropsLongNames() =>
+        Assert.Equal(GreetingOf("--name", "Al"), GreetingOf("--name", "Al,Grace", "--max-length", "3"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>

@@ -71,6 +71,24 @@ public class NameSelectionTests
         Assert.Equal($"--min-length needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--min-length", value).Problem);
 
     [Fact]
+    public void Apply_WithMaxLength_DropsLongerNames() =>
+        Assert.Equal(["Al", "Ada"], Run(["Al", "Ada", "Grace"], "--max-length", "3").Names);
+
+    [Fact]
+    public void Apply_WithMinAndMaxLength_KeepsTheRange() =>
+        Assert.Equal(["Ada", "Zed"], Run(["Al", "Ada", "Zed", "Grace"], "--min-length", "3", "--max-length", "4").Names);
+
+    [Fact]
+    public void Apply_WithMaxLengthThatLeavesNoOne_IsAProblem() =>
+        Assert.Equal("--max-length leaves no one to greet.", Run(["Grace"], "--max-length", "2").Problem);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("long")]
+    public void Apply_WithABadMaxLength_IsAProblem(string value) =>
+        Assert.Equal($"--max-length needs a whole number from 1 to {CommandLine.MostNames}, not '{value}'.", Run(["a"], "--max-length", value).Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");
