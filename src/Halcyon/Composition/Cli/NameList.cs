@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Hosting;
+using Halcyon.Composition.Cli.Choices;
+namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// Reads the value of <c>--name</c>, which may name several people separated by commas, and words

@@ -1,3 +1,5 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Support;
 using Halcyon.Output.Terminals;
 using Halcyon.Composition.Profiles;

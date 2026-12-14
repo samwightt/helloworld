@@ -1,3 +1,5 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Support;
 using Halcyon.Application.ExitCodes;
 
@@ -44,9 +46,23 @@ internal static class ConsoleEntryPoint
     /// <param name="input">Where names are read from when <c>--name -</c> is given; not read otherwise.</param>
     /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments, the environment or the input were not understood.</returns>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public static ExitCode Run(string[] args, Func<string, string?> environment, TextReader input)
+    public static ExitCode Run(string[] args, Func<string, string?> environment, TextReader input) =>
+        Run(args, environment, input, () => DateTime.Now);
+
+    /// <summary>
+    /// Runs the console application as the command line, the given environment, input and clock ask.
+    /// <c>--time-of-day auto</c> asks the clock which part of the day it is.
+    /// </summary>
+    /// <param name="args">The process's command-line arguments.</param>
+    /// <param name="environment">Looks up an environment variable by name, giving <see langword="null"/> when it is not set.</param>
+    /// <param name="input">Where names are read from when <c>--name -</c> is given; not read otherwise.</param>
+    /// <param name="now">Gives the current local time; not called unless <c>--time-of-day auto</c> is given.</param>
+    /// <returns>The application's outcome, or <see cref="UsageError"/> when the arguments, the environment or the input were not understood.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    public static ExitCode Run(string[] args, Func<string, string?> environment, TextReader input, Func<DateTime> now)
     {
-        return CommandLine.Parse(StandardInputNames.Expand(args, input), environment).Match(
+        var expanded = AutomaticDayPart.Expand(StandardInputNames.Expand(args, input), now);
+        return CommandLine.Parse(expanded, environment).Match(
             request => RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request.Times),
             ReportUsage,
             Show);
@@ -88,7 +104,7 @@ internal static class ConsoleEntryPoint
     private static ExitCode ReportUsage(string problem)
     {
         Console.Error.WriteLine($"halcyon: {problem}");
-        Console.Error.WriteLine(CommandLine.Usage);
+        Console.Error.WriteLine(CommandLineHelp.Usage);
         return UsageError;
     }
 

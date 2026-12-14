@@ -27,6 +27,11 @@ dotnet run --project src/Halcyon -- --repeat 3                       # three lin
 `--name` takes several names separated by commas and greets them together:
 `--name Ada,Grace,Linus` prints `Hello, Ada, Grace and Linus!`.
 
+`--time-of-day morning|afternoon|evening|night|auto` opens with "Good morning" and
+so on; `auto` picks the part of the day from the local clock (morning 5-11,
+afternoon 12-16, evening 17-20, night otherwise). It beats `--language`, and an
+explicit `--salutation` beats it.
+
 `--group each` greets every name on a line of its own instead of together:
 `--name Ada,Grace --group each` prints `Hello, Ada!` then `Hello, Grace!`.
 
@@ -43,7 +48,7 @@ or `korean` (`Hola, Ada!`). An explicit `--salutation` overrides it.
 
 `--repeat <times>` prints the greeting that many times (1 to 100).
 
-`--list styles|cases|languages` prints the valid choices for an option, one
+`--list styles|cases|languages|times|groups` prints the valid choices for an option, one
 per line.
 
 Every option except `--list` can also be set with an environment variable named
@@ -88,7 +93,9 @@ GitHub Actions (`.github/workflows/test.yml`).
   | `Halcyon.Application` | `Delivery`, `Commands`, `ExitCodes`, `Failures` |
 
 - `src/Halcyon`: the executable, holding `Composition` (wiring it all
-  together) and the entry point.
+  together: `Hosting` runs the application, `Cli` parses the command line and
+  `Cli/Choices` holds the named choices behind `--style`, `--case` and the rest)
+  and the entry point.
 - `tests/Halcyon.Tests`: unit tests, mirroring the same folders.
 
 ## Contributing

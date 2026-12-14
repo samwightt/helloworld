@@ -1,3 +1,5 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Observation.Running;
 using Halcyon.Composition.Observation.Observers;
 using Halcyon.Composition.Decoration.Factories;

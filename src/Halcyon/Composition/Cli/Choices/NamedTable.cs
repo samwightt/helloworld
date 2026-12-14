@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Hosting;
+using Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Choices;
 
 /// <summary>
 /// An ordered table of values a user picks by name on the command line (styles, cases, languages).

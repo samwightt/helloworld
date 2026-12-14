@@ -1,4 +1,5 @@
-namespace Halcyon.Composition.Hosting;
+using Halcyon.Composition.Cli;
+namespace Halcyon.Composition.Cli.Choices;
 
 /// <summary>The languages a user may pick with <c>--language</c>, each supplying its word for "hello".</summary>
 internal static class GreetingLanguages

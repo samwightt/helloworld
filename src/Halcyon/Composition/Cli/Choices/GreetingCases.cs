@@ -1,6 +1,7 @@
+using Halcyon.Composition.Cli;
 using System.Globalization;
 
-namespace Halcyon.Composition.Hosting;
+namespace Halcyon.Composition.Cli.Choices;
 
 /// <summary>The named letter cases a user may pick with <c>--case</c>, each a rule for rewriting a word.</summary>
 internal static class GreetingCases

@@ -1,6 +1,7 @@
+using Halcyon.Composition.Cli;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Composition.Hosting;
+namespace Halcyon.Composition.Cli.Choices;
 
 /// <summary>The named layouts a user may pick with <c>--style</c>, so the wording of each lives in one table.</summary>
 internal static class GreetingStyles

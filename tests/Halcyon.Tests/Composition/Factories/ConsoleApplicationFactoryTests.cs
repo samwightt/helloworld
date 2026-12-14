@@ -1,3 +1,5 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Factories;
 using Halcyon.Composition;
 using Halcyon.Application.ExitCodes;

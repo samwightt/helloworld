@@ -1,6 +1,8 @@
+using Halcyon.Composition.Cli.Choices;
+using Halcyon.Composition.Cli;
 using Halcyon.Composition.Hosting;
 
-namespace Halcyon.Tests.Composition.Hosting;
+namespace Halcyon.Tests.Composition.Cli.Choices;
 
 public class GreetingStylesTests
 {

@@ -1,8 +1,10 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Tests.Composition.Hosting;
+namespace Halcyon.Tests.Composition.Cli;
 
 public class GreetingRequestTests
 {

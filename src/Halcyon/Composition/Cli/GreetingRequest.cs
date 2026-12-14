@@ -1,7 +1,8 @@
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Composition.Hosting;
+namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// Everything the user chose about what to print: the greetings (usually one, several when each

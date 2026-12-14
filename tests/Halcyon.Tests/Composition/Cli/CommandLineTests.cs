@@ -1,8 +1,10 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
 using Halcyon.Output.Formatting;
 
-namespace Halcyon.Tests.Composition.Hosting;
+namespace Halcyon.Tests.Composition.Cli;
 
 public class CommandLineTests
 {
@@ -58,6 +60,7 @@ public class CommandLineTests
     [InlineData("--language")]
     [InlineData("--list")]
     [InlineData("--group")]
+    [InlineData("--time-of-day")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -79,6 +82,7 @@ public class CommandLineTests
     [InlineData("--language")]
     [InlineData("--list")]
     [InlineData("--group")]
+    [InlineData("--time-of-day")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
@@ -232,6 +236,39 @@ public class CommandLineTests
     public void Parse_WithAnUnknownGroup_ListsTheKnownOnes() =>
         Assert.Equal("Unknown group 'pairs'. Choose one of: together, each.", ProblemOf("--group", "pairs"));
 
+    [Theory]
+    [InlineData("morning", "Good morning")]
+    [InlineData("afternoon", "Good afternoon")]
+    [InlineData("evening", "Good evening")]
+    [InlineData("night", "Good night")]
+    [InlineData("MORNING", "Good morning")]
+    public void Parse_WithATimeOfDay_OpensWithItsWords(string part, string words) =>
+        Assert.Equal(words, GreetingOf("--time-of-day", part)!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithATimeOfDayAndALanguage_TheTimeOfDayWins() =>
+        Assert.Equal("Good evening", GreetingOf("--language", "spanish", "--time-of-day", "evening")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithATimeOfDayAndASalutation_TheSalutationWins() =>
+        Assert.Equal("Howdy", GreetingOf("--time-of-day", "evening", "--salutation", "Howdy")!.Salutation.ToString());
+
+    [Fact]
+    public void Parse_WithATimeOfDayAndACase_RewritesTheWords() =>
+        Assert.Equal("GOOD MORNING", GreetingOf("--time-of-day", "morning", "--case", "upper")!.Salutation.ToString());
+
+    [Theory]
+    [InlineData("noon")]
+    [InlineData("auto")]
+    public void Parse_WithAnUnknownTimeOfDay_ListsTheKnownOnes(string part) =>
+        Assert.Equal($"Unknown time of day '{part}'. Choose one of: morning, afternoon, evening, night, auto.", ProblemOf("--time-of-day", part));
+
+    [Theory]
+    [InlineData("times", "morning")]
+    [InlineData("groups", "each")]
+    public void Parse_WithListTimesOrGroups_ListsThem(string topic, string expectedLine) =>
+        Assert.Contains(expectedLine, InformationOf("--list", topic)!.Split(Environment.NewLine));
+
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {
@@ -276,24 +313,29 @@ public class CommandLineTests
     [Fact]
     public void HelpText_ListsEveryOptionAndStyle()
     {
-        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--group", "--list", "--help", "--version" })
+        foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language", "--time-of-day", "--group", "--list", "--help", "--version" })
         {
-            Assert.Contains(option, CommandLine.HelpText);
+            Assert.Contains(option, CommandLineHelp.HelpText);
+        }
+
+        foreach (var part in GreetingDayParts.Names.Concat(GreetingGroupings.Names))
+        {
+            Assert.Contains(part, CommandLineHelp.HelpText);
         }
 
         foreach (var language in GreetingLanguages.Names)
         {
-            Assert.Contains(language, CommandLine.HelpText);
+            Assert.Contains(language, CommandLineHelp.HelpText);
         }
 
         foreach (var name in GreetingCases.Names)
         {
-            Assert.Contains(name, CommandLine.HelpText);
+            Assert.Contains(name, CommandLineHelp.HelpText);
         }
 
         foreach (var style in GreetingStyles.Names)
         {
-            Assert.Contains(style, CommandLine.HelpText);
+            Assert.Contains(style, CommandLineHelp.HelpText);
         }
     }
 
@@ -302,35 +344,35 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithHelp_InformsWithTheHelpText() =>
-        Assert.Equal(CommandLine.HelpText, InformationOf("--help"));
+        Assert.Equal(CommandLineHelp.HelpText, InformationOf("--help"));
 
     [Fact]
     public void Parse_WithVersion_InformsWithTheVersion()
     {
-        Assert.Equal(CommandLine.VersionText, InformationOf("--version"));
-        Assert.Matches(@"^halcyon \d+\.\d+\.\d+$", CommandLine.VersionText);
+        Assert.Equal(CommandLineHelp.VersionText, InformationOf("--version"));
+        Assert.Matches(@"^halcyon \d+\.\d+\.\d+$", CommandLineHelp.VersionText);
     }
 
     [Fact]
     public void Parse_WithHelpAndVersion_HelpWins() =>
-        Assert.Equal(CommandLine.HelpText, InformationOf("--version", "--help"));
+        Assert.Equal(CommandLineHelp.HelpText, InformationOf("--version", "--help"));
 
     [Fact]
     public void Parse_WithVersionAmongOtherProblems_StillInformsWithTheVersion() =>
-        Assert.Equal(CommandLine.VersionText, InformationOf("--bogus", "--version"));
+        Assert.Equal(CommandLineHelp.VersionText, InformationOf("--bogus", "--version"));
 
     [Theory]
     [InlineData(1, 2, 3, "halcyon 1.2.3")]
     public void VersionOf_WordsTheNameAndVersion(int major, int minor, int build, string expected) =>
-        Assert.Equal(expected, CommandLine.VersionOf(new Version(major, minor, build)));
+        Assert.Equal(expected, CommandLineHelp.VersionOf(new Version(major, minor, build)));
 
     [Fact]
     public void VersionOf_WithoutABuildNumber_UsesZero() =>
-        Assert.Equal("halcyon 1.0.0", CommandLine.VersionOf(new Version(1, 0)));
+        Assert.Equal("halcyon 1.0.0", CommandLineHelp.VersionOf(new Version(1, 0)));
 
     [Fact]
     public void VersionOf_WithNoVersion_SaysUnknown() =>
-        Assert.Equal("halcyon unknown", CommandLine.VersionOf(null));
+        Assert.Equal("halcyon unknown", CommandLineHelp.VersionOf(null));
 
     [Theory]
     [InlineData("styles", "classic")]
@@ -350,7 +392,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

@@ -1,3 +1,5 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Factories;
 using Halcyon.Composition.Hosting;
 using Halcyon.Application;
@@ -176,7 +178,7 @@ public class ConsoleEntryPointTests
         var (code, output, error) = RunWithArgs(option);
 
         Assert.Equal(ExitCode.Success, code);
-        Assert.Equal(CommandLine.HelpText + Environment.NewLine, output.Replace("\n", Environment.NewLine));
+        Assert.Equal(CommandLineHelp.HelpText + Environment.NewLine, output.Replace("\n", Environment.NewLine));
         Assert.Equal("", error);
     }
 
@@ -186,7 +188,7 @@ public class ConsoleEntryPointTests
         var (code, output, error) = RunWithArgs("--version");
 
         Assert.Equal(ExitCode.Success, code);
-        Assert.Equal(CommandLine.VersionText + Environment.NewLine, output.Replace("\n", Environment.NewLine));
+        Assert.Equal(CommandLineHelp.VersionText + Environment.NewLine, output.Replace("\n", Environment.NewLine));
         Assert.Equal("", error);
     }
 
@@ -390,6 +392,39 @@ public class ConsoleEntryPointTests
         Assert.Equal("Hello, Ada!\nHello, Grace!\nHello, Ada!\nHello, Grace!\n", output);
     }
 
+    [Theory]
+    [InlineData(7, "Good morning, Ada!")]
+    [InlineData(14, "Good afternoon, Ada!")]
+    [InlineData(18, "Good evening, Ada!")]
+    [InlineData(23, "Good night, Ada!")]
+    public void Run_WithTimeOfDayAuto_UsesTheClock(int hour, string expected)
+    {
+        var originalOut = Console.Out;
+        var output = new StringWriter { NewLine = "\n" };
+        try
+        {
+            Console.SetOut(output);
+
+            var code = ConsoleEntryPoint.Run(["--time-of-day", "auto", "--name", "Ada"], _ => null, TextReader.Null, () => new DateTime(2026, 12, 14, hour, 0, 0));
+
+            Assert.Equal(ExitCode.Success, code);
+            Assert.Equal(expected + "\n", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void Run_WithANamedTimeOfDay_PrintsItsWords()
+    {
+        var (code, output, _) = RunWithArgs("--time-of-day", "morning");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Good morning, World!\n", output);
+    }
+
     [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
@@ -397,6 +432,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--group <how>] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--list <topic>] [--help] [--version]\n", error);
     }
 }

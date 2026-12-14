@@ -1,7 +1,9 @@
+using Halcyon.Composition.Cli;
+using Halcyon.Composition.Cli.Choices;
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
 
-namespace Halcyon.Tests.Composition.Hosting;
+namespace Halcyon.Tests.Composition.Cli;
 
 public class CommandLineEnvironmentTests
 {
@@ -82,7 +84,7 @@ public class CommandLineEnvironmentTests
     [Fact]
     public void Help_StillWinsOverTheEnvironment() =>
         Assert.Equal(
-            CommandLine.HelpText,
+            CommandLineHelp.HelpText,
             CommandLine.Parse(["--help"], Env(("HALCYON_STYLE", "loud"))).Match<string?>(_ => null, _ => null, text => text));
 
     [Fact]
@@ -94,7 +96,7 @@ public class CommandLineEnvironmentTests
     {
         foreach (var option in new[] { "--name", "--salutation", "--style", "--repeat", "--case", "--language" })
         {
-            Assert.Contains(CommandLine.VariableFor(option), CommandLine.HelpText);
+            Assert.Contains(CommandLine.VariableFor(option), CommandLineHelp.HelpText);
         }
     }
 }

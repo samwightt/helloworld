@@ -1,0 +1,46 @@
+using Halcyon.Composition.Cli.Choices;
+
+namespace Halcyon.Composition.Cli;
+
+/// <summary>
+/// What the program says about itself: its usage line, its help text and its version. Kept apart
+/// from <see cref="CommandLine"/> so the parser only parses; this text is built from the parser's
+/// option names and the choice tables, so it cannot drift from what the parser accepts.
+/// </summary>
+internal static class CommandLineHelp
+{
+    /// <summary>The one-line usage text shown after a problem.</summary>
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--list <topic>] [--help] [--version]";
+
+    /// <summary>The program's name and version, as <c>--version</c> prints them.</summary>
+    public static string VersionText { get; } = VersionOf(typeof(CommandLineHelp).Assembly.GetName().Version);
+
+    /// <summary>The full help text: the usage line, what each option does and the environment variables.</summary>
+    public static string HelpText { get; } = string.Join(
+        Environment.NewLine,
+        Usage,
+        "",
+        "Prints a greeting. With no options it prints \"Hello, World!\".",
+        "",
+        "Options:",
+        $"  {CommandLine.NameOption} <name>         Whom to greet; separate several with commas, or use - to read names from input (default: World).",
+        $"  {CommandLine.SalutationOption} <word>   The opening word (default: Hello).",
+        $"  {CommandLine.StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
+        $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
+        $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
+        $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", GreetingLanguages.Names)} (default: english).",
+        $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", GreetingDayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
+        $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
+        $"  {CommandLine.ListOption} <topic>        List the choices for styles, cases, languages, times or groups, one per line.",
+        "  -h, --help               Show this help and exit.",
+        $"  {CommandLine.VersionOption}               Show the version and exit.",
+        "",
+        "Environment: HALCYON_NAME, HALCYON_SALUTATION, HALCYON_STYLE, HALCYON_REPEAT, HALCYON_CASE and",
+        "HALCYON_LANGUAGE set the default for the matching option; an argument overrides them.");
+
+    /// <summary>Words the program's name and version the way <c>--version</c> prints them.</summary>
+    /// <param name="version">The assembly's version, or <see langword="null"/> when it has none.</param>
+    /// <returns>For example <c>halcyon 1.2.3</c>; <c>halcyon unknown</c> when there is no version.</returns>
+    public static string VersionOf(Version? version) =>
+        version is null ? "halcyon unknown" : $"halcyon {version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
+}
