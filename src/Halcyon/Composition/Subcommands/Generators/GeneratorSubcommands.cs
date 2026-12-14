@@ -55,6 +55,7 @@ internal static class GeneratorSubcommands
         new FlockSubcommand(),
         new PendulumSubcommand(),
         new IsingSubcommand(),
+        new KuramotoSubcommand(),
         new SchellingSubcommand(),
         new PercolateSubcommand(),
         new WalkSubcommand(),
