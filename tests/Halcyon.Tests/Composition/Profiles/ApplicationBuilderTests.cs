@@ -229,4 +229,53 @@ public class ApplicationBuilderTests
 
         Assert.Throws<InvalidOperationException>(() => builder.Then(new DeliveringStep(new ThrowingSource())));
     }
+
+    private sealed class NothingStep : IProfileStep
+    {
+        public ApplicationBuilder Apply(ApplicationBuilder builder) => null!;
+    }
+
+    [Fact]
+    public void Then_NamesAStepThatConfiguresNoBuilder()
+    {
+        var (terminal, _, _) = NewTerminal();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => ApplicationBuilder.On(terminal).Then(new NothingStep()));
+
+        Assert.Equal("A profile step configured no builder. [NothingStep]", failure.Message);
+    }
+
+    private sealed class FreshBuilderStep(Terminal terminal) : IProfileStep
+    {
+        public ApplicationBuilder Apply(ApplicationBuilder builder) => ApplicationBuilder.On(terminal);
+    }
+
+    [Fact]
+    public void Then_NamesEveryEarlierChoiceAStepForgets()
+    {
+        var (terminal, _, _) = NewTerminal();
+        var decided = ApplicationBuilder.On(terminal)
+            .Then(new DeliveringStep(Greeting.HelloWorld.ToSource()))
+            .Then(new LayoutStep(Halcyon.Output.Formatting.GreetingLayout.Classic));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => decided.Then(new FreshBuilderStep(terminal)));
+
+        Assert.StartsWith("A profile step must keep the choices already made. [FreshBuilderStep] Forgotten: ", failure.Message);
+        Assert.Contains("IGreetingSource", failure.Message);
+        Assert.Contains("IGreetingFormatter", failure.Message);
+        Assert.EndsWith("Before the step the builder had decided: IGreetingFormatter, IGreetingSource.", failure.Message);
+    }
+
+    [Fact]
+    public void Then_AllowsAStepThatKeepsEarlierChoices()
+    {
+        var (terminal, _, _) = NewTerminal();
+
+        var built = ApplicationBuilder.On(terminal)
+            .Then(new DeliveringStep(Greeting.HelloWorld.ToSource()))
+            .Then(new LayoutStep(Halcyon.Output.Formatting.GreetingLayout.Classic));
+
+        Assert.True(built.Decided.Contains("IGreetingSource"));
+        Assert.True(built.Decided.Contains("IGreetingFormatter"));
+    }
 }

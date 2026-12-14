@@ -61,5 +61,15 @@ internal abstract class OrderedChain<TLink>
     /// <param name="seed">The starting value.</param>
     /// <param name="step">Combines the value so far with the next link.</param>
     /// <returns>The final value; <paramref name="seed"/> itself when the chain has no links.</returns>
+    /// <summary>Wraps a subject in every link, first to last, naming the position and type of a link that returns nothing.</summary>
+    /// <typeparam name="TSubject">The type being wrapped.</typeparam>
+    /// <param name="seed">The subject to wrap first.</param>
+    /// <param name="wrap">Wraps the subject so far in one link.</param>
+    /// <returns>The subject after every link; <paramref name="seed"/> itself when there are no links.</returns>
+    /// <exception cref="InvalidOperationException">A link returned nothing; the message names its position and type.</exception>
+    protected TSubject Wrapped<TSubject>(TSubject seed, Func<TSubject, TLink, TSubject?> wrap)
+        where TSubject : class =>
+        _links.Wrapped(seed, wrap);
+
     protected TResult Fold<TResult>(TResult seed, Func<TResult, TLink, TResult> step) => _links.Fold(seed, step);
 }

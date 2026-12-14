@@ -57,4 +57,19 @@ public class DecidedAspectsTests
 
     [Fact]
     public void Lacking_RejectsNull() => Assert.Throws<ArgumentNullException>(() => DecidedAspects.None.Lacking(null!));
+
+    [Fact]
+    public void Describe_SaysNothingWhenNothingIsDecided() => Assert.Equal("nothing", DecidedAspects.None.Describe());
+
+    [Fact]
+    public void Describe_ListsDecidedAspectsAlphabetically()
+    {
+        var decided = DecidedAspects.None.Including(Delivering()).Including(new LayoutStep(Halcyon.Output.Formatting.GreetingLayout.Classic));
+
+        Assert.Equal("IGreetingFormatter, IGreetingSource", decided.Describe());
+    }
+
+    [Fact]
+    public void Names_ExposesTheDecidedAspects() =>
+        Assert.Equal(["IGreetingSource"], DecidedAspects.None.Including(Delivering()).Names);
 }

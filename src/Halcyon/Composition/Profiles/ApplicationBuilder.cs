@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns;
 using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Support;
 using Halcyon.Composition.Factories;
@@ -18,6 +19,12 @@ namespace Halcyon.Composition.Profiles;
 internal sealed class ApplicationBuilder
 {
     /// <summary>The choices made so far.</summary>
+    /// <summary>The breach of a profile step that returns no builder.</summary>
+    private static readonly Breach StepProducedNothing = Breach.Of("A profile step configured no builder.");
+
+    /// <summary>The breach of a profile step that returns a builder missing choices made before it.</summary>
+    private static readonly Breach StepForgot = Breach.Of("A profile step must keep the choices already made.");
+
     private readonly ApplicationSettings _settings;
 
     /// <summary>The aspects profile steps have decided on this builder so far; a later step may not decide one again.</summary>
@@ -78,7 +85,8 @@ internal sealed class ApplicationBuilder
     public ApplicationBuilder Then(IProfileStep step)
     {
         _decided.Admit(step);
-        var configured = step.Apply(this);
+        var configured = StepProducedNothing.About(step).Unless(step.Apply(this));
+        KeptEarlierChoices(configured, step);
         return new(configured._settings, configured._decided.Including(step));
     }
 
@@ -87,5 +95,16 @@ internal sealed class ApplicationBuilder
     /// to code that only knows the factory seam. Each application is still created on demand.
     /// </summary>
     /// <returns>A factory that creates applications from this builder's current choices.</returns>
+    /// <summary>Checks that a step's result still holds every choice this builder had made before the step ran.</summary>
+    /// <param name="configured">The builder the step returned.</param>
+    /// <param name="step">The step that ran, named in the failure.</param>
+    /// <exception cref="InvalidOperationException">The step returned a builder that lacks an earlier choice; the message names each one.</exception>
+    private void KeptEarlierChoices(ApplicationBuilder configured, IProfileStep step)
+    {
+        var forgotten = new Offenders();
+        forgotten.AddEach(configured._decided.Lacking(_decided.Names), static aspect => aspect);
+        forgotten.Report(StepForgot.About(step), "Forgotten", $"Before the step the builder had decided: {_decided.Describe()}.");
+    }
+
     public IApplicationFactory AsFactory() => new BuilderApplicationFactory(this);
 }

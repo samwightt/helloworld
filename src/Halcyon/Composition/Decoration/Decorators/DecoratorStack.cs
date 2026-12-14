@@ -40,7 +40,7 @@ internal sealed class DecoratorStack : OrderedChain<IApplicationFactoryDecorator
     /// <returns>The decorated factory, or <paramref name="factory"/> itself when the stack is empty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public IApplicationFactory Apply(IApplicationFactory factory) =>
-        Fold(Require.NotNull(factory), (inner, stage) => stage.Decorate(inner));
+        Wrapped(Require.NotNull(factory), (inner, stage) => stage.Decorate(inner));
 
     /// <summary>Decorates a factory with the whole stack; the <see cref="IApplicationFactoryDecorator"/> face of <see cref="Apply"/>.</summary>
     /// <param name="inner">The factory to wrap.</param>

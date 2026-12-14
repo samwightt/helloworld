@@ -32,6 +32,21 @@ internal sealed class DecidedAspects
     /// <summary>Whether an aspect has been decided.</summary>
     /// <param name="aspect">The aspect's name.</param>
     /// <returns><see langword="true"/> when a step has decided <paramref name="aspect"/>.</returns>
+    /// <summary>The names of the aspects decided so far.</summary>
+    public IReadOnlyCollection<string> Names => _names;
+
+    /// <summary>Lists the decided aspects, for failures that need to say where a builder stood.</summary>
+    /// <returns>The aspect names in alphabetical order, or "nothing" when none has been decided.</returns>
+    public string Describe()
+    {
+        if (_names.Count == 0)
+        {
+            return "nothing";
+        }
+
+        return string.Join(", ", _names.Order(StringComparer.Ordinal));
+    }
+
     public bool Contains(string aspect) => _names.Contains(aspect);
 
     /// <summary>Lists the given aspects that have not been decided.</summary>

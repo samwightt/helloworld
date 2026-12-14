@@ -143,4 +143,19 @@ public class DecoratorStackTests
     [Fact]
     public void Constructor_AcceptsTwoEqualStagesThatAreDifferentInstances() =>
         Assert.NotNull(new DecoratorStack([new Tagging("a"), new Tagging("a")]));
+
+    private sealed class Vanishing : IApplicationFactoryDecorator
+    {
+        public IApplicationFactory Decorate(IApplicationFactory inner) => null!;
+    }
+
+    [Fact]
+    public void Apply_NamesThePositionAndTypeOfAStageThatReturnsNothing()
+    {
+        var stack = new DecoratorStack([new Tagging("a"), new Vanishing(), new Tagging("c")]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => stack.Apply(new Factory("core")));
+
+        Assert.Equal("Layer 2 (Vanishing) returned nothing.", failure.Message);
+    }
 }
