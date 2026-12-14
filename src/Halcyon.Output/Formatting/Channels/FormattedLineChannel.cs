@@ -24,6 +24,12 @@ internal sealed class FormattedLineChannel<T>
     /// <summary>The formatter the caller chose, before any layers, kept to name it in a failure.</summary>
     private readonly ITextFormatter<T> _chosen;
 
+    /// <summary>How many values have been offered for formatting; bumped with <see cref="Interlocked"/>.</summary>
+    private long _requests;
+
+    /// <summary>How many requests have failed in the formatter; bumped with <see cref="Interlocked"/>.</summary>
+    private long _failed;
+
     /// <summary>Creates a channel from its sink and formatter.</summary>
     /// <param name="output">The destination for lines.</param>
     /// <param name="formatter">Renders each value to text.</param>
@@ -56,13 +62,14 @@ internal sealed class FormattedLineChannel<T>
     public FormattedLine Format(T value)
     {
         ArgumentNullException.ThrowIfNull(value);
+        var sequence = Interlocked.Increment(ref _requests);
         try
         {
             return FormattedLine.Of(_formatter.Format(value));
         }
         catch (Exception failure) when (OutputFailure.Dresses<FormattingException>(failure))
         {
-            throw new FormattingException(_chosen, value, failure);
+            throw new FormattingException(_chosen, value, failure, sequence, Interlocked.Increment(ref _failed) - 1);
         }
     }
 

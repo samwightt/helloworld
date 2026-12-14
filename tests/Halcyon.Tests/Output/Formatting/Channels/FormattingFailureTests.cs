@@ -69,4 +69,56 @@ public class FormattingFailureTests
         Assert.Throws<ArgumentNullException>(() => new FormattingException(new Echo(), null!, new FormatException()));
         Assert.Throws<ArgumentNullException>(() => new FormattingException(new Echo(), "x", null!));
     }
+
+    [Fact]
+    public void Message_SaysNothingExtraForAFirstRequest() =>
+        Assert.Equal("Could not format a String with Echo", new FormattingException(new Echo(), "x", new FormatException()).Message);
+
+    [Fact]
+    public void Message_SaysWhereARepeatFailureFell()
+    {
+        var late = new FormattingException(new Echo(), "x", new FormatException(), 3);
+        var again = new FormattingException(new Echo(), "x", new FormatException(), 4, 1);
+        var many = new FormattingException(new Echo(), "x", new FormatException(), 5, 2);
+
+        Assert.EndsWith("(request 3)", late.Message);
+        Assert.EndsWith("(request 4, after 1 earlier failure)", again.Message);
+        Assert.EndsWith("(request 5, after 2 earlier failures)", many.Message);
+        Assert.Equal((5, 2), (many.Sequence, many.EarlierFailures));
+    }
+
+    [Fact]
+    public void Constructor_RejectsImpossibleCounts()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormattingException(new Echo(), "x", new FormatException(), 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormattingException(new Echo(), "x", new FormatException(), 1, -1));
+    }
+
+    private sealed class FailsOn(string bad) : ITextFormatter<string>
+    {
+        public string Format(string value) => value == bad ? throw new FormatException() : value;
+    }
+
+    [Fact]
+    public void Channel_NumbersRequestsAndCountsEarlierFailures()
+    {
+        var channel = ChannelOver(new FailsOn("bad"), new StringWriter());
+
+        var first = Assert.Throws<FormattingException>(() => channel.Render("bad"));
+        channel.Render("ok");
+        var third = Assert.Throws<FormattingException>(() => channel.Render("bad"));
+
+        Assert.Equal((1, 0), (first.Sequence, first.EarlierFailures));
+        Assert.Equal((3, 1), (third.Sequence, third.EarlierFailures));
+        Assert.EndsWith("(request 3, after 1 earlier failure)", third.Message);
+    }
+
+    [Fact]
+    public void GreetingWriter_SaysWhatIsMissingWhenGivenNoGreeting()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => new Halcyon.Output.Writers.TextGreetingWriter(TextWriterLineSink.Over(new StringWriter())).Write(null!));
+
+        Assert.Equal("greeting", failure.ParamName);
+        Assert.Contains("nothing to write without a greeting", failure.Message);
+    }
 }

@@ -46,7 +46,11 @@ internal sealed class TextGreetingWriter : IGreetingWriter
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public void Write(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), "A TextGreetingWriter has nothing to write without a greeting.");
+        }
+
         _channel.Deliver(greeting);
     }
 }
