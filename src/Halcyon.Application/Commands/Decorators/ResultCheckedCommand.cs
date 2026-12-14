@@ -1,6 +1,7 @@
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Text;
 
-namespace Halcyon.Application.Commands;
+namespace Halcyon.Application.Commands.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ICommand{TResult}"/> so a command that completes without producing a
@@ -11,9 +12,6 @@ namespace Halcyon.Application.Commands;
 /// <typeparam name="TResult">What the command produces.</typeparam>
 internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
 {
-    /// <summary>The breach of a command that completes without a result.</summary>
-    private static readonly Breach NoResult = Breach.Of("The command completed without producing a result.");
-
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The command to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -29,5 +27,11 @@ internal sealed class ResultCheckedCommand<TResult> : CommandDecorator<TResult>
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped command returned no result.</exception>
-    protected override TResult Review(TResult result) => NoResult.Unmet(result);
+    protected override TResult Review(TResult result) => NoResultFrom(Inner).Unmet(result);
+
+    /// <summary>Words the failure of a command that completes without a result, naming the command.</summary>
+    /// <param name="command">The command that produced no result.</param>
+    /// <returns>The breach naming the type of <paramref name="command"/>, so a stack of commands says which one.</returns>
+    private static Breach NoResultFrom(ICommand<TResult> command) =>
+        Breach.Of($"The command {TypeNames.Of(command)} completed without producing a result.");
 }

@@ -1,3 +1,5 @@
+using Halcyon.Application.Commands.Decorators;
+using Halcyon.Application.Commands.Stacking;
 using Halcyon.Application.Commands;
 
 namespace Halcyon.Tests.Application.Commands;
@@ -28,6 +30,7 @@ public class NonReentrantCommandTests
         var ex = Assert.Throws<InvalidOperationException>(() => command.Execute());
 
         Assert.Contains("already executing", ex.Message);
+        Assert.Contains("FuncCommand", ex.Message);
     }
 
     [Fact]

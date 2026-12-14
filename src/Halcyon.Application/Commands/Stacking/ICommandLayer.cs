@@ -1,4 +1,5 @@
-namespace Halcyon.Application.Commands;
+using Halcyon.Application.Commands.Decorators;
+namespace Halcyon.Application.Commands.Stacking;
 
 /// <summary>
 /// One layer of the standard command stack (a Strategy for how to wrap a command): adds a single

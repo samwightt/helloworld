@@ -1,3 +1,5 @@
+using Halcyon.Application.Commands.Decorators;
+using Halcyon.Application.Commands.Stacking;
 using Halcyon.Application.Commands;
 using Halcyon.Application.ExitCodes;
 
@@ -30,6 +32,15 @@ public class ResultCheckedCommandTests
             () => ResultCheckedCommand<string>.Over(new ReturningCommand<string>(null!)).Execute());
 
         Assert.Contains("without producing a result", error.Message);
+    }
+
+    [Fact]
+    public void Execute_NamesTheCommandThatProducedNothing()
+    {
+        var error = Assert.Throws<InvalidOperationException>(
+            () => ResultCheckedCommand<string>.Over(new ReturningCommand<string>(null!)).Execute());
+
+        Assert.Contains("ReturningCommand<String>", error.Message);
     }
 
     [Fact]

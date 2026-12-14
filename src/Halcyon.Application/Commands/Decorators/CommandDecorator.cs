@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns;
 
-namespace Halcyon.Application.Commands;
+namespace Halcyon.Application.Commands.Decorators;
 
 /// <summary>
 /// Base for commands that wrap another <see cref="ICommand{TResult}"/> and act on what it

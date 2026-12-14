@@ -1,3 +1,5 @@
+using Halcyon.Application.Commands.Decorators;
+using Halcyon.Application.Commands.Stacking;
 using Halcyon.Application.Commands;
 
 namespace Halcyon.Tests.Application.Commands;
@@ -24,6 +26,14 @@ public class CommandStackTests
     [Fact]
     public void Safe_PutsTheSynchronizingLayerOutermost() =>
         Assert.IsType<SynchronizedCommand<string>>(CommandStack.Safe<string>(new Command("x")));
+
+    [Fact]
+    public void Safe_LeavesACommandThatIsAlreadySafeAlone()
+    {
+        var safe = CommandStack.Safe<string>(new Command("x"));
+
+        Assert.Same(safe, CommandStack.Safe(safe));
+    }
 
     [Fact]
     public void Safe_StillReturnsTheCommandResult() =>

@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text;
+
 namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
@@ -118,7 +120,7 @@ internal sealed class Chain<TLink>
         {
             position++;
             subject = wrap(subject, link, context)
-                ?? throw Breach.Of($"Layer {position} ({link.GetType().Name}) returned nothing.").ToException();
+                ?? throw Breach.Of($"Layer {position} ({TypeNames.Of(link)}) returned nothing.").ToException();
         }
 
         return subject;
@@ -130,6 +132,6 @@ internal sealed class Chain<TLink>
     private string DescribeRepeat(TLink repeated)
     {
         var positions = Enumerable.Range(1, Links.Count).Where(position => ReferenceEquals(Links[position - 1], repeated));
-        return $"Layer {repeated.GetType().Name} is in the stack at positions {string.Join(" and ", positions)}.";
+        return $"Layer {TypeNames.Of(repeated)} is in the stack at positions {string.Join(" and ", positions)}.";
     }
 }

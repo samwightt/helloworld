@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 
@@ -43,7 +44,7 @@ internal abstract class OrderedChain<TLink>
     private static Chain<TLink> Distinct(Chain<TLink> links)
     {
         var offenders = new Offenders();
-        offenders.AddEach(links.Repeated(), static repeated => repeated.GetType().Name);
+        offenders.AddEach(links.Repeated(), static repeated => TypeNames.Of(repeated));
         offenders.Report(RepeatedLink, "Repeated");
 
         return links;

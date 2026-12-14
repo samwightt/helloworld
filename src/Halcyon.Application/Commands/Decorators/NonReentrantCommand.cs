@@ -1,7 +1,8 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
+using Halcyon.Domain.Text;
 
-namespace Halcyon.Application.Commands;
+namespace Halcyon.Application.Commands.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ICommand{TResult}"/> so it refuses to be executed again while it is still
@@ -13,14 +14,11 @@ namespace Halcyon.Application.Commands;
 /// <typeparam name="TResult">What the command produces.</typeparam>
 internal sealed class NonReentrantCommand<TResult> : ICommand<TResult>
 {
-    /// <summary>The breach of a command asked to execute from inside its own execution.</summary>
-    private static readonly Breach Reentered = Breach.Of("The command was asked to execute while it was already executing.");
-
     /// <summary>The command that does the work.</summary>
     private readonly ICommand<TResult> _inner;
 
     /// <summary>Refuses an execution started while another is in progress, and always releases afterwards.</summary>
-    private readonly ReentryGuard _guard = ReentryGuard.Reporting(Reentered);
+    private readonly ReentryGuard _guard;
 
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The command to guard.</param>
@@ -28,7 +26,14 @@ internal sealed class NonReentrantCommand<TResult> : ICommand<TResult>
     private NonReentrantCommand(ICommand<TResult> inner)
     {
         _inner = Argument.NotNull(inner);
+        _guard = ReentryGuard.Reporting(ReenteredBy(inner));
     }
+
+    /// <summary>Words the breach of a command asked to execute from inside its own execution, naming the command.</summary>
+    /// <param name="command">The command being guarded.</param>
+    /// <returns>The breach naming the type of <paramref name="command"/>, so a loop through several commands says which one.</returns>
+    private static Breach ReenteredBy(ICommand<TResult> command) =>
+        Breach.Of($"The command {TypeNames.Of(command)} was asked to execute while it was already executing.");
 
     /// <summary>Guards a command against re-entrant execution.</summary>
     /// <param name="command">The command to guard.</param>

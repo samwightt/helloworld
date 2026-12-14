@@ -1,4 +1,5 @@
-namespace Halcyon.Application.Commands;
+using Halcyon.Application.Commands.Decorators;
+namespace Halcyon.Application.Commands.Stacking;
 
 /// <summary>The standard layers of the command stack, one named instance per concern.</summary>
 internal static class CommandLayers

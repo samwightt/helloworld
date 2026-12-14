@@ -1,7 +1,7 @@
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Concurrency;
 
-namespace Halcyon.Application.Commands;
+namespace Halcyon.Application.Commands.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="ICommand{TResult}"/> so concurrent callers execute it one at a time.

@@ -1,6 +1,7 @@
+using Halcyon.Application.Commands.Decorators;
 using Halcyon.Domain.Patterns.Sequencing;
 
-namespace Halcyon.Application.Commands;
+namespace Halcyon.Application.Commands.Stacking;
 
 /// <summary>
 /// Assembles the production layers around a command, in one place, like the application's other
@@ -12,10 +13,10 @@ internal static class CommandStack
     /// <summary>Wraps a command in the standard layers.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>
     /// <param name="command">The command to make safe.</param>
-    /// <returns>A command that runs <paramref name="command"/> and verifies the result it produces.</returns>
+    /// <returns>A command that runs <paramref name="command"/> and verifies the result it produces; <paramref name="command"/> itself when it is already made safe.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
     public static ICommand<TResult> Safe<TResult>(ICommand<TResult> command) =>
-        StandardLayers<TResult>().Wrapped(Argument.NotNull(command), static (inner, layer) => layer.Wrap(inner));
+        StandardLayers<TResult>().WrappedOnce<ICommand<TResult>, SynchronizedCommand<TResult>>(Argument.NotNull(command), static (inner, layer) => layer.Wrap(inner));
 
     /// <summary>The standard layers, innermost first: check the result, refuse re-entry, then serialise callers.</summary>
     /// <typeparam name="TResult">What the command produces.</typeparam>
