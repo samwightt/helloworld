@@ -34,6 +34,7 @@ internal static class LuaStructureFunctions
         new("digit_find", args => Guard(() => ConstantDigits.Find(ConstantDigits.Decimals(Text(args, 0), CountOr(args, 2, 1000)), Text(args, 1))?.ToString(CultureInfo.InvariantCulture))),
         new("gcd", args => Guard(() => Euclid.Bezout(Count(args, 0), Count(args, 1)) is var found ? FormatBezout(Count(args, 0), Count(args, 1), found) : null)),
         new("lcm", args => Guard(() => (double)Euclid.Lcm(Count(args, 0), Count(args, 1)))),
+        new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
         new("readability", args => Guard(() => string.Join('\n', ReadabilityReport.Measure(Text(args, 0)).Describe()))),
@@ -42,6 +43,16 @@ internal static class LuaStructureFunctions
 
     private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
         $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
+
+    private static object? Permute(IReadOnlyList<object?> args)
+    {
+        var words = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var size = CountOr(args, 1, words.Length);
+        var limit = CountOr(args, 3, 100);
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, "limit");
+        var lines = Flag(args, 2) ? Arrangements.Combinations(words, size) : Arrangements.Permutations(words, size);
+        return string.Join('\n', lines.Take(limit).Select(line => string.Join(' ', line)));
+    }
 
     private static IReadOnlyList<int> CoinValues(IReadOnlyList<object?> args, int index) =>
         CoinChange.Normalise(TextOr(args, index, "1,5,10,25").Split(',', StringSplitOptions.TrimEntries)
