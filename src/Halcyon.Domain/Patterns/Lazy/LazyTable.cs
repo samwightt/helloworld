@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Concurrency.Flags;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns.Guarding;
@@ -20,7 +21,7 @@ internal sealed class LazyTable<T>
     private const string AskedForItself = "The table's entry factory asked for the entry it was creating.";
 
     /// <summary>The positions this thread is creating right now; each thread has its own, so racing threads never block one another.</summary>
-    private readonly ThreadLocal<HashSet<int>> _creating = new(static () => []);
+    private readonly KeyedFlag<int> _creating = new();
 
     /// <summary>The entries; a slot stays empty until its entry is first asked for.</summary>
     private readonly T?[] _slots;
@@ -67,38 +68,27 @@ internal sealed class LazyTable<T>
         return Interlocked.CompareExchange(ref _slots[index], created, null) ?? created;
     }
 
+    /// <summary>Says where a creation failed and what else this thread was creating at the time.</summary>
+    /// <param name="index">The position that failed.</param>
+    /// <returns>"Position 1 of 3. Being created on this thread: 0, 1."</returns>
+    private string Where(int index) =>
+        $"Position {index} of {_slots.Length}. Being created on this thread: {_creating.DescribeHeldHere()}.";
+
     /// <summary>Runs the entry factory for a position, refusing a factory that asks for its own entry.</summary>
     /// <param name="index">The position to create; already checked to be inside the table.</param>
     /// <returns>The newly created entry.</returns>
     /// <exception cref="InvalidOperationException">The factory created nothing, or asked this table for the entry it was creating.</exception>
     private T Create(int index)
     {
-        var inProgress = _creating.Value!;
-        if (!inProgress.Add(index))
+        using var scope = _creating.TryHold(index);
+        if (scope is null)
         {
-            throw Breach.Of($"{AskedForItself} Position {index} of {_slots.Length}.").ToException();
+            throw Breach.Of($"{AskedForItself} {Where(index)}").ToException();
         }
 
-        try
-        {
-            var created = MakeEntry(index);
-            if (created is null)
-            {
-                throw Breach.Of($"{NothingCreated} Position {index} of {_slots.Length}.").ToException();
-            }
-
-            return created;
-        }
-        finally
-        {
-            inProgress.Remove(index);
-        }
+        return MakeEntry(index) ?? throw Breach.Of($"{NothingCreated} {Where(index)}").ToException();
     }
 
-    /// <summary>Asks the factory for an entry, naming the position if it fails.</summary>
-    /// <param name="index">The position to make.</param>
-    /// <returns>What the factory made, which may be missing if it broke its contract.</returns>
-    /// <exception cref="LazyTableException">The factory failed, other than fatally or by being cancelled.</exception>
     private T? MakeEntry(int index)
     {
         try

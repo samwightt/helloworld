@@ -71,6 +71,7 @@ public class LazyTableTests
 
         Assert.Contains("created nothing", failure.Message);
         Assert.Contains("Position 0 of 2.", failure.Message);
+        Assert.Contains("Being created on this thread: 0.", failure.Message);
     }
 
     [Fact]
@@ -83,7 +84,22 @@ public class LazyTableTests
 
         Assert.Contains("asked for the entry it was creating", failure.Message);
         Assert.Contains("Position 1 of 3.", failure.Message);
+        Assert.Contains("Being created on this thread: 1.", failure.Message);
     }
+
+    [Fact]
+    public void Get_NamesEveryEntryTheThreadWasCreatingWhenItWasRefused()
+    {
+        LazyTable<string>? table = null;
+        table = LazyTable<string>.Of(4, i => i < 2 ? table!.Get(i + 1) : table!.Get(1));
+
+        var failure = Assert.IsType<InvalidOperationException>(FirstInner(Assert.Throws<LazyTableException>(() => table.Get(0))));
+
+        Assert.Contains("Being created on this thread: 0, 1, 2.", failure.Message);
+    }
+
+    private static Exception FirstInner(Exception failure) =>
+        failure.InnerException is LazyTableException inner ? FirstInner(inner) : failure.InnerException!;
 
     [Fact]
     public void Get_AllowsAFactoryToAskForAnotherEntry()
