@@ -163,6 +163,18 @@ public class NameSelectionTests
         Assert.Equal($"--rename needs comma-separated old=new pairs, not '{shown}'.", Run(["a"], "--rename", value).Problem);
 
     [Fact]
+    public void Apply_WithTitle_PutsItInFrontOfEveryName() =>
+        Assert.Equal(["Dr Ada", "Dr Grace"], Run(["Ada", "Grace"], "--title", "Dr").Names);
+
+    [Fact]
+    public void Apply_WithTitle_RunsAfterInitials() =>
+        Assert.Equal(["Ms A.L."], Run(["Ada Lovelace"], "--initials", "--title", "Ms").Names);
+
+    [Fact]
+    public void Apply_WithTitle_RunsAfterTruncate() =>
+        Assert.Equal(["Ms Gra..."], Run(["Grace"], "--truncate", "3", "--title", "Ms").Names);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

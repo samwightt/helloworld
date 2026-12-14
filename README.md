@@ -116,7 +116,9 @@ flag that greets each name once, ignoring case and keeping the first spelling:
 greets only the first n names, after `--unique` and `--order` have been applied.
 `--exclude Ada,Bob` leaves those names out (ignoring case) before ordering and
 limiting; leaving out everyone is a usage error. `--skip <n>` drops the first n
-names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window. `--rename <pairs>` swaps names for others: comma-separated `old=new` pairs matched
+names (after ordering, before `--limit`), so `--skip 1 --limit 2` picks a window. `--title <text>` puts a title in front of every name once the other options have
+shaped it (`--title Dr --name Ada,Grace` greets `Dr Ada and Dr Grace`).
+`--rename <pairs>` swaps names for others: comma-separated `old=new` pairs matched
 ignoring case (`--rename Bob=Robert,Liz=Elizabeth`), applied after `--only` and
 `--exclude`. `--min-length <n>` leaves out names shorter than n characters (after `--exclude`;
 leaving out everyone is a usage error). `--max-length <n>` is the mirror image and leaves out names longer than n, so
