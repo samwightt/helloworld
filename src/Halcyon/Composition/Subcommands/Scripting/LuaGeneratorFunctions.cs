@@ -15,6 +15,7 @@ internal static class LuaGeneratorFunctions
     /// <summary>Gets the functions, in the order they are documented.</summary>
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
+        new("ulam", args => string.Join('\n', UlamSpiral.Render(CountOr(args, 0, 31), args.Count > 1 && args[1] is not null ? Count(args, 1) : 1, '#', '.'))),
         new("lorem_words", args => LoremIpsum.Words(Count(args, 0), Seed(args, 1))),
         new("lorem_sentences", args => LoremIpsum.Sentences(Count(args, 0), Seed(args, 1))),
         new("lorem_paragraphs", args => LoremIpsum.Paragraphs(Count(args, 0), Seed(args, 1))),
