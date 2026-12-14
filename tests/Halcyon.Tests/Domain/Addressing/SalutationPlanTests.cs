@@ -57,4 +57,33 @@ public class SalutationPlanTests
     [Fact]
     public void For_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => Plan().For(null!));
+
+    [Fact]
+    public void Greet_WithACycle_HandsOutSalutationsInTurnAndStartsOver()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [], [new Salutation("Hola"), new Salutation("Ciao")]);
+        var greetings = plan.Greet([new Recipient("A"), new Recipient("B"), new Recipient("C")]);
+        Assert.Equal(["Hola", "Ciao", "Hola"], greetings.Select(greeting => greeting.Salutation.ToString()));
+        Assert.True(plan.Cycles);
+    }
+
+    [Fact]
+    public void Greet_WithACycle_SkipsPeopleWithTheirOwnSalutationWithoutUsingUpATurn()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("B", new Salutation("Yo"))], [new Salutation("Hola"), new Salutation("Ciao")]);
+        var greetings = plan.Greet([new Recipient("A"), new Recipient("B"), new Recipient("C")]);
+        Assert.Equal(["Hola", "Yo", "Ciao"], greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Greet_WithoutACycle_UsesTheFallbackAndDoesNotCycle()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [], null);
+        Assert.False(plan.Cycles);
+        Assert.Equal(["Hello", "Hello"], plan.Greet([new Recipient("A"), new Recipient("B")]).Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Constructor_RefusesACycleHoldingNull() =>
+        Assert.Throws<ArgumentNullException>(() => new SalutationPlan(Salutation.Hello, [], [null!]));
 }

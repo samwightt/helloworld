@@ -41,7 +41,12 @@ internal static class GreetingAssembly
             return false;
         }
 
-        greetings = roster.Greet(new SalutationPlan(opener, own));
+        if (!TryReadCycle(values, cases, grouping, out var cycle, out problem))
+        {
+            return false;
+        }
+
+        greetings = roster.Greet(new SalutationPlan(opener, own, cycle));
         return true;
     }
 
@@ -168,6 +173,25 @@ internal static class GreetingAssembly
         }
 
         return true;
+    }
+
+    /// <summary>Reads <c>--language-cycle</c>, the languages handed out in turn.</summary>
+    private static bool TryReadCycle(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out IReadOnlyList<Salutation> cycle, out string? problem)
+    {
+        problem = null;
+        cycle = [];
+        if (!values.TryGetValue(CommandLine.LanguageCycleOption, out var typed))
+        {
+            return true;
+        }
+
+        if (!grouping.EachPerson)
+        {
+            problem = $"{CommandLine.LanguageCycleOption} needs {CommandLine.GroupOption} each, to greet each person in the next language.";
+            return false;
+        }
+
+        return LanguageCycle.TryRead(typed, cases.Opening, out cycle, out problem);
     }
 
     /// <summary>Reads the pairs of one per-person option and checks each person is being greeted.</summary>

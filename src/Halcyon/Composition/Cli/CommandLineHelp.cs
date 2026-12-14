@@ -65,6 +65,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", Languages.Names)} or auto for your locale (default: english).",
         $"  {CommandLine.LanguageForOption} <pairs> Greet some people in their own language: comma-separated name=language pairs (Ada=french); needs --group each; beats --language and --salutation.",
         $"  {CommandLine.SalutationForOption} <pairs> Open with chosen words for chosen people, e.g. Ada=Howdy,Grace=Ahoy; needs --group each; beats --language-for.",
+        $"  {CommandLine.LanguageCycleOption} <list> Greet people in turn in these languages, e.g. french,german,spanish; needs --group each; --language-for and --salutation-for beat it.",
         $"  {CommandLine.TimeOfDayOption} <part>    Opening words for the time of day: {string.Join(", ", DayParts.Names)}, or {AutomaticDayPart.Marker} for now (beats --language).",
         $"  {CommandLine.AtOption} <hour>           Open as if it were this hour, 0 to 23 or e.g. 2pm (morning 5-11, afternoon 12-16, evening 17-20, night otherwise); beats --time-of-day.",
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",

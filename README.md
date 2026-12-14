@@ -192,6 +192,11 @@ same when no `--language` is given.
 `--group each`, beats `--language-for` for the same person, and is written in `--salutation-case`
 and `--case`); naming someone who is not greeted is an error.
 
+`--language-cycle french,german,spanish` hands the languages out to the people greeted in turn,
+starting over after the last (Ada in French, Grace in German, Linus in Spanish, Ken in French); it needs
+`--group each`, and people named in `--language-for` or `--salutation-for` keep their own opening without
+using up a turn.
+
 `--case-for Ada=upper,Grace=title` writes those people's names in their own case, the way
 `--language-for` gives them their own language; it needs `--group each`, matches names without
 regard to case, and naming someone who is not greeted is an error. Everyone else keeps `--name-case`.

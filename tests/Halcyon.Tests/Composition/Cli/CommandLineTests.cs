@@ -861,6 +861,32 @@ public class CommandLineTests
         Assert.StartsWith("--salutation-for cannot use 'a\u0001b' for Ada: ", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Ada=a\u0001b"));
 
     [Fact]
+    public void Parse_WithALanguageCycle_GreetsPeopleInTurn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--language-cycle", "french,german")!;
+        Assert.Equal(["Bonjour", "Hallo", "Bonjour"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithALanguageCycleAndOverrides_LetsTheOverridesWin()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--language-cycle", "french,german", "--language-for", "A=spanish", "--salutation-for", "B=Yo", "--case", "upper")!;
+        Assert.Equal(["HOLA", "YO", "BONJOUR"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithALanguageCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--language-cycle needs --group each, to greet each person in the next language.", ProblemOf("--name", "A,B", "--language-cycle", "french"));
+
+    [Fact]
+    public void Parse_WithAnUnknownLanguageInTheCycle_SaysSo() =>
+        Assert.StartsWith("Unknown language 'klingon'.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french,klingon"));
+
+    [Fact]
+    public void Parse_WithAnEmptyLanguageInTheCycle_SaysSo() =>
+        Assert.Equal("--language-cycle has an empty language in its list.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french,,german"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 
