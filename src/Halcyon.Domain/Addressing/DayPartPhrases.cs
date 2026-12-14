@@ -36,6 +36,7 @@ internal static class DayPartPhrases
         ["basque"] = ["Egun on", "Eguerdi on", "Arratsalde on", "Gabon"],
         ["esperanto"] = ["Bonan matenon", "Bonan posttagmezon", "Bonan vesperon", "Bonan nokton"],
         ["uzbek"] = ["Xayrli tong", "Xayrli kun", "Xayrli kech", "Xayrli tun"],
+        ["kazakh"] = ["\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3", "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u04af\u043d", "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u0435\u0448", "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u04af\u043d"],
         ["georgian"] = ["\u10d3\u10d8\u10da\u10d0 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10d3\u10e6\u10d4 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10e1\u10d0\u10e6\u10d0\u10db\u10dd \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0", "\u10e6\u10d0\u10db\u10d4 \u10db\u10e8\u10d5\u10d8\u10d3\u10dd\u10d1\u10d8\u10e1\u10d0"],
         ["turkish"] = ["G\u00fcnayd\u0131n", "T\u00fcnayd\u0131n", "\u0130yi ak\u015famlar", "\u0130yi geceler"],
     });
