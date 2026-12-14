@@ -13,6 +13,12 @@ namespace Halcyon.Application.Delivery.Observation;
 /// </summary>
 internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, IDeliveryObserver
 {
+    /// <summary>How many deliveries this observer has been told about, whether or not it coped.</summary>
+    private int _told;
+
+    /// <summary>How many of those deliveries it failed on.</summary>
+    private int _failed;
+
     /// <summary>Creates the decorator.</summary>
     /// <param name="inner">The observer to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -32,13 +38,14 @@ internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, ID
     public void Delivered(DeliveryReceipt receipt)
     {
         ArgumentNullException.ThrowIfNull(receipt);
+        var sequence = Interlocked.Increment(ref _told);
         try
         {
             Inner.Delivered(receipt);
         }
         catch (Exception failure) when (DeliveryObserverException.Dresses(failure))
         {
-            throw new DeliveryObserverException(Decorations.Through(Inner)[^1], receipt, failure);
+            throw new DeliveryObserverException(Decorations.Through(Inner)[^1], receipt, sequence, Interlocked.Increment(ref _failed) - 1, failure);
         }
     }
 }

@@ -106,9 +106,36 @@ public class GuardedApplicationObserverTests
 
         Assert.Equal("BrokenObserver", failure.ObserverName);
         Assert.Equal("that the run was starting", failure.Notification);
-        Assert.Equal("The observer BrokenObserver failed when told that the run was starting", failure.Message);
+        Assert.Equal("The observer BrokenObserver failed when told that the run was starting (notification 1 to it)", failure.Message);
         Assert.Same(cause, failure.InnerException);
     }
+
+    [Fact]
+    public void Tell_CountsEveryNotificationToTheObserverSoAFailureSaysHowFarItGot()
+    {
+        var guarded = GuardedApplicationObserver.Over(new BrokenObserver(new IOException()));
+
+        Assert.Throws<ObserverNotificationException>(guarded.Starting);
+        var failure = Assert.Throws<ObserverNotificationException>(() => guarded.Finished(ExitCode.Success));
+
+        Assert.Equal(2, failure.Sequence);
+        Assert.EndsWith("(notification 2 to it, after 1 earlier failure)", failure.Message);
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, ", after 1 earlier failure")]
+    [InlineData(3, ", after 3 earlier failures")]
+    public void ObserverNotificationException_SaysHowManyEarlierNotificationsFailed(int earlier, string expected)
+    {
+        var failure = new ObserverNotificationException(new object(), "x", 5, earlier, new IOException());
+
+        Assert.EndsWith($"(notification 5 to it{expected})", failure.Message);
+    }
+
+    [Fact]
+    public void ObserverNotificationException_RejectsANonPositiveSequence() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ObserverNotificationException(new object(), "x", 0, 0, new IOException()));
 
     [Fact]
     public void Finished_NamesTheOutcomeItWasToldAbout()
@@ -116,7 +143,7 @@ public class GuardedApplicationObserverTests
         var failure = Assert.Throws<ObserverNotificationException>(() =>
             GuardedApplicationObserver.Over(new BrokenObserver(new IOException())).Finished(ExitCode.Failure));
 
-        Assert.EndsWith("when told that the run finished with 1 (failure)", failure.Message);
+        Assert.EndsWith("when told that the run finished with 1 (failure) (notification 1 to it)", failure.Message);
     }
 
     [Fact]
@@ -132,7 +159,7 @@ public class GuardedApplicationObserverTests
     [Fact]
     public void Failures_AreNotDressedTwiceOrWhenFatalOrCancelled()
     {
-        var named = new ObserverNotificationException(new object(), "x", new IOException());
+        var named = new ObserverNotificationException(new object(), "x", 1, 0, new IOException());
 
         Assert.Same(named, Assert.Throws<ObserverNotificationException>(GuardedApplicationObserver.Over(new BrokenObserver(named)).Starting));
         Assert.Throws<OutOfMemoryException>(GuardedApplicationObserver.Over(new BrokenObserver(new OutOfMemoryException())).Starting);
@@ -142,9 +169,9 @@ public class GuardedApplicationObserverTests
     [Fact]
     public void Constructor_RefusesNulls()
     {
-        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(null!, "x", new IOException()));
-        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), null!, new IOException()));
-        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), "x", null!));
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(null!, "x", 1, 0, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), null!, 1, 0, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new ObserverNotificationException(new object(), "x", 1, 0, null!));
         Assert.Throws<ArgumentNullException>(() => ObserverNotificationException.Dresses(null!));
     }
 }

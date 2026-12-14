@@ -14,11 +14,15 @@ internal sealed class ObserverNotificationException : InvalidOperationException
     /// <summary>Creates the failure.</summary>
     /// <param name="observer">The observer that was being told, before any layers.</param>
     /// <param name="notification">What it was being told, such as "that the run was starting".</param>
+    /// <param name="sequence">Which notification to this observer it was, counted from 1, so a failure says how far into the run the observer got.</param>
+    /// <param name="earlierFailures">How many earlier notifications to this observer also failed.</param>
     /// <param name="cause">What the observer threw.</param>
-    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public ObserverNotificationException(object observer, string notification, Exception cause)
-        : base($"The observer {TypeNames.Of(Require.NotNull(observer))} failed when told {Require.NotNull(notification)}", Require.NotNull(cause))
+    /// <exception cref="ArgumentNullException">Any reference argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is not positive.</exception>
+    public ObserverNotificationException(object observer, string notification, int sequence, int earlierFailures, Exception cause)
+        : base($"The observer {TypeNames.Of(Require.NotNull(observer))} failed when told {Require.NotNull(notification)} (notification {Positive(sequence)} to it{Earlier(earlierFailures)})", Require.NotNull(cause))
     {
+        Sequence = sequence;
         ObserverName = TypeNames.Of(observer);
         Notification = notification;
     }
@@ -28,6 +32,29 @@ internal sealed class ObserverNotificationException : InvalidOperationException
 
     /// <summary>What the observer was being told.</summary>
     public string Notification { get; }
+
+    /// <summary>Which notification to the observer this was, counted from 1.</summary>
+    public int Sequence { get; }
+
+    /// <summary>Words how many earlier notifications failed, when any did.</summary>
+    /// <param name="earlierFailures">The number of earlier failures.</param>
+    /// <returns>An empty string for none, otherwise ", after N earlier failure(s)".</returns>
+    private static string Earlier(int earlierFailures) => earlierFailures switch
+    {
+        <= 0 => string.Empty,
+        1 => ", after 1 earlier failure",
+        _ => $", after {earlierFailures} earlier failures",
+    };
+
+    /// <summary>Checks a notification number.</summary>
+    /// <param name="sequence">The number to check.</param>
+    /// <returns><paramref name="sequence"/>, known to be positive.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sequence"/> is not positive.</exception>
+    private static int Positive(int sequence)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sequence);
+        return sequence;
+    }
 
     /// <summary>Decides whether a failure from an observer is worth naming the observer for.</summary>
     /// <param name="failure">What the observer threw.</param>

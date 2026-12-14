@@ -79,9 +79,50 @@ public class GuardedDeliveryObserverTests
             GuardedDeliveryObserver.Over(new BrokenObserver(cause)).Delivered(DeliveryReceipt.For(Greeting.HelloWorld)));
 
         Assert.Equal("BrokenObserver", failure.ObserverName);
-        Assert.Equal("The observer BrokenObserver failed when told about the delivery of \"Hello World\"", failure.Message);
+        Assert.Equal("The observer BrokenObserver failed when told about the delivery of \"Hello World\" (delivery 1 to it)", failure.Message);
         Assert.Same(cause, failure.InnerException);
     }
+
+    [Fact]
+    public void Delivered_CountsDeliveriesToTheObserverSoAFailureSaysHowFarItGot()
+    {
+        var guarded = GuardedDeliveryObserver.Over(new FailsOnSecond());
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+
+        guarded.Delivered(receipt);
+        var failure = Assert.Throws<DeliveryObserverException>(() => guarded.Delivered(receipt));
+
+        Assert.Equal(2, failure.Sequence);
+        Assert.EndsWith("(delivery 2 to it)", failure.Message);
+    }
+
+    private sealed class FailsOnSecond : IDeliveryObserver
+    {
+        private int _seen;
+
+        public void Delivered(DeliveryReceipt receipt)
+        {
+            if (++_seen == 2)
+            {
+                throw new IOException("second");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, ", after 1 earlier failure")]
+    [InlineData(2, ", after 2 earlier failures")]
+    public void DeliveryObserverException_SaysHowManyEarlierDeliveriesFailed(int earlier, string expected)
+    {
+        var failure = new DeliveryObserverException(new object(), DeliveryReceipt.For(Greeting.HelloWorld), 4, earlier, new IOException());
+
+        Assert.EndsWith($"(delivery 4 to it{expected})", failure.Message);
+    }
+
+    [Fact]
+    public void DeliveryObserverException_RejectsANonPositiveSequence() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DeliveryObserverException(new object(), DeliveryReceipt.For(Greeting.HelloWorld), 0, 0, new IOException()));
 
     [Fact]
     public void Delivered_NamesTheObserverAtTheBottomOfTheLayers()
@@ -97,7 +138,7 @@ public class GuardedDeliveryObserverTests
     public void Delivered_DoesNotDressAFailureTwiceOrAFatalOrCancelledOne()
     {
         var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
-        var named = new DeliveryObserverException(new object(), receipt, new IOException());
+        var named = new DeliveryObserverException(new object(), receipt, 1, 0, new IOException());
 
         Assert.Same(named, Assert.Throws<DeliveryObserverException>(() => GuardedDeliveryObserver.Over(new BrokenObserver(named)).Delivered(receipt)));
         Assert.Throws<OutOfMemoryException>(() => GuardedDeliveryObserver.Over(new BrokenObserver(new OutOfMemoryException())).Delivered(receipt));
@@ -108,9 +149,9 @@ public class GuardedDeliveryObserverTests
     public void Exception_RefusesNulls()
     {
         var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
-        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(null!, receipt, new IOException()));
-        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), null!, new IOException()));
-        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), receipt, null!));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(null!, receipt, 1, 0, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), null!, 1, 0, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), receipt, 1, 0, null!));
         Assert.Throws<ArgumentNullException>(() => DeliveryObserverException.Dresses(null!));
     }
 }
