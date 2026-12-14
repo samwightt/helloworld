@@ -22,7 +22,7 @@ internal static class GreetingNumberings
         ("pipe", LineNumbering.Pipe),
         ("star", LineNumbering.Star),
         ("plus", LineNumbering.Plus),
-        ("equals", LineNumbering.Equals));
+        ("equals", LineNumbering.EqualsSign));
 
     /// <summary>The numbering names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

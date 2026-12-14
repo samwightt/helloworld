@@ -19,6 +19,7 @@ public class BannerTextTests
     [InlineData("{sorted}", "Ada, Grace, Linus")]
     [InlineData("{initials}", "AGL")]
     [InlineData("{letters}", "13")]
+    [InlineData("{words}", "3")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
     [InlineData("{distinct}", "3")]
@@ -125,6 +126,13 @@ public class BannerTextTests
     }
 
     [Fact]
+    public void TryFill_Words_CountsEveryWordOfEveryName()
+    {
+        Assert.True(BannerText.TryFill("{words}", new BannerText.Facts(2, 1, "Ada Lovelace", "Grace  Brewster Murray Hopper", ["Ada Lovelace", "Grace  Brewster Murray Hopper"]), out var text, out _));
+        Assert.Equal("6", text);
+    }
+
+    [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{distinct}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{words}", "{longest}", "{shortest}", "{distinct}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
 }

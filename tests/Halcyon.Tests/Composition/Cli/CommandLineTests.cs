@@ -1161,8 +1161,8 @@ public class CommandLineTests
     }
 
     [Theory]
-    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {distinct}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
-    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {longest}, {shortest}, {distinct}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
+    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, {names}, {sorted}, {initials}, {letters}, {words}, {longest}, {shortest}, {distinct}, {middle}, {reversed}, {vowels}, {consonants}, {average}, or {{ and }} for braces.")]
     [InlineData("--footer", "oops }", "--footer cannot be used: a lone } needs doubling (}}) to be printed.")]
     public void Parse_WithABadBannerPlaceholder_SaysSo(string option, string text, string expected) =>
         Assert.Equal(expected, ProblemOf(option, text));
@@ -1904,7 +1904,7 @@ public class CommandLineTests
     [InlineData("pipe", LineNumbering.Pipe)]
     [InlineData("star", LineNumbering.Star)]
     [InlineData("plus", LineNumbering.Plus)]
-    [InlineData("equals", LineNumbering.Equals)]
+    [InlineData("equals", LineNumbering.EqualsSign)]
     public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
         Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
 

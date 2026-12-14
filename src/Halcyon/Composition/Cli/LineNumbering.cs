@@ -57,7 +57,7 @@ public enum LineNumbering
     Plus,
 
     /// <summary>Lines read <c>3= Hello</c>.</summary>
-    Equals,
+    EqualsSign,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -89,7 +89,7 @@ internal static class LineNumberings
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
             LineNumbering.Arrow => digits + "> ",
-            LineNumbering.Equals => digits + "= ",
+            LineNumbering.EqualsSign => digits + "= ",
             LineNumbering.Plus => digits + "+ ",
             LineNumbering.Star => digits + "* ",
             LineNumbering.Pipe => digits + "| ",
