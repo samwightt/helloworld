@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Measuring;
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -49,15 +50,9 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
         }
 
         // Most lines are far shorter than the limit, so the measuring (and the message) is only paid for when the cheap length check cannot clear the line.
-        if (text.Length <= LongestLine)
+        if (TextExtent.Exceeds(text, LongestLine))
         {
-            return text;
-        }
-
-        var length = TextRules.Measure(text);
-        if (length > LongestLine)
-        {
-            throw Breach.Of(TooLong(text, length) + _ledger.Failed(request)).ToException();
+            throw Breach.Of(TooLong(text, TextExtent.Measure(text)) + _ledger.Failed(request)).ToException();
         }
 
         return text;
@@ -69,5 +64,5 @@ internal sealed class BoundedTextFormatter<T> : TextFormatterDecorator<T>
     /// <returns>A sentence naming the wrapped formatter, the length, the limit, and where the line starts and goes over it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     private string TooLong(string text, int length) =>
-        $"The {TypeNames.Of(Inner)} formatter produced a line of {length} characters, {length - LongestLine} more than the {LongestLine} a line may have. {TextRules.Overflow(text, LongestLine)}";
+        $"The {TypeNames.Of(Inner)} formatter produced a line of {length} characters, {TextExtent.Over(text, LongestLine)} more than the {LongestLine} a line may have. {TextExtent.Overflow(text, LongestLine)}";
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Measuring;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text;
 
@@ -130,12 +131,12 @@ public class TextRulesTests
     [Fact]
     public void Measure_CountsVisibleCharactersNotCodeUnits()
     {
-        Assert.Equal(0, TextRules.Measure(""));
-        Assert.Equal(5, TextRules.Measure("World"));
-        Assert.Equal(1, TextRules.Measure("e\u0301"));
-        Assert.Equal(1, TextRules.Measure("\U0001F600"));
-        Assert.Equal(1, TextRules.Measure("\U0001F468\u200D\U0001F469\u200D\U0001F467"));
-        Assert.Throws<ArgumentNullException>(() => TextRules.Measure(null!));
+        Assert.Equal(0, TextExtent.Measure(""));
+        Assert.Equal(5, TextExtent.Measure("World"));
+        Assert.Equal(1, TextExtent.Measure("e\u0301"));
+        Assert.Equal(1, TextExtent.Measure("\U0001F600"));
+        Assert.Equal(1, TextExtent.Measure("\U0001F468\u200D\U0001F469\u200D\U0001F467"));
+        Assert.Throws<ArgumentNullException>(() => TextExtent.Measure(null!));
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public class TextRulesTests
     {
         var text = "Dear Valued Customer Number One";
 
-        Assert.Equal("This is 21 too many. It starts \"Dear Valued Customer Nu…\" and the part over the limit starts \"d Customer Number One\".", TextRules.Overflow(text, 10));
+        Assert.Equal("This is 21 too many. It starts \"Dear Valued Customer Nu…\" and the part over the limit starts \"d Customer Number One\".", TextExtent.Overflow(text, 10));
     }
 
     [Fact]
@@ -160,14 +161,14 @@ public class TextRulesTests
     {
         var accented = "e\u0301e\u0301e\u0301";
 
-        var message = TextRules.Overflow(accented, 1);
+        var message = TextExtent.Overflow(accented, 1);
 
         Assert.Contains("This is 2 too many.", message);
         Assert.EndsWith("Each visible character counts once, however many code units it takes.", message);
     }
 
     [Fact]
-    public void Overflow_RefusesNull() => Assert.Throws<ArgumentNullException>(() => TextRules.Overflow(null!, 1));
+    public void Overflow_RefusesNull() => Assert.Throws<ArgumentNullException>(() => TextExtent.Overflow(null!, 1));
 
     [Fact]
     public void Bounded_QuotesTheStartOfATextThatIsTooLong()
@@ -204,12 +205,12 @@ public class TextRulesTests
     [InlineData("\u0100\u02FF")]
     [InlineData("\u0080")]
     public void Measure_AgreesWithCountingVisibleCharacters(string text) =>
-        Assert.Equal(new System.Globalization.StringInfo(text).LengthInTextElements, TextRules.Measure(text));
+        Assert.Equal(new System.Globalization.StringInfo(text).LengthInTextElements, TextExtent.Measure(text));
 
     [Fact]
     public void Measure_SaysThereIsNoText()
     {
-        var failure = Assert.Throws<ArgumentNullException>(() => TextRules.Measure(null!));
+        var failure = Assert.Throws<ArgumentNullException>(() => TextExtent.Measure(null!));
 
         Assert.Contains("no text to measure", failure.Message);
     }

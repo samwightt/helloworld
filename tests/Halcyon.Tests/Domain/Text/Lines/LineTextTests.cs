@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Measuring;
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
@@ -81,7 +82,7 @@ public class LineTextTests
     {
         var squeezed = LineText.Squeeze(new string('a', 50), 10);
 
-        Assert.Equal(10, TextRules.Measure(squeezed));
+        Assert.Equal(10, TextExtent.Measure(squeezed));
         Assert.Equal("aaaaaaaaa…", squeezed);
     }
 

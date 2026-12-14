@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Measuring;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Guarding;
@@ -58,7 +59,7 @@ internal static class LineText
 
     /// <summary>Checks that text is one printable line of at most a number of visible characters.</summary>
     /// <param name="text">The text to check.</param>
-    /// <param name="longest">The most visible characters allowed (see <see cref="Rules.TextRules.Measure"/>); positive.</param>
+    /// <param name="longest">The most visible characters allowed (see <see cref="Measuring.TextExtent.Measure"/>); positive.</param>
     /// <param name="parameterName">The parameter a failure names; defaults to the caller's argument expression.</param>
     /// <returns><paramref name="text"/>, unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
@@ -68,9 +69,9 @@ internal static class LineText
     {
         Bounds.Positive(longest, "The longest allowed line");
         var line = Require(text, parameterName);
-        return line.Length <= longest || Rules.TextRules.Measure(line) <= longest
+        return !TextExtent.Exceeds(line, longest)
             ? line
-            : throw new ArgumentException($"A line of text is at most {longest} characters long here. {Rules.TextRules.Overflow(line, longest)}", parameterName);
+            : throw new ArgumentException($"A line of text is at most {longest} characters long here. {TextExtent.Overflow(line, longest)}", parameterName);
     }
 
     /// <summary>Makes any text fit to be quoted inside a one-line message.</summary>
@@ -91,10 +92,13 @@ internal static class LineText
         }
         Bounds.Positive(longest, "The most characters to squeeze a line to");
         var squeezed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (!TextExtent.Exceeds(squeezed, longest))
+        {
+            return squeezed;
+        }
+
         var visible = new System.Globalization.StringInfo(squeezed);
-        return visible.LengthInTextElements <= longest
-            ? squeezed
-            : $"{visible.SubstringByTextElements(0, longest - 1).TrimEnd()}…";
+        return $"{visible.SubstringByTextElements(0, longest - 1).TrimEnd()}…";
     }
 
     /// <summary>
@@ -122,8 +126,13 @@ internal static class LineText
     {
         Bounds.Positive(longest, "The most characters to show of a line");
         var shown = Hidden(text).Replace('\n', '·').Replace('\r', '·');
+        if (!TextExtent.Exceeds(shown, longest))
+        {
+            return shown;
+        }
+
         var visible = new System.Globalization.StringInfo(shown);
-        return visible.LengthInTextElements <= longest ? shown : $"{visible.SubstringByTextElements(0, longest - 1)}…";
+        return $"{visible.SubstringByTextElements(0, longest - 1)}…";
     }
 
     /// <summary>Shows each control, invisible formatting or private-use character as a middle dot.</summary>
