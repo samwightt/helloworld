@@ -51,6 +51,7 @@ internal static class GeneratorSubcommands
         new MinesweeperSubcommand(),
         new HanoiSubcommand(),
         new LightsoutSubcommand(),
+        new SlideSubcommand(),
         new MagicSubcommand(),
         new NimSubcommand(),
         new TictactoeSubcommand(),
