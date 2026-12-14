@@ -1,4 +1,7 @@
+using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
+using Halcyon.Domain.Text;
+using Halcyon.Domain.Text.Lines;
 using Halcyon.Application.Failures.Policies;
 using Halcyon.Application.ExitCodes;
 
@@ -28,7 +31,9 @@ internal abstract class RunAttempt
         ArgumentNullException.ThrowIfNull(application);
         try
         {
-            return new CompletedAttempt(application.Run());
+            var code = application.Run();
+            Breach.Of($"{TypeNames.Of(application)} finished without an exit code.").UnlessHolds(code is not null);
+            return new CompletedAttempt(code!);
         }
         catch (Exception exception) when (!FatalFailures.Includes(exception))
         {
@@ -41,7 +46,30 @@ internal abstract class RunAttempt
     /// <returns>The application's own exit code if it completed, otherwise what <paramref name="policy"/> chooses for the failure.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="policy"/> is <see langword="null"/>.</exception>
     /// <exception cref="Exception">Whatever the policy throws while handling a failure propagates.</exception>
-    public abstract ExitCode Resolve(IFailurePolicy policy);
+    /// <exception cref="InvalidOperationException">The attempt was already resolved; resolving a failure twice would report it twice.</exception>
+    public ExitCode Resolve(IFailurePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        var again = IsFailure ? " Resolving it again would report the failure twice." : string.Empty;
+        Breach.Of($"A run attempt is resolved once. This attempt ({Describe()}) was already resolved.{again}")
+            .UnlessHolds(_resolved.TryRaise());
+        return ResolveCore(policy);
+    }
+
+    /// <summary>Whether <see cref="Resolve"/> has been called, successfully or not.</summary>
+    private readonly AtomicFlag _resolved = new();
+
+    /// <summary>Whether the application failed rather than completed.</summary>
+    protected abstract bool IsFailure { get; }
+
+    /// <summary>Words how the attempt went, for messages.</summary>
+    /// <returns>"completed with 0 (success)" or "failed with InvalidOperationException".</returns>
+    public abstract string Describe();
+
+    /// <summary>Does the work of <see cref="Resolve"/> once it has checked the attempt is fresh.</summary>
+    /// <param name="policy">Decides what a failure ends with; never <see langword="null"/>.</param>
+    /// <returns>The application's own exit code if it completed, otherwise what <paramref name="policy"/> chooses for the failure.</returns>
+    protected abstract ExitCode ResolveCore(IFailurePolicy policy);
 
     /// <summary>The attempt of an application that ran to completion.</summary>
     private sealed class CompletedAttempt : RunAttempt
@@ -57,11 +85,11 @@ internal abstract class RunAttempt
         }
 
         /// <inheritdoc />
-        public override ExitCode Resolve(IFailurePolicy policy)
-        {
-            ArgumentNullException.ThrowIfNull(policy);
-            return _code;
-        }
+        protected override bool IsFailure => false;
+
+        public override string Describe() => $"completed with {_code.Describe()}";
+
+        protected override ExitCode ResolveCore(IFailurePolicy policy) => _code;
     }
 
     /// <summary>The attempt of an application that threw.</summary>
@@ -78,12 +106,29 @@ internal abstract class RunAttempt
         }
 
         /// <inheritdoc />
-        public override ExitCode Resolve(IFailurePolicy policy)
+        protected override bool IsFailure => true;
+
+        public override string Describe() => Failed(_failure);
+
+        /// <summary>Words a failure as its type and, when it has one, its message on one line, cut short.</summary>
+        /// <param name="failure">What the application threw.</param>
+        /// <returns>"failed with ArgumentException: the message", or just the type when the message is blank.</returns>
+        private static string Failed(Exception failure)
         {
-            ArgumentNullException.ThrowIfNull(policy);
+            var message = LineText.Squeeze(failure.Message ?? string.Empty, LongestMessage);
+            return message.Length == 0 ? $"failed with {TypeNames.Of(failure)}" : $"failed with {TypeNames.Of(failure)}: {message}";
+        }
+
+        /// <summary>The longest message <see cref="Describe"/> quotes, in visible characters.</summary>
+        private const int LongestMessage = 60;
+
+        protected override ExitCode ResolveCore(IFailurePolicy policy)
+        {
             try
             {
-                return policy.Handle(_failure);
+                var chosen = policy.Handle(_failure);
+                Breach.Of($"{TypeNames.Of(policy)} chose no exit code for an attempt that {Describe()}.").UnlessHolds(chosen is not null);
+                return chosen!;
             }
             catch (Exception handling) when (!ReferenceEquals(handling, _failure) && !FatalFailures.Includes(handling))
             {

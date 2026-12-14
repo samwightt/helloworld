@@ -66,9 +66,54 @@ public class RunAttemptTests
         var attempt = RunAttempt.Of(new StubApp(() => { runs++; return ExitCode.Success; }));
 
         attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
-        attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
+        Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
 
         Assert.Equal(1, runs);
+    }
+
+    [Fact]
+    public void Resolve_ACompletedAttemptASecondTime_SaysHowItWentAndIsRefused()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => ExitCode.Failure));
+        attempt.Resolve(new RecordingPolicy(ExitCode.Success));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Success)));
+
+        Assert.Contains("This attempt (completed with 1 (failure)) was already resolved.", refused.Message);
+        Assert.DoesNotContain("twice", refused.Message);
+    }
+
+    [Fact]
+    public void Resolve_AFailedAttemptASecondTime_DoesNotReportTheFailureTwice()
+    {
+        var policy = new RecordingPolicy(ExitCode.Failure);
+        var attempt = RunAttempt.Of(new StubApp(() => throw new ArgumentException("bad")));
+        attempt.Resolve(policy);
+
+        var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(policy));
+
+        Assert.Contains("(failed with ArgumentException: bad)", refused.Message);
+        Assert.EndsWith("Resolving it again would report the failure twice.", refused.Message);
+        Assert.Single(policy.Handled);
+    }
+
+    [Fact]
+    public void Resolve_AfterThePolicyThrew_StillCountsAsResolved()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException("first")));
+        Assert.ThrowsAny<Exception>(() => attempt.Resolve(new ThrowingPolicy()));
+
+        Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
+    }
+
+    [Fact]
+    public void Resolve_RejectsANullPolicyWithoutUsingUpTheAttempt()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => ExitCode.Success));
+
+        Assert.Throws<ArgumentNullException>(() => attempt.Resolve(null!));
+
+        Assert.Equal(ExitCode.Success, attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
     }
 
     [Fact]
@@ -127,5 +172,52 @@ public class RunAttemptTests
             () => RunAttempt.Of(new StubApp(() => throw original)).Resolve(new FailingPolicy(original)));
 
         Assert.Same(original, thrown);
+    }
+
+    [Fact]
+    public void Resolve_OfAFailureWithALongMessage_QuotesItShortenedOnOneLine()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException("line one\nline two " + new string('x', 200))));
+        attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure)));
+
+        Assert.Contains("failed with InvalidOperationException: line one line two xxx", refused.Message);
+        Assert.Contains("…)", refused.Message);
+    }
+
+    [Fact]
+    public void Resolve_OfAFailureWithNoMessage_NamesJustTheType()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => throw new InvalidOperationException(" ")));
+        attempt.Resolve(new RecordingPolicy(ExitCode.Failure));
+
+        Assert.Contains("(failed with InvalidOperationException)", Assert.Throws<InvalidOperationException>(() => attempt.Resolve(new RecordingPolicy(ExitCode.Failure))).Message);
+    }
+
+    [Fact]
+    public void Of_AnApplicationThatReturnsNoExitCode_IsAFailureTheNamedPolicyHandles()
+    {
+        var policy = new RecordingPolicy(ExitCode.Failure);
+
+        var code = RunAttempt.Of(new StubApp(() => null!)).Resolve(policy);
+
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Contains("StubApp finished without an exit code.", Assert.Single(policy.Handled).Message);
+    }
+
+    private sealed class NullPolicy : IFailurePolicy
+    {
+        public ExitCode Handle(Exception failure) => null!;
+    }
+
+    [Fact]
+    public void Resolve_WhenThePolicyChoosesNoCode_IsADoubleFailureNamingThePolicy()
+    {
+        var attempt = RunAttempt.Of(new StubApp(() => throw new ArgumentException("bad")));
+
+        var failure = Assert.Throws<DoubleFailureException>(() => attempt.Resolve(new NullPolicy()));
+
+        Assert.Contains("NullPolicy chose no exit code for an attempt that failed with ArgumentException: bad.", failure.Message + failure.InnerException?.Message);
     }
 }
