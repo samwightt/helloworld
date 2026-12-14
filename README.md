@@ -44,6 +44,10 @@ may be empty.
 bullet, a quote mark); `--prefix "* "` prints `* Hello, World!`. They sit inside
 `--align`, which pads the whole framed line.
 
+`--timestamp time|seconds|date|datetime` puts the current time in front of every
+line (`[14:05] Hello, World!`); it stands for a `--prefix`, so the two cannot be
+given together.
+
 `--number dot|paren|bracket|roman` numbers the lines of each round (`1. Hello, Ada!`,
 `2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round.

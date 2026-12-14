@@ -416,6 +416,33 @@ public class ConsoleEntryPointTests
         }
     }
 
+    [Theory]
+    [InlineData("time", "[14:05] Hello, Ada!\n", 0)]
+    [InlineData("datetime", "[2026-12-14 14:05] Hello, Ada!\n", 0)]
+    [InlineData("time", "", 2)]
+    public void Run_WithATimestamp_PutsTheClockInFrontOfTheLine(string kind, string expected, int exit)
+    {
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        var output = new StringWriter { NewLine = "\n" };
+        Console.SetError(new StringWriter());
+        try
+        {
+            Console.SetOut(output);
+
+            var args = exit == 0 ? new[] { "--timestamp", kind, "--name", "Ada" } : new[] { "--timestamp", kind, "--prefix", "> " };
+            var code = ConsoleEntryPoint.Run(args, _ => null, TextReader.Null, () => new DateTime(2026, 12, 14, 14, 5, 9));
+
+            Assert.Equal(exit, code.Value);
+            Assert.Equal(expected, output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
     [Fact]
     public void Run_WithANamedTimeOfDay_PrintsItsWords()
     {
@@ -851,6 +878,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--list <topic>] [--help] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--list <topic>] [--help] [--version]\n", error);
     }
 }
