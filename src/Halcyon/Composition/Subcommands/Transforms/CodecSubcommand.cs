@@ -11,8 +11,8 @@ internal sealed class CodecSubcommand : ISubcommand
     private const string Format = "--format";
     private const string Decode = "--decode";
 
-    private static readonly (string Name, CodecFormat Format)[] Formats =
-        [("base64", CodecFormat.Base64), ("base64url", CodecFormat.Base64Url), ("hex", CodecFormat.Hex), ("binary", CodecFormat.Binary), ("url", CodecFormat.Url)];
+    private static readonly NamedChoices<CodecFormat> Formats =
+        new("format", ("base64", CodecFormat.Base64), ("base64url", CodecFormat.Base64Url), ("hex", CodecFormat.Hex), ("binary", CodecFormat.Binary), ("url", CodecFormat.Url));
 
     /// <inheritdoc />
     public string Name => "codec";
@@ -21,7 +21,7 @@ internal sealed class CodecSubcommand : ISubcommand
     public string Summary => "Encode or decode text as base64, base64url, hex, binary or percent-encoding.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon codec [<file> | -] [{Format} {string.Join("|", Formats.Select(format => format.Name))}] [{Decode}]";
+    public string Usage => $"Usage: halcyon codec [<file> | -] [{Format} {Formats.Usage}] [{Decode}]";
 
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
@@ -36,16 +36,9 @@ internal sealed class CodecSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
         }
 
-        var format = CodecFormat.Base64;
-        if (parsed.TryGet(Format, out var name))
+        if (!Formats.TryResolve(parsed, Format, CodecFormat.Base64, out var format, out problem))
         {
-            var found = Formats.Where(candidate => candidate.Name == name.ToLowerInvariant()).ToList();
-            if (found.Count == 0)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"Unknown format '{name}'. Choose one of: {string.Join(", ", Formats.Select(candidate => candidate.Name))}.");
-            }
-
-            format = found[0].Format;
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];

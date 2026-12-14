@@ -11,8 +11,8 @@ internal sealed class WrapSubcommand : ISubcommand
     private const string Width = "--width";
     private const string Align = "--align";
 
-    private static readonly (string Name, TextAlignment Alignment)[] Alignments =
-        [("left", TextAlignment.Left), ("right", TextAlignment.Right), ("center", TextAlignment.Center), ("justify", TextAlignment.Justify)];
+    private static readonly NamedChoices<TextAlignment> Alignments =
+        new("alignment", ("left", TextAlignment.Left), ("right", TextAlignment.Right), ("center", TextAlignment.Center), ("justify", TextAlignment.Justify));
 
     /// <inheritdoc />
     public string Name => "wrap";
@@ -21,7 +21,7 @@ internal sealed class WrapSubcommand : ISubcommand
     public string Summary => "Reflow text to a width, aligned left, right, centred or justified.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon wrap [<file> | -] [{Width} <columns>] [{Align} {string.Join("|", Alignments.Select(alignment => alignment.Name))}]";
+    public string Usage => $"Usage: halcyon wrap [<file> | -] [{Width} <columns>] [{Align} {Alignments.Usage}]";
 
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
@@ -36,16 +36,9 @@ internal sealed class WrapSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
         }
 
-        var alignment = TextAlignment.Left;
-        if (parsed.TryGet(Align, out var name))
+        if (!Alignments.TryResolve(parsed, Align, TextAlignment.Left, out var alignment, out problem))
         {
-            var found = Alignments.Where(candidate => candidate.Name == name.ToLowerInvariant()).ToList();
-            if (found.Count == 0)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"Unknown alignment '{name}'. Choose one of: {string.Join(", ", Alignments.Select(candidate => candidate.Name))}.");
-            }
-
-            alignment = found[0].Alignment;
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         if (!parsed.TryGetBoundedNumber(Width, 1, 1000, 72, out var width, out problem))

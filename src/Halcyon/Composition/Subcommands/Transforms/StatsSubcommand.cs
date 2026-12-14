@@ -14,6 +14,7 @@ internal sealed class StatsSubcommand : ISubcommand
     private const string Top = "--top";
     private const string MinLength = "--min-length";
     private const string Format = "--format";
+    private static readonly NamedChoices<string> Formats = NamedChoices.Of("format", "text", "json");
 
     /// <inheritdoc />
     public string Name => "stats";
@@ -43,10 +44,9 @@ internal sealed class StatsSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
-        var format = parsed.TryGet(Format, out var chosen) ? chosen : "text";
-        if (format is not ("text" or "json"))
+        if (!Formats.TryResolve(parsed, Format, "text", out var format, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, $"Unknown format '{format}'. Choose one of: text, json.");
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];

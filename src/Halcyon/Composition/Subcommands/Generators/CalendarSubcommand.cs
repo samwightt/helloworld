@@ -9,6 +9,7 @@ namespace Halcyon.Composition.Subcommands.Generators;
 /// </summary>
 internal sealed class CalendarSubcommand : ISubcommand
 {
+    private static readonly NamedChoices<DayOfWeek> WeekStarts = new("week start", ("monday", DayOfWeek.Monday), ("sunday", DayOfWeek.Sunday));
     private const string WeekStart = "--week-start";
     private const string Mark = "--mark";
 
@@ -46,19 +47,9 @@ internal sealed class CalendarSubcommand : ISubcommand
             (year, month) = (named.Year, named.Month);
         }
 
-        var firstDay = DayOfWeek.Monday;
-        if (parsed.TryGet(WeekStart, out var weekStart))
+        if (!WeekStarts.TryResolve(parsed, WeekStart, DayOfWeek.Monday, out var firstDay, out problem))
         {
-            switch (weekStart.ToLowerInvariant())
-            {
-                case "monday":
-                    break;
-                case "sunday":
-                    firstDay = DayOfWeek.Sunday;
-                    break;
-                default:
-                    return SubcommandCatalog.Refuse(this, io, $"Unknown week start '{weekStart}'. Choose one of: monday, sunday.");
-            }
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         var days = DateTime.DaysInMonth(year, month);

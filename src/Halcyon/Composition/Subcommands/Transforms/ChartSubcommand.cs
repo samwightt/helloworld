@@ -9,6 +9,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 internal sealed class ChartSubcommand : ISubcommand
 {
     private const string Style = "--style";
+    private static readonly NamedChoices<string> Styles = NamedChoices.Of("style", "bars", "spark");
     private const string Width = "--width";
     private const string Fill = "--fill";
     private const int DefaultWidth = 40;
@@ -35,10 +36,9 @@ internal sealed class ChartSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
         }
 
-        var style = parsed.TryGet(Style, out var chosen) ? chosen : "bars";
-        if (style is not ("bars" or "spark"))
+        if (!Styles.TryResolve(parsed, Style, "bars", out var style, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, $"Unknown style '{style}'. Choose one of: bars, spark.");
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         var fill = '#';

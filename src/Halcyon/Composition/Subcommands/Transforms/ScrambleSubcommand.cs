@@ -12,7 +12,7 @@ internal sealed class ScrambleSubcommand : ISubcommand
     private const string Mode = "--mode";
     private const string Seed = "--seed";
 
-    private static readonly (string Name, ScrambleMode Mode)[] Modes = [("inner", ScrambleMode.Inner), ("letters", ScrambleMode.Letters), ("words", ScrambleMode.Words)];
+    private static readonly NamedChoices<ScrambleMode> Modes = new("mode", ("inner", ScrambleMode.Inner), ("letters", ScrambleMode.Letters), ("words", ScrambleMode.Words));
 
     /// <inheritdoc />
     public string Name => "scramble";
@@ -21,7 +21,7 @@ internal sealed class ScrambleSubcommand : ISubcommand
     public string Summary => "Mix up text: shuffle each word's inner letters, all its letters, or the words themselves.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon scramble [<file> | -] [{Mode} {string.Join("|", Modes.Select(mode => mode.Name))}] [{Seed} <n>]";
+    public string Usage => $"Usage: halcyon scramble [<file> | -] [{Mode} {Modes.Usage}] [{Seed} <n>]";
 
     /// <inheritdoc />
     public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
@@ -36,16 +36,9 @@ internal sealed class ScrambleSubcommand : ISubcommand
             return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
         }
 
-        var mode = ScrambleMode.Inner;
-        if (parsed.TryGet(Mode, out var modeName))
+        if (!Modes.TryResolve(parsed, Mode, ScrambleMode.Inner, out var mode, out problem))
         {
-            var found = Modes.Where(candidate => candidate.Name == modeName.ToLowerInvariant()).ToList();
-            if (found.Count == 0)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"Unknown mode '{modeName}'. Choose one of: {string.Join(", ", Modes.Select(candidate => candidate.Name))}.");
-            }
-
-            mode = found[0].Mode;
+            return SubcommandCatalog.Refuse(this, io, problem!);
         }
 
         if (!parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
