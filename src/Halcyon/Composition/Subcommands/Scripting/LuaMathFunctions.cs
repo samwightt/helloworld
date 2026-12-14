@@ -69,6 +69,7 @@ internal static class LuaMathFunctions
         new("ranktest", args => Guard(() => RankTestStatistic(args))),
         new("permtest", args => Guard(() => PermutationStatistic(args))),
         new("multitest", args => Guard(() => string.Join(' ', MultipleComparisons.Adjust(SeriesFilter.Parse(Text(args, 0)), Choice(args, 1, CorrectionMethod.Holm)).Select(a => a.Adjusted.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))))),
+        new("normtest", args => Guard(() => NormalityStatistic(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -185,6 +186,19 @@ internal static class LuaMathFunctions
             "low" => result.NullLow,
             "high" => result.NullHigh,
             _ => throw new ArgumentException("The statistic must be p, difference, low or high."),
+        };
+    }
+
+    private static object? NormalityStatistic(IReadOnlyList<object?> args)
+    {
+        var result = NormalityTest.Jarque(SeriesFilter.Parse(Text(args, 0)));
+        return TextOr(args, 1, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "statistic" => result.Statistic,
+            "skewness" => result.Skewness,
+            "kurtosis" => result.ExcessKurtosis,
+            _ => throw new ArgumentException("The statistic must be p, statistic, skewness or kurtosis."),
         };
     }
 
