@@ -44,9 +44,10 @@ internal abstract class ReceiptVerdict
 
     /// <summary>Lets the receipt through if this verdict accepts it, and refuses it with the verdict's breach otherwise.</summary>
     /// <param name="receipt">The receipt that was judged.</param>
+    /// <param name="expectation">What the receipt was judged against; a refusal quotes it, so the failure says what was expected and what arrived.</param>
     /// <returns><paramref name="receipt"/>, when this verdict is <see cref="Accepted"/>.</returns>
     /// <exception cref="InvalidOperationException">The verdict is a refusal.</exception>
-    public abstract DeliveryReceipt Enforce(DeliveryReceipt? receipt);
+    public abstract DeliveryReceipt Enforce(DeliveryReceipt? receipt, ReceiptExpectation expectation);
 
     /// <summary>The wording of the refusal, or an empty string for the accepting verdict.</summary>
     /// <returns>The breach message, if any.</returns>
@@ -60,7 +61,7 @@ internal abstract class ReceiptVerdict
 
         /// <inheritdoc />
         /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>: an accepted receipt always exists.</exception>
-        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt) => Argument.NotNull(receipt);
+        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt, ReceiptExpectation expectation) => Argument.NotNull(receipt);
 
         /// <inheritdoc />
         public override string ToString() => string.Empty;
@@ -84,9 +85,9 @@ internal abstract class ReceiptVerdict
         public override bool IsAccepted => false;
 
         /// <inheritdoc />
-        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt)
+        public override DeliveryReceipt Enforce(DeliveryReceipt? receipt, ReceiptExpectation expectation)
         {
-            var refusal = _breach.ToException();
+            var refusal = Breach.Of($"{_breach.Message} {Argument.NotNull(expectation).Describe(receipt)}").ToException();
             throw refusal;
         }
 

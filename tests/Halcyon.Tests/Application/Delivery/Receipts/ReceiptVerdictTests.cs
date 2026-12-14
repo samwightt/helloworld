@@ -6,6 +6,8 @@ namespace Halcyon.Tests.Application.Delivery.Receipts;
 
 public class ReceiptVerdictTests
 {
+    private static readonly ReceiptExpectation Expecting = ReceiptExpectation.For(Greeting.HelloWorld);
+
     private static readonly Greeting Other = Greeting.Of(new Salutation("Goodbye"), Recipient.World);
     private static readonly ReceiptExpectation Expectation = ReceiptExpectation.For(Greeting.HelloWorld);
 
@@ -38,18 +40,18 @@ public class ReceiptVerdictTests
     {
         var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
 
-        Assert.Same(receipt, ReceiptVerdict.Accepted.Enforce(receipt));
+        Assert.Same(receipt, ReceiptVerdict.Accepted.Enforce(receipt, Expecting));
     }
 
     [Fact]
     public void Enforce_RefusesWithTheVerdictsWording()
     {
-        var missing = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(null));
+        var missing = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(null, Expecting));
         var mismatched = Assert.Throws<InvalidOperationException>(() =>
-            ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(Other)));
+            ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(Other), Expecting));
 
-        Assert.Equal("The deliverer issued no receipt.", missing.Message);
-        Assert.Equal("The deliverer issued a receipt for a different greeting than it delivered.", mismatched.Message);
+        Assert.StartsWith("The deliverer issued no receipt.", missing.Message);
+        Assert.StartsWith("The deliverer issued a receipt for a different greeting than it delivered.", mismatched.Message);
     }
 
     [Fact]
@@ -61,13 +63,45 @@ public class ReceiptVerdictTests
 
     [Fact]
     public void Enforce_WhenAccepted_RejectsAMissingReceipt() =>
-        Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.Accepted.Enforce(null));
+        Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.Accepted.Enforce(null, Expecting));
 
     [Fact]
     public void Enforce_WhenRefusing_RefusesEvenIfAReceiptExists()
     {
         var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
 
-        Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(receipt));
+        Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(receipt, Expecting));
+    }
+
+    [Fact]
+    public void Enforce_QuotesWhatWasExpectedAndWhatArrived()
+    {
+        var missing = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Missing.Enforce(null, Expecting));
+        var mismatched = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(Other), Expecting));
+
+        Assert.EndsWith("Expected a receipt for \"Hello World\"; none was issued.", missing.Message);
+        Assert.EndsWith($"Expected a receipt for \"Hello World\"; it was for \"{Other.Salutation} {Other.Recipient}\". Differs in: salutation.", mismatched.Message);
+    }
+
+    [Fact]
+    public void Enforce_WhenRefusing_RejectsAMissingExpectation() =>
+        Assert.Throws<ArgumentNullException>(() => ReceiptVerdict.Missing.Enforce(null, null!));
+
+    [Fact]
+    public void Enforce_NamesEveryPartThatDiffers()
+    {
+        var wholly = Greeting.Of(new Salutation("Bye"), new Recipient("Sam"));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(wholly), Expecting));
+
+        Assert.EndsWith("Differs in: salutation, recipient.", failure.Message);
+    }
+
+    [Fact]
+    public void Enforce_SaysNothingDiffersWhenARefusalIsForAMatchingReceipt()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => ReceiptVerdict.Mismatched.Enforce(DeliveryReceipt.For(Greeting.HelloWorld), Expecting));
+
+        Assert.EndsWith("Differs in: nothing.", failure.Message);
     }
 }

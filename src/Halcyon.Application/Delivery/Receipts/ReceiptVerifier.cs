@@ -43,7 +43,7 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">There is no receipt, or it is for a different greeting.</exception>
     public DeliveryReceipt Verify(DeliveryReceipt? receipt)
     {
-        return Judge(receipt).Enforce(receipt);
+        return Judge(receipt).Enforce(receipt, _expected);
     }
 
     /// <summary>
@@ -57,6 +57,6 @@ internal sealed class ReceiptVerifier
     /// <exception cref="InvalidOperationException">The receipt is for a different greeting.</exception>
     public DeliveryReceipt VerifyIssued(DeliveryReceipt issued)
     {
-        return Judge(Argument.NotNull(issued)).Enforce(issued);
+        return Judge(Argument.NotNull(issued)).Enforce(issued, _expected);
     }
 }

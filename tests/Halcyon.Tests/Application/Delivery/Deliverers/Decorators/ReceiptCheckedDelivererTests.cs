@@ -38,7 +38,7 @@ public class ReceiptCheckedDelivererTests
         var checkedDeliverer = ReceiptCheckedDeliverer.Over(new FixedReceiptDeliverer(null));
 
         var failure = Assert.Throws<InvalidOperationException>(() => checkedDeliverer.Deliver(Greeting.HelloWorld));
-        Assert.Equal("The deliverer issued no receipt.", failure.Message);
+        Assert.StartsWith("The deliverer issued no receipt.", failure.Message);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class ReceiptCheckedDelivererTests
         var checkedDeliverer = ReceiptCheckedDeliverer.Over(new FixedReceiptDeliverer(DeliveryReceipt.For(Other)));
 
         var failure = Assert.Throws<InvalidOperationException>(() => checkedDeliverer.Deliver(Greeting.HelloWorld));
-        Assert.Equal("The deliverer issued a receipt for a different greeting than it delivered.", failure.Message);
+        Assert.StartsWith("The deliverer issued a receipt for a different greeting than it delivered.", failure.Message);
     }
 
     [Fact]

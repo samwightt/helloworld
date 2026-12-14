@@ -27,9 +27,12 @@ internal sealed class ReceiptExpectation
     /// <summary>Creates an expectation for one greeting.</summary>
     /// <param name="greeting">The greeting an acceptable receipt must be for.</param>
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    /// <summary>The greeting a receipt must be for.</summary>
+    private readonly Greeting _expected;
+
     private ReceiptExpectation(Greeting greeting)
     {
-        Argument.NotNull(greeting);
+        _expected = Argument.NotNull(greeting);
         var forGreeting = Specification<DeliveryReceipt?>.Where(receipt => receipt!.IsFor(greeting));
         _acceptable = Issued.And(forGreeting);
         _rulebook = Rulebook<DeliveryReceipt?, ReceiptVerdict>.Accepting(ReceiptVerdict.Accepted)
@@ -56,5 +59,39 @@ internal sealed class ReceiptExpectation
     /// </summary>
     /// <param name="receipt">The receipt that was issued, if any.</param>
     /// <returns><see cref="ReceiptVerdict.Missing"/> without a receipt, <see cref="ReceiptVerdict.Mismatched"/> if it is for another greeting, otherwise <see cref="ReceiptVerdict.Accepted"/>.</returns>
+    /// <summary>Words what was expected and what was received, for the failure of a verdict that refuses.</summary>
+    /// <param name="receipt">The receipt the deliverer issued; may be <see langword="null"/> when it issued none.</param>
+    /// <returns>A sentence naming the greeting that was delivered and the one on the receipt, or saying none was issued.</returns>
+    public string Describe(DeliveryReceipt? receipt)
+    {
+        if (receipt is null)
+        {
+            return $"Expected a receipt for \"{Wording(_expected)}\"; none was issued.";
+        }
+
+        return $"Expected a receipt for \"{Wording(_expected)}\"; it was for \"{Wording(receipt.Greeting)}\". {Differences(receipt.Greeting)}";
+    }
+
+    /// <summary>Says which parts of a received greeting differ from the expected one.</summary>
+    /// <param name="received">The greeting on the receipt.</param>
+    /// <returns>"Differs in: salutation, recipient." naming each part that differs, or "Differs in: nothing." when every part matches.</returns>
+    private string Differences(Greeting received)
+    {
+        var differing = new Offenders();
+        differing.Add(!Equals(_expected.Salutation, received.Salutation), "salutation");
+        differing.Add(!Equals(_expected.Recipient, received.Recipient), "recipient");
+        return $"Differs in: {(differing.Count == 0 ? "nothing" : string.Join(", ", differing.Names))}.";
+    }
+
+    /// <summary>Names a greeting by its parts.</summary>
+    /// <param name="greeting">The greeting to name.</param>
+    /// <returns>The salutation and the recipient, such as "Hello World".</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
+    private static string Wording(Greeting greeting)
+    {
+        Argument.NotNull(greeting);
+        return $"{greeting.Salutation} {greeting.Recipient}";
+    }
+
     public ReceiptVerdict Judge(DeliveryReceipt? receipt) => _rulebook.Judge(receipt);
 }

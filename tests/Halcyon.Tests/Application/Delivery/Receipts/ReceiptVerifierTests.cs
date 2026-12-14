@@ -22,7 +22,7 @@ public class ReceiptVerifierTests
         var thrown = Assert.Throws<InvalidOperationException>(() =>
             ReceiptVerifier.Expecting(Greeting.HelloWorld).Verify(null));
 
-        Assert.Equal("The deliverer issued no receipt.", thrown.Message);
+        Assert.StartsWith("The deliverer issued no receipt.", thrown.Message);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class ReceiptVerifierTests
         var thrown = Assert.Throws<InvalidOperationException>(() =>
             ReceiptVerifier.Expecting(Greeting.HelloWorld).Verify(DeliveryReceipt.For(Other)));
 
-        Assert.Equal("The deliverer issued a receipt for a different greeting than it delivered.", thrown.Message);
+        Assert.StartsWith("The deliverer issued a receipt for a different greeting than it delivered.", thrown.Message);
     }
 
     [Fact]
