@@ -55,7 +55,7 @@ internal abstract class CommandLine
         "Prints a greeting. With no options it prints \"Hello, World!\".",
         "",
         "Options:",
-        $"  {NameOption} <name>         Whom to greet (default: World).",
+        $"  {NameOption} <name>         Whom to greet; separate several with commas (default: World).",
         $"  {SalutationOption} <word>   The opening word (default: Hello).",
         $"  {StyleOption} <style>       Punctuation: {string.Join(", ", GreetingStyles.Names)} (default: classic).",
         $"  {RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
@@ -226,6 +226,12 @@ internal abstract class CommandLine
             return Rejected($"Unknown case '{caseName}'. Choose one of: {string.Join(", ", GreetingCases.Names)}.");
         }
 
+        var recipient = Recipient.World.ToString();
+        if (values.TryGetValue(NameOption, out var typedNames) && !NameList.TryPhrase(typedNames, out recipient!))
+        {
+            return Rejected($"{NameOption} has an empty name in its list.");
+        }
+
         var opening = Salutation.Hello.ToString();
         if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
         {
@@ -243,7 +249,7 @@ internal abstract class CommandLine
         return new Accepted(new GreetingRequest(
             Greeting.Of(
                 values.TryGetValue(SalutationOption, out var salutation) ? new Salutation(recase(salutation)) : new Salutation(recase(opening)),
-                values.TryGetValue(NameOption, out var name) ? new Recipient(recase(name)) : new Recipient(recase(Recipient.World.ToString()))),
+                new Recipient(recase(recipient))),
             layout,
             times));
     }

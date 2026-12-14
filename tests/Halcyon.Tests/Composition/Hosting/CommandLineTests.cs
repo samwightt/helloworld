@@ -180,6 +180,27 @@ public class CommandLineTests
     public void Parse_WithAnUnknownLanguage_ListsTheKnownOnes() =>
         Assert.StartsWith("Unknown language 'klingon'. Choose one of: english, spanish, french,", ProblemOf("--language", "klingon"));
 
+    [Theory]
+    [InlineData("Ada, Grace", "Ada and Grace")]
+    [InlineData("Ada,Grace,Linus", "Ada, Grace and Linus")]
+    [InlineData(" Ada ,  Grace ", "Ada and Grace")]
+    [InlineData("A,B,C,D", "A, B, C and D")]
+    public void Parse_WithSeveralNames_GreetsThemAsOnePhrase(string typed, string phrase) =>
+        Assert.Equal(phrase, GreetingOf("--name", typed)!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithSeveralNamesAndACase_RewritesTheWholePhrase() =>
+        Assert.Equal("ADA AND GRACE", GreetingOf("--name", "ada,grace", "--case", "upper")!.Recipient.ToString());
+
+    [Theory]
+    [InlineData("Ada,,Grace")]
+    [InlineData("Ada,")]
+    [InlineData(",Ada")]
+    [InlineData("Ada, ,Grace")]
+    [InlineData(",")]
+    public void Parse_WithAnEmptyNameInTheList_SaysSo(string typed) =>
+        Assert.Equal("--name has an empty name in its list.", ProblemOf("--name", typed));
+
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()
     {

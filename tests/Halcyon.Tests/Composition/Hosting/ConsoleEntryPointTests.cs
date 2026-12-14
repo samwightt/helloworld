@@ -315,6 +315,25 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithSeveralNames_GreetsThemTogether()
+    {
+        var (code, output, _) = RunWithArgs("--name", "Ada,Grace,Linus");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("Hello, Ada, Grace and Linus!\n", output);
+    }
+
+    [Fact]
+    public void Run_WithAnEmptyNameInTheList_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--name", "Ada,");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: --name has an empty name in its list.", error);
+    }
+
+    [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
         var (code, output, error) = RunWithArgs("--bogus");
