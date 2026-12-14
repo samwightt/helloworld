@@ -19,6 +19,7 @@ internal static class Weekdays
         ["danish"] = ["Dejlig mandag", "Dejlig tirsdag", "Dejlig onsdag", "Dejlig torsdag", "Dejlig fredag", "Dejlig l\u00f8rdag", "Dejlig s\u00f8ndag"],
         ["catalan"] = ["Bon dilluns", "Bon dimarts", "Bon dimecres", "Bon dijous", "Bon divendres", "Bon dissabte", "Bon diumenge"],
         ["slovak"] = ["Pekn\u00fd pondelok", "Pekn\u00fd utorok", "Pekn\u00e1 streda", "Pekn\u00fd \u0161tvrtok", "Pekn\u00fd piatok", "Pekn\u00e1 sobota", "Pekn\u00e1 nede\u013ea"],
+        ["icelandic"] = ["G\u00f3\u00f0an m\u00e1nudag", "G\u00f3\u00f0an \u00feri\u00f0judag", "G\u00f3\u00f0an mi\u00f0vikudag", "G\u00f3\u00f0an fimmtudag", "G\u00f3\u00f0an f\u00f6studag", "G\u00f3\u00f0an laugardag", "G\u00f3\u00f0an sunnudag"],
         ["hungarian"] = ["Kellemes h\u00e9tf\u0151t", "Kellemes keddet", "Kellemes szerd\u00e1t", "Kellemes cs\u00fct\u00f6rt\u00f6k\u00f6t", "Kellemes p\u00e9ntek\u0065t", "Kellemes szombatot", "Kellemes vas\u00e1rnapot"],
     };
 
