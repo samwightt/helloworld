@@ -146,8 +146,8 @@ indent and padding too, and leaves shorter lines alone.
 `--fill <char>` pads an aligned line with that one character instead of spaces
 (`--align right --width 20 --fill .` gives `.........Hello, Ada!`); it needs `--align`.
 
-`--number dot|paren|bracket|roman|letter|hash|colon|upper-roman|upper-letter|padded|dash|slash` numbers the lines of each round (`1. Hello, Ada!`,
-`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, letters: `c. Hello, Ada!`, `#5 Hello, Ada!` or `6: Hello, Ada!`; `padded` gives `07. Hello, Ada!`, `dash` gives `3 - Hello, Ada!`, `slash` gives `3/ Hello, Ada!`, `upper-roman` and `upper-letter` give `XIV.` and `C.`); the number comes before any `--prefix`, and a `--repeat`
+`--number dot|paren|bracket|roman|letter|hash|colon|upper-roman|upper-letter|padded|dash|slash|arrow` numbers the lines of each round (`1. Hello, Ada!`,
+`2) Hello, Grace!`, `[3] Hello, Linus!`, `iv. Hello, Alan!`, letters: `c. Hello, Ada!`, `#5 Hello, Ada!` or `6: Hello, Ada!`; `padded` gives `07. Hello, Ada!`, `dash` gives `3 - Hello, Ada!`, `slash` gives `3/ Hello, Ada!`, `arrow` gives `3> Hello, Ada!`, `upper-roman` and `upper-letter` give `XIV.` and `C.`); the number comes before any `--prefix`, and a `--repeat`
 starts counting again each round. `--number-from <n>` (1 to 1000) starts the count
 at n instead of 1.
 

@@ -43,6 +43,9 @@ public enum LineNumbering
 
     /// <summary>Lines read <c>3/ Hello</c>.</summary>
     Slash,
+
+    /// <summary>Lines read <c>3&gt; Hello</c>.</summary>
+    Arrow,
 }
 
 /// <summary>What each numbering puts in front of a line.</summary>
@@ -73,6 +76,7 @@ internal static class LineNumberings
             LineNumbering.Colon => digits + ": ",
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
+            LineNumbering.Arrow => digits + "> ",
             LineNumbering.Slash => digits + "/ ",
             LineNumbering.Dash => digits + " - ",
             LineNumbering.Padded => number.ToString("D2", CultureInfo.InvariantCulture) + ". ",
