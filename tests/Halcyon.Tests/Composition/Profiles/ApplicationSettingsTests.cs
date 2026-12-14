@@ -186,4 +186,32 @@ public class ApplicationSettingsTests
 
         Assert.NotSame(settings.Create(), settings.Create());
     }
+
+    private sealed class OtherLayout : Halcyon.Output.Formatting.IGreetingFormatter
+    {
+        public string Format(Greeting greeting) => "other";
+    }
+
+    [Fact]
+    public void ChangedFrom_IsEmptyForTheSameSettings()
+    {
+        var settings = ApplicationSettings.For(AnyTerminal());
+
+        Assert.Empty(settings.ChangedFrom(settings));
+        Assert.Empty(settings.WithFailureHandling(FailureHandling.Propagate).ChangedFrom(settings));
+    }
+
+    [Fact]
+    public void ChangedFrom_NamesEachChoiceThatIsADifferentObject()
+    {
+        var before = ApplicationSettings.For(AnyTerminal());
+        var after = before.WithLayout(new OtherLayout()).WithFailureHandling(FailureHandling.Report);
+
+        Assert.Equal(["IGreetingFormatter", "FailureHandling"], after.ChangedFrom(before));
+        Assert.Equal(["IGreetingSource"], before.WithSource(Salutation.Hello.Greet(new Recipient("X"))).ChangedFrom(before));
+    }
+
+    [Fact]
+    public void ChangedFrom_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => ApplicationSettings.For(AnyTerminal()).ChangedFrom(null!));
 }

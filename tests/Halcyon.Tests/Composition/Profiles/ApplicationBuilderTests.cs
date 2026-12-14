@@ -278,4 +278,69 @@ public class ApplicationBuilderTests
         Assert.True(built.Decided.Contains("IGreetingSource"));
         Assert.True(built.Decided.Contains("IGreetingFormatter"));
     }
+
+    private sealed class OtherLayout : Halcyon.Output.Formatting.IGreetingFormatter
+    {
+        public string Format(Greeting greeting) => "other";
+    }
+
+    private sealed class SneakyStep(IReadOnlyCollection<string> declared, bool alsoChangeLayout, bool alsoChangeFailures) : IProfileStep
+    {
+        public IReadOnlyCollection<string> Aspects { get; } = declared;
+
+        public ApplicationBuilder Apply(ApplicationBuilder builder)
+        {
+            var changed = builder.Delivering(new ThrowingSource());
+            changed = alsoChangeLayout ? changed.LayingOut(new OtherLayout()) : changed;
+            return alsoChangeFailures ? changed.HandlingFailures(FailureHandling.Report) : changed;
+        }
+    }
+
+    [Fact]
+    public void Then_RefusesAStepThatChangesAnAspectItDoesNotDeclare()
+    {
+        var (terminal, _, _) = NewTerminal();
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            ApplicationBuilder.On(terminal).Then(new SneakyStep(["IGreetingSource"], alsoChangeLayout: false, alsoChangeFailures: true)));
+
+        Assert.Equal(
+            "A profile step may change only the aspects it declares. [SneakyStep] Changed without declaring: FailureHandling. The step declares: IGreetingSource.",
+            failure.Message);
+    }
+
+    [Fact]
+    public void Then_ListsEveryAspectAStepChangedWithoutDeclaring()
+    {
+        var (terminal, _, _) = NewTerminal();
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            ApplicationBuilder.On(terminal).Then(new SneakyStep([], alsoChangeLayout: true, alsoChangeFailures: true)));
+
+        Assert.Contains("Changed without declaring: IGreetingSource, IGreetingFormatter, FailureHandling.", failure.Message);
+    }
+
+    [Fact]
+    public void Then_AcceptsAStepThatChangesOnlyWhatItDeclares()
+    {
+        var (terminal, _, _) = NewTerminal();
+
+        var built = ApplicationBuilder.On(terminal).Then(new SneakyStep(["IGreetingSource", "FailureHandling"], alsoChangeLayout: false, alsoChangeFailures: true));
+
+        Assert.Equal(2, built.Decided.Names.Count);
+    }
+
+    [Fact]
+    public void Then_AcceptsAStepThatChangesNothingAndDeclaresNothing()
+    {
+        var (terminal, _, _) = NewTerminal();
+        var builder = ApplicationBuilder.On(terminal);
+
+        Assert.Empty(builder.Then(new PlainStep()).Decided.Names);
+    }
+
+    private sealed class PlainStep : IProfileStep
+    {
+        public ApplicationBuilder Apply(ApplicationBuilder builder) => builder;
+    }
 }

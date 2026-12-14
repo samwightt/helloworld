@@ -26,6 +26,9 @@ internal sealed class ApplicationBuilder
     /// <summary>The breach of a profile step that returns a builder missing choices made before it.</summary>
     private static readonly Breach StepForgot = Breach.Of("A profile step must keep the choices already made.");
 
+    /// <summary>The breach of a step that changes an aspect it does not declare.</summary>
+    private static readonly Breach StepStrayed = Breach.Of("A profile step may change only the aspects it declares.");
+
     private readonly ApplicationSettings _settings;
 
     /// <summary>The aspects profile steps have decided on this builder so far; a later step may not decide one again.</summary>
@@ -88,6 +91,7 @@ internal sealed class ApplicationBuilder
         _decided.Admit(step);
         var configured = StepProducedNothing.About(step).Unless(step.Apply(this));
         KeptEarlierChoices(configured, step);
+        ChangedOnlyItsOwnAspects(configured, step);
         return new(configured._settings, configured._decided.Including(step));
     }
 
@@ -105,6 +109,17 @@ internal sealed class ApplicationBuilder
         var forgotten = new Offenders();
         forgotten.AddEach(configured._decided.Lacking(_decided.Names), static aspect => aspect);
         forgotten.Report(StepForgot.About(step), "Forgotten", $"Before the step the builder had decided: {_decided.Describe()}.");
+    }
+
+    /// <summary>Checks that a step changed only the aspects it declares, so what a step decides is what it says it decides.</summary>
+    /// <param name="configured">The builder the step returned.</param>
+    /// <param name="step">The step that was applied to this builder.</param>
+    /// <exception cref="InvalidOperationException">The step changed an aspect that is not among its <see cref="IProfileStep.Aspects"/>.</exception>
+    private void ChangedOnlyItsOwnAspects(ApplicationBuilder configured, IProfileStep step)
+    {
+        var strayed = new Offenders();
+        strayed.AddEach(configured._settings.ChangedFrom(_settings).Where(aspect => !step.Aspects.Contains(aspect)), static aspect => aspect);
+        strayed.Report(StepStrayed.About(step), "Changed without declaring", $"The step declares: {string.Join(", ", step.Aspects)}.");
     }
 
     public IApplicationFactory AsFactory() => new BuilderApplicationFactory(this);

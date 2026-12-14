@@ -1,3 +1,4 @@
+using Halcyon.Composition.Profiles.Steps;
 using Halcyon.Composition.Support;
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
@@ -73,6 +74,35 @@ internal sealed record ApplicationSettings
     /// source, delivered by the chosen terminal's greeting writer, before any decoration.
     /// </summary>
     /// <returns>An undecorated greeting application factory.</returns>
+    /// <summary>Names the choices that differ between these settings and earlier ones.</summary>
+    /// <param name="earlier">The settings before a step was applied.</param>
+    /// <returns>
+    /// The aspect names (as <see cref="ChoiceStep{TChoice}.Aspect"/> spells them) of the source, the layout and the
+    /// failure handling that are not the same object as before, in that order; none when nothing was changed.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="earlier"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<string> ChangedFrom(ApplicationSettings earlier)
+    {
+        ArgumentNullException.ThrowIfNull(earlier);
+        var changed = new List<string>(3);
+        if (!ReferenceEquals(Source, earlier.Source))
+        {
+            changed.Add(ChoiceStep<IGreetingSource>.Aspect);
+        }
+
+        if (!ReferenceEquals(Delivery.Layout, earlier.Delivery.Layout))
+        {
+            changed.Add(ChoiceStep<IGreetingFormatter>.Aspect);
+        }
+
+        if (!ReferenceEquals(FailureHandling, earlier.FailureHandling))
+        {
+            changed.Add(ChoiceStep<FailureHandling>.Aspect);
+        }
+
+        return changed;
+    }
+
     public GreetingApplicationFactory ToGreetingFactory() => Delivery.ToFactory();
 
     /// <summary>
