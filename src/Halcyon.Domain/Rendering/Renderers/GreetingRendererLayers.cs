@@ -13,6 +13,16 @@ internal static class GreetingRendererLayers
         public IGreetingRenderer Wrap(IGreetingRenderer inner) => MemoizedGreetingRenderer.Over(inner);
     }
 
+    /// <summary>The layer that makes threads take turns rendering.</summary>
+    public static IGreetingRendererLayer Synchronized { get; } = new SynchronizedLayer();
+
+    /// <summary>The layer that serialises rendering between threads.</summary>
+    private sealed class SynchronizedLayer : IGreetingRendererLayer
+    {
+        /// <inheritdoc />
+        public IGreetingRenderer Wrap(IGreetingRenderer inner) => SynchronizedGreetingRenderer.Over(inner);
+    }
+
     /// <summary>The layer that refuses to render a greeting from inside the rendering of one.</summary>
     public static IGreetingRendererLayer NonReentrant { get; } = new NonReentrantLayer();
 
