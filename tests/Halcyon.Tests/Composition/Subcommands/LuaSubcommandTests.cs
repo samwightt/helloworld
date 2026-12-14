@@ -89,6 +89,14 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheMadlibFunction_FillsBlanksWithRepeatedLabels()
+    {
+        var words = Run(["-e", "print(halcyon.madlib('{noun:x} {noun:x}', 5))"]).Out.Trim().Split(' ');
+
+        Assert.Equal(words[0], words[1]);
+    }
+
+    [Fact]
     public void ThePatternFunction_FillsInTheGenerators()
     {
         var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
@@ -107,6 +115,7 @@ public class LuaSubcommandTests
     [InlineData("halcyon.banner('@')", "Cannot draw '@'")]
     [InlineData("halcyon.cipher('nope', 'x')", "Unknown method 'nope'.")]
     [InlineData("halcyon.cipher('vigenere', 'x')", "vigenere needs a key word.")]
+    [InlineData("halcyon.madlib('{nope}')", "Unknown kind of word")]
     [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]

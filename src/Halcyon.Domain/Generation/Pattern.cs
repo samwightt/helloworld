@@ -27,41 +27,7 @@ internal sealed class Pattern
     /// <exception cref="FormatException">The pattern has an unclosed or stray brace, an unknown generator, or a bad argument; the message says which and where.</exception>
     public static Pattern Parse(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        var parts = new List<Func<Random, string>>();
-        var literal = new StringBuilder();
-        for (var index = 0; index < text.Length; index++)
-        {
-            var c = text[index];
-            if ((c == '{' || c == '}') && index + 1 < text.Length && text[index + 1] == c)
-            {
-                literal.Append(c);
-                index++;
-            }
-            else if (c == '}')
-            {
-                throw new FormatException($"Unexpected '}}' at position {index + 1}; write '}}}}' for a literal brace.");
-            }
-            else if (c == '{')
-            {
-                var close = text.IndexOf('}', index);
-                if (close < 0)
-                {
-                    throw new FormatException($"The '{{' at position {index + 1} is never closed; write '{{{{' for a literal brace.");
-                }
-
-                FlushLiteral(parts, literal);
-                parts.Add(Generator(text[(index + 1)..close], index + 1));
-                index = close;
-            }
-            else
-            {
-                literal.Append(c);
-            }
-        }
-
-        FlushLiteral(parts, literal);
-        return new Pattern(parts);
+        return new Pattern(BraceTemplate.Parse<Random>(text, Generator));
     }
 
     /// <summary>Makes one string.</summary>
@@ -78,16 +44,6 @@ internal sealed class Pattern
         }
 
         return result.ToString();
-    }
-
-    private static void FlushLiteral(List<Func<Random, string>> parts, StringBuilder literal)
-    {
-        if (literal.Length > 0)
-        {
-            var text = literal.ToString();
-            parts.Add(_ => text);
-            literal.Clear();
-        }
     }
 
     private static Func<Random, string> Generator(string spec, int position)

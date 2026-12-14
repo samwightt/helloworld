@@ -21,6 +21,7 @@ internal static class LuaApi
         new("pattern", args => Pattern.Parse(Text(args, 0)).Generate(new Random(Seed(args, 1)))),
         new("banner", args => BlockLetters.Draw(Text(args, 0), '#', 1, 0)),
         new("cipher", Cipher),
+        new("madlib", args => MadLib.Parse(Text(args, 0)).Fill(new Random(Seed(args, 1)))),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),
