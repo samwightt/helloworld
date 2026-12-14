@@ -53,6 +53,7 @@ internal static class TransformSubcommands
         new EntropySubcommand(),
         new AutocorrelateSubcommand(),
         new ChangepointSubcommand(),
+        new SurvivalSubcommand(),
         new ClusterSubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),
