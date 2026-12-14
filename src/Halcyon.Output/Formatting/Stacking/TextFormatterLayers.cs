@@ -23,6 +23,16 @@ internal static class TextFormatterLayers
     /// <summary>The layer that fails a formatter which returns no text, at the formatter rather than at first use.</summary>
     public static ITextFormatterLayer Checked { get; } = new CheckedLayer();
 
+    /// <summary>Refuses text longer than a greeting line can be; sits just outside <see cref="Checked"/>.</summary>
+    public static ITextFormatterLayer Bounded { get; } = new BoundedLayer();
+
+    /// <summary>The layer behind <see cref="Bounded"/>.</summary>
+    private sealed class BoundedLayer() : Named("Bounded"), ITextFormatterLayer
+    {
+        /// <inheritdoc />
+        public ITextFormatter<T> Wrap<T>(ITextFormatter<T> inner) => BoundedTextFormatter<T>.Over(inner);
+    }
+
     /// <summary>The layer that refuses missing values before the formatter sees them.</summary>
     public static ITextFormatterLayer Guarded { get; } = new GuardedLayer();
 
