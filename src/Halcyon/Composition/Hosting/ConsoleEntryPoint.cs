@@ -128,6 +128,11 @@ internal static class ConsoleEntryPoint
         }
 
         var outcome = PrintLines(request, context);
+        if (request.DryRun && request.Target.Path is { } skipped && outcome == ExitCode.Success)
+        {
+            Console.Error.WriteLine($"halcyon: dry run, nothing was written to '{skipped}'.");
+        }
+
         if (request.Summary && outcome == ExitCode.Success)
         {
             var lines = request.LineCount;
@@ -143,15 +148,15 @@ internal static class ConsoleEntryPoint
     /// <returns>The application's outcome, or <see cref="ExitCode.Failure"/> when the file could not be written.</returns>
     private static ExitCode PrintLines(GreetingRequest request, ProcessContext context)
     {
+        if (request.Destination.Path is null && request.ToStandardError)
+        {
+            var terminal = Halcyon.Output.Terminals.Terminal.Over(Console.Error, Console.Error);
+            return RunRepeatedly(request.Singles().Select(single => ApplicationHost.On(terminal, single)).ToArray(), request, Console.Error);
+        }
+
         if (request.Destination.Path is null)
         {
-            var shown = RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request, Console.Out);
-            if (request.DryRun && request.Target.Path is { } skipped && shown == ExitCode.Success)
-            {
-                Console.Error.WriteLine($"halcyon: dry run, nothing was written to '{skipped}'.");
-            }
-
-            return shown;
+            return RunRepeatedly(request.Singles().Select(ApplicationHost.Console).ToArray(), request, Console.Out);
         }
 
         try

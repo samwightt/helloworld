@@ -67,6 +67,9 @@ internal abstract class CommandLine
     /// <summary>The option that says whether <c>--output</c> replaces the file or adds to it.</summary>
     public const string OutputModeOption = "--output-mode";
 
+    /// <summary>The option that picks the standard stream the greetings go to when they are not written to a file.</summary>
+    public const string StreamOption = "--stream";
+
     /// <summary>The value of <c>--output</c> that means the standard output, the default.</summary>
     public const string StandardOutputMarker = "-";
 
@@ -158,7 +161,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, OnlyOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, InitialsOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -426,6 +429,20 @@ internal abstract class CommandLine
             }
         }
 
+        var toError = false;
+        if (values.TryGetValue(StreamOption, out var streamName))
+        {
+            if (!GreetingStreams.TryFind(streamName, out toError))
+            {
+                return Rejected($"Unknown stream '{streamName}'. Choose one of: {string.Join(", ", GreetingStreams.Names)}.");
+            }
+
+            if (values.TryGetValue(OutputOption, out var streamTarget) && streamTarget != StandardOutputMarker && !values.ContainsKey(DryRunOption))
+            {
+                return Rejected($"{StreamOption} picks a screen stream, but {OutputOption} sends the greetings to a file; leave one out.");
+            }
+        }
+
         var opening = Salutation.Hello.ToString();
         if (values.TryGetValue(LanguageOption, out var language) && !GreetingLanguages.TryFind(language, out opening!))
         {
@@ -522,6 +539,7 @@ internal abstract class CommandLine
             Check = values.ContainsKey(CheckOption),
             RoundGap = gap,
             NumberFrom = numberFrom,
+            ToStandardError = toError,
             Header = values.GetValueOrDefault(HeaderOption),
             Footer = values.GetValueOrDefault(FooterOption),
         });

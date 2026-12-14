@@ -79,6 +79,7 @@ public class CommandLineTests
     [InlineData("--indent")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
+    [InlineData("--stream")]
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
@@ -121,6 +122,7 @@ public class CommandLineTests
     [InlineData("--indent")]
     [InlineData("--output")]
     [InlineData("--output-mode")]
+    [InlineData("--stream")]
     [InlineData("--prefix")]
     [InlineData("--suffix")]
     [InlineData("--number")]
@@ -408,6 +410,26 @@ public class CommandLineTests
     [InlineData("many")]
     public void Parse_WithABadNumberFrom_SaysWhatIsAllowed(string value) =>
         Assert.Equal($"--number-from needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--number", "dot", "--number-from", value));
+
+    [Fact]
+    public void Parse_WithAStream_PicksTheErrorStreamOrNot()
+    {
+        Assert.False(RequestOf()!.ToStandardError);
+        Assert.False(RequestOf("--stream", "stdout")!.ToStandardError);
+        Assert.True(RequestOf("--stream", "STDERR")!.ToStandardError);
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownStream_ListsTheChoices() =>
+        Assert.Equal("Unknown stream 'stdin'. Choose one of: stdout, stderr.", ProblemOf("--stream", "stdin"));
+
+    [Fact]
+    public void Parse_WithAStreamAndAFile_IsRefusedUnlessItIsADryRunOrTheScreen()
+    {
+        Assert.Equal("--stream picks a screen stream, but --output sends the greetings to a file; leave one out.", ProblemOf("--stream", "stderr", "--output", "o.txt"));
+        Assert.Null(ProblemOf("--stream", "stderr", "--output", "-"));
+        Assert.Null(ProblemOf("--stream", "stderr", "--output", "o.txt", "--dry-run"));
+    }
 
     [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>

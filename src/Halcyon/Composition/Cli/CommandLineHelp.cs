@@ -11,7 +11,7 @@ namespace Halcyon.Composition.Cli;
 internal static class CommandLineHelp
 {
     /// <summary>The one-line usage text shown after a problem.</summary>
-    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
+    public const string Usage = "Usage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]";
 
     /// <summary>Worked examples, each a description and the arguments that do it; tests parse every one, so they cannot go stale.</summary>
     public static IReadOnlyList<(string Description, string[] Args)> Examples { get; } =
@@ -74,6 +74,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.IndentOption} <n>          Spaces before every line, 0 to {CommandLine.MostIndent}, outside --number, --prefix and --align (default: 0).",
         $"  {CommandLine.OutputOption} <file>       Write the greetings to a file (replacing it) instead of the screen; - is the screen.",
         $"  {CommandLine.OutputModeOption} <mode>   With --output: {string.Join(", ", GreetingOutputModes.Names)} the file (default: replace).",
+        $"  {CommandLine.StreamOption} <stream>     Where greetings shown on the screen go: {string.Join(", ", GreetingStreams.Names)} (default: stdout); not with --output.",
         $"  {CommandLine.PrefixOption} <text>       Text before every line, such as a bullet; may be empty.",
         $"  {CommandLine.SuffixOption} <text>       Text after every line; may be empty.",
         $"  {CommandLine.NumberOption} <style>      Number the lines of each round: {string.Join(", ", GreetingNumberings.Names)} (default: none).",

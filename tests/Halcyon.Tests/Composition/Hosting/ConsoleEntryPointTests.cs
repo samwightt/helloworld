@@ -722,6 +722,35 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithStreamStderr_WritesTheGreetingToStandardErrorOnly()
+    {
+        var (code, output, error) = RunWithArgs("--stream", "stderr", "--header", "top", "--name", "Ada");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("", output);
+        Assert.Equal("top\nHello, Ada!\n", error);
+    }
+
+    [Fact]
+    public void Run_WithStreamStderrAndASummary_PutsBothOnStandardError()
+    {
+        var (_, output, error) = RunWithArgs("--stream", "stderr", "--summary");
+
+        Assert.Equal("", output);
+        Assert.Equal("Hello, World!\nhalcyon: printed 1 line.\n", error);
+    }
+
+    [Fact]
+    public void Run_WithStreamStderrAndADryRun_ShowsTheLinesOnStandardErrorWithTheNote()
+    {
+        var (_, output, error, files) = RunWithFiles(null, "--stream", "stderr", "--dry-run", "--output", "o.txt");
+
+        Assert.Equal("", output);
+        Assert.Equal("Hello, World!\nhalcyon: dry run, nothing was written to 'o.txt'.\n", error);
+        Assert.Empty(files);
+    }
+
+    [Fact]
     public void Run_WithAnOutputFile_WritesTheGreetingThereAndNothingToTheScreen()
     {
         var (code, output, error, files) = RunWithFiles(null, "--output", "out.txt", "--name", "Ada");
@@ -1020,6 +1049,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--time-of-day <part>] [--group <how>] [--order <order>] [--limit <n>] [--exclude <names>] [--only <names>] [--skip <n>] [--truncate <n>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--list <topic>] [--help] [--examples] [--version]\n", error);
     }
 }

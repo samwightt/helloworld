@@ -109,6 +109,9 @@ internal sealed record GreetingRequest
     /// <summary>The largest number <c>--number-from</c> may start at.</summary>
     public const int MostNumberFrom = 1000;
 
+    /// <summary>Whether the greetings that go to the screen are written to the standard error stream instead of the standard output.</summary>
+    public bool ToStandardError { get; init; }
+
     /// <summary>A line written once before the first greeting, or <see langword="null"/> for none.</summary>
     public string? Header { get; init; }
 
@@ -173,6 +176,7 @@ internal sealed record GreetingRequest
         && Check == other.Check
         && RoundGap == other.RoundGap
         && NumberFrom == other.NumberFrom
+        && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
         && Presentation.Equals(other.Presentation)
@@ -193,6 +197,7 @@ internal sealed record GreetingRequest
         hash.Add(Check);
         hash.Add(RoundGap);
         hash.Add(NumberFrom);
+        hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
         foreach (var greeting in Greetings)

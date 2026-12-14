@@ -52,6 +52,10 @@ given together.
 `--width auto` uses the number in the `COLUMNS` variable (kept between 1 and 200),
 or 80 when it is missing or not a number.
 
+`--stream stdout|stderr` sends greetings shown on the screen to standard output
+(the default) or standard error, so they stay out of a pipe; it cannot be combined
+with `--output` (unless `--dry-run` is given).
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by
