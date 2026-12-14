@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands;
 internal static class SubcommandCatalog
 {
     /// <summary>Every subcommand, in the order the help lists them.</summary>
-    public static IReadOnlyList<ISubcommand> All { get; } = [new LoremSubcommand(), new LuaSubcommand(), new MarkovSubcommand(), new PatternSubcommand(), new BannerSubcommand(), new CipherSubcommand(), new MadlibSubcommand(), new StatsSubcommand(), new TableSubcommand()];
+    public static IReadOnlyList<ISubcommand> All { get; } = [new LoremSubcommand(), new LuaSubcommand(), new MarkovSubcommand(), new PatternSubcommand(), new BannerSubcommand(), new CipherSubcommand(), new MadlibSubcommand(), new StatsSubcommand(), new TableSubcommand(), new LinesSubcommand()];
 
     /// <summary>The exit code for arguments that were not understood, following the usual convention of 2.</summary>
     public static ExitCode UsageError { get; } = ExitCode.Of(2);
