@@ -18,6 +18,7 @@ internal static class GeneratorSubcommands
         new MadlibSubcommand(),
         new WordsearchSubcommand(),
         new MazeSubcommand(),
+        new MazeSolveSubcommand(),
         new GrammarSubcommand(),
         new SudokuSubcommand(),
         new SudokuSolveSubcommand(),

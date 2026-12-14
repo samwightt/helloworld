@@ -46,9 +46,8 @@ public class SudokuSolverTests
     [Fact]
     public void AContradictoryPuzzleHasNoSolution()
     {
-        // The first row leaves only 9 for its last cell, but a 9 already sits below it.
-        var puzzle = "12345678." + new string('.', 8) + "." + new string('.', 63);
-        var cells = SudokuSolver.Parse(puzzle[..9] + "........9" + new string('.', 63));
+        // The first row leaves only 9 for its last cell, but a 9 already sits directly below it.
+        var cells = SudokuSolver.Parse("12345678." + "........9" + new string('.', 63));
 
         var outcome = SudokuSolver.Solve(cells);
 
