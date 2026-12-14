@@ -102,6 +102,41 @@ public class NumberingOptionsTests
     public void TryReadWidth_WithABadWidth_IsRefused(string width) =>
         Assert.Equal($"--number-width needs a whole number from 1 to {GreetingRequest.MostNumberWidth}, not '{width}'.", ReadWidth(LineNumbering.Dot, "--number-width", width).Problem);
 
+    private static (bool Ok, int Every, string? Problem) ReadRestart(LineNumbering numbering, params string[] pairs)
+    {
+        var values = new Dictionary<string, string>();
+        for (var i = 0; i < pairs.Length; i += 2)
+        {
+            values[pairs[i]] = pairs[i + 1];
+        }
+
+        var ok = NumberingOptions.TryReadRestart(values, numbering, out var every, out var problem);
+        return (ok, every, problem);
+    }
+
+    [Fact]
+    public void TryReadRestart_WithoutTheOption_NeverRestarts() =>
+        Assert.Equal((true, 0, (string?)null), ReadRestart(LineNumbering.Dot));
+
+    [Fact]
+    public void TryReadRestart_WithACount_UsesIt() =>
+        Assert.Equal((true, 3, (string?)null), ReadRestart(LineNumbering.Dot, "--number-restart", "3"));
+
+    [Fact]
+    public void TryReadRestart_WithoutNumbering_IsRefused() =>
+        Assert.Equal("--number-restart needs --number, to say how the lines are numbered.", ReadRestart(LineNumbering.None, "--number-restart", "3").Problem);
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1001")]
+    [InlineData("x")]
+    public void TryReadRestart_WithABadCount_IsRefused(string count) =>
+        Assert.Equal($"--number-restart needs a whole number from 1 to {GreetingRequest.MostNumberRestart}, not '{count}'.", ReadRestart(LineNumbering.Dot, "--number-restart", count).Problem);
+
+    [Fact]
+    public void TryReadRestart_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadRestart(null!, LineNumbering.Dot, out _, out _));
+
     [Fact]
     public void TryReadWidth_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NumberingOptions.TryReadWidth(null!, LineNumbering.Dot, out _, out _));

@@ -135,6 +135,24 @@ public class GreetingRequestTests
     }
 
     [Fact]
+    public void Singles_StartTheCountOverAfterNumberRestartLines()
+    {
+        var request = new GreetingRequest([To("A"), To("B"), To("C"), To("D"), To("E")], new LinePresentation(GreetingLayout.Classic), 1, null, LineNumbering.Dot) { NumberFrom = 10, NumberStep = 5, NumberRestart = 2 };
+
+        Assert.Equal(["10. ", "15. ", "10. ", "15. ", "10. "], request.Singles().Select(single => single.Frame.Prefix));
+    }
+
+    [Fact]
+    public void Equality_ComparesNumberRestart()
+    {
+        var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);
+        var restarting = new GreetingRequest(To("Ada"), GreetingLayout.Classic) { NumberRestart = 3 };
+
+        Assert.NotEqual(one, restarting);
+        Assert.NotEqual(one.GetHashCode(), restarting.GetHashCode());
+    }
+
+    [Fact]
     public void Equality_ComparesNumberWidth()
     {
         var one = new GreetingRequest(To("Ada"), GreetingLayout.Classic);

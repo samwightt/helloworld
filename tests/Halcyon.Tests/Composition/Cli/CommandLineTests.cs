@@ -101,6 +101,7 @@ public class CommandLineTests
     [InlineData("--number-from")]
     [InlineData("--number-step")]
     [InlineData("--number-width")]
+    [InlineData("--number-restart")]
     [InlineData("--format")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
@@ -160,6 +161,7 @@ public class CommandLineTests
     [InlineData("--number-from")]
     [InlineData("--number-step")]
     [InlineData("--number-width")]
+    [InlineData("--number-restart")]
     [InlineData("--format")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));

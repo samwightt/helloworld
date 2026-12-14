@@ -151,7 +151,8 @@ indent and padding too, and leaves shorter lines alone.
 starts counting again each round. `--number-from <n>` (1 to 1000) starts the count
 at n instead of 1, and `--number-step <n>` (1 to 100) counts in steps of n
 (`--number-from 10 --number-step 10` gives 10, 20, 30...); `--number-width <n>` (1 to 6) pads numbers
-with zeros to n digits (`--number-width 3` gives `001.`, `002.`; Roman numerals and letters are not padded).
+with zeros to n digits (`--number-width 3` gives `001.`, `002.`; Roman numerals and letters are not padded); `--number-restart <n>` (1 to 1000) starts the
+count over after every n lines (`--number-restart 2` gives 1, 2, 1, 2, 1...).
 
 `--format xml` writes `<greeting salutation="Hello" recipient="Ada">Hello, Ada!</greeting>`
 (reserved characters escaped). `--format html` writes `<li>Hello, Ada!</li>` (escaped), ready to paste into a `<ul>`. `--format yaml` writes each greeting as a YAML list item,

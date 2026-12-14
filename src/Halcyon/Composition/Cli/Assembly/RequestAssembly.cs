@@ -50,6 +50,7 @@ internal static class RequestAssembly
             NumberFrom = delivery.NumberFrom,
             NumberStep = delivery.NumberStep,
             NumberWidth = delivery.NumberWidth,
+            NumberRestart = delivery.NumberRestart,
             ToStandardError = delivery.ToStandardError,
             Header = header,
             Footer = footer,

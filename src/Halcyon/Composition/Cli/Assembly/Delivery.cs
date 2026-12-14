@@ -11,9 +11,10 @@ namespace Halcyon.Composition.Cli.Assembly;
 /// <param name="NumberFrom">The first number.</param>
 /// <param name="NumberStep">The gap between the numbers of neighbouring lines.</param>
 /// <param name="NumberWidth">The digits each number is padded to.</param>
+/// <param name="NumberRestart">After how many lines the numbering starts over; 0 for never.</param>
 /// <param name="Header">A line before the greetings, if any.</param>
 /// <param name="Footer">A line after the greetings, if any.</param>
-internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, bool ToStandardError, LineNumbering Numbering, int NumberFrom, int NumberStep, int NumberWidth, string? Header, string? Footer)
+internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, bool ToStandardError, LineNumbering Numbering, int NumberFrom, int NumberStep, int NumberWidth, int NumberRestart, string? Header, string? Footer)
 {
     /// <summary>Reads the delivery options from the scanned values.</summary>
     /// <param name="values">The scanned option values.</param>
@@ -25,11 +26,12 @@ internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, b
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        delivery = new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, null, null);
+        delivery = new Delivery(1, 0, null, false, LineNumbering.None, 1, 1, 1, 0, null, null);
         if (!OutputOptions.TryRead(values, out var destination, out problem)
             || !NumberingOptions.TryRead(values, out var numbering, out var numberFrom, out problem)
             || !NumberingOptions.TryReadStep(values, numbering, out var numberStep, out problem)
             || !NumberingOptions.TryReadWidth(values, numbering, out var numberWidth, out problem)
+            || !NumberingOptions.TryReadRestart(values, numbering, out var numberRestart, out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.RepeatOption, 1, GreetingRequest.MostTimes, out var times, out problem)
             || !PrintableTextOptions.TryRead(values, [CommandLine.HeaderOption, CommandLine.FooterOption], out problem)
             || !WholeNumberOption.TryRead(values, CommandLine.RoundGapOption, 0, GreetingRequest.MostRoundGap, out var gap, out problem))
@@ -46,6 +48,7 @@ internal sealed record Delivery(int Times, int RoundGap, OutputTarget? Target, b
             numberFrom,
             numberStep,
             numberWidth,
+            numberRestart,
             values.GetValueOrDefault(CommandLine.HeaderOption),
             values.GetValueOrDefault(CommandLine.FooterOption));
         return true;

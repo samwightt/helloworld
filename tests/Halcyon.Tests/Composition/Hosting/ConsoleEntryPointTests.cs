@@ -732,6 +732,15 @@ public class ConsoleEntryPointTests
     }
 
     [Fact]
+    public void Run_WithNumberRestart_StartsTheCountOver()
+    {
+        var (code, output, _) = RunWithArgs("--number", "dot", "--number-restart", "2", "--name", "Ada,Grace,Linus", "--group", "each");
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("1. Hello, Ada!\n2. Hello, Grace!\n1. Hello, Linus!\n", output);
+    }
+
+    [Fact]
     public void Run_WithNumberWidth_PadsTheNumbers()
     {
         var (code, output, _) = RunWithArgs("--number", "dot", "--number-width", "3", "--name", "Ada,Grace", "--group", "each");
@@ -1077,6 +1086,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--template <text>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--language-for <pairs>] [--time-of-day <part>] [--at <hour>] [--group <how>] [--per-line <n>] [--order <order>] [--shuffle <seed>] [--limit <n>] [--tail <n>] [--exclude <names>] [--only <names>] [--rename <pairs>] [--min-length <n>] [--max-length <n>] [--contains <text>] [--starts-with <text>] [--ends-with <text>] [--skip <n>] [--every <n>] [--truncate <n>] [--title <text>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--number-step <n>] [--number-width <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--last-names] [--list <topic>] [--help] [--examples] [--version]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>] [--template <text>] [--repeat <times>] [--round-gap <n>] [--header <text>] [--footer <text>] [--case <case>] [--language <language>] [--language-for <pairs>] [--time-of-day <part>] [--at <hour>] [--group <how>] [--per-line <n>] [--order <order>] [--shuffle <seed>] [--limit <n>] [--tail <n>] [--exclude <names>] [--only <names>] [--rename <pairs>] [--min-length <n>] [--max-length <n>] [--contains <text>] [--starts-with <text>] [--ends-with <text>] [--skip <n>] [--every <n>] [--truncate <n>] [--title <text>] [--conjunction <word>] [--separator <text>] [--terminator <text>] [--align <where>] [--width <n>] [--fill <char>] [--indent <n>] [--output <file>] [--output-mode <mode>] [--stream <stream>] [--prefix <text>] [--suffix <text>] [--number <style>] [--number-from <n>] [--number-step <n>] [--number-width <n>] [--number-restart <n>] [--format <kind>] [--config <file>] [--timestamp <kind>] [--dry-run] [--unique] [--summary] [--oxford-comma] [--check] [--initials] [--first-names] [--last-names] [--list <topic>] [--help] [--examples] [--version]\n", error);
     }
 }

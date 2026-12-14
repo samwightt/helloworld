@@ -112,6 +112,12 @@ internal sealed record GreetingRequest
     /// <summary>The digits each number is padded to with leading zeros when lines are numbered (1, meaning no padding, by default).</summary>
     public int NumberWidth { get; init; } = 1;
 
+    /// <summary>After how many lines of a round the numbering starts over at <see cref="NumberFrom"/> (0, meaning never, by default).</summary>
+    public int NumberRestart { get; init; }
+
+    /// <summary>The most lines <c>--number-restart</c> may count before starting over.</summary>
+    public const int MostNumberRestart = 1000;
+
     /// <summary>The widest padding <c>--number-width</c> may ask for.</summary>
     public const int MostNumberWidth = 6;
 
@@ -173,7 +179,7 @@ internal sealed record GreetingRequest
     /// <returns>The single-greeting requests, in print order.</returns>
     public IReadOnlyList<GreetingRequest> Singles() =>
         Greetings
-            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (index * NumberStep), NumberWidth)), 1, Target, LineNumbering.None, DryRun))
+            .Select((greeting, index) => new GreetingRequest(greeting, Presentation.WithLeadingText(Numbering.Prefix(NumberFrom + (NumberRestart == 0 ? index : index % NumberRestart) * NumberStep, NumberWidth)), 1, Target, LineNumbering.None, DryRun))
             .ToArray();
 
     /// <summary>Answers whether another request says the same greetings in the same order, presented, numbered, repeated and sent the same way.</summary>
@@ -190,6 +196,7 @@ internal sealed record GreetingRequest
         && NumberFrom == other.NumberFrom
         && NumberStep == other.NumberStep
         && NumberWidth == other.NumberWidth
+        && NumberRestart == other.NumberRestart
         && ToStandardError == other.ToStandardError
         && Header == other.Header
         && Footer == other.Footer
@@ -213,6 +220,7 @@ internal sealed record GreetingRequest
         hash.Add(NumberFrom);
         hash.Add(NumberStep);
         hash.Add(NumberWidth);
+        hash.Add(NumberRestart);
         hash.Add(ToStandardError);
         hash.Add(Header);
         hash.Add(Footer);
