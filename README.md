@@ -108,6 +108,9 @@ and names file are read and checked as usual, but nothing is printed or written.
 It exits 0 when everything is valid and 2 with the usual message when not, so
 scripts can test a command line first.
 
+`--initials` is a flag that greets each name by its initials (`Ada Lovelace`
+becomes `A.L.`), before `--truncate` is applied.
+
 `--summary` is a flag: after a successful run it says on standard error how many
 lines were printed (`halcyon: printed 4 lines.`), whether they went to the
 screen or a file.

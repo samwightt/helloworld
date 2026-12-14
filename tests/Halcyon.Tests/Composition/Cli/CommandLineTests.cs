@@ -311,6 +311,14 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithInitials_GreetsByInitials() =>
+        Assert.Equal("A.L. and G.H.", GreetingOf("--name", "Ada Lovelace,Grace Hopper", "--initials")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithInitialsTwice_SaysSo() =>
+        Assert.Equal("--initials was given more than once.", ProblemOf("--initials", "--initials"));
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 

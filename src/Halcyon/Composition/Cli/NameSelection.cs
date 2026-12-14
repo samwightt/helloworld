@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--limit</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--exclude</c>, <c>--order</c>, <c>--skip</c>, <c>--limit</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -78,6 +78,11 @@ internal static class NameSelection
             names = names.Take(keep).ToArray();
         }
 
+        if (values.ContainsKey(CommandLine.InitialsOption))
+        {
+            names = names.Select(Initials).ToArray();
+        }
+
         if (values.TryGetValue(CommandLine.TruncateOption, out var truncateText))
         {
             if (!TryCount(truncateText, out var longest))
@@ -89,6 +94,19 @@ internal static class NameSelection
         }
 
         return new Selected(names, null);
+    }
+
+    /// <summary>Reduces a name to its initials: <c>Ada Lovelace</c> becomes <c>A.L.</c>.</summary>
+    /// <param name="name">The name; its parts are the pieces between spaces and hyphens.</param>
+    /// <returns>The first letter of each part, upper-cased, each followed by a full stop; the name as it is when no part starts with a letter.</returns>
+    private static string Initials(string name)
+    {
+        var initials = name
+            .Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(part => char.IsLetter(part[0]))
+            .Select(part => char.ToUpperInvariant(part[0]) + ".");
+        var text = string.Concat(initials);
+        return text.Length == 0 ? name : text;
     }
 
     /// <summary>What marks a name that <c>--truncate</c> cut short.</summary>

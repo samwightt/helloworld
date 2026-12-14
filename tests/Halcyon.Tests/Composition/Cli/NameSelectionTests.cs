@@ -10,7 +10,7 @@ public class NameSelectionTests
         var values = new Dictionary<string, string>();
         for (var i = 0; i < options.Length; i++)
         {
-            var flag = options[i] is "--unique";
+            var flag = options[i] is "--unique" or "--initials";
             values[options[i]] = flag ? "" : options[++i];
         }
 
@@ -46,6 +46,20 @@ public class NameSelectionTests
     [Fact]
     public void Apply_Truncate_LeavesNamesAtTheLengthAlone() =>
         Assert.Equal(["Ada"], Run(["Ada"], "--truncate", "3").Names);
+
+    [Theory]
+    [InlineData("Ada Lovelace", "A.L.")]
+    [InlineData("ada", "A.")]
+    [InlineData("Jean-Luc Picard", "J.L.P.")]
+    [InlineData("  Grace   Brewster  Hopper ", "G.B.H.")]
+    [InlineData("42", "42")]
+    [InlineData("O'Brien", "O.")]
+    public void Apply_WithInitials_ReducesEachNameToItsInitials(string name, string expected) =>
+        Assert.Equal([expected], Run([name], "--initials").Names);
+
+    [Fact]
+    public void Apply_WithInitialsAndTruncate_ShortensTheInitials() =>
+        Assert.Equal(["A.B...."], Run(["Ada Byron Lovelace"], "--initials", "--truncate", "4").Names);
 
     [Fact]
     public void Apply_WithNullArguments_Throws()
