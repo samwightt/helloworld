@@ -1,3 +1,5 @@
+using Halcyon.Domain.Charts;
+
 namespace Halcyon.Domain.Generation.Simulations;
 
 /// <summary>The chaos game: a point repeatedly jumps part of the way towards a randomly chosen corner of a regular polygon, and the places it visits form a fractal (a Sierpinski triangle for three corners and a half-way jump).</summary>
@@ -24,7 +26,6 @@ internal sealed class ChaosGame
     /// <summary>The most points that may be plotted.</summary>
     public const int MostPoints = 5_000_000;
 
-    private const string Shades = " .:+*#@";
 
     private ChaosGame(int[,] visits) => Visits = visits;
 
@@ -87,20 +88,6 @@ internal sealed class ChaosGame
     /// <returns>One line per row; unvisited cells are spaces and busier ones use <c>.:+*#@</c> by their share of the busiest cell.</returns>
     public IReadOnlyList<string> Render()
     {
-        var busiest = Math.Max(1, Visits.Cast<int>().Max());
-        var lines = new List<string>();
-        for (var y = 0; y < Visits.GetLength(0); y++)
-        {
-            var line = new char[Visits.GetLength(1)];
-            for (var x = 0; x < line.Length; x++)
-            {
-                var count = Visits[y, x];
-                line[x] = count == 0 ? ' ' : Shades[1 + Math.Min(Shades.Length - 2, (count - 1) * (Shades.Length - 1) / busiest)];
-            }
-
-            lines.Add(new string(line).TrimEnd());
-        }
-
-        return lines;
+        return DensityPlot.Render(Visits);
     }
 }

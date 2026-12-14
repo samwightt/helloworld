@@ -1,3 +1,5 @@
+using Halcyon.Domain.Charts;
+
 namespace Halcyon.Domain.Generation.Simulations;
 
 /// <summary>The planes of the three-dimensional Lorenz system that may be drawn.</summary>
@@ -25,7 +27,6 @@ internal sealed class LorenzAttractor
     /// <summary>The largest side of the grid.</summary>
     public const int MostSide = 200;
 
-    private const string Shades = " .:+*#@";
     private const int WarmUp = 500;
 
     private LorenzAttractor(IReadOnlyList<(double X, double Y, double Z)> path) => Path = path;
@@ -110,20 +111,6 @@ internal sealed class LorenzAttractor
             visits[row, column]++;
         }
 
-        var busiest = Math.Max(1, visits.Cast<int>().Max());
-        var lines = new List<string>();
-        for (var y = 0; y < height; y++)
-        {
-            var line = new char[width];
-            for (var x = 0; x < width; x++)
-            {
-                var count = visits[y, x];
-                line[x] = count == 0 ? ' ' : Shades[1 + Math.Min(Shades.Length - 2, (count - 1) * (Shades.Length - 1) / busiest)];
-            }
-
-            lines.Add(new string(line).TrimEnd());
-        }
-
-        return lines;
+        return DensityPlot.Render(visits);
     }
 }

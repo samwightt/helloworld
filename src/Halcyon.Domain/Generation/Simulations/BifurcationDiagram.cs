@@ -1,3 +1,5 @@
+using Halcyon.Domain.Charts;
+
 namespace Halcyon.Domain.Generation.Simulations;
 
 /// <summary>The bifurcation diagram of the logistic map x → r·x·(1 − x): for each growth rate r the long-run values the population settles on, which split from one value to two, four, … and into chaos as r grows.</summary>
@@ -15,7 +17,6 @@ internal sealed class BifurcationDiagram
     /// <summary>The largest growth rate for which the map stays within 0 to 1.</summary>
     public const double MostRate = 4;
 
-    private const string Shades = " .:+*#@";
 
     private BifurcationDiagram(int[,] visits, double from, double to) => (Visits, From, To) = (visits, from, to);
 
@@ -101,20 +102,6 @@ internal sealed class BifurcationDiagram
     /// <returns>One line per row; unvisited cells are spaces and busier ones use <c>.:+*#@</c> by their share of the busiest cell.</returns>
     public IReadOnlyList<string> Render()
     {
-        var busiest = Math.Max(1, Visits.Cast<int>().Max());
-        var lines = new List<string>();
-        for (var y = 0; y < Visits.GetLength(0); y++)
-        {
-            var line = new char[Visits.GetLength(1)];
-            for (var x = 0; x < line.Length; x++)
-            {
-                var count = Visits[y, x];
-                line[x] = count == 0 ? ' ' : Shades[1 + Math.Min(Shades.Length - 2, (count - 1) * (Shades.Length - 1) / busiest)];
-            }
-
-            lines.Add(new string(line).TrimEnd());
-        }
-
-        return lines;
+        return DensityPlot.Render(Visits);
     }
 }
