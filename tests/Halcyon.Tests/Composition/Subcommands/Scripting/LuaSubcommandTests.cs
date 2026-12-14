@@ -25,7 +25,34 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.rle('3ab2c', true))", "aaabcc\n")]
     [InlineData("print(halcyon.typo('hello world', 0))", "hello world\n")]
     [InlineData("print(#halcyon.scramble('reading', 'letters', 3))", "7\n")]
+    [InlineData("print(halcyon.grep('apple\\nbanana\\ncherry', 'an'))", "banana\n")]
+    [InlineData("print(halcyon.grep('apple\\nbanana\\ncherry', 'an', true))", "apple\ncherry\n")]
+    [InlineData("print(halcyon.grep('a\\nb\\nc\\nd\\ne', 'a|e', false, 1))", "a\nb\n--\nd\ne\n")]
+    [InlineData("print(halcyon.hash('abc'))", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n")]
+    [InlineData("print(halcyon.hash('abc', 'md5'))", "900150983cd24fb0d6963f7d28e17f72\n")]
+    [InlineData("print(halcyon.freq('b a b c b a', 'words', 2))", "b 3\na 2\n")]
+    [InlineData("print(halcyon.freq('A a', 'letters', 5, true))", "a 2\n")]
+    [InlineData("print(halcyon.anagram('listen silent cat'))", "listen silent\n")]
+    [InlineData("print(halcyon.anagram('listen silent cat act', 'tinsel'))", "listen\nsilent\n")]
+    [InlineData("print(halcyon.paint('', 'fire'))", "\n")]
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
+
+    [Fact]
+    public void Inspect_ListsEachCharacter()
+    {
+        var lines = Run(["-e", "print(halcyon.inspect('A\\n'))"]).Out;
+
+        Assert.Contains("U+0041", lines);
+        Assert.Contains("U+000A", lines);
+    }
+
+    [Fact]
+    public void Paint_ColoursAndStripsBack()
+    {
+        var output = Run(["-e", "local p = halcyon.paint("hi", "ocean", "words") print(#p > 2, p ~= 'hi')"]).Out;
+
+        Assert.Equal("true\ttrue\n", output);
+    }
 
     [Fact]
     public void ScrambleAndTypo_AreRepeatableWithASeed() =>
@@ -234,6 +261,13 @@ public class LuaSubcommandTests
     [InlineData("halcyon.rle('3', true)", "no character after it")]
     [InlineData("halcyon.scramble('x', 'sideways')", "unknown ScrambleMode 'sideways'.")]
     [InlineData("halcyon.typo('x', 101)", "halcyon.typo")]
+    [InlineData("halcyon.paint('x', 'neon')", "unknown PaintScheme 'neon'.")]
+    [InlineData("halcyon.grep('a')", "argument 2 must be a string.")]
+    [InlineData("halcyon.grep('a', '(')", "halcyon.grep")]
+    [InlineData("halcyon.hash('a', 'crc')", "unknown HashKind 'crc'.")]
+    [InlineData("halcyon.freq('a', 'syllables')", "unknown FrequencyUnit 'syllables'.")]
+    [InlineData("halcyon.inspect(5)", "halcyon.inspect: argument 1 must be a string.")]
+    [InlineData("halcyon.anagram('a', 5)", "argument 2 must be a string.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
     {
