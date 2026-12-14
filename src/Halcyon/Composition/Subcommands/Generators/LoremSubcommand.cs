@@ -1,6 +1,7 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Cli.Choices;
 using Halcyon.Domain.Generation;
+using Halcyon.Domain.Text.Wrapping;
 
 namespace Halcyon.Composition.Subcommands.Generators;
 

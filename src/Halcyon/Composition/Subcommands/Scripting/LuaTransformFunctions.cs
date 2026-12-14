@@ -6,8 +6,11 @@ using Halcyon.Domain.Json;
 using Halcyon.Domain.Lines;
 using Halcyon.Domain.Tables;
 using Halcyon.Domain.Text.Rewriting;
+using Halcyon.Domain.Text.Scrambling;
+using Halcyon.Domain.Text.Typos;
 using Halcyon.Domain.Trees;
 using Halcyon.Scripting.Lua;
+using Halcyon.Domain.Text.Wrapping;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
@@ -27,6 +30,8 @@ internal static class LuaTransformFunctions
         new("json", Json),
         new("replace", args => new PatternRewriter(Text(args, 1), false).Replace(Text(args, 0), Text(args, 2))),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
+        new("scramble", args => Scrambler.Scramble(Text(args, 0), Choice(args, 1, ScrambleMode.Inner), new Random(Seed(args, 2)))),
+        new("typo", args => Typist.Spoil(Text(args, 0), args.Count > 1 && args[1] is not null ? Count(args, 1) : 5, new Random(Seed(args, 2)))),
         new("case", Recase),
     ];
 

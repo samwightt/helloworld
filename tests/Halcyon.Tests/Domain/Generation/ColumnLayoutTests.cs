@@ -1,4 +1,5 @@
 using Halcyon.Domain.Generation;
+using Halcyon.Domain.Text.Wrapping;
 
 namespace Halcyon.Tests.Domain.Generation;
 

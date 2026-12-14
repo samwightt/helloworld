@@ -10,6 +10,29 @@ public class LuaSubcommandTests
     private static (ExitCode Code, string Out, string Error) Run(string[] args, string input = "", Dictionary<string, string>? files = null) =>
         SubcommandTestHost.Run(new LuaSubcommand(), args, input, files);
 
+    [Theory]
+    [InlineData("print(halcyon.frame('hi', 'ascii', 0))", "+--+\n|hi|\n+--+\n")]
+    [InlineData("print(halcyon.frame('hi', 'ascii', 0, 'T'))", "+- T -+\n|hi   |\n+-----+\n")]
+    [InlineData("print(halcyon.rotate('ab\\ncd'))", "ca\ndb\n")]
+    [InlineData("print(halcyon.rotate('ab\\ncd', 2))", "dc\nba\n")]
+    [InlineData("print(halcyon.rotate('ab', 0, true))", "ba\n")]
+    [InlineData("print(halcyon.spiral('123456789'))", "123\n894\n765\n")]
+    [InlineData("print(halcyon.spiral('123456789', true))", "187\n296\n345\n")]
+    [InlineData("print(halcyon.codec('hex', 'hi'))", "6869\n")]
+    [InlineData("print(halcyon.codec('hex', '6869', true))", "hi\n")]
+    [InlineData("print(halcyon.codec(nil, 'hi'))", "aGk=\n")]
+    [InlineData("print(halcyon.rle('aaabcc'))", "3ab2c\n")]
+    [InlineData("print(halcyon.rle('3ab2c', true))", "aaabcc\n")]
+    [InlineData("print(halcyon.typo('hello world', 0))", "hello world\n")]
+    [InlineData("print(#halcyon.scramble('reading', 'letters', 3))", "7\n")]
+    public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
+
+    [Fact]
+    public void ScrambleAndTypo_AreRepeatableWithASeed() =>
+        Assert.Equal(
+            Run(["-e", "print(halcyon.scramble('reading scrambled words', 'inner', 4)) print(halcyon.typo('some longer text here', 50, 4))"]).Out,
+            Run(["-e", "print(halcyon.scramble('reading scrambled words', 'inner', 4)) print(halcyon.typo('some longer text here', 50, 4))"]).Out);
+
     [Fact]
     public void Eval_RunsTheCodeAndPrints()
     {
@@ -202,6 +225,15 @@ public class LuaSubcommandTests
     [InlineData("halcyon.replace('a', '(', 'b')", "halcyon.replace")]
     [InlineData("halcyon.diff('a')", "argument 2 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
+    [InlineData("halcyon.frame('x', 'wavy')", "unknown FrameStyle 'wavy'. Choose one of: ascii, single, double, round.")]
+    [InlineData("halcyon.frame(5)", "halcyon.frame: argument 1 must be a string.")]
+    [InlineData("halcyon.frame('x', 'ascii', -1)", "padding")]
+    [InlineData("halcyon.rotate('x', 'a')", "argument 2 must be a whole number.")]
+    [InlineData("halcyon.codec('rot13', 'x')", "unknown CodecFormat 'rot13'.")]
+    [InlineData("halcyon.codec('hex', 'zz', true)", "halcyon.codec")]
+    [InlineData("halcyon.rle('3', true)", "no character after it")]
+    [InlineData("halcyon.scramble('x', 'sideways')", "unknown ScrambleMode 'sideways'.")]
+    [InlineData("halcyon.typo('x', 101)", "halcyon.typo")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
     {

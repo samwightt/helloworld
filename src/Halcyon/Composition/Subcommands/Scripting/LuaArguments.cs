@@ -40,6 +40,27 @@ internal static class LuaArguments
     public static string TextOr(IReadOnlyList<object?> args, int index, string fallback) =>
         args.Count > index && args[index] is not null ? Text(args, index) : fallback;
 
+    /// <summary>Reads an optional argument naming a member of an enum, ignoring case.</summary>
+    /// <typeparam name="T">The enum whose member names are the accepted words.</typeparam>
+    /// <param name="args">The arguments the script passed.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <param name="fallback">What to use when the script passed nothing (or nil).</param>
+    /// <returns>The member named, or <paramref name="fallback" />.</returns>
+    /// <exception cref="ArgumentException">The argument is not a string, or names no member.</exception>
+    public static T Choice<T>(IReadOnlyList<object?> args, int index, T fallback)
+        where T : struct, Enum
+    {
+        if (args.Count <= index || args[index] is null)
+        {
+            return fallback;
+        }
+
+        var name = Text(args, index);
+        return Enum.TryParse<T>(name, true, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new ArgumentException($"unknown {typeof(T).Name} '{name}'. Choose one of: {string.Join(", ", Enum.GetNames<T>().Select(member => member.ToLowerInvariant()))}.");
+    }
+
     /// <summary>Reads an optional true/false argument.</summary>
     /// <param name="args">The arguments the script passed.</param>
     /// <param name="index">The zero-based position.</param>

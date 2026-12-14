@@ -1,3 +1,5 @@
+using Halcyon.Domain.Text.Wrapping;
+
 namespace Halcyon.Domain.Generation;
 
 /// <summary>

@@ -5,10 +5,10 @@ namespace Halcyon.Composition.Subcommands.Scripting;
 /// <summary>
 /// What a Lua script can call as <c>halcyon.&lt;name&gt;</c>: the application's text generators and transforms, offered as plain functions.
 /// Each refuses bad arguments with a message naming the function, which the script sees as a Lua error. The functions themselves live in
-/// <see cref="LuaGeneratorFunctions" /> and <see cref="LuaTransformFunctions" />, mirroring the subcommand folders.
+/// <see cref="LuaGeneratorFunctions" />, <see cref="LuaTransformFunctions" />, <see cref="LuaLayoutFunctions" /> and <see cref="LuaEncodingFunctions" />.
 /// </summary>
 internal static class LuaApi
 {
-    /// <summary>Gets every function: the generators first, then the transforms.</summary>
-    public static IReadOnlyList<LuaFunction> Functions { get; } = [.. LuaGeneratorFunctions.All, .. LuaTransformFunctions.All];
+    /// <summary>Gets every function: the generators first, then the transforms, layouts and encodings.</summary>
+    public static IReadOnlyList<LuaFunction> Functions { get; } = [.. LuaGeneratorFunctions.All, .. LuaTransformFunctions.All, .. LuaLayoutFunctions.All, .. LuaEncodingFunctions.All];
 }

@@ -15,7 +15,7 @@ internal sealed class LuaSubcommand : ISubcommand
     public string Name => "lua";
 
     /// <inheritdoc />
-    public string Summary => "Run a Lua script that generates text, with halcyon.lorem_*, halcyon.markov, halcyon.pattern, halcyon.banner, halcyon.cipher, halcyon.madlib, halcyon.words, halcyon.sentences, halcyon.table, halcyon.maze, halcyon.wordsearch, halcyon.diff, halcyon.dice, halcyon.calendar, halcyon.tree, halcyon.json, halcyon.replace, halcyon.grammar, halcyon.wrap, halcyon.case and halcyon.greeting.";
+    public string Summary => "Run a Lua script that generates text, with halcyon.lorem_*, halcyon.markov, halcyon.pattern, halcyon.banner, halcyon.cipher, halcyon.madlib, halcyon.words, halcyon.sentences, halcyon.table, halcyon.maze, halcyon.wordsearch, halcyon.diff, halcyon.dice, halcyon.calendar, halcyon.tree, halcyon.json, halcyon.replace, halcyon.grammar, halcyon.wrap, halcyon.frame, halcyon.rotate, halcyon.spiral, halcyon.codec, halcyon.rle, halcyon.scramble, halcyon.typo, halcyon.case and halcyon.greeting.";
 
     /// <inheritdoc />
     public string Usage => $"Usage: halcyon lua ({Eval} <code> | <file> | -)";

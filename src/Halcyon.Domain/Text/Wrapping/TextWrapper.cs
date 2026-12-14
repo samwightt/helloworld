@@ -3,9 +3,34 @@ namespace Halcyon.Domain.Text.Wrapping;
 /// <summary>
 /// Reflows text to a fixed width: words are greedily packed onto lines no wider than the width and each line is then aligned.
 /// Blank lines separate paragraphs and are preserved. A word longer than the width gets a line to itself rather than being cut.
+/// This is the one wrapping implementation: <c>wrap</c> uses the aligned overload, while <c>lorem --wrap</c>, <c>markov --wrap</c>,
+/// <c>columns</c> and the Lua <c>halcyon.wrap</c> use the plain-text overload with its narrower accepted range.
 /// </summary>
 internal static class TextWrapper
 {
+    /// <summary>The narrowest width the plain-text overload accepts, so every line can hold at least a short word.</summary>
+    public const int LeastWidth = 8;
+
+    /// <summary>The widest width accepted.</summary>
+    public const int MostWidth = 1000;
+
+    /// <summary>Wraps text left-aligned and returns it as one string.</summary>
+    /// <param name="text">The text to wrap; line breaks inside a paragraph count as spaces.</param>
+    /// <param name="width">The most characters on a line, from <see cref="LeastWidth" /> to <see cref="MostWidth" />. A word longer than this sits alone on a line.</param>
+    /// <returns>The wrapped text, lines joined by <c>\n</c>, with a blank line between paragraphs.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width" /> is outside the allowed range.</exception>
+    public static string Wrap(string text, int width)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (width is < LeastWidth or > MostWidth)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), width, $"Wrap to a width between {LeastWidth} and {MostWidth}.");
+        }
+
+        return string.Join('\n', Wrap(text, width, TextAlignment.Left));
+    }
+
     /// <summary>Wraps <paramref name="text" /> to <paramref name="width" /> columns.</summary>
     /// <param name="text">The text to reflow; line breaks inside a paragraph are treated as spaces.</param>
     /// <param name="width">The line width in characters; at least 1.</param>
