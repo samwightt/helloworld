@@ -11,6 +11,9 @@ namespace Halcyon.Domain.Patterns.Diagnostics;
 /// </summary>
 internal abstract class Named : IExplained
 {
+    /// <summary>The longest name allowed, in visible characters; a name is a label in a "Stack: A &gt; B" line, not a sentence.</summary>
+    public const int LongestName = 64;
+
     /// <summary>What the thing calls itself.</summary>
     private readonly string _name;
 
@@ -20,7 +23,7 @@ internal abstract class Named : IExplained
     protected Named(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        _name = SingleLineText.Require(name.Trim());
+        _name = LineText.Require(name.Trim(), LongestName);
     }
 
     /// <inheritdoc />

@@ -33,6 +33,39 @@ internal static class LineText
         return problems;
     }
 
+    /// <summary>Checks that text is one printable line, saying everything that is wrong when it is not.</summary>
+    /// <param name="text">The text to check.</param>
+    /// <param name="parameterName">The parameter a failure names; defaults to the caller's argument expression.</param>
+    /// <returns><paramref name="text"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="text"/> has a line break, a control character or an invisible formatting character; the message lists every kind with its position.</exception>
+    public static string Require(string? text, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
+    {
+        ArgumentNullException.ThrowIfNull(text, parameterName);
+        var problems = ProblemsWith(text);
+        return problems.Count == 0
+            ? text
+            : throw new ArgumentException($"A line of text must be one printable line. Found {Say(problems)}.", parameterName);
+    }
+
+    /// <summary>Checks that text is one printable line of at most a number of visible characters.</summary>
+    /// <param name="text">The text to check.</param>
+    /// <param name="longest">The most visible characters allowed (see <see cref="Rules.TextRules.Measure"/>); positive.</param>
+    /// <param name="parameterName">The parameter a failure names; defaults to the caller's argument expression.</param>
+    /// <returns><paramref name="text"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="longest"/> is not positive.</exception>
+    /// <exception cref="ArgumentException"><paramref name="text"/> is not a printable line, or is too long; the message lists every fault, and says by how much a long text is over.</exception>
+    public static string Require(string? text, int longest, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(text))] string? parameterName = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
+        var line = Require(text, parameterName);
+        var excess = Rules.TextRules.Measure(line) - longest;
+        return excess <= 0
+            ? line
+            : throw new ArgumentException($"A line of text is at most {longest} characters long here. This is {excess} too many.", parameterName);
+    }
+
     /// <summary>Joins problems into one phrase for a message.</summary>
     /// <param name="problems">The phrases from <see cref="ProblemsWith"/>.</param>
     /// <returns>The phrases joined with " and also ", or "nothing wrong" when there are none.</returns>

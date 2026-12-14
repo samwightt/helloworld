@@ -30,4 +30,38 @@ public class LineTextTests
         Assert.Equal("one and also two", LineText.Say(["one", "two"]));
         Assert.Throws<ArgumentNullException>(() => LineText.Say(null!));
     }
+
+    [Fact]
+    public void Require_ReturnsAPrintableLineUnchanged() => Assert.Equal("Hello, 世界", LineText.Require("Hello, 世界"));
+
+    [Fact]
+    public void Require_SaysEveryProblemAtOnceAndNamesTheParameter()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => LineText.Require("a\n\u001b", "who"));
+
+        Assert.Equal("who", failure.ParamName);
+        Assert.Contains("Found a line feed at position 2 and also U+001B at position 3.", failure.Message);
+    }
+
+    [Fact]
+    public void Require_RefusesNull() => Assert.Throws<ArgumentNullException>(() => LineText.Require(null));
+
+    [Fact]
+    public void RequireWithALimit_AcceptsExactlyTheLimitInVisibleCharacters()
+    {
+        Assert.Equal("abc", LineText.Require("abc", 3));
+        Assert.Equal("\U0001F600\U0001F600", LineText.Require("\U0001F600\U0001F600", 2));
+    }
+
+    [Fact]
+    public void RequireWithALimit_SaysByHowMuchALineIsTooLong() =>
+        Assert.Contains("2 too many", Assert.Throws<ArgumentException>(() => LineText.Require("abcde", 3)).Message);
+
+    [Fact]
+    public void RequireWithALimit_StillRefusesUnprintableTextBeforeCountingIt() =>
+        Assert.Contains("must be one printable line", Assert.Throws<ArgumentException>(() => LineText.Require("a\u001b", 99)).Message);
+
+    [Fact]
+    public void RequireWithALimit_RefusesALimitThatAdmitsNothing() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => LineText.Require("a", 0));
 }

@@ -94,7 +94,7 @@ public class LineTemplateTests
     public void Fill_ProducesTheSameLineWhetherPartsAreShortOrLong()
     {
         var template = LineTemplate.Framed(Separator.CommaSpace(), Terminator.ExclamationMark());
-        var long_ = new string('x', 5000);
+        var long_ = new string('x', 200);
 
         Assert.Equal($"{long_}, {long_}!", template.Fill(LineParts.Of(long_, long_)));
         Assert.Equal(", !", template.Fill(LineParts.Of(string.Empty, string.Empty)));
@@ -148,4 +148,30 @@ public class LineTemplateTests
     [Fact]
     public void Of_StillRefusesARepeatedSlotWhenLiteralsAreMerged() =>
         Assert.Throws<InvalidOperationException>(() => LineTemplate.Of([LineTokens.First, LineTokens.Literal("-"), LineTokens.Literal("-"), LineTokens.First]));
+
+    private sealed class LyingToken(int promised, string appended) : ILineToken
+    {
+        public System.Text.StringBuilder AppendTo(System.Text.StringBuilder line, LineParts parts) => line.Append(appended);
+
+        public int LengthFor(LineParts parts) => promised;
+    }
+
+    [Fact]
+    public void Fill_RefusesATokenThatAppendsMoreThanItPromisedAndNamesTheTemplate()
+    {
+        var template = LineTemplate.Of([LineTokens.First, new LyingToken(1, "much longer")]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => template.Fill(LineParts.Of("a", "b")));
+
+        Assert.Contains("promised 2 characters but appended 12", failure.Message);
+        Assert.Contains("LineTemplate", failure.Message);
+    }
+
+    [Fact]
+    public void Fill_RefusesATokenThatAppendsLessThanItPromised() =>
+        Assert.Throws<InvalidOperationException>(() => LineTemplate.Of([new LyingToken(5, "")]).Fill(LineParts.Of("a", "b")));
+
+    [Fact]
+    public void Fill_AcceptsTokensThatKeepTheirPromise() =>
+        Assert.Equal("xyz", LineTemplate.Of([new LyingToken(3, "xyz")]).Fill(LineParts.Of("a", "b")));
 }

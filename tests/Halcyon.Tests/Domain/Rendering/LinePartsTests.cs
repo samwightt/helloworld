@@ -44,4 +44,13 @@ public class LinePartsTests
     [Fact]
     public void PunctuatedLine_FromPartsIsFramedByItsFraming() =>
         Assert.Equal("Hello, World!", PunctuatedLine.Of(LineParts.Of("Hello", "World"), Framing.Standard()).Text);
+
+    [Fact]
+    public void Of_RefusesUnprintableAndOverlongRawParts()
+    {
+        Assert.Throws<ArgumentException>(() => LineParts.Of("a\u001bb", "c"));
+        Assert.Throws<ArgumentException>(() => LineParts.Of("a", "\u202e"));
+        Assert.Throws<ArgumentException>(() => LineParts.Of(new string('x', 201), "b"));
+        Assert.Equal(200, LineParts.Of("a", new string('x', 200)).Second.Length);
+    }
 }

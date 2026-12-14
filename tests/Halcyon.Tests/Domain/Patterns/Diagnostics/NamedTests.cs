@@ -49,4 +49,15 @@ public class NamedTests
 
     [Fact]
     public void Explanations_UseTheNameOfANamedThing() => Assert.Equal("Guarded", Explanations.Of(new Thing("Guarded")));
+
+    [Fact]
+    public void Constructor_AcceptsANameOfExactlyTheLongestLengthAndRefusesOneMore()
+    {
+        Assert.Equal(Named.LongestName, new Thing(new string('n', Named.LongestName)).Explain().Length);
+        Assert.Contains("1 too many", Assert.Throws<ArgumentException>(() => new Thing(new string('n', Named.LongestName + 1))).Message);
+    }
+
+    [Fact]
+    public void Constructor_RefusesANameWithAnEscapeCharacter() =>
+        Assert.Throws<ArgumentException>(() => new Thing("Bold\u001b[1m"));
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text.Lines;
 using Halcyon.Domain.Text;
 namespace Halcyon.Domain.Rendering;
@@ -17,8 +18,8 @@ internal sealed record LineParts
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     private LineParts(string first, string second)
     {
-        First = SingleLineText.Require(first);
-        Second = SingleLineText.Require(second);
+        First = LineText.Require(first, TextRules.LongestText);
+        Second = LineText.Require(second, TextRules.LongestText);
     }
 
     /// <summary>The text before the separator.</summary>

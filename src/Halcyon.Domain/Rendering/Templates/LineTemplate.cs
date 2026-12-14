@@ -17,6 +17,7 @@ internal sealed class LineTemplate
     /// <summary>The breach of a template that puts a slot in the line twice.</summary>
     private static readonly Breach SlotRepeated = Breach.Of("A line template may use each slot once.");
 
+
     /// <summary>The tokens, in the order they appear in the line.</summary>
     private readonly Chain<ILineToken> _tokens;
 
@@ -71,11 +72,28 @@ internal sealed class LineTemplate
     /// <param name="parts">The parts to put in the slots.</param>
     /// <returns>The finished line.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A token appended more or less text than its <see cref="ILineToken.LengthFor"/> promised.</exception>
     public string Fill(LineParts parts)
     {
         Argument.NotNull(parts);
-        return _tokens.Fold(new StringBuilder(LengthFor(parts)), (line, token) => token.AppendTo(line, parts)).ToString();
+        var promised = LengthFor(parts);
+        var line = _tokens.Fold(new StringBuilder(promised), (text, token) => token.AppendTo(text, parts)).ToString();
+        if (line.Length != promised)
+        {
+            throw Disagreement(promised, line.Length);
+        }
+
+        return line;
     }
+
+    /// <summary>Words the failure of tokens that appended a different amount of text than they promised.</summary>
+    /// <param name="promised">The total of the tokens' promised lengths.</param>
+    /// <param name="appended">How many characters the tokens really appended.</param>
+    /// <returns>The exception to throw, naming this template.</returns>
+    private InvalidOperationException Disagreement(int promised, int appended) =>
+        Breach.Of($"The tokens of a line template promised {promised} characters but appended {appended}, so the line was sized wrongly: a token appended a different amount of text than its length said.")
+            .About(this)
+            .ToException();
 
     /// <summary>Totals what every token will append, so the line is allocated once at its final size and never regrown.</summary>
     /// <param name="parts">The parts the line is being made from.</param>
