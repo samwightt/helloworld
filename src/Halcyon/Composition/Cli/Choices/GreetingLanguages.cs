@@ -23,14 +23,16 @@ internal static class GreetingLanguages
         ("swedish", "Hej"),
         ("polish", "Cze\u015b\u0107"),
         ("turkish", "Merhaba"),
-        ("swahili", "Jambo"));
+        ("swahili", "Jambo"),
+        ("greek", "\u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5"),
+        ("arabic", "\u0645\u0631\u062d\u0628\u0627"));
 
     /// <summary>The two-letter locale codes (ISO 639-1) of the languages, by language name.</summary>
     private static readonly Dictionary<string, string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>

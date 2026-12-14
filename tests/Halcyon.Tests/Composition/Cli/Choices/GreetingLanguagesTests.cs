@@ -33,6 +33,8 @@ public class GreetingLanguagesTests
     [InlineData("polish", "Cze\u015b\u0107")]
     [InlineData("turkish", "Merhaba")]
     [InlineData("swahili", "Jambo")]
+    [InlineData("greek", "\u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5")]
+    [InlineData("arabic", "\u0645\u0631\u062d\u0628\u0627")]
     public void TryFind_KnowsTheLaterLanguages(string name, string expected)
     {
         Assert.True(GreetingLanguages.TryFind(name, out var word));
@@ -50,7 +52,7 @@ public class GreetingLanguagesTests
     public void EveryLanguage_HasALocaleCode()
     {
         var found = new List<string>();
-        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw" })
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar" })
         {
             Assert.True(GreetingLanguages.TryFindByLocale(code, out var name), code);
             found.Add(name);
