@@ -48,4 +48,13 @@ public class NamedChoicesTests
         Assert.True(styles.TryResolve(Parse("--size", "Spark"), "--size", "bars", out var value, out _));
         Assert.Equal("spark", value);
     }
+
+    [Fact]
+    public void TryResolveName_ResolvesADirectNameIgnoringCase()
+    {
+        Assert.True(Sizes.TryResolveName(Sizes.Usage.Split('|')[0].ToUpperInvariant(), out _, out var problem));
+        Assert.Null(problem);
+        Assert.False(Sizes.TryResolveName("huge", out _, out problem));
+        Assert.Contains("Unknown", problem);
+    }
 }

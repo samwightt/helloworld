@@ -39,15 +39,33 @@ internal sealed class NamedChoices<T>
             return true;
         }
 
+        if (TryResolveName(name, out var resolved, out problem))
+        {
+            value = resolved;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Resolves a name given directly (for example as a positional argument) to a value.</summary>
+    /// <param name="name">The name; case is ignored.</param>
+    /// <param name="value">The resolved value, or the default value on failure.</param>
+    /// <param name="problem">Why the name was not accepted; <see langword="null" /> on success.</param>
+    /// <returns><see langword="true" /> when <paramref name="name" /> names a choice.</returns>
+    public bool TryResolveName(string name, out T value, out string? problem)
+    {
         foreach (var choice in _choices)
         {
             if (choice.Name == name.ToLowerInvariant())
             {
                 value = choice.Value;
+                problem = null;
                 return true;
             }
         }
 
+        value = default!;
         problem = $"Unknown {_label} '{name}'. Choose one of: {string.Join(", ", _choices.Select(choice => choice.Name))}.";
         return false;
     }
