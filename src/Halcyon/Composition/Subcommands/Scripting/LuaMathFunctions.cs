@@ -25,6 +25,7 @@ internal static class LuaMathFunctions
         new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("knapsack", args => string.Join('\n', Knapsack.Pack(
             [.. Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Knapsack.Parse)], Count(args, 1)).Select(item => item.Name))),
+        new("hull", args => Guard(() => Hull(args))),
         new("tsp", args => Tsp(args)),
         new("sorting", args => Sorting(args)),
         new("subset", args => Subset(args)),
@@ -99,5 +100,13 @@ internal static class LuaMathFunctions
         };
         var result = SortTrace.Sort(algorithm, numbers);
         return string.Join('\n', result.Passes.Select(pass => string.Join(' ', pass.State)).Append($"{result.Comparisons} comparisons, {result.Swaps} swaps"));
+    }
+
+    private static object? Hull(IReadOnlyList<object?> args)
+    {
+        var points = Text(args, 0).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ConvexHull.Parse).ToList();
+        var corners = ConvexHull.Hull(points);
+        var area = ConvexHull.Area(corners).ToString("0.##", CultureInfo.InvariantCulture);
+        return $"{string.Join(' ', corners.Select(point => $"{point.X}:{point.Y}"))}\n{area}";
     }
 }
