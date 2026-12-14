@@ -43,8 +43,8 @@ public class GreetingChoicesTests
         var noSalutation = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.To(Recipient.World).ToGreeting());
         var noRecipient = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.Saying(Salutation.Hello).ToGreeting());
 
-        Assert.Equal("A greeting needs a salutation.", noSalutation.Message);
-        Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
+        Assert.Equal("A greeting needs a salutation. So far, the recipient is \"World\" (the default).", noSalutation.Message);
+        Assert.Equal("A greeting needs a recipient. So far, the salutation is \"Hello\" (the default).", noRecipient.Message);
     }
 
     [Fact]
@@ -86,9 +86,9 @@ public class GreetingChoicesTests
         var noRecipient = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.Saying(Salutation.Hello).RequireComplete());
         var neither = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.RequireComplete());
 
-        Assert.Equal("A greeting needs a salutation.", noSalutation.Message);
-        Assert.Equal("A greeting needs a recipient.", noRecipient.Message);
-        Assert.Equal("A greeting needs a salutation and a recipient.", neither.Message);
+        Assert.Equal("A greeting needs a salutation. So far, the recipient is \"World\" (the default).", noSalutation.Message);
+        Assert.Equal("A greeting needs a recipient. So far, the salutation is \"Hello\" (the default).", noRecipient.Message);
+        Assert.Equal("A greeting needs a salutation and a recipient. Nothing has been chosen yet.", neither.Message);
     }
 
     [Fact]
@@ -156,12 +156,22 @@ public class GreetingChoicesTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.ToGreeting());
 
-        Assert.Equal("A greeting needs a salutation and a recipient.", failure.Message);
+        Assert.Equal("A greeting needs a salutation and a recipient. Nothing has been chosen yet.", failure.Message);
     }
 
     [Fact]
     public void RequireComplete_WithNothingChosen_NamesBothMissingParts() =>
         Assert.Equal(
-            "A greeting needs a salutation and a recipient.",
+            "A greeting needs a salutation and a recipient. Nothing has been chosen yet.",
             Assert.Throws<InvalidOperationException>(() => GreetingChoices.None.RequireComplete()).Message);
+
+    [Fact]
+    public void Describe_JoinsEverythingChosen() =>
+        Assert.Equal("So far, the salutation is \"Hello\" (the default) and the recipient is \"World\" (the default).", GreetingChoices.Standard().Describe());
+
+    [Fact]
+    public void Describe_MarksOnlyTheStandardChoicesAsDefaults() =>
+        Assert.Equal(
+            "So far, the salutation is \"Hi\" and the recipient is \"World\" (the default).",
+            GreetingChoices.None.Saying(new Salutation("Hi")).To(Recipient.World).Describe());
 }

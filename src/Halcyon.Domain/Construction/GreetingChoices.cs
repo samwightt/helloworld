@@ -93,17 +93,37 @@ internal sealed class GreetingChoices
     /// </summary>
     /// <returns>These same choices, now known to be complete.</returns>
     /// <exception cref="InvalidOperationException">The salutation or the recipient has not been chosen; the message names every part missing.</exception>
+    /// <summary>Words one choice, adding "(the default)" when it is the standard one.</summary>
+    /// <typeparam name="T">The kind of value chosen.</typeparam>
+    /// <param name="choice">The choice to word.</param>
+    /// <param name="part">Which part of the greeting it is for.</param>
+    /// <param name="standard">The value a standard greeting has for that part.</param>
+    /// <returns>The choice as <see cref="Chosen{T}.Said"/> words it, marked when it equals <paramref name="standard"/>; <see langword="null"/> when nothing was chosen.</returns>
+    private static string? Marked<T>(Chosen<T> choice, GreetingPart part, T standard)
+        where T : class
+    {
+        var said = choice.Said(part);
+        return said is not null && Equals(choice.Value, standard) ? $"{said} (the default)" : said;
+    }
+
     public GreetingChoices RequireComplete()
     {
         var missing = MissingParts();
         return missing.Count == 0
             ? this
-            : throw new InvalidOperationException(GreetingPart.RequirementOf(missing));
+            : throw new InvalidOperationException($"{GreetingPart.RequirementOf(missing)} {Describe()}");
     }
 
-    /// <summary>Reads the chosen salutation, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>
-    /// <returns>The salutation that was chosen.</returns>
-    /// <exception cref="InvalidOperationException">No salutation has been chosen.</exception>
+    /// <summary>Words what has been chosen so far, so a refusal says what it did have as well as what it lacked.</summary>
+    /// <returns>"So far, the salutation is "Hello"." (parts joined with "and"), or "Nothing has been chosen yet." when no part has been chosen.</returns>
+    public string Describe()
+    {
+        var chosen = new[] { Marked(_salutation, GreetingPart.Salutation, Salutation.Hello), Marked(_recipient, GreetingPart.Recipient, Recipient.World) }
+            .OfType<string>()
+            .ToList();
+        return chosen.Count == 0 ? "Nothing has been chosen yet." : $"So far, {Needs.Listed(chosen)}.";
+    }
+
     public Salutation ChosenSalutation() => _salutation.Require(GreetingPart.Salutation);
 
     /// <summary>Reads the chosen recipient, so building a greeting asks the choices instead of reaching into another instance's fields.</summary>

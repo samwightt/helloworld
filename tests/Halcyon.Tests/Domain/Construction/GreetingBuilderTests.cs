@@ -34,6 +34,30 @@ public class GreetingBuilderTests
     }
 
     [Fact]
+    public void Build_WithoutARecipient_SaysWhatWasChosen()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingBuilder.Create().Saying(new Salutation("Hi")).Build());
+
+        Assert.Equal("A greeting needs a recipient. So far, the salutation is \"Hi\".", failure.Message);
+    }
+
+    [Fact]
+    public void Build_WithoutAnything_SaysNothingWasChosen()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingBuilder.Create().Build());
+
+        Assert.Equal("A greeting needs a salutation and a recipient. Nothing has been chosen yet.", failure.Message);
+    }
+
+    [Fact]
+    public void Build_WithoutASalutation_QuotesALongRecipientCutShort()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => GreetingBuilder.Create().To(new Recipient(new string('x', 100))).Build());
+
+        Assert.Contains("the recipient is \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\"", failure.Message);
+    }
+
+    [Fact]
     public void Steps_ReturnNewBuildersAndLeaveTheOriginalUnchanged()
     {
         var empty = GreetingBuilder.Create();

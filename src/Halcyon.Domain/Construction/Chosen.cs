@@ -65,6 +65,12 @@ internal abstract class Chosen<T>
     /// <exception cref="ArgumentNullException"><paramref name="part"/> is <see langword="null"/>.</exception>
     public abstract GreetingPart? Lacking(GreetingPart part);
 
+    /// <summary>Words a choice that has been made, for a message about the choices still missing.</summary>
+    /// <param name="part">Which part of the greeting this choice is for.</param>
+    /// <returns>For example <c>the recipient is "World"</c>, or <see langword="null"/> when nothing has been chosen.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/> is <see langword="null"/>.</exception>
+    public abstract string? Said(GreetingPart part);
+
     /// <summary>The choice that holds a value.</summary>
     private sealed class MadeChoice : Chosen<T>
     {
@@ -101,6 +107,13 @@ internal abstract class Chosen<T>
             Argument.NotNull(part);
             return null;
         }
+
+        /// <inheritdoc />
+        public override string? Said(GreetingPart part) =>
+            $"the {Argument.NotNull(part)} is \"{Text.Lines.LineText.Safely(_value.ToString() ?? string.Empty, QuotedLength)}\"";
+
+        /// <summary>The most visible characters of the chosen value a message quotes.</summary>
+        private const int QuotedLength = 30;
     }
 
     /// <summary>The choice that has not been made.</summary>
@@ -121,5 +134,12 @@ internal abstract class Chosen<T>
 
         /// <inheritdoc />
         public override GreetingPart? Lacking(GreetingPart part) => Argument.NotNull(part);
+
+        /// <inheritdoc />
+        public override string? Said(GreetingPart part)
+        {
+            Argument.NotNull(part);
+            return null;
+        }
     }
 }
