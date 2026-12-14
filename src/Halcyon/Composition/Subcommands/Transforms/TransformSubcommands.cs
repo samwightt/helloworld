@@ -13,6 +13,7 @@ internal static class TransformSubcommands
     [
         new CipherSubcommand(),
         new CrackSubcommand(),
+        new HuffmanSubcommand(),
         new StatsSubcommand(),
         new TableSubcommand(),
         new LinesSubcommand(),
