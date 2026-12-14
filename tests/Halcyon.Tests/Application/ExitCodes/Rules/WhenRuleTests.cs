@@ -49,7 +49,7 @@ public class WhenRuleTests
     {
         var set = ExitCodeRuleSet<string>.Of([ExitCodeRules.When(NotEmpty, new ExitCode(3)), ExitCodeRules.Always<string>(new ExitCode(9))]);
 
-        Assert.Equal("When not empty: 3, Always 9", set.Describe());
+        Assert.Equal("When not empty: 3 (custom), Always 9 (custom)", set.Describe());
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class WhenRuleTests
         var rules = ExitCodeRuleSet<DeliveryReceipt>.Of([ExitCodeRules.When(
             Specification<DeliveryReceipt>.Where("never", static _ => false), ExitCode.Success)]);
 
-        Assert.Equal("When never: 0", rules.Describe());
+        Assert.Equal("When never: 0 (success)", rules.Describe());
     }
 
     [Fact]
@@ -67,6 +67,6 @@ public class WhenRuleTests
         var inner = ExitCodeRuleSet<string>.Of([ExitCodeRules.When(NotEmpty, new ExitCode(3))]);
         var outer = ExitCodeRuleSet<string>.Of([inner, ExitCodeRules.Always<string>(new ExitCode(9))]);
 
-        Assert.Equal("First of (When not empty: 3), Always 9", outer.Describe());
+        Assert.Equal("First of (When not empty: 3 (custom)), Always 9 (custom)", outer.Describe());
     }
 }

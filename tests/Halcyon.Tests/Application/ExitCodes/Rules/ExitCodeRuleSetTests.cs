@@ -50,7 +50,7 @@ public class ExitCodeRuleSetTests
     [Fact]
     public void Describe_ListsTheRulesInOrderOrSaysNone()
     {
-        Assert.Equal("Declining, Always 0", ExitCodeRuleSet<string>.Of([new Declining(), ExitCodeRules.Always<string>(ExitCode.Success)]).Describe());
+        Assert.Equal("Declining, Always 0 (success)", ExitCodeRuleSet<string>.Of([new Declining(), ExitCodeRules.Always<string>(ExitCode.Success)]).Describe());
         Assert.Equal("none", ExitCodeRuleSet<string>.Of([]).Describe());
     }
 
@@ -67,8 +67,8 @@ public class ExitCodeRuleSetTests
         var refused = Assert.Throws<InvalidOperationException>(() =>
             ExitCodeRuleSet<string>.Of([new Declining(), ExitCodeRules.Always<string>(ExitCode.Success), new Declining()]));
 
-        Assert.Contains("Rule 2 (Always 0) decides every result, so rule 3 (Declining) could never run.", refused.Message);
-        Assert.Contains("Rules: Declining, Always 0, Declining.", refused.Message);
+        Assert.Contains("Rule 2 (Always 0 (success)) decides every result, so rule 3 (Declining) could never run.", refused.Message);
+        Assert.Contains("Rules: Declining, Always 0 (success), Declining.", refused.Message);
     }
 
     [Fact]

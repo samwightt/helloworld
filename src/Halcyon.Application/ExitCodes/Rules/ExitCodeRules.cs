@@ -27,7 +27,7 @@ internal static class ExitCodeRules
         public bool AlwaysDecides => true;
 
         /// <inheritdoc />
-        public string Explain() => $"Always {code.Value}";
+        public string Explain() => $"Always {code.Describe()}";
     }
 
     /// <summary>Makes a rule that decides an exit code only for results that meet a condition.</summary>
@@ -47,6 +47,6 @@ internal static class ExitCodeRules
         public ExitCode? Decide(TResult result) => condition.IsSatisfiedBy(result) ? code : null;
 
         /// <inheritdoc />
-        public string Explain() => $"When {condition.Name}: {code.Value}";
+        public string Explain() => $"When {condition.Name}: {code.Describe()}";
     }
 }

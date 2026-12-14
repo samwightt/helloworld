@@ -46,5 +46,12 @@ public sealed record ExitCode
     }
 
     /// <summary>Returns the numeric exit code as text.</summary>
+    /// <summary>What the code conventionally means: "success", "failure", "signal 15", or "custom".</summary>
+    public string Meaning => ExitCodeMeaning.Of(Value);
+
+    /// <summary>Words the code for a message, with its meaning beside the number.</summary>
+    /// <returns>For example "1 (failure)".</returns>
+    public string Describe() => $"{this} ({Meaning})";
+
     public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
