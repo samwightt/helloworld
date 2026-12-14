@@ -2,7 +2,7 @@ using Halcyon.Domain.Patterns.Sequencing;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Rules;
 
 /// <summary>
 /// An immutable, ordered set of <see cref="ITextRule"/>s applied to text as one rule (a Composite
@@ -17,7 +17,10 @@ internal sealed class TextRuleSet
     private readonly Chain<ITextRule> _rules;
 
     /// <summary>The domain's standard rules: text must be present and not blank, is trimmed, and must then stay on one line.</summary>
-    public static TextRuleSet Standard { get; } = Of([TextRules.NotBlank, TextRules.Trimmed, TextRules.SingleLine, TextRules.Printable]);
+    public static TextRuleSet Standard { get; } = Of([TextRules.NotBlank, TextRules.Trimmed, TextRules.Composed, TextRules.SingleLine, TextRules.Printable]);
+
+    /// <summary>The standard rules plus a length limit: for a name, a salutation or a line, which are a word or a few, not a document. Messages (which may be long) use <see cref="Standard"/>.</summary>
+    public static TextRuleSet Short { get; } = Standard.Then(TextRules.Bounded);
 
     /// <summary>Creates a set over rules that have already been chained.</summary>
     /// <param name="rules">The rules, in order.</param>

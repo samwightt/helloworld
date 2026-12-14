@@ -1,4 +1,4 @@
-namespace Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Rules;
 
 /// <summary>
 /// One step in the rule that makes text acceptable to the domain (a Strategy): it either refuses the

@@ -1,6 +1,7 @@
+using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text;
 
-namespace Halcyon.Tests.Domain.Text;
+namespace Halcyon.Tests.Domain.Text.Rules;
 
 public class TextRuleSetTests
 {
@@ -77,8 +78,21 @@ public class TextRuleSetTests
     }
 
     [Fact]
+    public void Short_IsTheStandardRulesPlusALengthLimit() =>
+        Assert.Equal("NotBlank > Trimmed > Composed > SingleLine > Printable > Bounded", TextRuleSet.Short.Describe());
+
+    [Fact]
+    public void Standard_AcceptsLongTextThatShortRefuses()
+    {
+        var long_ = new string('a', TextRules.LongestText + 1);
+
+        Assert.Equal(long_, TextRuleSet.Standard.Apply(long_));
+        Assert.Throws<ArgumentException>(() => TextRuleSet.Short.Apply(long_));
+    }
+
+    [Fact]
     public void Describe_NamesTheStandardRulesInOrder() =>
-        Assert.Equal("NotBlank > Trimmed > SingleLine > Printable", TextRuleSet.Standard.Describe());
+        Assert.Equal("NotBlank > Trimmed > Composed > SingleLine > Printable", TextRuleSet.Standard.Describe());
 
     [Fact]
     public void Of_RefusesTheSameKindOfRuleTwice()
@@ -147,5 +161,5 @@ public class TextRuleSetTests
     [Fact]
     public void Of_AcceptsExactlyTheLimit() =>
         Assert.NotNull(TextRuleSet.Of(
-            [TextRules.NotBlank, TextRules.Trimmed, TextRules.SingleLine, TextRules.Printable, new UpperRule(), new DroppingRule(), new Called("One"), new AlsoCalled("Two")]));
+            [TextRules.NotBlank, TextRules.Trimmed, TextRules.Composed, TextRules.SingleLine, TextRules.Printable, TextRules.Bounded, new UpperRule(), new Called("One")]));
 }

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Rules;
 namespace Halcyon.Domain.Text;
 
 /// <summary>
@@ -17,7 +18,7 @@ public abstract record NonBlankValue
     /// <exception cref="ArgumentException"><paramref name="value"/> is empty or only whitespace.</exception>
     protected NonBlankValue(string value)
     {
-        _value = NonBlankText.Normalize(value);
+        _value = NonBlankText.NormalizeShort(value);
     }
 
     /// <summary>The validated text, trimmed and never blank.</summary>

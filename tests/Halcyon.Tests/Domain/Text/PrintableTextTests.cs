@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain;
 using Halcyon.Domain.Text;
 

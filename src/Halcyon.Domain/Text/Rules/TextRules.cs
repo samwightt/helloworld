@@ -1,6 +1,6 @@
 using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Domain.Text;
+namespace Halcyon.Domain.Text.Rules;
 
 /// <summary>
 /// The standard rules for domain text, one named instance per concern, so the order they apply in is
@@ -16,6 +16,47 @@ internal static class TextRules
 
     /// <summary>The rule that text stays on one line; it follows trimming, so only a break inside the text counts.</summary>
     public static ITextRule SingleLine { get; } = new SingleLineRule();
+
+    /// <summary>The longest text a value may hold; a name or a salutation is a word or a few, not a document.</summary>
+    public const int LongestText = 200;
+
+    /// <summary>
+    /// The rule that puts text in Unicode normalization form C, so the same word typed with a
+    /// combining accent ("e" then U+0301) and with the single accented letter ("é") becomes one
+    /// string, and values built from them are equal.
+    /// </summary>
+    public static ITextRule Composed { get; } = new ComposedRule();
+
+    /// <summary>The rule behind <see cref="Composed"/>.</summary>
+    private sealed class ComposedRule() : Named("Composed"), ITextRule
+    {
+        /// <inheritdoc />
+        /// <exception cref="ArgumentException">The text is not valid Unicode (for example a lone surrogate); the parameter is named "value".</exception>
+        public string? Apply(string? text)
+        {
+            try
+            {
+                return text?.Normalize(System.Text.NormalizationForm.FormC);
+            }
+            catch (ArgumentException problem)
+            {
+                throw new ArgumentException($"Text must be valid Unicode. {problem.Message}", "value", problem);
+            }
+        }
+    }
+
+    /// <summary>The rule that refuses text longer than <see cref="LongestText"/> characters.</summary>
+    public static ITextRule Bounded { get; } = new BoundedRule();
+
+    /// <summary>The rule behind <see cref="Bounded"/>.</summary>
+    private sealed class BoundedRule() : Named("Bounded"), ITextRule
+    {
+        /// <inheritdoc />
+        /// <exception cref="ArgumentException">The text is longer than the limit; the message says by how much.</exception>
+        public string? Apply(string? text) => text is null || text.Length <= LongestText
+            ? text
+            : throw new ArgumentException($"Text is at most {LongestText} characters long. This is {text.Length - LongestText} too many.", "value");
+    }
 
     /// <summary>The rule that refuses control and invisible formatting characters.</summary>
     public static ITextRule Printable { get; } = new PrintableRule();
