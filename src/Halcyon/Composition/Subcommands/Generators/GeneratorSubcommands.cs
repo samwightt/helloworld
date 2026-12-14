@@ -23,6 +23,7 @@ internal static class GeneratorSubcommands
         new LifeSubcommand(),
         new CalendarSubcommand(),
         new DiceSubcommand(),
+        new OddsSubcommand(),
         new MandelbrotSubcommand(),
         new AcrosticSubcommand(),
         new PascalSubcommand(),

@@ -91,6 +91,38 @@ internal sealed class DiceExpression
         return new DiceRoll(total, detail.ToString());
     }
 
+    /// <summary>
+    /// Works out how likely every possible total is.
+    /// </summary>
+    /// <returns>
+    /// Each possible total with its probability, in increasing order, and whether the figures are exact. Groups that keep every die, and
+    /// keep-highest or keep-lowest groups small enough to enumerate (at most two million outcomes), are exact; larger ones are estimated
+    /// from a fixed sample so the answer is still repeatable.
+    /// </returns>
+    public DiceDistribution Distribution()
+    {
+        var total = new SortedDictionary<int, double> { [0] = 1 };
+        var exact = true;
+        foreach (var term in _terms)
+        {
+            var (outcomes, termExact) = term.Outcomes();
+            exact &= termExact;
+            var next = new SortedDictionary<int, double>();
+            foreach (var (sum, chance) in total)
+            {
+                foreach (var (value, valueChance) in outcomes)
+                {
+                    var key = sum + term.Sign * value;
+                    next[key] = next.GetValueOrDefault(key) + chance * valueChance;
+                }
+            }
+
+            total = next;
+        }
+
+        return new DiceDistribution(total, exact);
+    }
+
     private static Term ReadTerm(string text, ref int position, int sign)
     {
         var start = position;
@@ -166,6 +198,81 @@ internal sealed class DiceExpression
 
     private sealed record Term(int Sign, int Dice, int Sides, int Keep, bool KeepLowest, int Constant)
     {
+        private const double EnumerationLimit = 2_000_000;
+        private const int SampleSize = 200_000;
+
+        public (SortedDictionary<int, double> Chances, bool Exact) Outcomes()
+        {
+            if (Dice == 0)
+            {
+                return (new SortedDictionary<int, double> { [Constant] = 1 }, true);
+            }
+
+            if (Keep == Dice)
+            {
+                var sums = new SortedDictionary<int, double> { [0] = 1 };
+                for (var die = 0; die < Dice; die++)
+                {
+                    var next = new SortedDictionary<int, double>();
+                    foreach (var (sum, chance) in sums)
+                    {
+                        for (var face = 1; face <= Sides; face++)
+                        {
+                            next[sum + face] = next.GetValueOrDefault(sum + face) + chance / Sides;
+                        }
+                    }
+
+                    sums = next;
+                }
+
+                return (sums, true);
+            }
+
+            return Math.Pow(Sides, Dice) <= EnumerationLimit ? (Enumerate(), true) : (Sample(), false);
+        }
+
+        private SortedDictionary<int, double> Enumerate()
+        {
+            var counts = new Dictionary<int, long>();
+            var faces = new int[Dice];
+            var outcomes = (long)Math.Pow(Sides, Dice);
+            for (long outcome = 0; outcome < outcomes; outcome++)
+            {
+                var rest = outcome;
+                for (var die = 0; die < Dice; die++)
+                {
+                    faces[die] = (int)(rest % Sides) + 1;
+                    rest /= Sides;
+                }
+
+                var kept = KeptSum(faces);
+                counts[kept] = counts.GetValueOrDefault(kept) + 1;
+            }
+
+            return new SortedDictionary<int, double>(counts.ToDictionary(pair => pair.Key, pair => (double)pair.Value / outcomes));
+        }
+
+        private SortedDictionary<int, double> Sample()
+        {
+            var random = new Random(1);
+            var counts = new Dictionary<int, int>();
+            var faces = new int[Dice];
+            for (var sample = 0; sample < SampleSize; sample++)
+            {
+                for (var die = 0; die < Dice; die++)
+                {
+                    faces[die] = random.Next(1, Sides + 1);
+                }
+
+                var kept = KeptSum(faces);
+                counts[kept] = counts.GetValueOrDefault(kept) + 1;
+            }
+
+            return new SortedDictionary<int, double>(counts.ToDictionary(pair => pair.Key, pair => (double)pair.Value / SampleSize));
+        }
+
+        private int KeptSum(int[] faces) => (KeepLowest ? faces.Order() : faces.OrderDescending()).Take(Keep).Sum();
+
         public (int Value, string Shown) Roll(Random random)
         {
             if (Dice == 0)
@@ -186,3 +293,12 @@ internal sealed class DiceExpression
 /// <param name="Total">The sum of the kept dice and numbers, added or subtracted as written.</param>
 /// <param name="Detail">The terms with every die shown in brackets; dice that were not kept are marked with <c>~</c>.</param>
 internal sealed record DiceRoll(int Total, string Detail);
+
+/// <summary>How likely each total of a <see cref="DiceExpression" /> is.</summary>
+/// <param name="Chances">Each possible total with its probability, in increasing order of total.</param>
+/// <param name="Exact">Whether the probabilities are exact rather than estimated from a sample.</param>
+internal sealed record DiceDistribution(IReadOnlyDictionary<int, double> Chances, bool Exact)
+{
+    /// <summary>Gets the average total.</summary>
+    public double Mean => Chances.Sum(pair => pair.Key * pair.Value);
+}
