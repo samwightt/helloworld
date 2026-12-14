@@ -74,9 +74,49 @@ internal sealed class MarkovChain
             throw new ArgumentOutOfRangeException(nameof(count), count, $"Ask for between 1 and {MostWords} words.");
         }
 
-        var random = new Random(seed);
+        return Walk(count, new Random(seed), null);
+    }
+
+    /// <summary>Writes text whose first word starts with a given letter.</summary>
+    /// <param name="initial">The letter the first word must start with, in either case.</param>
+    /// <param name="count">How many words to write, from 1 to <see cref="MostWords"/>.</param>
+    /// <param name="random">Chooses the path.</param>
+    /// <returns>The words separated by single spaces.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="random"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is outside the range.</exception>
+    /// <exception cref="ArgumentException">No word of the sample that has a follower starts with <paramref name="initial"/>.</exception>
+    public string GenerateStartingWith(char initial, int count, Random random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        if (count is < 1 or > MostWords)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count), count, $"Ask for between 1 and {MostWords} words.");
+        }
+
+        var matching = _followers.Keys
+            .Where(key => char.ToLowerInvariant(FirstLetter(key)) == char.ToLowerInvariant(initial))
+            .Select(key => key.Split(' '))
+            .ToList();
+        if (matching.Count == 0)
+        {
+            throw new ArgumentException($"No word in the sample starts with '{initial}'.", nameof(initial));
+        }
+
+        return Walk(count, random, matching[random.Next(matching.Count)]);
+    }
+
+    private static char FirstLetter(string text) => text.FirstOrDefault(char.IsLetterOrDigit);
+
+    private string Walk(int count, Random random, string[]? first)
+    {
         var output = new List<string>(count);
         var window = new Queue<string>();
+        if (first is not null)
+        {
+            window = new Queue<string>(first);
+            output.AddRange(window.Take(count));
+        }
+
         while (output.Count < count)
         {
             if (window.Count < _order)

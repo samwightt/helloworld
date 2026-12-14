@@ -67,4 +67,33 @@ public class MarkovChainTests
     [Fact]
     public void Learn_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => MarkovChain.Learn(null!, 1));
+
+    [Fact]
+    public void GenerateStartingWith_BeginsWithTheLetterInEitherCase()
+    {
+        var chain = MarkovChain.Learn("Alpha beta gamma Alpha delta gamma beta", 1);
+
+        Assert.StartsWith("gamma", chain.GenerateStartingWith('G', 3, new Random(1)));
+        Assert.StartsWith("beta", chain.GenerateStartingWith('b', 1, new Random(1)));
+        Assert.Equal(4, chain.GenerateStartingWith('a', 4, new Random(2)).Split(' ').Length);
+    }
+
+    [Fact]
+    public void GenerateStartingWith_IsReproducible()
+    {
+        var chain = MarkovChain.Learn("one two three one two four one three", 1);
+
+        Assert.Equal(chain.GenerateStartingWith('o', 9, new Random(4)), chain.GenerateStartingWith('o', 9, new Random(4)));
+    }
+
+    [Fact]
+    public void GenerateStartingWith_RefusesBadInput()
+    {
+        var chain = MarkovChain.Learn("one two three", 1);
+
+        Assert.Contains("starts with 'z'", Assert.Throws<ArgumentException>(() => chain.GenerateStartingWith('z', 1, new Random(1))).Message);
+        Assert.Throws<ArgumentNullException>(() => chain.GenerateStartingWith('o', 1, null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => chain.GenerateStartingWith('o', 0, new Random(1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => chain.GenerateStartingWith('o', 100_001, new Random(1)));
+    }
 }
