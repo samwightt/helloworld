@@ -129,6 +129,6 @@ internal sealed class TextRuleSet
             throw RuleRefusal.Dropped(rule, new RulePlace(position, _rules.Links.Count), Describe());
         }
 
-        return next;
+        return RuleGrowth.Verify(rule, new RulePlace(position, _rules.Links.Count), current, next);
     }
 }
