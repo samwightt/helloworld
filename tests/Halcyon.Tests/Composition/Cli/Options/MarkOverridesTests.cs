@@ -31,6 +31,15 @@ public class MarkOverridesTests
     }
 
     [Fact]
+    public void TryRead_ForAnotherOption_NamesThatOptionAndNounInProblems()
+    {
+        Assert.False(MarkOverrides.TryRead("Ada", "--tag-for", "tag", out _, out var problem));
+
+        Assert.Contains("--tag-for", problem);
+        Assert.Contains("name=tag", problem);
+    }
+
+    [Fact]
     public void TryRead_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => MarkOverrides.TryRead(null!, out _, out _));
 }

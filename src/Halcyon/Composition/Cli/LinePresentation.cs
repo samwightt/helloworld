@@ -56,6 +56,9 @@ internal sealed record LinePresentation
     /// <summary>Marks put before particular people's lines, by name or pattern; empty for none.</summary>
     public IReadOnlyList<KeyValuePair<string, string>> PersonalMarks { get; init; } = [];
 
+    /// <summary>Tags put after particular people's lines, by name or pattern; empty for none.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> PersonalTags { get; init; } = [];
+
     /// <summary>Marks handed out in turn to people without a mark of their own; empty for none.</summary>
     public IReadOnlyList<string> MarkCycle { get; init; } = [];
 
@@ -66,7 +69,7 @@ internal sealed record LinePresentation
     public int? Clip { get; init; }
 
     /// <summary>The formatter that writes a line this way: the layout (or JSON, CSV or XML), framed, placed, indented, then clipped.</summary>
-    public IGreetingFormatter Formatter => built ??= Clipped(Indented(Alignment.Apply(Frame.Apply(Marked(Own)))));
+    public IGreetingFormatter Formatter => built ??= Clipped(Indented(Alignment.Apply(Frame.Apply(Tagged(Marked(Own))))));
 
     /// <summary>The formatter once built, so a <see cref="TemplateCycle"/> keeps its place from one greeting to the next.</summary>
     private IGreetingFormatter? built;
@@ -76,6 +79,12 @@ internal sealed record LinePresentation
     /// <returns>The formatter itself when nobody has a mark, otherwise one that marks their lines.</returns>
     private IGreetingFormatter Marked(IGreetingFormatter formatter) =>
         PersonalMarks.Count + MarkCycle.Count == 0 ? formatter : new MarkedGreetingFormatter(formatter, PersonalMarks, MarkCycle);
+
+    /// <summary>Puts the personal tags, if there are any, after the lines of the people who have one.</summary>
+    /// <param name="formatter">The formatter whose lines may be tagged.</param>
+    /// <returns>The formatter itself when nobody has a tag, otherwise one that tags their lines.</returns>
+    private IGreetingFormatter Tagged(IGreetingFormatter formatter) =>
+        PersonalTags.Count == 0 ? formatter : new TaggedGreetingFormatter(formatter, PersonalTags);
 
     /// <summary>Puts the clip, if there is one, around a formatter.</summary>
     /// <param name="formatter">The formatter whose lines may be clipped.</param>
@@ -116,6 +125,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle, PersonalStyles = PersonalStyles, PersonalMarks = PersonalMarks, MarkCycle = MarkCycle };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle, PersonalStyles = PersonalStyles, PersonalMarks = PersonalMarks, MarkCycle = MarkCycle, PersonalTags = PersonalTags };
     }
 }

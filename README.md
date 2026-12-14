@@ -108,6 +108,10 @@ patterns, the later entry wins); everyone else keeps the usual style. It needs `
 entry wins), for example `* Hello, Ada!`. The mark goes inside any `--prefix` or `--number` and works with every
 `--style`, `--template` and `--format`; it needs `--group each`.
 
+`--tag-for 'Ada=(vip),G*=<-'` puts a space and a tag after particular people's lines (names may be patterns, the later
+entry wins), for example `Hello, Ada! (vip)`. The tag goes inside any `--suffix` and combines with `--mark-for`; it needs
+`--group each`.
+
 `--mark-cycle '*,+,-'` hands marks out to the people greeted in turn (`* Hello, Ada!`, `+ Hello, Grace!`, ...), starting
 over after the last; it needs `--group each`, and `--mark-for` beats it for the people it names (who use up no turn).
 

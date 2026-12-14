@@ -1375,6 +1375,33 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithTagFor_TagsThosePeoplesLinesInsideTheSuffix()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--tag-for", "Ada=(vip)", "--suffix", " <")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["Hello, Ada! (vip) <", "Hello, Grace! <"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithTagForAndMarkFor_PutsTheMarkBeforeAndTheTagAfter()
+    {
+        var request = RequestOf("--name", "Ada", "--group", "each", "--mark-for", "Ada=*", "--tag-for", "Ada=(vip)")!;
+        Assert.Equal("* Hello, Ada! (vip)", request.Presentation.Formatter.Format(request.Greetings[0]));
+    }
+
+    [Fact]
+    public void Parse_WithTagForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--tag-for needs --group each, to put a tag after each person's line.", ProblemOf("--name", "Ada", "--tag-for", "Ada=x"));
+
+    [Fact]
+    public void Parse_WithTagForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--tag-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--tag-for", "Z*=x"));
+
+    [Fact]
+    public void Parse_WithAnUnprintableTag_NamesTheOption() =>
+        Assert.StartsWith("--tag-for cannot use 'a\u0007b' for Ada: ", ProblemOf("--name", "Ada", "--group", "each", "--tag-for", "Ada=a\u0007b"));
+
+    [Fact]
     public void Parse_WithMarkCycleWithoutGroupEach_SaysSo() =>
         Assert.Equal("--mark-cycle needs --group each, to put the next mark before each person's line.", ProblemOf("--name", "Ada", "--mark-cycle", "*"));
 
@@ -2062,7 +2089,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for", "--mark-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle", "--style-for", "--mark-for", "--mark-cycle", "--tag-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
