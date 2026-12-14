@@ -40,5 +40,6 @@ internal static class GeneratorSubcommands
         new KnightSubcommand(),
         new BrainfuckSubcommand(),
         new SequenceSubcommand(),
+        new FactorSubcommand(),
     ];
 }
