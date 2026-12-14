@@ -1302,6 +1302,34 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithStyleCycle_PunctuatesLinesInTurn()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--style-cycle", "classic,shout")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["Hello, Ada!", "Hello, Grace!!", "Hello, Linus!"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithStyleCycleAndTemplateFor_LetsTheirTemplateWin()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--style-cycle", "shout,question", "--template-for", "Ada=!{name}")!;
+        var formatter = request.Presentation.Formatter;
+        Assert.Equal(["!Ada", "Hello, Grace!!"], request.Greetings.Select(greeting => formatter.Format(greeting)));
+    }
+
+    [Fact]
+    public void Parse_WithStyleCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--style-cycle needs --group each, to punctuate each person's line in the next style.", ProblemOf("--name", "Ada", "--style-cycle", "shout"));
+
+    [Fact]
+    public void Parse_WithStyleCycleAndAStyle_SaysSo() =>
+        Assert.Equal("--style cannot be combined with --style-cycle, which sets each line's punctuation; leave one out.", ProblemOf("--name", "Ada", "--group", "each", "--style", "shout", "--style-cycle", "casual"));
+
+    [Fact]
+    public void Parse_WithAnUnknownStyleInTheCycle_NamesIt() =>
+        Assert.StartsWith("--style-cycle does not know the style 'loud'. Choose from: classic,", ProblemOf("--name", "Ada", "--group", "each", "--style-cycle", "shout,loud"));
+
+    [Fact]
     public void Parse_WithTemplateCycle_KeepsItsPlaceAcrossReadsOfTheFormatter()
     {
         var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--template-cycle", "A {name};B {name}")!;
@@ -1963,7 +1991,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--echo-cycle", "--title-for", "--title-cycle", "--template-for", "--template-cycle", "--style-cycle"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

@@ -216,6 +216,9 @@ internal abstract class CommandLine
     /// <summary>The option that hands templates to the people greeted in turn.</summary>
     public const string TemplateCycleOption = "--template-cycle";
 
+    /// <summary>The option that hands styles to the people greeted in turn.</summary>
+    public const string StyleCycleOption = "--style-cycle";
+
     /// <summary>The option that picks the part of the day from an hour.</summary>
     public const string AtOption = "--at";
 
@@ -316,7 +319,7 @@ internal abstract class CommandLine
     private static readonly string[] HelpOptions = ["--help", "-h"];
 
     /// <summary>The options the command line understands.</summary>
-    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, TemplateOption, TemplateForOption, TemplateCycleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, CaseCycleOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, SalutationCycleOption, TimeCycleOption, OnCycleOption, TimeForOption, OnForOption, EchoOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TimeOfDayOption, AtOption, OnOption, GroupOption, PerLineOption, OrderOption, PrioritiseOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, MinWordsOption, MaxWordsOption, ContainsOption, NotContainsOption, StartsWithOption, NotStartsWithOption, InitialInOption, EndsWithOption, NotEndsWithOption, SkipOption, SkipLastOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
+    private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, StyleCycleOption, TemplateOption, TemplateForOption, TemplateCycleOption, RepeatOption, RoundGapOption, HeaderOption, FooterOption, CaseOption, NameCaseOption, CaseForOption, CaseCycleOption, SalutationCaseOption, LanguageOption, LanguageForOption, SalutationForOption, LanguageCycleOption, SalutationCycleOption, TimeCycleOption, OnCycleOption, TimeForOption, OnForOption, EchoOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TimeOfDayOption, AtOption, OnOption, GroupOption, PerLineOption, OrderOption, PrioritiseOption, ShuffleOption, LimitOption, TailOption, ExcludeOption, OnlyOption, RenameOption, MinLengthOption, MaxLengthOption, MinWordsOption, MaxWordsOption, ContainsOption, NotContainsOption, StartsWithOption, NotStartsWithOption, InitialInOption, EndsWithOption, NotEndsWithOption, SkipOption, SkipLastOption, EveryOption, TruncateOption, TitleOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, FillOption, IndentOption, ClipOption, OutputOption, OutputModeOption, StreamOption, PrefixOption, SuffixOption, NumberOption, NumberFromOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, CheckOption, TidyOption, UnaccentOption, AsciiOnlyOption, SurnameFirstOption, ReverseWordsOption, InitialsOption, FirstNamesOption, LastNamesOption, ListOption];
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
@@ -342,7 +345,7 @@ internal abstract class CommandLine
     public static IReadOnlyList<string> ConfigurableOptions { get; } = Options.Where(option => option != ListOption && !FlagOptions.Contains(option)).ToArray();
 
     /// <summary>The options that treat particular people differently, as <c>--list per-person</c> shows them.</summary>
-    private static readonly string[] PerPersonOptions = [CaseForOption, CaseCycleOption, LanguageForOption, TimeForOption, OnForOption, SalutationForOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TemplateForOption, TemplateCycleOption];
+    private static readonly string[] PerPersonOptions = [CaseForOption, CaseCycleOption, LanguageForOption, TimeForOption, OnForOption, SalutationForOption, EchoForOption, EchoCycleOption, TitleForOption, TitleCycleOption, TemplateForOption, TemplateCycleOption, StyleCycleOption];
 
     /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
     private static readonly NamedTable<IReadOnlyList<string>> Listings = new(

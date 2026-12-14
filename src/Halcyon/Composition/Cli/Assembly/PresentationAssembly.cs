@@ -32,7 +32,8 @@ internal static class PresentationAssembly
             || !WholeNumberOption.TryRead(values, CommandLine.ClipOption, CommandLine.MostClip.Least, CommandLine.MostClip.Most, out var clip, out problem)
             || !LineFormatOptions.TryRead(values, out var format, out var template, out problem)
             || !TryReadPersonalTemplates(values, out var personal, out problem)
-            || !TryReadTemplateCycle(values, out var templateCycle, out problem))
+            || !TryReadTemplateCycle(values, out var templateCycle, out problem)
+            || !TryReadStyleCycle(values, out var styleCycle, out problem))
         {
             return false;
         }
@@ -41,7 +42,25 @@ internal static class PresentationAssembly
             values.GetValueOrDefault(CommandLine.SeparatorOption) ?? layout.Separator,
             values.GetValueOrDefault(CommandLine.TerminatorOption) ?? layout.Terminator);
         var frame = new LineFrame(values.GetValueOrDefault(CommandLine.PrefixOption) ?? "", values.GetValueOrDefault(CommandLine.SuffixOption) ?? "");
-        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle };
+        presentation = new LinePresentation(layout, frame, alignment, format, indent ?? 0) { Template = template, Clip = clip, PersonalTemplates = personal, TemplateCycle = templateCycle, StyleCycle = styleCycle };
+        return true;
+    }
+
+    /// <summary>Reads <c>--style-cycle</c>, which needs <c>--group each</c> and cannot be mixed with anything else that sets the line's punctuation or writes it whole.</summary>
+    private static bool TryReadStyleCycle(IReadOnlyDictionary<string, string> values, out IReadOnlyList<GreetingLayout> cycle, out string? problem)
+    {
+        if (!EachPersonOption.TryRead(values, CommandLine.StyleCycleOption, "to punctuate each person's line in the next style", EachPersonOption.IsEachPerson(values), StyleCycle.TryRead, [], out cycle, out problem))
+        {
+            return false;
+        }
+
+        var clash = cycle.Count == 0 ? null : new[] { CommandLine.StyleOption, CommandLine.SeparatorOption, CommandLine.TerminatorOption, CommandLine.FormatOption, CommandLine.TemplateOption, CommandLine.TemplateCycleOption }.FirstOrDefault(values.ContainsKey);
+        if (clash is not null)
+        {
+            problem = $"{clash} cannot be combined with {CommandLine.StyleCycleOption}, which sets each line's punctuation; leave one out.";
+            return false;
+        }
+
         return true;
     }
 

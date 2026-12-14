@@ -50,6 +50,9 @@ internal sealed record LinePresentation
     /// <summary>Templates handed out to the people greeted in turn, in place of <see cref="Template"/>; empty for none.</summary>
     public IReadOnlyList<TemplateGreetingFormatter> TemplateCycle { get; init; } = [];
 
+    /// <summary>Layouts handed out to the people greeted in turn, in place of <see cref="Layout"/>; empty for none.</summary>
+    public IReadOnlyList<GreetingLayout> StyleCycle { get; init; } = [];
+
     /// <summary>The most visible characters a finished line may have; <see langword="null"/> to leave lines whole.</summary>
     public int? Clip { get; init; }
 
@@ -75,7 +78,7 @@ internal sealed record LinePresentation
     private IGreetingFormatter Own => PersonalTemplates.Count == 0 ? Usual : new PersonalGreetingFormatter(Usual, PersonalTemplates.Select(entry => KeyValuePair.Create(entry.Key, (IGreetingFormatter)entry.Value)));
 
     /// <summary>The formatter for everyone without a template of their own.</summary>
-    private IGreetingFormatter Usual => TemplateCycle.Count > 0 ? new CyclingGreetingFormatter(TemplateCycle.Cast<IGreetingFormatter>().ToList()) : Template is not null ? Template : Format switch
+    private IGreetingFormatter Usual => TemplateCycle.Count > 0 ? new CyclingGreetingFormatter(TemplateCycle.Cast<IGreetingFormatter>().ToList()) : StyleCycle.Count > 0 ? new CyclingGreetingFormatter(StyleCycle.Cast<IGreetingFormatter>().ToList()) : Template is not null ? Template : Format switch
     {
         LineFormat.Json => JsonGreetingFormatter.Instance,
         LineFormat.Csv => CsvGreetingFormatter.Instance,
@@ -96,6 +99,6 @@ internal sealed record LinePresentation
             throw new ArgumentNullException(nameof(text), "There is no text to put in front of the line.");
         }
 
-        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle };
+        return text.Length == 0 ? this : new LinePresentation(Layout, new LineFrame(text + Frame.Prefix, Frame.Suffix), Alignment, Format, Indent) { Template = Template, Clip = Clip, PersonalTemplates = PersonalTemplates, TemplateCycle = TemplateCycle, StyleCycle = StyleCycle };
     }
 }

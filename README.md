@@ -100,6 +100,11 @@ same placeholders as `--template`; names may be patterns, the later entry wins; 
 while everyone else keeps the usual line. Names are matched as they are greeted, so after `--title-for` a
 title is part of the name.
 
+`--style-cycle classic,shout,question` punctuates people's lines in the named styles in turn
+(`Hello, Ada!`, `Hello, Grace!!`, `Hello, Linus?`, ...); it needs `--group each` and cannot be combined with
+`--style`, `--separator`, `--terminator`, `--format`, `--template` or `--template-cycle`, but `--template-for`
+beats it for the people it names.
+
 `--template-cycle 'Hi, {name};Dear {name}'` hands templates out to the people greeted in turn (`Hi, Ada`,
 `Dear Grace`, `Hi, Linus`, ...), starting over after the last; entries are separated by semicolons, it needs
 `--group each`, cannot be combined with `--style`, `--separator`, `--terminator` or `--format`, `--template-for`
