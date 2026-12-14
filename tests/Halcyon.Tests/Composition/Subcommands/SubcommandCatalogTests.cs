@@ -6,7 +6,7 @@ public class SubcommandCatalogTests
 {
     [Fact]
     public void All_ListsEverySubcommandWithUniqueNames() =>
-        Assert.Equal(["lorem", "lua", "markov", "pattern", "banner", "cipher", "madlib", "stats", "table", "lines", "wordsearch", "maze", "diff", "template", "grammar", "chart", "sudoku", "replace", "life", "calendar", "dice", "tree", "pipe", "json", "mandelbrot", "acrostic"], SubcommandCatalog.All.Select(command => command.Name));
+        Assert.Equal(["lorem", "lua", "markov", "pattern", "banner", "cipher", "madlib", "stats", "table", "lines", "wordsearch", "maze", "diff", "template", "grammar", "chart", "sudoku", "replace", "life", "calendar", "dice", "tree", "pipe", "json", "mandelbrot", "acrostic", "columns"], SubcommandCatalog.All.Select(command => command.Name));
 
     [Fact]
     public void TryFind_MatchesTheExactName()
