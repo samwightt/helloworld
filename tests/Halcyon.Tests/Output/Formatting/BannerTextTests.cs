@@ -21,6 +21,7 @@ public class BannerTextTests
     [InlineData("{letters}", "13")]
     [InlineData("{longest}", "Grace")]
     [InlineData("{shortest}", "Ada")]
+    [InlineData("{middle}", "Grace")]
     [InlineData("{reversed}", "Linus, Grace, Ada")]
     [InlineData("{vowels}", "6")]
     [InlineData("{consonants}", "7")]
@@ -101,7 +102,21 @@ public class BannerTextTests
         Assert.Equal("0.0", text);
     }
 
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "A")]
+    [InlineData(2, "A")]
+    [InlineData(4, "B")]
+    [InlineData(5, "C")]
+    public void TryFill_Middle_IsTheMiddleOfTheListOrTheEarlierOfTwo(int count, string expected)
+    {
+        var names = "ABCDE".Select(letter => letter.ToString()).Take(count).ToArray();
+
+        Assert.True(BannerText.TryFill("{middle}", new BannerText.Facts(count, 1, "", "", names), out var text, out _));
+        Assert.Equal(expected, text);
+    }
+
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}", "{names}", "{sorted}", "{initials}", "{letters}", "{longest}", "{shortest}", "{middle}", "{reversed}", "{vowels}", "{consonants}", "{average}"], BannerText.Placeholders);
 }
