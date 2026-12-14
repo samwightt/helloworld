@@ -29,5 +29,6 @@ internal static class GeneratorSubcommands
         new LsystemSubcommand(),
         new CardsSubcommand(),
         new SandpileSubcommand(),
+        new NonogramSubcommand(),
     ];
 }
