@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <summary>
 /// <c>halcyon rotate</c>: flips and turns a block of text (a maze, a spiral, ASCII art) a quarter, half or three-quarter turn.
 /// </summary>
-internal sealed class RotateSubcommand : ISubcommand
+internal sealed class RotateSubcommand : TextInputSubcommand<(int QuarterTurns, bool FlipHorizontal, bool FlipVertical)>
 {
     private const string Turn = "--turn";
     private const string Flip = "--flip";
@@ -16,40 +16,35 @@ internal sealed class RotateSubcommand : ISubcommand
         new("flip", ("none", (false, false)), ("horizontal", (true, false)), ("vertical", (false, true)), ("both", (true, true)));
 
     /// <inheritdoc />
-    public string Name => "rotate";
+    public override string Name => "rotate";
 
     /// <inheritdoc />
-    public string Summary => "Turn or flip a block of text, such as a maze or ASCII art.";
+    public override string Summary => "Turn or flip a block of text, such as a maze or ASCII art.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon rotate [<file> | -] [{Turn} {Turns.Usage}] [{Flip} {Flips.Usage}]";
+    public override string Usage => $"Usage: halcyon rotate [<file> | -] [{Turn} {Turns.Usage}] [{Flip} {Flips.Usage}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Turn, Flip];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int QuarterTurns, bool FlipHorizontal, bool FlipVertical) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Turn, Flip], [], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = default;
         if (!Turns.TryResolve(parsed, Turn, 1, out var quarterTurns, out problem)
             || !Flips.TryResolve(parsed, Flip, (false, false), out var flip, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (quarterTurns, flip.Horizontal, flip.Vertical);
+        return true;
+    }
 
-        foreach (var line in TextGrid.Transform(text, quarterTurns, flip.Horizontal, flip.Vertical))
+    /// <inheritdoc />
+    protected override ExitCode Execute((int QuarterTurns, bool FlipHorizontal, bool FlipVertical) options, string text, SubcommandIo io)
+    {
+        foreach (var line in TextGrid.Transform(text, options.QuarterTurns, options.FlipHorizontal, options.FlipVertical))
         {
             io.Out.WriteLine(line);
         }

@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <summary>
 /// <c>halcyon codec</c>: encodes a file or standard input as Base64, URL-safe Base64, hexadecimal, binary or percent-encoding, or decodes it back with <c>--decode</c>.
 /// </summary>
-internal sealed class CodecSubcommand : ISubcommand
+internal sealed class CodecSubcommand : TextInputSubcommand<(CodecFormat Format, bool Decode)>
 {
     private const string Format = "--format";
     private const string Decode = "--decode";
@@ -15,47 +15,45 @@ internal sealed class CodecSubcommand : ISubcommand
         new("format", ("base64", CodecFormat.Base64), ("base64url", CodecFormat.Base64Url), ("hex", CodecFormat.Hex), ("binary", CodecFormat.Binary), ("url", CodecFormat.Url));
 
     /// <inheritdoc />
-    public string Name => "codec";
+    public override string Name => "codec";
 
     /// <inheritdoc />
-    public string Summary => "Encode or decode text as base64, base64url, hex, binary or percent-encoding.";
+    public override string Summary => "Encode or decode text as base64, base64url, hex, binary or percent-encoding.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon codec [<file> | -] [{Format} {Formats.Usage}] [{Decode}]";
+    public override string Usage => $"Usage: halcyon codec [<file> | -] [{Format} {Formats.Usage}] [{Decode}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Format];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Decode];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (CodecFormat Format, bool Decode) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Format], [Decode], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = (CodecFormat.Base64, parsed.Has(Decode));
         if (!Formats.TryResolve(parsed, Format, CodecFormat.Base64, out var format, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (format, options.Decode);
+        return true;
+    }
 
+    /// <inheritdoc />
+    protected override ExitCode Execute((CodecFormat Format, bool Decode) options, string text, SubcommandIo io)
+    {
         try
         {
-            if (parsed.Has(Decode))
+            if (options.Decode)
             {
-                io.Out.Write(TextCodec.Decode(text.Trim(), format));
+                io.Out.Write(TextCodec.Decode(text.Trim(), options.Format));
             }
             else
             {
-                io.Out.WriteLine(TextCodec.Encode(text.TrimEnd('\r', '\n'), format));
+                io.Out.WriteLine(TextCodec.Encode(text.TrimEnd('\r', '\n'), options.Format));
             }
         }
         catch (FormatException exception)

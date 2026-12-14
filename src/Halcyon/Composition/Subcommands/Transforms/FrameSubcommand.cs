@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <summary>
 /// <c>halcyon frame</c>: draws a border around a file or standard input, with optional padding and a title in the top edge.
 /// </summary>
-internal sealed class FrameSubcommand : ISubcommand
+internal sealed class FrameSubcommand : TextInputSubcommand<(FrameStyle Style, int Padding, string? Title)>
 {
     private const string Style = "--style";
     private const string Padding = "--padding";
@@ -16,41 +16,35 @@ internal sealed class FrameSubcommand : ISubcommand
         new("style", ("ascii", FrameStyle.Ascii), ("single", FrameStyle.Single), ("double", FrameStyle.Double), ("round", FrameStyle.Round));
 
     /// <inheritdoc />
-    public string Name => "frame";
+    public override string Name => "frame";
 
     /// <inheritdoc />
-    public string Summary => "Draw a border around text, with padding and an optional title.";
+    public override string Summary => "Draw a border around text, with padding and an optional title.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon frame [<file> | -] [{Style} {Styles.Usage}] [{Padding} <n>] [{Title} <text>]";
+    public override string Usage => $"Usage: halcyon frame [<file> | -] [{Style} {Styles.Usage}] [{Padding} <n>] [{Title} <text>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Style, Padding, Title];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (FrameStyle Style, int Padding, string? Title) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Style, Padding, Title], [], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = default;
         if (!Styles.TryResolve(parsed, Style, FrameStyle.Single, out var style, out problem)
             || !parsed.TryGetBoundedNumber(Padding, 0, 20, 1, out var padding, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (style, padding, parsed.TryGet(Title, out var title) ? title : null);
+        return true;
+    }
 
-        parsed.TryGet(Title, out var title);
-        foreach (var line in TextFrame.Draw(text, style, padding, title))
+    /// <inheritdoc />
+    protected override ExitCode Execute((FrameStyle Style, int Padding, string? Title) options, string text, SubcommandIo io)
+    {
+        foreach (var line in TextFrame.Draw(text, options.Style, options.Padding, options.Title))
         {
             io.Out.WriteLine(line);
         }

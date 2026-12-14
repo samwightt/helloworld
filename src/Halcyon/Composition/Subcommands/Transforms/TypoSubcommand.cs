@@ -6,46 +6,41 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <summary>
 /// <c>halcyon typo</c>: sprinkles believable typing mistakes over a file or standard input, repeatably when given a seed.
 /// </summary>
-internal sealed class TypoSubcommand : ISubcommand
+internal sealed class TypoSubcommand : TextInputSubcommand<(int Rate, int Seed)>
 {
     private const string Rate = "--rate";
     private const string Seed = "--seed";
 
     /// <inheritdoc />
-    public string Name => "typo";
+    public override string Name => "typo";
 
     /// <inheritdoc />
-    public string Summary => "Add believable typing mistakes: swapped, dropped, doubled and mis-hit letters.";
+    public override string Summary => "Add believable typing mistakes: swapped, dropped, doubled and mis-hit letters.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon typo [<file> | -] [{Rate} <percent>] [{Seed} <n>]";
+    public override string Usage => $"Usage: halcyon typo [<file> | -] [{Rate} <percent>] [{Seed} <n>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Rate, Seed];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (int Rate, int Seed) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Rate, Seed], [], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = default;
         if (!parsed.TryGetBoundedNumber(Rate, 0, 100, 5, out var rate, out problem)
             || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (rate, seed);
+        return true;
+    }
 
-        io.Out.Write(Typist.Spoil(text, rate, new Random(seed)));
+    /// <inheritdoc />
+    protected override ExitCode Execute((int Rate, int Seed) options, string text, SubcommandIo io)
+    {
+        io.Out.Write(Typist.Spoil(text, options.Rate, new Random(options.Seed)));
         return ExitCode.Success;
     }
 }

@@ -7,7 +7,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <c>halcyon freq</c>: counts how often each character, letter, word, line or letter pair occurs in a file or standard input,
 /// most frequent first, as <c>item count</c> lines that <c>halcyon chart</c> can draw.
 /// </summary>
-internal sealed class FreqSubcommand : ISubcommand
+internal sealed class FreqSubcommand : TextInputSubcommand<(FrequencyUnit Unit, int Top, bool IgnoreCase)>
 {
     private const string By = "--by";
     private const string Top = "--top";
@@ -18,40 +18,38 @@ internal sealed class FreqSubcommand : ISubcommand
         ("words", FrequencyUnit.Words), ("letters", FrequencyUnit.Letters), ("characters", FrequencyUnit.Characters), ("lines", FrequencyUnit.Lines), ("pairs", FrequencyUnit.Pairs));
 
     /// <inheritdoc />
-    public string Name => "freq";
+    public override string Name => "freq";
 
     /// <inheritdoc />
-    public string Summary => "Count how often each word, letter, character, line or letter pair occurs.";
+    public override string Summary => "Count how often each word, letter, character, line or letter pair occurs.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon freq [<file> | -] [{By} {Units.Usage}] [{Top} <n>] [{IgnoreCase}]";
+    public override string Usage => $"Usage: halcyon freq [<file> | -] [{By} {Units.Usage}] [{Top} <n>] [{IgnoreCase}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [By, Top];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [IgnoreCase];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (FrequencyUnit Unit, int Top, bool IgnoreCase) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [By, Top], [IgnoreCase], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = default;
         if (!Units.TryResolve(parsed, By, FrequencyUnit.Words, out var unit, out problem)
             || !parsed.TryGetBoundedNumber(Top, 1, 1000, 10, out var top, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (unit, top, parsed.Has(IgnoreCase));
+        return true;
+    }
 
-        foreach (var (item, count) in FrequencyCounter.Count(text, unit, parsed.Has(IgnoreCase)).Take(top))
+    /// <inheritdoc />
+    protected override ExitCode Execute((FrequencyUnit Unit, int Top, bool IgnoreCase) options, string text, SubcommandIo io)
+    {
+        foreach (var (item, count) in FrequencyCounter.Count(text, options.Unit, options.IgnoreCase).Take(options.Top))
         {
             io.Out.WriteLine($"{item} {count}");
         }

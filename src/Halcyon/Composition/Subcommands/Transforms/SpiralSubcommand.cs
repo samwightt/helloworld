@@ -6,7 +6,7 @@ namespace Halcyon.Composition.Subcommands.Transforms;
 /// <summary>
 /// <c>halcyon spiral</c>: winds the characters of a file or standard input into a square spiral, clockwise or anticlockwise.
 /// </summary>
-internal sealed class SpiralSubcommand : ISubcommand
+internal sealed class SpiralSubcommand : TextInputSubcommand<(bool Clockwise, char Fill)>
 {
     private const string Direction = "--direction";
     private const string Fill = "--fill";
@@ -14,30 +14,24 @@ internal sealed class SpiralSubcommand : ISubcommand
     private static readonly NamedChoices<bool> Directions = new("direction", ("clockwise", true), ("anticlockwise", false));
 
     /// <inheritdoc />
-    public string Name => "spiral";
+    public override string Name => "spiral";
 
     /// <inheritdoc />
-    public string Summary => "Wind text into a square spiral, clockwise or anticlockwise.";
+    public override string Summary => "Wind text into a square spiral, clockwise or anticlockwise.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon spiral [<file> | -] [{Direction} {Directions.Usage}] [{Fill} <char>]";
+    public override string Usage => $"Usage: halcyon spiral [<file> | -] [{Direction} {Directions.Usage}] [{Fill} <char>]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override IReadOnlyList<string> ValueOptions => [Direction, Fill];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out (bool Clockwise, char Fill) options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [Direction, Fill], [], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count > 1)
-        {
-            return SubcommandCatalog.Refuse(this, io, $"Unexpected argument '{parsed.Positionals[1]}'.");
-        }
-
+        options = default;
         if (!Directions.TryResolve(parsed, Direction, true, out var clockwise, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
         var fill = '.';
@@ -45,19 +39,21 @@ internal sealed class SpiralSubcommand : ISubcommand
         {
             if (fillText.Length != 1 || char.IsWhiteSpace(fillText[0]) || char.IsControl(fillText[0]))
             {
-                return SubcommandCatalog.Refuse(this, io, $"{Fill} needs one visible character, not '{fillText}'.");
+                problem = $"{Fill} needs one visible character, not '{fillText}'.";
+                return false;
             }
 
             fill = fillText[0];
         }
 
-        var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        if (!SubcommandInput.TryRead(Name, io, source, out var text))
-        {
-            return ExitCode.Failure;
-        }
+        options = (clockwise, fill);
+        return true;
+    }
 
-        foreach (var line in TextSpiral.Wind(text, clockwise, fill))
+    /// <inheritdoc />
+    protected override ExitCode Execute((bool Clockwise, char Fill) options, string text, SubcommandIo io)
+    {
+        foreach (var line in TextSpiral.Wind(text, options.Clockwise, options.Fill))
         {
             io.Out.WriteLine(line);
         }
