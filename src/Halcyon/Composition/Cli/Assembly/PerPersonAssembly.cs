@@ -128,23 +128,34 @@ internal static class PerPersonAssembly
         return true;
     }
 
-    /// <summary>Reads <c>--language-cycle</c>, the languages handed out in turn.</summary>
+    /// <summary>Reads <c>--language-cycle</c> or <c>--salutation-cycle</c>, the opening words handed out in turn.</summary>
     public static bool TryReadCycle(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out IReadOnlyList<Salutation> cycle, out string? problem)
     {
         problem = null;
         cycle = [];
-        if (!values.TryGetValue(CommandLine.LanguageCycleOption, out var typed))
+        var hasLanguages = values.TryGetValue(CommandLine.LanguageCycleOption, out var languages);
+        var hasWords = values.TryGetValue(CommandLine.SalutationCycleOption, out var words);
+        if (!hasLanguages && !hasWords)
         {
             return true;
         }
 
-        if (!grouping.EachPerson)
+        if (hasLanguages && hasWords)
         {
-            problem = $"{CommandLine.LanguageCycleOption} needs {CommandLine.GroupOption} each, to greet each person in the next language.";
+            problem = $"{CommandLine.LanguageCycleOption} and {CommandLine.SalutationCycleOption} cannot be used together; choose one list to hand out.";
             return false;
         }
 
-        return LanguageCycle.TryRead(typed, cases.Opening, out cycle, out problem);
+        var option = hasLanguages ? CommandLine.LanguageCycleOption : CommandLine.SalutationCycleOption;
+        if (!grouping.EachPerson)
+        {
+            problem = $"{option} needs {CommandLine.GroupOption} each, to greet each person in the next {(hasLanguages ? "language" : "opening")}.";
+            return false;
+        }
+
+        return hasLanguages
+            ? LanguageCycle.TryRead(languages!, cases.Opening, out cycle, out problem)
+            : SalutationCycle.TryRead(words!, cases.Opening, out cycle, out problem);
     }
 
     /// <summary>Reads the pairs of one per-person option and checks each person is being greeted.</summary>

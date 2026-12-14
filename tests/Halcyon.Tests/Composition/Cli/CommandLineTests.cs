@@ -875,6 +875,32 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithASalutationCycle_GreetsPeopleInTurn()
+    {
+        var request = RequestOf("--name", "A,B,C,D", "--group", "each", "--salutation-cycle", "Hi,Yo,Hey")!;
+        Assert.Equal(["Hi", "Yo", "Hey", "Hi"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithASalutationCycleAndOverrides_LetsTheOverridesWin()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--salutation-cycle", "Hi,Yo", "--salutation-for", "A=Hey")!;
+        Assert.Equal(["Hey", "Hi", "Yo"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithASalutationCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--salutation-cycle needs --group each, to greet each person in the next opening.", ProblemOf("--name", "A", "--salutation-cycle", "Hi"));
+
+    [Fact]
+    public void Parse_WithBothCycles_SaysTheyClash() =>
+        Assert.Equal("--language-cycle and --salutation-cycle cannot be used together; choose one list to hand out.", ProblemOf("--name", "A", "--group", "each", "--language-cycle", "french", "--salutation-cycle", "Hi"));
+
+    [Fact]
+    public void Parse_WithAnEmptySalutationInTheCycle_SaysSo() =>
+        Assert.Equal("--salutation-cycle has an empty entry in its list.", ProblemOf("--name", "A", "--group", "each", "--salutation-cycle", "Hi,"));
+
+    [Fact]
     public void Parse_WithALanguageCycleWithoutGroupEach_SaysSo() =>
         Assert.Equal("--language-cycle needs --group each, to greet each person in the next language.", ProblemOf("--name", "A,B", "--language-cycle", "french"));
 

@@ -242,6 +242,9 @@ given as an hour (`9`, `2pm`), whatever `--at` or `--time-of-day` says for every
 given as a date, whatever `--on` says for everyone else; it needs `--group each`. For the same person it beats
 `--time-for`, and `--salutation-for` beats it.
 
+`--salutation-cycle Hi,Yo,Hey` does the same with opening words of your own (`Hi, Ada!`, `Yo, Grace!`, `Hey, Linus!`);
+it cannot be combined with `--language-cycle`.
+
 `--language-cycle french,german,spanish` hands the languages out to the people greeted in turn,
 starting over after the last (Ada in French, Grace in German, Linus in Spanish, Ken in French); it needs
 `--group each`, and people named in `--language-for` or `--salutation-for` keep their own opening without
