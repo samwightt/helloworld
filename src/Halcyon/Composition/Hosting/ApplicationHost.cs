@@ -65,12 +65,12 @@ internal sealed class ApplicationHost
     /// <returns>A host over <see cref="ConsoleApplicationFactory.Standard"/> whose observers are combined in a <see cref="CompositeApplicationObserver"/> (none yet).</returns>
     public static ApplicationHost Console() => new ApplicationHost(ConsoleApplicationFactory.Standard()).Observing(CompositeApplicationObserver.Silent());
 
-    /// <summary>Creates the host for the real process, printing a chosen greeting.</summary>
-    /// <param name="greeting">The greeting to print.</param>
-    /// <returns>A console host like <see cref="Console()"/> that prints <paramref name="greeting"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public static ApplicationHost Console(Greeting greeting) =>
-        new ApplicationHost(ConsoleApplicationFactory.Standard(greeting)).Observing(CompositeApplicationObserver.Silent());
+    /// <summary>Creates the host for the real process, printing a chosen greeting in a chosen layout.</summary>
+    /// <param name="request">What to print, and how.</param>
+    /// <returns>A console host like <see cref="Console()"/> that prints <paramref name="request"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+    public static ApplicationHost Console(GreetingRequest request) =>
+        new ApplicationHost(ConsoleApplicationFactory.Standard(request)).Observing(CompositeApplicationObserver.Silent());
 
     /// <summary>Copies the host with a different observer, keeping its factory.</summary>
     /// <param name="observer">The observer to tell when applications start and finish.</param>

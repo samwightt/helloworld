@@ -26,7 +26,7 @@ internal static class ConsoleEntryPoint
     public static ExitCode Run(string[] args)
     {
         return CommandLine.Parse(args).Match(
-            greeting => Run(ApplicationHost.Console(greeting)),
+            request => Run(ApplicationHost.Console(request)),
             ReportUsage);
     }
 

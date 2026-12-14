@@ -1,5 +1,6 @@
 using Halcyon.Composition.Hosting;
 using Halcyon.Domain;
+using Halcyon.Output.Formatting;
 
 namespace Halcyon.Tests.Composition.Hosting;
 
@@ -9,7 +10,10 @@ public class CommandLineTests
         CommandLine.Parse(args).Match<string?>(_ => null, problem => problem);
 
     private static Greeting? GreetingOf(params string[] args) =>
-        CommandLine.Parse(args).Match<Greeting?>(greeting => greeting, _ => null);
+        RequestOf(args)?.Greeting;
+
+    private static GreetingRequest? RequestOf(params string[] args) =>
+        CommandLine.Parse(args).Match<GreetingRequest?>(request => request, _ => null);
 
     [Fact]
     public void Parse_WithNoArguments_IsHelloWorld()
@@ -48,6 +52,7 @@ public class CommandLineTests
     [Theory]
     [InlineData("--name")]
     [InlineData("--salutation")]
+    [InlineData("--style")]
     public void Parse_WithAnOptionButNoValue_SaysAValueIsNeeded(string option) =>
         Assert.Equal($"{option} needs a value.", ProblemOf(option));
 
@@ -56,14 +61,42 @@ public class CommandLineTests
     [InlineData("--name", "   ")]
     [InlineData("--salutation", "")]
     [InlineData("--salutation", " ")]
+    [InlineData("--style", " ")]
     public void Parse_WithABlankValue_SaysItMustNotBeBlank(string option, string value) =>
         Assert.Equal($"{option} needs a value that is not blank.", ProblemOf(option, value));
 
     [Theory]
     [InlineData("--name")]
     [InlineData("--salutation")]
+    [InlineData("--style")]
     public void Parse_WithAnOptionTwice_SaysSo(string option) =>
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
+
+    [Fact]
+    public void Parse_WithNoStyle_UsesTheClassicLayout() =>
+        Assert.Equal(GreetingLayout.Classic, RequestOf()!.Layout);
+
+    [Theory]
+    [InlineData("classic", ", ", "!")]
+    [InlineData("formal", ", ", ".")]
+    [InlineData("excited", ", ", "!!!")]
+    [InlineData("casual", " ", "")]
+    [InlineData("FORMAL", ", ", ".")]
+    public void Parse_WithAStyle_UsesThatLayout(string style, string separator, string terminator)
+    {
+        var layout = RequestOf("--style", style)!.Layout;
+
+        Assert.Equal(separator, layout.Separator);
+        Assert.Equal(terminator, layout.Terminator);
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownStyle_ListsTheKnownOnes() =>
+        Assert.Equal("Unknown style 'loud'. Choose one of: classic, formal, excited, casual.", ProblemOf("--style", "loud"));
+
+    [Fact]
+    public void Parse_StyleDoesNotChangeTheGreeting() =>
+        Assert.Equal(Greeting.HelloWorld, GreetingOf("--style", "formal"));
 
     [Fact]
     public void Parse_AcceptedAndRefused_NeverTakeTheOtherPath()

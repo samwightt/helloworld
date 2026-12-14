@@ -146,6 +146,28 @@ public class ConsoleEntryPointTests
         Assert.Equal("", error);
     }
 
+    [Theory]
+    [InlineData("formal", "Hello, World.\n")]
+    [InlineData("excited", "Hello, World!!!\n")]
+    [InlineData("casual", "Hello World\n")]
+    public void Run_WithAStyle_LaysTheGreetingOutThatWay(string style, string expected)
+    {
+        var (code, output, _) = RunWithArgs("--style", style);
+
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(expected, output);
+    }
+
+    [Fact]
+    public void Run_WithAnUnknownStyle_ReportsUsage()
+    {
+        var (code, output, error) = RunWithArgs("--style", "loud");
+
+        Assert.Equal(ConsoleEntryPoint.UsageError, code);
+        Assert.Equal("", output);
+        Assert.StartsWith("halcyon: Unknown style 'loud'.", error);
+    }
+
     [Fact]
     public void Run_WithABadArgument_ReportsUsageOnErrorAndGreetsNoone()
     {
@@ -153,6 +175,6 @@ public class ConsoleEntryPointTests
 
         Assert.Equal(ConsoleEntryPoint.UsageError, code);
         Assert.Equal("", output);
-        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>]\n", error);
+        Assert.Equal("halcyon: Unknown argument '--bogus'.\nUsage: halcyon [--name <name>] [--salutation <word>] [--style <style>]\n", error);
     }
 }

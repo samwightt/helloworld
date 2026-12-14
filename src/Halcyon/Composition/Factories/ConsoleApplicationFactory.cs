@@ -1,7 +1,7 @@
 using Halcyon.Composition.Support;
 using Halcyon.Output.Terminals;
 using Halcyon.Composition.Profiles;
-using Halcyon.Domain;
+using Halcyon.Composition.Hosting;
 
 namespace Halcyon.Composition.Factories;
 
@@ -21,13 +21,14 @@ internal sealed class ConsoleApplicationFactory : DelegatingApplicationFactory
     {
     }
 
-    /// <summary>Creates a factory over the given terminal that delivers a chosen greeting.</summary>
+    /// <summary>Creates a factory over the given terminal that delivers a chosen greeting in a chosen layout.</summary>
     /// <param name="terminal">Receives the greeting on its output and failure reports on its error sink.</param>
-    /// <param name="greeting">The greeting to deliver.</param>
+    /// <param name="request">What to deliver, and how.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
-    public ConsoleApplicationFactory(Terminal terminal, Greeting greeting)
+    public ConsoleApplicationFactory(Terminal terminal, GreetingRequest request)
         : base(ApplicationProfile.Production.BuilderOn(Require.NotNull(terminal))
-            .Delivering(Require.NotNull(greeting).ToSource())
+            .Delivering(Require.NotNull(request).Greeting.ToSource())
+            .LayingOut(request.Layout)
             .AsFactory())
     {
     }
@@ -39,9 +40,9 @@ internal sealed class ConsoleApplicationFactory : DelegatingApplicationFactory
     /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/>.</returns>
     public static ConsoleApplicationFactory Standard() => new(Terminal.Standard());
 
-    /// <summary>Creates the factory for the real process, delivering a chosen greeting instead of the default.</summary>
-    /// <param name="greeting">The greeting to deliver.</param>
-    /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/> that delivers <paramref name="greeting"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
-    public static ConsoleApplicationFactory Standard(Greeting greeting) => new(Terminal.Standard(), greeting);
+    /// <summary>Creates the factory for the real process, delivering a chosen request instead of the default.</summary>
+    /// <param name="request">What to deliver, and how.</param>
+    /// <returns>A factory wired to <see cref="Console.Out"/> and <see cref="Console.Error"/> that delivers <paramref name="request"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+    public static ConsoleApplicationFactory Standard(GreetingRequest request) => new(Terminal.Standard(), request);
 }

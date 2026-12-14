@@ -20,9 +20,14 @@ Halcyon prints a greeting to standard output: `Hello, World!` by default. Use
 ```sh
 dotnet run --project src/Halcyon -- --name Ada                      # Hello, Ada!
 dotnet run --project src/Halcyon -- --salutation Howdy --name Ada   # Howdy, Ada!
+dotnet run --project src/Halcyon -- --style excited                 # Hello, World!!!
 ```
 
-An unknown option, a missing or blank value, or an option given twice prints the problem and a usage
+`--style` picks the punctuation: `classic` (`Hello, World!`, the default),
+`formal` (`Hello, World.`), `excited` (`Hello, World!!!`) or `casual`
+(`Hello World`).
+
+An unknown option or style, a missing or blank value, or an option given twice prints the problem and a usage
 line on standard error and exits with code 2.
 
 ## Testing
