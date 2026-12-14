@@ -41,15 +41,12 @@ internal sealed class DiffSubcommand : ISubcommand
         var texts = new List<List<string>>();
         foreach (var source in parsed.Positionals)
         {
-            try
+            if (!SubcommandInput.TryRead(Name, io, source, out var text))
             {
-                texts.Add(LineSplitter.Split(SubcommandInput.Read(io, source)));
-            }
-            catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
-            {
-                io.Error.WriteLine($"halcyon diff: cannot read '{source}': {failure.Message}");
                 return ExitCode.Of(2);
             }
+
+            texts.Add(LineSplitter.Split(text));
         }
 
         IReadOnlyList<DiffLine> diff;

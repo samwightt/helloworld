@@ -53,4 +53,30 @@ public class SubcommandInputTests
         Assert.StartsWith("halcyon lorem: bad thing\nUsage: halcyon lorem", error.ToString());
         Assert.DoesNotContain("Parameter", error.ToString());
     }
+
+    [Fact]
+    public void TryRead_ReturnsTheTextOfASource()
+    {
+        Assert.True(SubcommandInput.TryRead("x", Io("typed"), "-", out var text));
+        Assert.Equal("typed", text);
+    }
+
+    [Fact]
+    public void TryRead_ReportsAnUnreadableSourceOnTheErrorStream()
+    {
+        var error = new StringWriter { NewLine = "\n" };
+        var io = new SubcommandIo(TextWriter.Null, error, ProcessContext.Real.WithFileReader(path => throw new FileNotFoundException("no such file")));
+
+        Assert.False(SubcommandInput.TryRead("demo", io, "gone.txt", out var text));
+        Assert.Equal("", text);
+        Assert.Equal("halcyon demo: cannot read 'gone.txt': no such file\n", error.ToString());
+    }
+
+    [Fact]
+    public void TryRead_LetsOtherFailuresThrow() =>
+        Assert.Throws<InvalidOperationException>(() => SubcommandInput.TryRead("x", Io(open: _ => throw new InvalidOperationException()), "f", out _));
+
+    [Fact]
+    public void TryRead_RejectsANullName() =>
+        Assert.Throws<ArgumentNullException>(() => SubcommandInput.TryRead(null!, Io(), "-", out _));
 }

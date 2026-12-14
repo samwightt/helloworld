@@ -38,13 +38,8 @@ internal sealed class LuaSubcommand : ISubcommand
         else if (!hasCode && parsed.Positionals.Count == 1)
         {
             chunk = parsed.Positionals[0];
-            try
+            if (!SubcommandInput.TryRead(Name, io, chunk, out source))
             {
-                source = SubcommandInput.Read(io, chunk);
-            }
-            catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
-            {
-                io.Error.WriteLine($"halcyon lua: cannot read '{chunk}': {failure.Message}");
                 return ExitCode.Failure;
             }
         }

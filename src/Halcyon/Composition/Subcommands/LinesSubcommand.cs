@@ -50,14 +50,8 @@ internal sealed class LinesSubcommand : ISubcommand
         }
 
         var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        string text;
-        try
+        if (!SubcommandInput.TryRead(Name, io, source, out var text))
         {
-            text = SubcommandInput.Read(io, source);
-        }
-        catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
-        {
-            io.Error.WriteLine($"halcyon lines: cannot read '{source}': {failure.Message}");
             return ExitCode.Failure;
         }
 

@@ -47,14 +47,8 @@ internal sealed class MarkovSubcommand : ISubcommand
         }
 
         var source = parsed.Positionals.Count == 0 ? SubcommandInput.Standard : parsed.Positionals[0];
-        string corpus;
-        try
+        if (!SubcommandInput.TryRead(Name, io, source, out var corpus))
         {
-            corpus = SubcommandInput.Read(io, source);
-        }
-        catch (Exception failure) when (SubcommandInput.IsUnreadable(failure))
-        {
-            io.Error.WriteLine($"halcyon markov: cannot read '{source}': {failure.Message}");
             return ExitCode.Failure;
         }
 
