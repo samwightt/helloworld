@@ -113,8 +113,9 @@ the variable, and a blank variable is ignored.
 (`halcyon 1.0.0`); both exit successfully without greeting anyone.
 
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
-`formal` (`Hello, World.`), `excited` (`Hello, World!!!`) or `casual`
-(`Hello World`).
+`formal` (`Hello, World.`), `excited` (`Hello, World!!!`), `casual`
+(`Hello World`), `question` (`Hello, World?`), `dramatic` (`Hello, World...`) or
+`dash` (`Hello - World`).
 
 An unknown option or style, a missing or blank value, or an option given twice prints the problem and a usage
 line on standard error and exits with code 2.
