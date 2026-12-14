@@ -22,6 +22,18 @@ internal sealed class PlotCanvas
         (this.left, this.right, this.bottom, this.top) = (left, right, bottom, top);
     }
 
+    /// <summary>Creates a blank canvas just large enough to hold a set of points; a set with no extent along an axis is given one unit either side.</summary>
+    /// <param name="points">The points, not empty.</param>
+    /// <param name="width">The columns.</param>
+    /// <param name="height">The rows.</param>
+    /// <returns>The canvas.</returns>
+    public static PlotCanvas Fitting(IReadOnlyList<(double X, double Y)> points, int width, int height)
+    {
+        var (left, right) = Extent(points.Min(p => p.X), points.Max(p => p.X));
+        var (bottom, top) = Extent(points.Min(p => p.Y), points.Max(p => p.Y));
+        return new PlotCanvas(width, height, left, right, bottom, top);
+    }
+
     /// <summary>Gets the columns.</summary>
     public int Width => grid[0].Length;
 
@@ -98,4 +110,6 @@ internal sealed class PlotCanvas
     /// <summary>Gets the picture.</summary>
     /// <returns>One line per row, trailing spaces trimmed.</returns>
     public IReadOnlyList<string> Lines() => [.. grid.Select(row => new string(row).TrimEnd())];
+
+    private static (double Low, double High) Extent(double low, double high) => low < high ? (low, high) : (low - 1, high + 1);
 }

@@ -100,9 +100,7 @@ internal static class KMeansClustering
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, FunctionPlot.MostSide);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, FunctionPlot.LeastSide);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, FunctionPlot.MostSide);
-        var (left, right) = Pad(points.Min(p => p.X), points.Max(p => p.X));
-        var (bottom, top) = Pad(points.Min(p => p.Y), points.Max(p => p.Y));
-        var canvas = new PlotCanvas(width, height, left, right, bottom, top);
+        var canvas = PlotCanvas.Fitting(points, width, height);
         for (var i = 0; i < points.Count; i++)
         {
             canvas.Put(points[i].X, points[i].Y, (char)('1' + result.Assignments[i]));
@@ -174,6 +172,4 @@ internal static class KMeansClustering
     }
 
     private static double Distance((double X, double Y) a, (double X, double Y) b) => ((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y));
-
-    private static (double Low, double High) Pad(double low, double high) => low < high ? (low, high) : (low - 1, high + 1);
 }

@@ -61,6 +61,7 @@ internal static class TransformSubcommands
         new BootstrapSubcommand(),
         new HistogramSubcommand(),
         new ClusterSubcommand(),
+        new DensitySubcommand(),
         new Id3Subcommand(),
         new SeparateSubcommand(),
         new KnnSubcommand(),

@@ -54,4 +54,23 @@ public class PlotCanvasTests
         Assert.DoesNotContain('y', string.Concat(canvas.Lines()));
         Assert.Equal((11, 11), (canvas.Width, canvas.Height));
     }
+
+    [Fact]
+    public void FittingPlacesTheExtremesAtTheCorners()
+    {
+        var canvas = PlotCanvas.Fitting([(0, 0), (10, 5)], 11, 6);
+
+        Assert.Equal(0, canvas.ColumnOf(0));
+        Assert.Equal(10, canvas.ColumnOf(10));
+        Assert.Equal(0, canvas.RowOf(5));
+    }
+
+    [Fact]
+    public void FittingGivesASinglePointRoomToSit()
+    {
+        var canvas = PlotCanvas.Fitting([(3, 3)], 11, 11);
+
+        Assert.NotNull(canvas.ColumnOf(3));
+        Assert.NotNull(canvas.RowOf(3));
+    }
 }
