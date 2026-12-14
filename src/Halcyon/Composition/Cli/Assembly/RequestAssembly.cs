@@ -1,3 +1,4 @@
+using Halcyon.Domain;
 using Halcyon.Domain.Addressing;
 using Halcyon.Output.Formatting;
 
@@ -32,8 +33,8 @@ internal static class RequestAssembly
             return false;
         }
 
-        if (!TryFillBanner(values, CommandLine.HeaderOption, greetings.Count, delivery, out var header, out problem)
-            || !TryFillBanner(values, CommandLine.FooterOption, greetings.Count, delivery, out var footer, out problem))
+        if (!TryFillBanner(values, CommandLine.HeaderOption, greetings, delivery, out var header, out problem)
+            || !TryFillBanner(values, CommandLine.FooterOption, greetings, delivery, out var footer, out problem))
         {
             return false;
         }
@@ -52,7 +53,7 @@ internal static class RequestAssembly
     }
 
     /// <summary>Fills in the counting placeholders of a header or footer.</summary>
-    private static bool TryFillBanner(IReadOnlyDictionary<string, string> values, string option, int greetings, Delivery delivery, out string? banner, out string? problem)
+    private static bool TryFillBanner(IReadOnlyDictionary<string, string> values, string option, IReadOnlyList<Greeting> greetings, Delivery delivery, out string? banner, out string? problem)
     {
         problem = null;
         banner = null;
@@ -61,7 +62,7 @@ internal static class RequestAssembly
             return true;
         }
 
-        if (!BannerText.TryFill(typed, greetings, delivery.Times, out var filled, out var reason))
+        if (!BannerText.TryFill(typed, new BannerText.Facts(greetings.Count, delivery.Times, greetings[0].Recipient.ToString(), greetings[^1].Recipient.ToString()), out var filled, out var reason))
         {
             problem = $"{option} cannot be used: {reason}";
             return false;

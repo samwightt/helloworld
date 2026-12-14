@@ -972,9 +972,16 @@ public class CommandLineTests
         Assert.Equal("6 greetings {done}", request.Footer);
     }
 
+    [Fact]
+    public void Parse_WithFirstAndLastInABanner_NamesTheEndsOfTheRoster()
+    {
+        var request = RequestOf("--name", "ada,Grace,linus", "--group", "each", "--name-case", "title", "--header", "{first} to {last}")!;
+        Assert.Equal("Ada to Linus", request.Header);
+    }
+
     [Theory]
-    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, or {{ and }} for braces.")]
-    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, or {{ and }} for braces.")]
+    [InlineData("--header", "Hi {name}", "--header cannot be used: {name} is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, or {{ and }} for braces.")]
+    [InlineData("--footer", "oops {count", "--footer cannot be used: {count is not a placeholder; use {count}, {rounds}, {total}, {first}, {last}, or {{ and }} for braces.")]
     [InlineData("--footer", "oops }", "--footer cannot be used: a lone } needs doubling (}}) to be printed.")]
     public void Parse_WithABadBannerPlaceholder_SaysSo(string option, string text, string expected) =>
         Assert.Equal(expected, ProblemOf(option, text));

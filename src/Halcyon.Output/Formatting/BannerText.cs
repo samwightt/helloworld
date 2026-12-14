@@ -5,22 +5,39 @@ namespace Halcyon.Output.Formatting;
 /// <summary>
 /// The text of a header or footer, which may count what was printed: <c>{count}</c> is the number of
 /// greetings in a round, <c>{rounds}</c> how many rounds are printed and <c>{total}</c> the number of
-/// greetings printed altogether. <c>{{</c> and <c>}}</c> write a brace.
+/// greetings printed altogether; <c>{first}</c> and <c>{last}</c> are the first and last person greeted.
+/// <c>{{</c> and <c>}}</c> write a brace.
 /// </summary>
 internal static class BannerText
 {
+    /// <summary>What a banner can say about the run.</summary>
+    /// <param name="Greetings">How many greetings a round has.</param>
+    /// <param name="Rounds">How many rounds are printed.</param>
+    /// <param name="First">The first person greeted, as greeted.</param>
+    /// <param name="Last">The last person greeted, as greeted.</param>
+    public readonly record struct Facts(int Greetings, int Rounds, string First, string Last);
+
+    /// <summary>The placeholders and what each says, in the order they are listed.</summary>
+    private static readonly (string Placeholder, Func<Facts, string> Value)[] Known =
+    [
+        ("{count}", facts => facts.Greetings.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{rounds}", facts => facts.Rounds.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{total}", facts => (facts.Greetings * facts.Rounds).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        ("{first}", facts => facts.First),
+        ("{last}", facts => facts.Last),
+    ];
+
     /// <summary>The placeholders a banner may use, in the order they are listed.</summary>
-    public static IReadOnlyList<string> Placeholders { get; } = ["{count}", "{rounds}", "{total}"];
+    public static IReadOnlyList<string> Placeholders { get; } = Known.Select(entry => entry.Placeholder).ToArray();
 
     /// <summary>Fills the placeholders of a banner in.</summary>
     /// <param name="text">The banner as typed.</param>
-    /// <param name="greetings">How many greetings a round has.</param>
-    /// <param name="rounds">How many rounds are printed.</param>
-    /// <param name="filled">The banner with its placeholders replaced by numbers, when it is valid.</param>
+    /// <param name="facts">What the placeholders stand for.</param>
+    /// <param name="filled">The banner with its placeholders replaced, when it is valid.</param>
     /// <param name="problem">A sentence saying what is wrong with the text, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when every brace in the text starts a known placeholder or is doubled.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public static bool TryFill(string text, int greetings, int rounds, out string filled, out string? problem)
+    public static bool TryFill(string text, Facts facts, out string filled, out string? problem)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -44,20 +61,14 @@ internal static class BannerText
             {
                 var end = text.IndexOf('}', index);
                 var placeholder = end < 0 ? text[index..] : text[index..(end + 1)];
-                var number = placeholder switch
-                {
-                    "{count}" => greetings,
-                    "{rounds}" => rounds,
-                    "{total}" => greetings * rounds,
-                    _ => -1,
-                };
-                if (number < 0)
+                var known = Array.FindIndex(Known, entry => entry.Placeholder == placeholder);
+                if (known < 0)
                 {
                     problem = $"{placeholder} is not a placeholder; use {string.Join(", ", Placeholders)}, or {{{{ and }}}} for braces.";
                     return false;
                 }
 
-                result.Append(number);
+                result.Append(Known[known].Value(facts));
                 index += placeholder.Length - 1;
             }
             else if (character == '}')

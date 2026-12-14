@@ -4,6 +4,8 @@ namespace Halcyon.Tests.Output.Formatting;
 
 public class BannerTextTests
 {
+    private static readonly BannerText.Facts Run = new(3, 2, "Ada", "Linus");
+
     [Theory]
     [InlineData("plain", "plain")]
     [InlineData("", "")]
@@ -11,11 +13,14 @@ public class BannerTextTests
     [InlineData("{rounds}", "2")]
     [InlineData("{total}", "6")]
     [InlineData("{count} of {total} in {rounds}", "3 of 6 in 2")]
+    [InlineData("{first}", "Ada")]
+    [InlineData("{last}", "Linus")]
+    [InlineData("{first} to {last}: {count}", "Ada to Linus: 3")]
     [InlineData("{{count}}", "{count}")]
     [InlineData("a {{ b }} c", "a { b } c")]
     public void TryFill_ReplacesPlaceholdersAndUnescapesBraces(string text, string expected)
     {
-        Assert.True(BannerText.TryFill(text, 3, 2, out var filled, out var problem));
+        Assert.True(BannerText.TryFill(text, Run, out var filled, out var problem));
         Assert.Equal(expected, filled);
         Assert.Null(problem);
     }
@@ -28,15 +33,15 @@ public class BannerTextTests
     [InlineData("a } b")]
     public void TryFill_RefusesUnknownPlaceholdersAndLoneBraces(string text)
     {
-        Assert.False(BannerText.TryFill(text, 3, 2, out _, out var problem));
+        Assert.False(BannerText.TryFill(text, Run, out _, out var problem));
         Assert.NotNull(problem);
     }
 
     [Fact]
     public void TryFill_RejectsNull() =>
-        Assert.Throws<ArgumentNullException>(() => BannerText.TryFill(null!, 1, 1, out _, out _));
+        Assert.Throws<ArgumentNullException>(() => BannerText.TryFill(null!, Run, out _, out _));
 
     [Fact]
     public void Placeholders_AreListedInOrder() =>
-        Assert.Equal(["{count}", "{rounds}", "{total}"], BannerText.Placeholders);
+        Assert.Equal(["{count}", "{rounds}", "{total}", "{first}", "{last}"], BannerText.Placeholders);
 }
