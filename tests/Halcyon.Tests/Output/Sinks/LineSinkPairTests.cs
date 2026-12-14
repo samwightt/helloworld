@@ -108,4 +108,14 @@ public class LineSinkPairTests
             return SynchronizedLineSinkFactory.Instance.Create(writer);
         }
     }
+
+    [Fact]
+    public void NullArguments_AreNamed()
+    {
+        var halves = Assert.Throws<ArgumentNullException>(() => LineSinkPair.From(null!));
+        var streams = Assert.Throws<ArgumentNullException>(() => LineSinkPair.Create((Halcyon.Output.Terminals.Streams.StreamPair)null!, Halcyon.Output.Sinks.Factories.SynchronizedLineSinkFactory.Instance));
+
+        Assert.Contains("missing pair of halves", halves.Message);
+        Assert.Contains("no streams to make a pair of line sinks over", streams.Message);
+    }
 }

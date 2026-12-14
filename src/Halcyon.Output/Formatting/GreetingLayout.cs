@@ -21,7 +21,11 @@ public sealed record GreetingLayout : IGreetingFormatter
     /// <exception cref="ArgumentNullException"><paramref name="punctuation"/> is <see langword="null"/>.</exception>
     public static GreetingLayout From(Punctuation punctuation)
     {
-        ArgumentNullException.ThrowIfNull(punctuation);
+        if (punctuation is null)
+        {
+            throw new ArgumentNullException(nameof(punctuation), "A greeting layout cannot be made without punctuation.");
+        }
+
         return new GreetingLayout(punctuation);
     }
 
@@ -65,7 +69,11 @@ public sealed record GreetingLayout : IGreetingFormatter
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public GreetingText Render(Greeting greeting)
     {
-        ArgumentNullException.ThrowIfNull(greeting);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), "A greeting layout has no greeting to lay out.");
+        }
+
         return greeting.Render(ToPunctuation());
     }
 }

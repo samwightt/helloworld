@@ -70,4 +70,12 @@ public class GreetingWriterLayersTests
 
         Assert.Equal([Greeting.HelloWorld], text.Written);
     }
+
+    [Fact]
+    public void Guarded_NamesItselfWhenThereIsNoWriterToWrap()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => GreetingWriterLayers.Guarded.Wrap(null!));
+
+        Assert.Contains("GuardedLayer has no writer to wrap.", failure.Message);
+    }
 }

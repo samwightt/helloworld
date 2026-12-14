@@ -121,4 +121,12 @@ public class FormattingFailureTests
         Assert.Equal("greeting", failure.ParamName);
         Assert.Contains("nothing to write without a greeting", failure.Message);
     }
+
+    [Fact]
+    public void Channel_NamesTheValueTypeWhenTheValueIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => ChannelOver(new Echo(), new StringWriter()).Render(null!));
+
+        Assert.Contains("formatting channel for String was asked to format a missing value", failure.Message);
+    }
 }

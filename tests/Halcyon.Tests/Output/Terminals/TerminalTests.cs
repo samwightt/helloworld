@@ -105,4 +105,12 @@ public class TerminalTests
         Assert.Throws<ArgumentNullException>(() => new Terminal(sink, null!));
         Assert.Same(sink, new Terminal(sink, sink).Output);
     }
+
+    [Fact]
+    public void Over_NamesTheMissingSinks()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Terminal.Over((LineSinkPair)null!));
+
+        Assert.Contains("cannot be opened over missing sinks", failure.Message);
+    }
 }

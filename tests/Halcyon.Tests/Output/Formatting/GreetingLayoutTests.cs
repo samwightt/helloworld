@@ -94,4 +94,14 @@ public class GreetingLayoutTests
         Assert.Equal(" ~ ", layout.Separator);
         Assert.Equal(".", layout.Terminator);
     }
+
+    [Fact]
+    public void NullArguments_AreNamed()
+    {
+        var punctuation = Assert.Throws<ArgumentNullException>(() => GreetingLayout.From(null!));
+        var greeting = Assert.Throws<ArgumentNullException>(() => GreetingLayout.Classic.Render(null!));
+
+        Assert.Contains("cannot be made without punctuation", punctuation.Message);
+        Assert.Contains("has no greeting to lay out", greeting.Message);
+    }
 }

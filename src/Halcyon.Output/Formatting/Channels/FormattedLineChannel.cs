@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Output.Failures;
 using Halcyon.Output.Formatting.Stacking;
 using Halcyon.Output.Formatting;
@@ -61,7 +62,11 @@ internal sealed class FormattedLineChannel<T>
     /// <exception cref="FormattingException">The formatter or one of its layers failed, other than fatally.</exception>
     public FormattedLine Format(T value)
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value), $"The formatting channel for {TypeNames.Of(typeof(T))} was asked to format a missing value.");
+        }
+
         var sequence = Interlocked.Increment(ref _requests);
         try
         {

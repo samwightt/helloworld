@@ -128,4 +128,17 @@ public class LineSinkLayersTests
         Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(null!, new StringWriter()));
         Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(new RecordingSink(), null!));
     }
+
+    [Fact]
+    public void Layers_NameThemselvesWhenAPartIsMissing()
+    {
+        var inner = new StringWriter();
+        var flushing = Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(null!, inner));
+        var synchronized = Assert.Throws<ArgumentNullException>(() => LineSinkLayers.Synchronized.Wrap(new TextWriterLineSink(inner), null!));
+        var nonReentrant = Assert.Throws<ArgumentNullException>(() => LineSinkLayers.NonReentrant.Wrap(new TextWriterLineSink(inner), null!));
+
+        Assert.Contains("NonReentrantLayer has no sink to wrap.", flushing.Message);
+        Assert.Contains("cannot wrap a sink without the writer it writes to.", synchronized.Message);
+        Assert.Contains("cannot wrap a sink without the writer it writes to.", nonReentrant.Message);
+    }
 }

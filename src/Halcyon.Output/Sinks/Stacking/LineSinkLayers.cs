@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Output.Writers.Assembly;
@@ -34,8 +35,16 @@ internal static class LineSinkLayers
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
         {
-            ArgumentNullException.ThrowIfNull(inner);
-            ArgumentNullException.ThrowIfNull(writer);
+            if (inner is null)
+            {
+                throw new ArgumentNullException(nameof(inner), $"{TypeNames.Of(this)} has no sink to wrap.");
+            }
+
+            if (writer is null)
+            {
+                throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot wrap a sink without the writer it writes to.");
+            }
+
             return NonReentrantLineSink.Over(inner);
         }
     }
@@ -46,7 +55,11 @@ internal static class LineSinkLayers
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
         {
-            ArgumentNullException.ThrowIfNull(writer);
+            if (writer is null)
+            {
+                throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot wrap a sink without the writer it writes to.");
+            }
+
             return SynchronizedLineSink.Over(inner);
         }
     }
@@ -60,7 +73,11 @@ internal static class LineSinkLayers
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
         {
-            ArgumentNullException.ThrowIfNull(writer);
+            if (writer is null)
+            {
+                throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot wrap a sink without the writer it writes to.");
+            }
+
             return SingleLineSink.Over(inner);
         }
     }
@@ -74,7 +91,11 @@ internal static class LineSinkLayers
         /// <inheritdoc />
         public ILineSink Wrap(ILineSink inner, TextWriter writer)
         {
-            ArgumentNullException.ThrowIfNull(writer);
+            if (writer is null)
+            {
+                throw new ArgumentNullException(nameof(writer), $"{TypeNames.Of(this)} cannot wrap a sink without the writer it writes to.");
+            }
+
             return PrintableLineSink.Over(inner);
         }
     }

@@ -36,7 +36,11 @@ internal sealed record LineSinkPair
     /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
     public static LineSinkPair From(OutputErrorPair<ILineSink> sinks)
     {
-        ArgumentNullException.ThrowIfNull(sinks);
+        if (sinks is null)
+        {
+            throw new ArgumentNullException(nameof(sinks), "A pair of line sinks cannot be made from a missing pair of halves.");
+        }
+
         return new LineSinkPair(sinks);
     }
 
@@ -67,7 +71,11 @@ internal sealed record LineSinkPair
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     public static LineSinkPair Create(StreamPair streams, ILineSinkFactory sinks)
     {
-        ArgumentNullException.ThrowIfNull(streams);
+        if (streams is null)
+        {
+            throw new ArgumentNullException(nameof(streams), "There are no streams to make a pair of line sinks over.");
+        }
+
         var safe = LineSinkFactoryStack.Safe(sinks);
         ILineSink? output = null;
         return From(OutputErrorPair<ILineSink>.Build(side =>

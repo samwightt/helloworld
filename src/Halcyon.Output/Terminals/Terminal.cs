@@ -38,7 +38,11 @@ internal sealed class Terminal
     /// <exception cref="ArgumentNullException"><paramref name="sinks"/> is <see langword="null"/>.</exception>
     public static Terminal Over(LineSinkPair sinks)
     {
-        ArgumentNullException.ThrowIfNull(sinks);
+        if (sinks is null)
+        {
+            throw new ArgumentNullException(nameof(sinks), "A terminal cannot be opened over missing sinks.");
+        }
+
         return new Terminal(sinks);
     }
 

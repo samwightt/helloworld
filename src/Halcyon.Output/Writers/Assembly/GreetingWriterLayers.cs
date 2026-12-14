@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Output.Writers.Decorators;
@@ -26,7 +27,11 @@ internal static class GreetingWriterLayers
         /// <inheritdoc />
         public IGreetingWriter Wrap(IGreetingWriter inner)
         {
-            ArgumentNullException.ThrowIfNull(inner);
+            if (inner is null)
+            {
+                throw new ArgumentNullException(nameof(inner), $"{TypeNames.Of(this)} has no writer to wrap.");
+            }
+
             return GuardedGreetingWriter.Over(inner);
         }
     }
