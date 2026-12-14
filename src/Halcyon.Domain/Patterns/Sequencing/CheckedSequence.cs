@@ -19,7 +19,21 @@ internal sealed class CheckedSequence<T>
 
     /// <summary>Creates a sequence over elements that have already been checked and are owned by no one else.</summary>
     /// <param name="checkedItems">The checked elements, owned by the sequence from now on.</param>
-    private CheckedSequence(T[] checkedItems) => _items = checkedItems;
+    /// <exception cref="ArgumentException">There are more than <see cref="MostItems"/> elements.</exception>
+    private CheckedSequence(T[] checkedItems)
+    {
+        if (checkedItems.Length > MostItems)
+        {
+            throw new ArgumentException(
+                $"A sequence of {TypeNames.Of(typeof(T))} may hold at most {MostItems} items, but {checkedItems.Length} were given.",
+                nameof(checkedItems));
+        }
+
+        _items = checkedItems;
+    }
+
+    /// <summary>The most items a sequence may hold; a fan-out that wide is a design problem, not a use case.</summary>
+    public const int MostItems = 64;
 
     /// <summary>Makes a sequence from an array, copying it.</summary>
     /// <param name="items">The elements, in order; may be empty.</param>

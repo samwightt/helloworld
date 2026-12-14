@@ -23,4 +23,47 @@ public class BroadcastFailureTests
             BroadcastFailure.Of(1, [(1, "A", new Exception()), (1, "A", new Exception())]));
         Assert.Throws<ArgumentNullException>(() => BroadcastFailure.Of(1, null!));
     }
+
+    private static (int, string, Exception) Failed(int position, string message) =>
+        (position, "M", new InvalidOperationException(message));
+
+    [Fact]
+    public void Of_PutsEachReasonOnOneLine()
+    {
+        var failure = BroadcastFailure.Of(2, [Failed(1, "first\r\n  line"), Failed(2, "x")]);
+
+        Assert.StartsWith("2 of 2 elements failed: #1 M: first line. #2 M: x.", failure.Message);
+    }
+
+    [Fact]
+    public void Of_CutsALongReasonAndMarksIt()
+    {
+        var failure = BroadcastFailure.Of(2, [Failed(1, new string('w', 300)), Failed(2, "x")]);
+
+        var clause = failure.Message.Split(" #2")[0];
+        Assert.EndsWith("…", clause);
+        Assert.True(clause.Length < 150);
+    }
+
+    [Fact]
+    public void Of_NamesTheExceptionWhenItsMessageIsBlank()
+    {
+        var failure = BroadcastFailure.Of(2, [Failed(1, "  "), Failed(2, "x")]);
+
+        Assert.Contains("#1 M: InvalidOperationException.", failure.Message);
+    }
+
+    [Fact]
+    public void Of_SummarisesFailuresPastTheLimit()
+    {
+        var failed = Enumerable.Range(1, 9).Select(i => Failed(i, $"f{i}")).ToList();
+
+        var failure = BroadcastFailure.Of(9, failed);
+
+        Assert.Contains("#6 M: f6.", failure.Message);
+        Assert.DoesNotContain("#7 M", failure.Message);
+        Assert.Contains("and 3 more.", failure.Message);
+        Assert.Equal(9, failure.Positions.Count);
+        Assert.Equal(9, failure.InnerExceptions.Count);
+    }
 }

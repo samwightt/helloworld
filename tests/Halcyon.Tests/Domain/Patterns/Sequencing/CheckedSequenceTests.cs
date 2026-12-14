@@ -194,4 +194,17 @@ public class CheckedSequenceTests
         {
             throw item == "a" ? new InvalidOperationException("ordinary") : new OutOfMemoryException();
         }));
+
+    [Fact]
+    public void Of_AcceptsExactlyTheMostItemsAndRefusesOneMore()
+    {
+        var full = Enumerable.Range(0, CheckedSequence<string>.MostItems).Select(i => $"i{i}").ToArray();
+
+        var sequence = CheckedSequence<string>.Of(full);
+        var tooMany = Assert.Throws<ArgumentException>(() => sequence.Then("one more"));
+
+        Assert.Equal(CheckedSequence<string>.MostItems, sequence.Items.Count);
+        Assert.Contains("at most 64 items, but 65 were given", tooMany.Message);
+        Assert.Contains("String", tooMany.Message);
+    }
 }

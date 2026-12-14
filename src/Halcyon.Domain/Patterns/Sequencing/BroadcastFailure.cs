@@ -1,3 +1,6 @@
+using Halcyon.Domain.Text;
+using Halcyon.Domain.Text.Lines;
+
 namespace Halcyon.Domain.Patterns.Sequencing;
 
 /// <summary>
@@ -19,6 +22,12 @@ internal sealed class BroadcastFailure : AggregateException
         Positions = positions;
     }
 
+    /// <summary>How many failures the message spells out before it summarises the rest as "and N more".</summary>
+    public const int MostClauses = 6;
+
+    /// <summary>The longest a single failure's reason may be in the message, in visible characters.</summary>
+    public const int LongestReason = 100;
+
     /// <summary>How many members the broadcast had, failed or not.</summary>
     public int Members { get; }
 
@@ -38,11 +47,27 @@ internal sealed class BroadcastFailure : AggregateException
             throw new ArgumentException($"A broadcast of {members} members cannot have {failed.Count} failures.", nameof(failed));
         }
 
-        var clauses = failed.Select(f => $"#{f.Position} {f.Member}: {f.Failure.Message.TrimEnd('.')}.");
+        var clauses = failed.Take(MostClauses).Select(Clause).ToList();
+        if (failed.Count > MostClauses)
+        {
+            clauses.Add($"and {failed.Count - MostClauses} more.");
+        }
+
         return new BroadcastFailure(
-            $"{failed.Count} of {members} elements failed: {string.Join(" ", clauses)}",
+            $"{failed.Count} of {members} elements failed: {string.Join(' ', clauses)}",
             members,
             failed.Select(f => f.Position).ToList(),
             failed.Select(f => f.Failure));
+    }
+
+    /// <summary>Words one member's failure as a single short clause, whatever its exception's message looks like.</summary>
+    /// <param name="failed">The member's position, readable name and failure.</param>
+    /// <returns>"#2 Name: reason." with the reason on one line, cut to <see cref="LongestReason"/> characters, or the exception's type name when it has no message.</returns>
+    private static string Clause((int Position, string Member, Exception Failure) failed)
+    {
+        var reason = LineText.Squeeze(failed.Failure.Message ?? string.Empty, LongestReason).TrimEnd('.', '…');
+        var shown = reason.Length == 0 ? TypeNames.Of(failed.Failure) : reason;
+        var cut = LineText.Squeeze(failed.Failure.Message ?? string.Empty).Length > LongestReason ? "…" : ".";
+        return $"#{failed.Position} {failed.Member}: {shown}{cut}";
     }
 }
