@@ -66,6 +66,7 @@ internal static class LuaMathFunctions
         new("kde", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 2, 0)).At(Real(args, 1)))),
         new("kde_bandwidth", args => Guard(() => KernelDensity.Of(SeriesFilter.Parse(Text(args, 0)), RealOr(args, 1, 0)).Bandwidth)),
         new("ttest", args => Guard(() => TTestStatistic(args))),
+        new("ranktest", args => Guard(() => RankTestStatistic(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -143,6 +144,26 @@ internal static class LuaMathFunctions
             "high" => result.High,
             "d" => result.EffectSize,
             _ => throw new ArgumentException("The statistic must be p, t, difference, low, high or d."),
+        };
+    }
+
+    private static object? RankTestStatistic(IReadOnlyList<object?> args)
+    {
+        var samples = TTest.Parse(Text(args, 0));
+        if (samples.Count != 2)
+        {
+            throw new ArgumentException($"Give 2 lines of numbers, not {samples.Count}.");
+        }
+
+        var result = MannWhitney.Test(samples[0], samples[1]);
+        return TextOr(args, 1, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "u" => result.U,
+            "z" => result.Z,
+            "superiority" => result.ProbabilityOfSuperiority,
+            "rank-biserial" => result.RankBiserial,
+            _ => throw new ArgumentException("The statistic must be p, u, z, superiority or rank-biserial."),
         };
     }
 
