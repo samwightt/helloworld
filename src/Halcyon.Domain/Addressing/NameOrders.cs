@@ -48,6 +48,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> MiddleOut(IReadOnlyList<string> names) =>
         OutsideIn(names).Reverse().ToArray();
 
+    /// <summary>Alternates the shortest name with the longest, then the next shortest with the next longest, and so on.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names ordered by length and then taken alternately from the short and the long end, so <c>Al Bobby Cy Dorothy</c> becomes <c>Al Dorothy Cy Bobby</c>; names of equal length keep their given order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> ShortAndLongAlternating(IReadOnlyList<string> names) =>
+        OutsideIn(Shortest(names));
+
     /// <summary>Weaves the first half of the given order with the second, like riffling two halves of a deck.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the first of the second half, the second name, the second of the second half, and so on; with an odd count the first half is the longer one and ends the list.</returns>
