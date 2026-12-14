@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Halcyon.Domain.Analysis.Learning;
 
 /// <summary>The verdict of a nearest-neighbour vote.</summary>
@@ -26,35 +24,13 @@ internal sealed class NearestNeighbours
     /// <exception cref="FormatException">A line is not <c>x y label</c>, or there are too few or too many points.</exception>
     public static NearestNeighbours Parse(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        var points = new List<(double, double, string)>();
-        var number = 0;
-        foreach (var raw in text.Split('\n'))
-        {
-            number++;
-            var words = raw.Split('#')[0].Split([' ', '\t', ',', ';', '\r'], StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length == 0)
-            {
-                continue;
-            }
-
-            if (words.Length != 3
-                || !double.TryParse(words[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
-                || !double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
-                || !double.IsFinite(x) || !double.IsFinite(y))
-            {
-                throw new FormatException($"Line {number}: expected 'x y label'.");
-            }
-
-            points.Add((x, y, words[2]));
-        }
-
+        var points = LabelledPoints.Parse(text);
         if (points.Count < 2 || points.Count > MostPoints)
         {
             throw new FormatException($"Give 2 to {MostPoints} labelled points, not {points.Count}.");
         }
 
-        return new NearestNeighbours([.. points]);
+        return new NearestNeighbours([.. points.Select(p => (p.X, p.Y, p.Label))]);
     }
 
     /// <summary>Classifies a point.</summary>

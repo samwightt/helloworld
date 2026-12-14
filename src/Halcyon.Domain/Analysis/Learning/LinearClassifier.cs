@@ -52,33 +52,16 @@ internal sealed class LinearClassifier
     /// <exception cref="FormatException">A line is not <c>x y label</c>, there are not exactly two labels, or there are too many points.</exception>
     public static LinearClassifier Learn(string text, LinearLearner learner)
     {
-        ArgumentNullException.ThrowIfNull(text);
         var labels = new List<string>();
         var points = new List<(double, double, int)>();
-        var number = 0;
-        foreach (var raw in text.Split('\n'))
+        foreach (var point in LabelledPoints.Parse(text))
         {
-            number++;
-            var words = raw.Split('#')[0].Split([' ', '\t', ',', ';', '\r'], StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length == 0)
+            if (!labels.Contains(point.Label))
             {
-                continue;
+                labels.Add(point.Label);
             }
 
-            if (words.Length != 3
-                || !double.TryParse(words[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
-                || !double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
-                || !double.IsFinite(x) || !double.IsFinite(y))
-            {
-                throw new FormatException($"Line {number}: expected 'x y label'.");
-            }
-
-            if (!labels.Contains(words[2]))
-            {
-                labels.Add(words[2]);
-            }
-
-            points.Add((x, y, labels.IndexOf(words[2])));
+            points.Add((point.X, point.Y, labels.IndexOf(point.Label)));
         }
 
         if (labels.Count != 2)
