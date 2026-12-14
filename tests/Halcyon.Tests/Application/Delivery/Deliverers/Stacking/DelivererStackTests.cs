@@ -44,9 +44,9 @@ public class DelivererStackTests
         var deliverer = DelivererStack.For(new JournalWriter(new Journal()), observer);
         observer.Deliverer = deliverer;
 
-        var ex = Assert.Throws<InvalidOperationException>(() => deliverer.Deliver(Greeting.HelloWorld));
+        var ex = Assert.ThrowsAny<InvalidOperationException>(() => deliverer.Deliver(Greeting.HelloWorld));
 
-        Assert.Contains("already delivering", ex.Message);
+        Assert.Contains("already delivering", ex.InnerException!.Message);
     }
 
     [Fact]

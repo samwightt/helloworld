@@ -64,4 +64,53 @@ public class GuardedDeliveryObserverTests
         Assert.Equal([receipt], inner.Told);
         Assert.Throws<ArgumentNullException>(() => DeliveryObserverStack.Safe(null!));
     }
+
+    private sealed class BrokenObserver(Exception failure) : IDeliveryObserver
+    {
+        public void Delivered(DeliveryReceipt receipt) => throw failure;
+    }
+
+    [Fact]
+    public void Delivered_NamesTheObserverAndTheGreetingWhenItFails()
+    {
+        var cause = new IOException("disk");
+
+        var failure = Assert.Throws<DeliveryObserverException>(() =>
+            GuardedDeliveryObserver.Over(new BrokenObserver(cause)).Delivered(DeliveryReceipt.For(Greeting.HelloWorld)));
+
+        Assert.Equal("BrokenObserver", failure.ObserverName);
+        Assert.Equal("The observer BrokenObserver failed when told about the delivery of \"Hello World\"", failure.Message);
+        Assert.Same(cause, failure.InnerException);
+    }
+
+    [Fact]
+    public void Delivered_NamesTheObserverAtTheBottomOfTheLayers()
+    {
+        var safe = DeliveryObserverStack.Safe(new BrokenObserver(new IOException()));
+
+        var failure = Assert.Throws<DeliveryObserverException>(() => safe.Delivered(DeliveryReceipt.For(Greeting.HelloWorld)));
+
+        Assert.Equal("BrokenObserver", failure.ObserverName);
+    }
+
+    [Fact]
+    public void Delivered_DoesNotDressAFailureTwiceOrAFatalOrCancelledOne()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        var named = new DeliveryObserverException(new object(), receipt, new IOException());
+
+        Assert.Same(named, Assert.Throws<DeliveryObserverException>(() => GuardedDeliveryObserver.Over(new BrokenObserver(named)).Delivered(receipt)));
+        Assert.Throws<OutOfMemoryException>(() => GuardedDeliveryObserver.Over(new BrokenObserver(new OutOfMemoryException())).Delivered(receipt));
+        Assert.Throws<OperationCanceledException>(() => GuardedDeliveryObserver.Over(new BrokenObserver(new OperationCanceledException())).Delivered(receipt));
+    }
+
+    [Fact]
+    public void Exception_RefusesNulls()
+    {
+        var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(null!, receipt, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), null!, new IOException()));
+        Assert.Throws<ArgumentNullException>(() => new DeliveryObserverException(new object(), receipt, null!));
+        Assert.Throws<ArgumentNullException>(() => DeliveryObserverException.Dresses(null!));
+    }
 }

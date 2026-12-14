@@ -63,7 +63,7 @@ public class OnceOnlyDeliveryObserverTests
         var receipt = DeliveryReceipt.For(Greeting.HelloWorld);
         safe.Delivered(receipt);
 
-        Assert.Throws<InvalidOperationException>(() => safe.Delivered(receipt));
+        Assert.ThrowsAny<InvalidOperationException>(() => safe.Delivered(receipt));
     }
 
     [Fact]

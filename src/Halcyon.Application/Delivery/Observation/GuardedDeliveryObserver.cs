@@ -28,9 +28,17 @@ internal sealed class GuardedDeliveryObserver : Decorator<IDeliveryObserver>, ID
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="receipt"/> is <see langword="null"/>.</exception>
+    /// <exception cref="DeliveryObserverException">The observer, or a layer around it, failed, other than fatally or by being cancelled.</exception>
     public void Delivered(DeliveryReceipt receipt)
     {
         ArgumentNullException.ThrowIfNull(receipt);
-        Inner.Delivered(receipt);
+        try
+        {
+            Inner.Delivered(receipt);
+        }
+        catch (Exception failure) when (DeliveryObserverException.Dresses(failure))
+        {
+            throw new DeliveryObserverException(Decorations.Through(Inner)[^1], receipt, failure);
+        }
     }
 }
