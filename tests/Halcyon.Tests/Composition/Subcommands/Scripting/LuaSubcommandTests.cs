@@ -48,6 +48,17 @@ public class LuaSubcommandTests
     [InlineData("print(halcyon.sandpile(3, 4))", " .\n. .\n .\n")]
     [InlineData("print(select(2, halcyon.nonogram(4, 3, 1):gsub('\\n', '\\n')))", "5\n")]
     [InlineData("print(halcyon.bracket('A\\nB'))", "A ──┐\n    ├───\nB ──┘\n")]
+    [InlineData("print(halcyon.sequence('primes', 5))", "2\n3\n5\n7\n11\n")]
+    [InlineData("print(halcyon.sequence('fibonacci', 3, 5))", "5\n8\n13\n")]
+    [InlineData("print(halcyon.sequence())", "0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n")]
+    [InlineData("print(halcyon.brainfuck(halcyon.brainfuck_emit('Hi')))", "Hi\n")]
+    [InlineData("print(halcyon.brainfuck(',[.,]', 'echo'))", "echo\n")]
+    [InlineData("print(halcyon.wordle_score('crane', 'slate'))", "bbgbg\n")]
+    [InlineData("print(halcyon.wordle('slate crane stale steal', 'crane=bbgbg'))", "slate\nstale\n")]
+    [InlineData("print(halcyon.boggle('catdogsun', 'cat dog cow'))", "cat\ndog\n")]
+    [InlineData("print(halcyon.spell('the cat sat on teh mat', 'the cat sat on mat'))", "1:16: teh -> the\n")]
+    [InlineData("print(halcyon.spell('teh', 'the', 0))", "1:1: teh\n")]
+    [InlineData("print(halcyon.crack(halcyon.cipher('caesar', 'It was the best of times, it was the worst of times, it was the age of wisdom', 4)))", "It was the best of times, it was the worst of times, it was the age of wisdom\n")]
     public void TheLayoutAndEncodingFunctions_Work(string code, string expected) => Assert.Equal(expected, Run(["-e", code]).Out);
 
     [Theory]
@@ -315,6 +326,15 @@ public class LuaSubcommandTests
     [InlineData("halcyon.cards(11, 5)", "need 55 cards")]
     [InlineData("halcyon.sandpile(4, 1)", "odd number")]
     [InlineData("halcyon.bracket('only')", "2 to 64 entrants")]
+    [InlineData("halcyon.sequence('nonsense')", "unknown SequenceKind 'nonsense'")]
+    [InlineData("halcyon.sequence('primes', 0)", "count")]
+    [InlineData("halcyon.brainfuck('[')", "Unmatched")]
+    [InlineData("halcyon.brainfuck('+[]', '', 100)", "steps")]
+    [InlineData("halcyon.wordle('a', 'bad')", "must look like crane=bybbg")]
+    [InlineData("halcyon.boggle('abc', 'a')", "square number")]
+    [InlineData("halcyon.crack('abc', 'rot47')", "unknown method 'rot47'")]
+    [InlineData("halcyon.crack('123', 'vigenere')", "no letters")]
+    [InlineData("halcyon.spell('a', 'b', -1)", "suggestionCount")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]
     public void TheHostFunctions_RefuseBadArguments(string code, string message)
     {

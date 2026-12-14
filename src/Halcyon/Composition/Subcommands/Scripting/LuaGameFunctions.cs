@@ -1,12 +1,14 @@
+using Halcyon.Domain.Calculation;
 using Halcyon.Domain.Cards;
 using Halcyon.Domain.Generation;
 using Halcyon.Domain.Text.Brackets;
+using Halcyon.Domain.Text.Brainfuck;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions that make games and puzzles: the Lua counterparts of <c>cards</c>, <c>sandpile</c>, <c>nonogram</c> and <c>bracket</c>.</summary>
+/// <summary>The <c>halcyon.*</c> functions that make games and puzzles: the Lua counterparts of <c>cards</c>, <c>sandpile</c>, <c>nonogram</c>, <c>bracket</c>, <c>sequence</c> and <c>brainfuck</c>.</summary>
 internal static class LuaGameFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
@@ -16,10 +18,25 @@ internal static class LuaGameFunctions
         new("sandpile", args => Sandpile.Render(Sandpile.Settle(Count(args, 0), Count(args, 1)), " .*#")),
         new("nonogram", args => Nonogram.Random(Count(args, 0), Count(args, 1), 0.55, new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("bracket", Bracket),
+        new("sequence", args => string.Join('\n', NumberSequence.Terms(Choice(args, 0, SequenceKind.Fibonacci), Optional(args, 1, 10), args.Count > 2 && args[2] is not null ? Count(args, 2) : 0))),
+        new("brainfuck", Brainfuck),
+        new("brainfuck_emit", args => BrainfuckEmitter.Emit(Text(args, 0))),
     ];
 
     private static int Optional(IReadOnlyList<object?> args, int index, int fallback) =>
         args.Count > index && args[index] is not null ? Count(args, index) : fallback;
+
+    private static object? Brainfuck(IReadOnlyList<object?> args)
+    {
+        try
+        {
+            return BrainfuckInterpreter.Run(Text(args, 0), TextOr(args, 1, string.Empty), Optional(args, 2, 10_000_000));
+        }
+        catch (Exception failure) when (failure is FormatException or InvalidOperationException)
+        {
+            throw new ArgumentException(failure.Message);
+        }
+    }
 
     private static object? Cards(IReadOnlyList<object?> args)
     {
