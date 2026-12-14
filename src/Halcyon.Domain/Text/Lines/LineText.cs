@@ -60,10 +60,9 @@ internal static class LineText
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(longest);
         var line = Require(text, parameterName);
-        var excess = Rules.TextRules.Measure(line) - longest;
-        return excess <= 0
+        return line.Length <= longest || Rules.TextRules.Measure(line) <= longest
             ? line
-            : throw new ArgumentException($"A line of text is at most {longest} characters long here. This is {excess} too many.", parameterName);
+            : throw new ArgumentException($"A line of text is at most {longest} characters long here. {Rules.TextRules.Overflow(line, longest)}", parameterName);
     }
 
     /// <summary>Makes any text fit to be quoted inside a one-line message.</summary>

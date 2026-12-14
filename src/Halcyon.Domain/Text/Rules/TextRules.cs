@@ -70,18 +70,80 @@ internal static class TextRules
     public static int Measure(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return new System.Globalization.StringInfo(text).LengthInTextElements;
+        return IsPlain(text) ? text.Length : new System.Globalization.StringInfo(text).LengthInTextElements;
+    }
+
+    /// <summary>
+    /// Says whether every character of a text is a letter, digit, symbol or space that stands alone, so the
+    /// number of visible characters is simply its length and no text-element scan is needed.
+    /// </summary>
+    /// <param name="text">The text to look at.</param>
+    /// <returns>
+    /// <see langword="true"/> when every character is printable ASCII or lies between U+00A0 and U+02FF (before
+    /// the combining marks); control characters (a line break joins two code units into one), surrogates and
+    /// anything that can combine with its neighbour make it <see langword="false"/>.
+    /// </returns>
+    private static bool IsPlain(string text)
+    {
+        foreach (var character in text)
+        {
+            if (character is not (>= ' ' and <= '~') && character is not (>= '\u00A0' and < '\u0300'))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>The rule behind <see cref="Bounded"/> and <see cref="AtMost"/>.</summary>
     /// <param name="limit">The most characters allowed.</param>
+    /// <summary>The longest start of an over-long text a message quotes.</summary>
+    private const int Quoted = 24;
+
+    /// <summary>Says how a text overshoots its limit, for the message of a refusal.</summary>
+    /// <param name="text">The text that is too long.</param>
+    /// <param name="limit">The most characters it may have.</param>
+    /// <returns>
+    /// "This is 3 too many. It starts "Dear Valued Cus…" and the part over the limit starts "ber One"." and, when some characters are made of several code
+    /// units (an accent, an emoji), a note that each visible character is counted once.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string Overflow(string text, int limit)
+    {
+        var measured = Measure(text);
+        return $"This is {measured - limit} too many. It starts \"{Excerpt(text)}\"{PartOver(text, limit, measured)}.{CountingNote(text, measured)}";
+    }
+
+    /// <summary>Shortens a text to what a message quotes.</summary>
+    /// <param name="text">The text to quote.</param>
+    /// <returns>The text with its whitespace squeezed, cut to <see cref="Quoted"/> visible characters with an ellipsis.</returns>
+    private static string Excerpt(string text) => LineText.Squeeze(text, Quoted);
+
+    /// <summary>Says where the part over the limit begins, so the reader can see what would be lost.</summary>
+    /// <param name="text">The text that is too long.</param>
+    /// <param name="limit">The most characters it may have.</param>
+    /// <param name="measured">How many visible characters the text has.</param>
+    /// <returns>' and the part over the limit starts "ber One"', or nothing when the text is not over the limit.</returns>
+    private static string PartOver(string text, int limit, int measured) =>
+        measured <= limit
+            ? string.Empty
+            : $" and the part over the limit starts \"{Excerpt(new System.Globalization.StringInfo(text).SubstringByTextElements(limit))}\"";
+
+    /// <summary>Explains the counting when a text has characters made of several code units.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="measured">How many visible characters the text has.</param>
+    /// <returns>A sentence saying each visible character counts once, or nothing when every character is one code unit.</returns>
+    private static string CountingNote(string text, int measured) =>
+        measured == text.Length ? string.Empty : " Each visible character counts once, however many code units it takes.";
+
     private sealed class BoundedRule(int limit) : Named("Bounded"), ITextRule
     {
         /// <inheritdoc />
         /// <exception cref="ArgumentException">The text is longer than the limit; the message says by how much.</exception>
-        public string? Apply(string? text) => text is null || Measure(text) <= limit
+        public string? Apply(string? text) => text is null || text.Length <= limit || Measure(text) <= limit
             ? text
-            : throw new ArgumentException($"Text is at most {limit} characters long. This is {Measure(text) - limit} too many.", "value");
+            : throw new ArgumentException($"Text is at most {limit} characters long. {Overflow(text, limit)}", "value");
     }
 
     /// <summary>The rule that refuses control and invisible formatting characters.</summary>

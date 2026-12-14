@@ -146,4 +146,63 @@ public class TextRulesTests
         Assert.Equal("\U0001F600\U0001F600\U0001F600", rule.Apply("\U0001F600\U0001F600\U0001F600"));
         Assert.Contains("1 too many", Assert.Throws<ArgumentException>(() => rule.Apply("\U0001F600\U0001F600\U0001F600\U0001F600")).Message);
     }
+
+    [Fact]
+    public void Overflow_CountsTheExcessAndQuotesTheStart()
+    {
+        var text = "Dear Valued Customer Number One";
+
+        Assert.Equal("This is 21 too many. It starts \"Dear Valued Customer Nu…\" and the part over the limit starts \"d Customer Number One\".", TextRules.Overflow(text, 10));
+    }
+
+    [Fact]
+    public void Overflow_ExplainsHowVisibleCharactersAreCounted()
+    {
+        var accented = "e\u0301e\u0301e\u0301";
+
+        var message = TextRules.Overflow(accented, 1);
+
+        Assert.Contains("This is 2 too many.", message);
+        Assert.EndsWith("Each visible character counts once, however many code units it takes.", message);
+    }
+
+    [Fact]
+    public void Overflow_RefusesNull() => Assert.Throws<ArgumentNullException>(() => TextRules.Overflow(null!, 1));
+
+    [Fact]
+    public void Bounded_QuotesTheStartOfATextThatIsTooLong()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => TextRules.AtMost(5).Apply("Hello there everyone"));
+
+        Assert.Contains("Text is at most 5 characters long. This is 15 too many. It starts \"Hello there everyone\" and the part over the limit starts \"there everyone\".", failure.Message);
+    }
+
+    [Fact]
+    public void LineText_QuotesTheStartOfALineThatIsTooLong()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => Halcyon.Domain.Text.Lines.LineText.Require("Hello there everyone", 5));
+
+        Assert.Contains("This is 15 too many. It starts \"Hello there everyone\" and the part over the limit starts \"there everyone\".", failure.Message);
+    }
+
+    [Fact]
+    public void Bounded_AcceptsTextWhoseCodeUnitsFitWithoutCountingVisibleCharacters()
+    {
+        Assert.Equal("abcde", TextRules.AtMost(5).Apply("abcde"));
+        Assert.Equal("e\u0301e\u0301e\u0301e\u0301", TextRules.AtMost(4).Apply("e\u0301e\u0301e\u0301e\u0301"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Hello, World!")]
+    [InlineData("caf\u00E9 na\u00EFve")]
+    [InlineData("e\u0301")]
+    [InlineData("a\r\nb")]
+    [InlineData("tab\there")]
+    [InlineData("\U0001F600 grin")]
+    [InlineData("\u0300")]
+    [InlineData("\u0100\u02FF")]
+    [InlineData("\u0080")]
+    public void Measure_AgreesWithCountingVisibleCharacters(string text) =>
+        Assert.Equal(new System.Globalization.StringInfo(text).LengthInTextElements, TextRules.Measure(text));
 }
