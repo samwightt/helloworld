@@ -76,6 +76,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.GroupOption} <how>         With several names: {string.Join(", ", GreetingGroupings.Names)} (default: together).",
         $"  {CommandLine.PerLineOption} <n>         Greet n names on each line, 1 to {CommandLine.MostNames} (Ada and Grace, then Linus); not with --group each.",
         $"  {CommandLine.OrderOption} <order>       Order of several names: {string.Join(", ", GreetingOrders.Names)} (default: given).",
+        $"  {CommandLine.PrioritiseOption} <names>  Greet these people first, in this order; entries may be patterns (Grace,A*); after --order and --shuffle, before --skip and --limit.",
         $"  {CommandLine.LimitOption} <n>           Greet only the first n names, 1 to {CommandLine.MostNames}, after --unique and --order (default: all).",
         $"  {CommandLine.ExcludeOption} <names>     Leave out these comma-separated names (or @file, one per line), ignoring case, before --order and --limit.",
         $"  {CommandLine.OnlyOption} <names>        Keep only these comma-separated names (or @file), ignoring case, before --exclude, --order and --limit.",

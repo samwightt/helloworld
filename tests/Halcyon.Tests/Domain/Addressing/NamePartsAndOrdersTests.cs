@@ -91,4 +91,27 @@ public class NamePartsAndOrdersTests
     [Fact]
     public void Tidied_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => NameParts.Tidied(null!));
+
+    [Fact]
+    public void Prioritised_PutsListedPeopleFirstInTheListsOrderAndKeepsTheRest()
+    {
+        var names = new[] { "Bo", "Ada", "Al", "Grace", "Cy" };
+        Assert.Equal(["Grace", "Ada", "Al", "Bo", "Cy"], NameOrders.Prioritised(names, ["Grace", "A*"]));
+        Assert.Equal(["Ada", "Al", "Grace", "Bo", "Cy"], NameOrders.Prioritised(names, ["A*", "Grace"]));
+    }
+
+    [Fact]
+    public void Prioritised_PlacesEachNameUnderTheFirstEntryThatPicksItOut() =>
+        Assert.Equal(["Ada", "Al", "Bo"], NameOrders.Prioritised(["Bo", "Al", "Ada"], ["Ada", "A*"]));
+
+    [Fact]
+    public void Prioritised_WithAnEntryMatchingNobody_ChangesNothing() =>
+        Assert.Equal(["Bo", "Ada"], NameOrders.Prioritised(["Bo", "Ada"], ["Zed"]));
+
+    [Fact]
+    public void Prioritised_RejectsNulls()
+    {
+        Assert.Throws<ArgumentNullException>(() => NameOrders.Prioritised(null!, []));
+        Assert.Throws<ArgumentNullException>(() => NameOrders.Prioritised([], null!));
+    }
 }

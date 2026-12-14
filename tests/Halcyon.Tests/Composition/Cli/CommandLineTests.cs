@@ -1080,6 +1080,24 @@ public class CommandLineTests
         Assert.Equal("--tidy was given more than once.", ProblemOf("--tidy", "--tidy"));
 
     [Fact]
+    public void Parse_WithPrioritise_GreetsThosePeopleFirst()
+    {
+        var request = RequestOf("--name", "Bo,Ada,Grace,Al", "--group", "each", "--prioritise", "Grace,A*")!;
+        Assert.Equal(["Grace", "Ada", "Al", "Bo"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithPrioritiseAndOrder_PrioritisesTheOrderedNamesAndLimitComesAfter()
+    {
+        var request = RequestOf("--name", "Bo,Ada,Cy,Grace", "--group", "each", "--order", "ascending", "--prioritise", "Grace", "--limit", "2")!;
+        Assert.Equal(["Grace", "Ada"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnEmptyPrioritiseEntry_SaysSo() =>
+        Assert.Equal("--prioritise has an empty name in its list.", ProblemOf("--prioritise", "Ada,"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

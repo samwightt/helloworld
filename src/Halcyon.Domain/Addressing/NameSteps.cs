@@ -87,6 +87,13 @@ internal static class NameSteps
     /// <returns>The step.</returns>
     public static INameStep Ordered(string label, Func<IReadOnlyList<string>, IReadOnlyList<string>> order) => NameStep.Reshaping(label, order);
 
+    /// <summary>Puts the listed people (or patterns) first, in the list's order.</summary>
+    /// <param name="label">What the step is called in a problem message.</param>
+    /// <param name="priority">The names or patterns, most wanted first.</param>
+    /// <returns>The step.</returns>
+    public static INameStep Prioritised(string label, IReadOnlyList<string> priority) =>
+        NameStep.Reshaping(label, names => NameOrders.Prioritised(names, priority));
+
     /// <summary>Mixes the names up, repeatably.</summary>
     /// <param name="label">What the step is called in a problem message.</param>
     /// <param name="seed">What fixes the mix.</param>

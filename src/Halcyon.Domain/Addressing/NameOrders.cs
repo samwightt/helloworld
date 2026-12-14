@@ -62,4 +62,17 @@ internal static class NameOrders
 
         return shuffled;
     }
+
+    /// <summary>Puts the people picked out by a list of names or patterns first, in the list's order.</summary>
+    /// <param name="names">The names.</param>
+    /// <param name="priority">The names or <see cref="NamePattern"/>s, most wanted first.</param>
+    /// <returns>The names matching the first entry (in their given order), then those matching the second and so on, then everyone else in their given order; each name appears once, under the first entry that picks it out.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> Prioritised(IReadOnlyList<string> names, IReadOnlyList<string> priority)
+    {
+        Argument.NotNull(names, typeof(NameOrders));
+        var patterns = Argument.NotNull(priority, typeof(NameOrders)).Select(entry => new NamePattern(entry)).ToArray();
+        var rank = (string name) => Array.FindIndex(patterns, pattern => pattern.IsMatch(name)) is var found and >= 0 ? found : patterns.Length;
+        return names.OrderBy(rank).ToArray();
+    }
 }

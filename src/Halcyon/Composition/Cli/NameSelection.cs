@@ -58,6 +58,7 @@ internal static class NameSelection
         Text(CommandLine.EndsWithOption, NameSteps.EndingWith),
         new(CommandLine.OrderOption, ReadOrder),
         new(CommandLine.ShuffleOption, ReadShuffle),
+        List(CommandLine.PrioritiseOption, NameSteps.Prioritised),
         Count(CommandLine.SkipOption, NameSteps.Skip),
         Count(CommandLine.EveryOption, NameSteps.Every),
         Count(CommandLine.LimitOption, NameSteps.First),
