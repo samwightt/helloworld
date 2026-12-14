@@ -282,6 +282,17 @@ public class CommandLineTests
         Assert.Equal("--oxford-comma was given more than once.", ProblemOf("--oxford-comma", "--oxford-comma"));
 
     [Fact]
+    public void Parse_WithListOptions_ListsEveryOptionIncludingFlags()
+    {
+        var listed = InformationOf("--list", "options")!.Split(Environment.NewLine);
+
+        Assert.Contains("--name", listed);
+        Assert.Contains("--dry-run", listed);
+        Assert.Contains("--list", listed);
+        Assert.Equal(listed.Length, listed.Distinct().Count());
+    }
+
+    [Fact]
     public void Parse_WithNoDryRun_IsARealRun() =>
         Assert.False(RequestOf()!.DryRun);
 
@@ -852,7 +863,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>
-        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats.", ProblemOf("--list", "colours"));
+        Assert.Equal("Unknown list 'colours'. Choose one of: styles, cases, languages, times, groups, orders, alignments, output-modes, numberings, formats, options.", ProblemOf("--list", "colours"));
 
     [Fact]
     public void Parse_WithListAndABadOption_RefusesTheBadOption() =>

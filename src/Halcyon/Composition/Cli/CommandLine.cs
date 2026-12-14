@@ -94,19 +94,6 @@ internal abstract class CommandLine
     /// <summary>The option that lists the choices of another option.</summary>
     public const string ListOption = "--list";
 
-    /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
-    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
-        ("styles", GreetingStyles.Names),
-        ("cases", GreetingCases.Names),
-        ("languages", GreetingLanguages.Names),
-        ("times", GreetingDayParts.Names),
-        ("groups", GreetingGroupings.Names),
-        ("orders", GreetingOrders.Names),
-        ("alignments", GreetingAlignments.Names),
-        ("output-modes", GreetingOutputModes.Names),
-        ("numberings", GreetingNumberings.Names),
-        ("formats", GreetingFormats.Names));
-
     /// <summary>The option that says whether several names are greeted together or each on a line.</summary>
     public const string GroupOption = "--group";
 
@@ -136,6 +123,20 @@ internal abstract class CommandLine
 
     /// <summary>The options the command line understands.</summary>
     private static readonly string[] Options = [NameOption, SalutationOption, StyleOption, RepeatOption, CaseOption, LanguageOption, TimeOfDayOption, GroupOption, OrderOption, LimitOption, ExcludeOption, SkipOption, TruncateOption, ConjunctionOption, SeparatorOption, TerminatorOption, AlignOption, WidthOption, OutputOption, OutputModeOption, PrefixOption, SuffixOption, NumberOption, FormatOption, DryRunOption, UniqueOption, SummaryOption, OxfordCommaOption, ListOption];
+
+    /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
+    private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
+        ("styles", GreetingStyles.Names),
+        ("cases", GreetingCases.Names),
+        ("languages", GreetingLanguages.Names),
+        ("times", GreetingDayParts.Names),
+        ("groups", GreetingGroupings.Names),
+        ("orders", GreetingOrders.Names),
+        ("alignments", GreetingAlignments.Names),
+        ("output-modes", GreetingOutputModes.Names),
+        ("numberings", GreetingNumberings.Names),
+        ("formats", GreetingFormats.Names),
+        ("options", Options));
 
     /// <summary>Splits the raw arguments into option values; knows nothing about what any option means.</summary>
     private static readonly OptionScanner Scanner = new(Options, FlagOptions, BlankAllowedOptions);
