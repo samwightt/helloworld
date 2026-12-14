@@ -8,6 +8,7 @@ using Halcyon.Domain.Text.Alignment;
 using Halcyon.Domain.Text.Concordance;
 using Halcyon.Domain.Text.Huffman;
 using Halcyon.Domain.Text.Readability;
+using Halcyon.Domain.Text.Similarity;
 using Halcyon.Domain.Text.Symmetry;
 using Halcyon.Scripting.Lua;
 using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
@@ -25,6 +26,7 @@ internal static class LuaStructureFunctions
         new("matrix", args => Guard(() => Matrix(args))),
         new("huffman", args => Guard(() => Huffman(args))),
         new("kwic", args => Guard(() => string.Join('\n', KeywordInContext.Find(Text(args, 0), Text(args, 1), CountOr(args, 2, 30), Flag(args, 3))))),
+        new("lcs", args => Guard(() => LongestCommonSubsequence.Find(Text(args, 0), Text(args, 1), Flag(args, 2)).Text)),
         new("align", args => Guard(() => Align(args))),
         new("factor", args => Guard(() => Factor(args))),
         new("palindrome", args => Guard(() => string.Join('\n', PalindromeFinder.Find(Text(args, 0), CountOr(args, 1, 5), CountOr(args, 2, 5)).Select(found => $"{found.Letters} {found.Text.ReplaceLineEndings(" ")}")))),
