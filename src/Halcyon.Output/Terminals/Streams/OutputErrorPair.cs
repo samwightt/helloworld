@@ -134,8 +134,7 @@ internal sealed record OutputErrorPair<T>
     /// <returns>The message for the breach.</returns>
     private static string Nothing(StreamSide side, Func<StreamSide, T> make, T? output)
     {
-        var maker = make.Target is { } target ? TypeNames.Of(target.GetType()) : TypeNames.Of(make.Method.DeclaringType ?? typeof(T));
         var earlier = output is null ? string.Empty : $" although the output half was made as {TypeNames.Of(output)}";
-        return $"Making the {side.Wording()} of the pair of {TypeNames.Of(typeof(T))} produced nothing{earlier} ({maker} made it).";
+        return $"Making the {side.Wording()} of the pair of {TypeNames.Of(typeof(T))} produced nothing{earlier}{TypeNames.Credit(make)}.";
     }
 }

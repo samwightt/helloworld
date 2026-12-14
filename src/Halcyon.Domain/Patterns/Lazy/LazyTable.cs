@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Concurrency.Flags;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -86,7 +87,7 @@ internal sealed class LazyTable<T>
             throw Breach.Of($"{AskedForItself} {Where(index)}").ToException();
         }
 
-        return MakeEntry(index) ?? throw Breach.Of($"{NothingCreated} {Where(index)}").ToException();
+        return MakeEntry(index) ?? throw Breach.Of($"{NothingCreated.TrimEnd('.')}{TypeNames.Credit(_create)}. {Where(index)}").ToException();
     }
 
     private T? MakeEntry(int index)

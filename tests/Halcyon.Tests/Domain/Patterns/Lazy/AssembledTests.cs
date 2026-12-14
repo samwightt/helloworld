@@ -98,7 +98,7 @@ public class AssembledTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => Assembled<string>.By(() => null).Value);
 
-        Assert.Equal("The assembly of a String produced nothing.", failure.Message);
+        Assert.Equal("The assembly of a String produced nothing (a lambda in AssembledTests made it).", failure.Message);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class AssembledTests
         var second = Assert.Throws<InvalidOperationException>(() => assembled.Value);
         var third = Assert.Throws<InvalidOperationException>(() => assembled.Value);
 
-        Assert.Equal("The assembly of a String produced nothing (attempt 2; the one before failed: The assembly of a String produced nothing).", second.Message);
+        Assert.Equal("The assembly of a String produced nothing (attempt 2; the one before failed: The assembly of a String produced nothing (a lambda in AssembledTests made it)) (a lambda in AssembledTests made it).", second.Message);
         Assert.Contains("(attempt 3; the one before failed:", third.Message);
     }
 

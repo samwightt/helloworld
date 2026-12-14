@@ -69,7 +69,7 @@ public class LazyTableTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => LazyTable<string>.Of(2, _ => null).Get(0));
 
-        Assert.Contains("created nothing", failure.Message);
+        Assert.Contains("created nothing (a lambda in LazyTableTests made it). Position", failure.Message);
         Assert.Contains("Position 0 of 2.", failure.Message);
         Assert.Contains("Being created on this thread: 0.", failure.Message);
     }

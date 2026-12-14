@@ -66,14 +66,8 @@ internal sealed class ExitCodePool
     /// <returns>A readable name; never empty.</returns>
     private string MakerName()
     {
-        // A lambda lives in a compiler-generated class (named like "<>c__DisplayClass1_0"); name the type that wrote it instead.
-        var owner = _make.Method.DeclaringType;
-        while (owner is not null && owner.Name.Contains('<', StringComparison.Ordinal))
-        {
-            owner = owner.DeclaringType;
-        }
-
-        return owner is null ? "an unnamed maker" : $"{TypeNames.Of(owner)} lambda";
+        var owner = TypeNames.OfMaker(_make);
+        return owner is null ? "an unnamed maker" : $"{owner} lambda";
     }
 
     /// <summary>Says how a maker failed to make the code it was asked for.</summary>

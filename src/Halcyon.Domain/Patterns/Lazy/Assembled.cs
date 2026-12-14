@@ -74,7 +74,7 @@ internal sealed class Assembled<T>
         try
         {
             var assembled = _assembling.Compute(_assembly, static assembly => assembly());
-            return assembled ?? throw Breach.Of($"The assembly of a {Name} produced nothing{Retried()}.").ToException();
+            return assembled ?? throw Breach.Of($"The assembly of a {Name} produced nothing{Retried()}{TypeNames.Credit(_assembly)}.").ToException();
         }
         catch (Exception failure)
         {

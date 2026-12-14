@@ -62,7 +62,7 @@ public class BoundedMemoTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => BoundedMemo<int, Box>.Holding(1).GetOrCreate(7, _ => null));
 
-        Assert.Equal("The memo's creation produced nothing for a Int32 key.", failure.Message);
+        Assert.Equal("The memo's creation produced nothing for a Int32 key (a lambda in BoundedMemoTests made it).", failure.Message);
     }
 
     [Fact]

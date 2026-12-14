@@ -90,7 +90,7 @@ internal sealed class BoundedMemo<TKey, TValue>
             return known.Value;
         }
 
-        var made = NothingMade.Unless(_creating.Compute(request, static pending => pending.Create(pending.Key)));
+        var made = (_creating.Compute(request, static pending => pending.Create(pending.Key)) ?? throw Breach.Of($"{NothingMade.Message.TrimEnd('.')}{TypeNames.Credit(request.Create)}.").ToException());
         Remember(request.Key, made);
         return made;
     }
