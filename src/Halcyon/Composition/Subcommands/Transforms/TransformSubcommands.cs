@@ -58,6 +58,7 @@ internal static class TransformSubcommands
         new AnovaSubcommand(),
         new CorrelateSubcommand(),
         new ForecastSubcommand(),
+        new TrendSubcommand(),
         new OutliersSubcommand(),
         new BootstrapSubcommand(),
         new HistogramSubcommand(),
