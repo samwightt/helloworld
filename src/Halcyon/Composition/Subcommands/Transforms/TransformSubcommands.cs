@@ -41,5 +41,6 @@ internal static class TransformSubcommands
         new DigestSubcommand(),
         new BracketSubcommand(),
         new FuzzySubcommand(),
+        new LadderSubcommand(),
     ];
 }
