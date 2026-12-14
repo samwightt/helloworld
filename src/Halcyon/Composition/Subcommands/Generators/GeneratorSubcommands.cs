@@ -58,6 +58,7 @@ internal static class GeneratorSubcommands
         new SchellingSubcommand(),
         new PercolateSubcommand(),
         new WalkSubcommand(),
+        new HeatSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
