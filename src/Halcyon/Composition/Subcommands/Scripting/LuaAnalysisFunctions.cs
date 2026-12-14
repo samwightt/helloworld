@@ -40,6 +40,9 @@ internal static class LuaAnalysisFunctions
         new("classify_accuracy", args => Guard(() => NaiveBayesClassifier.Parse(Text(args, 0)).Classifier.LeaveOneOutAccuracy())),
         new("pca", args => Guard(() => PcaReport(args))),
         new("pca_share", args => Guard(() => PcaShare(args))),
+        new("viterbi", args => Guard(() => Viterbi(args).States.Aggregate((a, b) => $"{a} {b}"))),
+        new("viterbi_probability", args => Guard(() => Math.Exp(Viterbi(args).LogProbability))),
+        new("viterbi_likelihood", args => Guard(() => Math.Exp(Viterbi(args).LogLikelihood))),
         new("entropy_report", args => Guard(() => string.Join('\n', TextEntropy.Of(Text(args, 0), Choice(args, 1, EntropyUnit.Characters)).Report(CountOr(args, 2, 2))))),
         new("inspect", args => string.Join('\n', CharacterInspector.Render(CharacterInspector.Describe(Text(args, 0))))),
         new("anagram", Anagram),
@@ -111,4 +114,7 @@ internal static class LuaAnalysisFunctions
         var number = CountOr(args, 1, 1);
         return number >= 1 && number <= analysis.Components.Count ? analysis.Components[number - 1].Share : throw new ArgumentException($"component must be 1 to {analysis.Components.Count}.");
     }
+
+    private static HiddenMarkovDecoding Viterbi(IReadOnlyList<object?> args) =>
+        HiddenMarkovModel.Parse(Text(args, 0)).Model.Decode(Text(args, 1).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }
