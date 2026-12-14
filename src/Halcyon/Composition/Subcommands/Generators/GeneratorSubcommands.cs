@@ -33,6 +33,7 @@ internal static class GeneratorSubcommands
         new UuidSubcommand(),
         new CronSubcommand(),
         new CalcSubcommand(),
+        new RpnSubcommand(),
         new TerrainSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
