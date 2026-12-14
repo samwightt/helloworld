@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Halcyon.Composition.Subcommands.Scripting;
 
 /// <summary>
@@ -121,4 +123,14 @@ internal static class LuaArguments
         ParsedWords(args, index, word => int.TryParse(word, signed ? System.Globalization.NumberStyles.AllowLeadingSign : System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value)
             ? value
             : throw new ArgumentException($"'{word}' is not {noun}."));
+
+    /// <summary>Reads a non-negative whole number argument given either as a Lua number or as a string of digits, so values beyond double precision can be passed.</summary>
+    /// <param name="args">The call's arguments.</param>
+    /// <param name="index">The zero-based position.</param>
+    /// <returns>The number.</returns>
+    /// <exception cref="ArgumentException">The argument is not a non-negative whole number.</exception>
+    public static System.Numerics.BigInteger ParseBig(IReadOnlyList<object?> args, int index) =>
+        System.Numerics.BigInteger.TryParse(args.Count > index && args[index] is double number ? number.ToString("0", CultureInfo.InvariantCulture) : Text(args, index), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new ArgumentException($"argument {index + 1} must be a non-negative whole number (as a number or a string of digits).");
 }

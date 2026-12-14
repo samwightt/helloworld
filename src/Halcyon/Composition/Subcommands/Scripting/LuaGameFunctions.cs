@@ -9,13 +9,14 @@ using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions that make games and puzzles: the Lua counterparts of <c>cards</c>, <c>sandpile</c>, <c>nonogram</c>, <c>bracket</c>, <c>sequence</c> and <c>brainfuck</c>.</summary>
+/// <summary>The <c>halcyon.*</c> functions that make games and puzzles: the Lua counterparts of <c>cards</c>, <c>sandpile</c>, <c>nonogram</c>, <c>bracket</c>, <c>magic</c> and <c>brainfuck</c>.</summary>
 internal static class LuaGameFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
     public static IReadOnlyList<LuaFunction> All { get; } =
     [
         new("cards", Cards),
+        new("magic", args => string.Join('\n', MagicSquare.Render(MagicSquare.Build(CountOr(args, 0, 3))))),
         new("sandpile", args => Sandpile.Render(Sandpile.Settle(Count(args, 0), Count(args, 1)), " .*#")),
         new("nonogram", args => Nonogram.Random(Count(args, 0), Count(args, 1), 0.55, new Random(Seed(args, 2))).Render(Flag(args, 3))),
         new("bracket", Bracket),
