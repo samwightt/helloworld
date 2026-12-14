@@ -18,6 +18,10 @@ internal static class LuaMathFunctions
         new("digit_find", args => Guard(() => ConstantDigits.Find(ConstantDigits.Decimals(Text(args, 0), CountOr(args, 2, 1000)), Text(args, 1))?.ToString(CultureInfo.InvariantCulture))),
         new("gcd", args => Guard(() => Euclid.Bezout(Count(args, 0), Count(args, 1)) is var found ? FormatBezout(Count(args, 0), Count(args, 1), found) : null)),
         new("lcm", args => Guard(() => (double)Euclid.Lcm(Count(args, 0), Count(args, 1)))),
+        new("josephus", args => Guard(() => string.Join(' ', Josephus.Order(Count(args, 0), CountOr(args, 1, 3))))),
+        new("cfrac", args => Guard(() => string.Join(' ', ContinuedFraction.Expand(Fraction.Parse(Text(args, 0)))))),
+        new("egyptian", args => Guard(() => Egyptian(Text(args, 0)))),
+        new("aliquot", args => Guard(() => string.Join(' ', AliquotSequence.Trace(Count(args, 0), CountOr(args, 1, 50)).Terms))),
         new("permute", args => Guard(() => Permute(args))),
         new("coins", args => Guard(() => Coins(args))),
         new("coin_ways", args => Guard(() => CoinChange.Ways(Count(args, 0), CoinValues(args, 1)).ToString())),
@@ -39,6 +43,19 @@ internal static class LuaMathFunctions
 
     private static string FormatBezout(int a, int b, (System.Numerics.BigInteger Gcd, System.Numerics.BigInteger X, System.Numerics.BigInteger Y) found) =>
         $"{found.Gcd} ({a}*{found.X} + {b}*{found.Y})";
+
+    private static string Egyptian(string text)
+    {
+        var (whole, denominators, truncated) = EgyptianFraction.Decompose(Fraction.Parse(text));
+        var parts = new List<string>();
+        if (!whole.IsZero)
+        {
+            parts.Add(whole.ToString());
+        }
+
+        parts.AddRange(denominators.Select(denominator => $"1/{denominator}"));
+        return string.Join(" + ", parts) + (truncated ? " + ..." : string.Empty);
+    }
 
     private static object? Permute(IReadOnlyList<object?> args)
     {
