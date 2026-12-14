@@ -904,6 +904,35 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithACaseCycle_WritesNamesInTurn()
+    {
+        var request = RequestOf("--name", "ada,grace,linus,ken", "--group", "each", "--case-cycle", "upper,title")!;
+        Assert.Equal(["ADA", "Grace", "LINUS", "Ken"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithACaseCycleAndCaseFor_LetsCaseForWinWithoutUsingATurn()
+    {
+        var request = RequestOf("--name", "ada,grace,linus", "--group", "each", "--case-cycle", "upper,title", "--case-for", "ada=lower")!;
+        Assert.Equal(["ada", "GRACE", "Linus"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithACaseCycleAndATitle_UsesTheCycledCase()
+    {
+        var request = RequestOf("--name", "ada,grace", "--group", "each", "--case-cycle", "upper,lower", "--title-for", "grace=Dr")!;
+        Assert.Equal(["ADA", "Dr grace"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithACaseCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--case-cycle needs --group each, to write each person's name in their own case.", ProblemOf("--name", "ada", "--case-cycle", "upper"));
+
+    [Fact]
+    public void Parse_WithAnUnknownCaseInTheCaseCycle_SaysSo() =>
+        Assert.StartsWith("Unknown case 'bogus'. Choose one of: upper,", ProblemOf("--name", "ada", "--group", "each", "--case-cycle", "bogus"));
+
+    [Fact]
     public void Parse_WithATimeCycle_GreetsPeopleForTimesInTurn()
     {
         var request = RequestOf("--name", "A,B,C", "--group", "each", "--time-cycle", "morning,2pm")!;
@@ -1796,7 +1825,7 @@ public class CommandLineTests
 
     [Fact]
     public void Parse_WithListPerPerson_ListsTheOptionsThatTreatPeopleDifferently() =>
-        Assert.Equal(["--case-for", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
+        Assert.Equal(["--case-for", "--case-cycle", "--language-for", "--time-for", "--on-for", "--salutation-for", "--echo-for", "--title-for", "--template-for"], InformationOf("--list", "per-person")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithAnUnknownList_ListsTheTopics() =>

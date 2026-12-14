@@ -22,6 +22,30 @@ public class NameCasingTests
         Assert.Equal(" ADA ", Casing.Apply(" Ada "));
 
     [Fact]
+    public void ApplyAll_WithoutACycle_UsesTheFallbackForEveryoneWithoutTheirOwnRule() =>
+        Assert.Equal(["ADA", "grace", "linus"], Casing.ApplyAll(["Ada", "Grace", "LINUS"]));
+
+    [Fact]
+    public void ApplyAll_HandsTheCycleOutInTurnAndOwnRulesSkipATurn()
+    {
+        var casing = new NameCasing(
+            LetterCases.Lower,
+            [KeyValuePair.Create<string, Func<string, string>>("Ada", LetterCases.Swap)],
+            [LetterCases.Upper, LetterCases.Title]);
+
+        Assert.True(casing.Cycles);
+        Assert.Equal(["aDA", "GRACE", "Linus", "KEN"], casing.ApplyAll(["Ada", "grace", "linus", "ken"]));
+    }
+
+    [Fact]
+    public void Cycles_IsFalseWithoutACycle() =>
+        Assert.False(Casing.Cycles);
+
+    [Fact]
+    public void ApplyAll_RejectsNull() =>
+        Assert.Throws<ArgumentNullException>(() => Casing.ApplyAll(null!));
+
+    [Fact]
     public void HasOwnRules_SaysWhetherAnyoneHasOne()
     {
         Assert.True(Casing.HasOwnRules);

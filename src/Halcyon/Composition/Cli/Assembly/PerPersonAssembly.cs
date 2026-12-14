@@ -7,29 +7,34 @@ namespace Halcyon.Composition.Cli.Assembly;
 /// <summary>Reads the options that treat particular people differently (<c>--case-for</c>, <c>--language-for</c>, <c>--time-for</c>, <c>--salutation-for</c>, <c>--echo-for</c>) and the one that hands languages out in turn (<c>--language-cycle</c>), all of which need <c>--group each</c> and may match names with patterns.</summary>
 internal static class PerPersonAssembly
 {
-    /// <summary>Reads <c>--case-for</c> on top of the name case.</summary>
+    /// <summary>Reads <c>--case-for</c> and <c>--case-cycle</c> on top of the name case.</summary>
     public static bool TryReadCasing(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out NameCasing casing, out string? problem)
     {
         problem = null;
         IReadOnlyList<KeyValuePair<string, Func<string, string>>> own = [];
+        IReadOnlyList<Func<string, string>> cycle = [];
         casing = new NameCasing(cases.Name, own);
-        if (!values.TryGetValue(CommandLine.CaseForOption, out var typed))
+        var hasOwn = values.TryGetValue(CommandLine.CaseForOption, out var typed);
+        var hasCycle = values.TryGetValue(CommandLine.CaseCycleOption, out var cycleText);
+        if (!hasOwn && !hasCycle)
         {
             return true;
         }
 
         if (!grouping.EachPerson)
         {
-            problem = $"{CommandLine.CaseForOption} needs {CommandLine.GroupOption} each, to write each person's name in their own case.";
+            var option = hasOwn ? CommandLine.CaseForOption : CommandLine.CaseCycleOption;
+            problem = $"{option} needs {CommandLine.GroupOption} each, to write each person's name in their own case.";
             return false;
         }
 
-        if (!CaseOverrides.TryRead(typed, out own, out problem))
+        if ((hasOwn && !CaseOverrides.TryRead(typed!, out own, out problem))
+            || (hasCycle && !CaseCycle.TryRead(cycleText!, out cycle, out problem)))
         {
             return false;
         }
 
-        casing = new NameCasing(cases.Name, own);
+        casing = new NameCasing(cases.Name, own, cycle);
         return true;
     }
 

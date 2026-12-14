@@ -10,14 +10,18 @@ namespace Halcyon.Domain.Addressing;
 internal sealed class GreetingRoster
 {
     /// <summary>Creates a roster from recipients and the phrases they were made from.</summary>
-    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<Recipient> recipients, NameCasing casing, PersonalRules<string> titles, Func<string, string> whole)
+    private GreetingRoster(IReadOnlyList<string> phrases, IReadOnlyList<string> cased, IReadOnlyList<Recipient> recipients, NameCasing casing, PersonalRules<string> titles, Func<string, string> whole)
     {
         Phrases = phrases;
+        this.cased = cased;
         Recipients = recipients;
         Casing = casing;
         this.titles = titles;
         this.whole = whole;
     }
+
+    /// <summary>The phrases written in their letter case before the whole-name rule and any title.</summary>
+    private readonly IReadOnlyList<string> cased;
 
     /// <summary>The titles (Dr, Prof) that go before particular people's names.</summary>
     private readonly PersonalRules<string> titles;
@@ -53,8 +57,9 @@ internal sealed class GreetingRoster
         ArgumentNullException.ThrowIfNull(whole);
 
         var phrases = NamePhrasing.Lines(names, grouping, conjunction, oxfordComma);
-        var recipients = phrases.Select(phrase => new Recipient(whole(casing.Apply(phrase)))).ToArray();
-        return new GreetingRoster(phrases, recipients, casing, new PersonalRules<string>(titles ?? []), whole);
+        var cased = casing.ApplyAll(phrases);
+        var recipients = cased.Select(name => new Recipient(whole(name))).ToArray();
+        return new GreetingRoster(phrases, cased, recipients, casing, new PersonalRules<string>(titles ?? []), whole);
     }
 
     /// <summary>Finds the first person with their own letter case who is not being greeted.</summary>
@@ -94,7 +99,7 @@ internal sealed class GreetingRoster
     /// <summary>Puts a person's title, if they have one, before their name.</summary>
     private Greeting Titled(Greeting greeting, int index) =>
         titles.TryFind(Phrases[index], out var title)
-            ? Greeting.Of(greeting.Salutation, new Recipient(whole(title + " " + Casing.Apply(Phrases[index]))))
+            ? Greeting.Of(greeting.Salutation, new Recipient(whole(title + " " + cased[index])))
             : greeting;
 
     /// <summary>Finds the first title entry that picks out nobody being greeted.</summary>

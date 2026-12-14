@@ -65,6 +65,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",
         $"  {CommandLine.NameCaseOption} <case>    Letter case of the names alone, applied before --case (default: as typed).",
         $"  {CommandLine.CaseForOption} <pairs>      Write chosen names in their own case, e.g. Ada=upper,Grace=title; needs --group each.",
+        $"  {CommandLine.CaseCycleOption} <list>    Write names in these cases in turn, e.g. upper,lower; needs --group each; --case-for beats it.",
         $"  {CommandLine.SalutationCaseOption} <case> Letter case of the opening words alone, applied before --case (default: as typed).",
         $"  {CommandLine.LanguageOption} <language> Opening word in a language: {string.Join(", ", Languages.Names)} or auto for your locale (default: english).",
         $"  {CommandLine.LanguageForOption} <pairs> Greet some people in their own language: comma-separated name=language pairs (Ada=french); needs --group each; beats --language and --salutation.",

@@ -259,6 +259,9 @@ for any run of characters and `?` for exactly one, so `A*=Ahoy` greets everyone 
 `*son=Hej` everyone whose name ends in son (quote them so the shell leaves the `*` alone). When several entries
 match a person the later one wins, and a pattern that matches nobody is an error like any unknown name.
 
+`--case-cycle upper,lower` writes the names of the people greeted in those cases in turn (`ADA`, `grace`, `LINUS`, ...), starting
+over after the last; it needs `--group each`, and people named in `--case-for` keep their own case without using up a turn.
+
 `--case-for Ada=upper,Grace=title` writes those people's names in their own case, the way
 `--language-for` gives them their own language; it needs `--group each`, matches names without
 regard to case, and naming someone who is not greeted is an error. Everyone else keeps `--name-case`.
