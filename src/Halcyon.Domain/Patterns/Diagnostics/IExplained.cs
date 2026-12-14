@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 
 namespace Halcyon.Domain.Patterns.Diagnostics;
@@ -25,7 +26,7 @@ internal static class Explanations
     {
         if (subject is null)
         {
-            throw new ArgumentNullException(nameof(subject), "Explaining a subject needs the subject, and 'subject' was null.");
+            throw Absence.Needed("Explaining a subject", "the subject", nameof(subject));
         }
         if (subject is not IExplained explained)
         {

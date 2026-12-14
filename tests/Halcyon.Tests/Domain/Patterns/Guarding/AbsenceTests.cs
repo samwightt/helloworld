@@ -106,4 +106,64 @@ public class AbsenceTests
     [Fact]
     public void Asked_AllowsAThingThatOnlyContainsTheLetters() =>
         Assert.StartsWith("The sink was asked to read a missing missingness report.", Absence.Asked("The sink", "to read", "missingness report", "report").Message);
+
+    [Fact]
+    public void Needed_WordsWhatWasBeingDoneWhatItNeededAndWhichArgumentWasNull()
+    {
+        var failure = Absence.Needed("Squeezing a line", "the text", "text");
+
+        Assert.Equal("text", failure.ParamName);
+        Assert.StartsWith("Squeezing a line needs the text, and 'text' was null.", failure.Message);
+    }
+
+    [Fact]
+    public void Needed_TrimsThePartsAndTheirFullStops() =>
+        Assert.StartsWith("Squeezing a line needs the text, and 'text' was null.", Absence.Needed(" Squeezing a line. ", " the text.", " text ").Message);
+
+    [Theory]
+    [InlineData("", "the text", "text")]
+    [InlineData("Squeezing", " ", "text")]
+    [InlineData("Squeezing", "the text", "\t")]
+    public void Needed_RefusesABlankPart(string doing, string needs, string parameterName) =>
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Absence.Needed(doing, needs, parameterName)).Message);
+
+    [Theory]
+    [InlineData("needs the text")]
+    [InlineData("  Needs the text")]
+    public void Needed_RefusesAnAnswerThatAlreadySaysNeeds(string needs)
+    {
+        var failure = Assert.Throws<ArgumentException>(() => Absence.Needed("Squeezing", needs, "text"));
+
+        Assert.Equal("needs", failure.ParamName);
+        Assert.Contains("without the word \"needs\"", failure.Message);
+    }
+
+    [Fact]
+    public void Without_WordsWhatCannotBeDoneAndWhatItNeedsFirst()
+    {
+        var failure = Absence.Without("A breach cannot be raised", "the offenders to list", "offenders");
+
+        Assert.Equal("offenders", failure.ParamName);
+        Assert.StartsWith("A breach cannot be raised without the offenders to list, and 'offenders' was null.", failure.Message);
+    }
+
+    [Fact]
+    public void Without_TrimsThePartsAndTheirFullStops() =>
+        Assert.StartsWith("A breach cannot be raised without the offenders, and 'x' was null.", Absence.Without(" A breach cannot be raised. ", " the offenders.", " x ").Message);
+
+    [Theory]
+    [InlineData("", "the offenders", "x")]
+    [InlineData("A breach cannot be raised", " ", "x")]
+    [InlineData("A breach cannot be raised", "the offenders", "")]
+    public void Without_RefusesABlankPart(string cannot, string without, string parameterName) =>
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Absence.Without(cannot, without, parameterName)).Message);
+
+    [Fact]
+    public void Without_RefusesASentenceThatDoesNotSayCannot()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => Absence.Without("A breach is raised", "the offenders", "x"));
+
+        Assert.Equal("cannot", failure.ParamName);
+        Assert.Contains("with the word \"cannot\"", failure.Message);
+    }
 }

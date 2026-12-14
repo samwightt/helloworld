@@ -30,7 +30,7 @@ internal static class Needs
     {
         if (phrases is null)
         {
-            throw new ArgumentNullException(nameof(phrases), "A requirement cannot be worded without the phrases to list, and 'phrases' was null.");
+            throw Absence.Without("A requirement cannot be worded", "the phrases to list", nameof(phrases));
         }
         ArgumentOutOfRangeException.ThrowIfZero(phrases.Count);
         return phrases.Count == 1
@@ -50,7 +50,7 @@ internal static class Needs
         Presence.NotBlank(subject, "The subject of a requirement");
         if (nouns is null)
         {
-            throw new ArgumentNullException(nameof(nouns), $"Wording what {WithArticle(subject)} needs requires its nouns, and 'nouns' was null.");
+            throw Absence.Needed($"Wording what {WithArticle(subject)}", "requires its nouns", nameof(nouns));
         }
         return $"{WithArticle(subject).Capitalized()} needs {Listed([.. nouns.Select(WithArticle)])}.";
     }

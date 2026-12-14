@@ -77,4 +77,42 @@ internal static class Absence
 
         return Asked(TypeNames.Of(caller), asked, what, parameterName);
     }
+
+    /// <summary>Makes the failure of a helper that cannot do its job without something it was not given, worded the same way wherever it happens.</summary>
+    /// <param name="doing">What was being done, as the start of the sentence ("Squeezing a line").</param>
+    /// <param name="needs">What it needs, without the word "needs" ("the text").</param>
+    /// <param name="parameterName">The name of the parameter that was <see langword="null"/>.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> that says "Squeezing a line needs the text, and 'text' was null."</returns>
+    /// <exception cref="ArgumentException">Any argument is null, empty or only white space.</exception>
+    public static ArgumentNullException Needed(string doing, string needs, string parameterName)
+    {
+        var what = Presence.NotBlank(doing, "What was being done").Trim().TrimEnd('.');
+        var lacking = Presence.NotBlank(needs, "What was needed").Trim().TrimEnd('.');
+        var name = Presence.NotBlank(parameterName, "The name of the missing argument").Trim();
+        if (lacking.StartsWith("needs ", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"What was needed is written without the word \"needs\", since the sentence adds it, but was \"{lacking}\".", nameof(needs));
+        }
+
+        return new ArgumentNullException(name, $"{what} needs {lacking}, and '{name}' was null.");
+    }
+
+    /// <summary>Makes the failure of a helper that was refused something it cannot do without, worded the same way wherever it happens.</summary>
+    /// <param name="cannot">What cannot be done, with its "cannot" ("A breach cannot be raised").</param>
+    /// <param name="without">What it cannot be done without ("the offenders to list").</param>
+    /// <param name="parameterName">The name of the parameter that was <see langword="null"/>.</param>
+    /// <returns>An <see cref="ArgumentNullException"/> that says "A breach cannot be raised without the offenders to list, and 'offenders' was null."</returns>
+    /// <exception cref="ArgumentException">Any argument is blank, or <paramref name="cannot"/> does not contain "cannot".</exception>
+    public static ArgumentNullException Without(string cannot, string without, string parameterName)
+    {
+        var what = Presence.NotBlank(cannot, "What cannot be done").Trim().TrimEnd('.');
+        var lacking = Presence.NotBlank(without, "What it cannot be done without").Trim().TrimEnd('.');
+        var name = Presence.NotBlank(parameterName, "The name of the missing argument").Trim();
+        if (!what.Contains(" cannot ", StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"What cannot be done must say so with the word \"cannot\", but was \"{what}\".", nameof(cannot));
+        }
+
+        return new ArgumentNullException(name, $"{what} without {lacking}, and '{name}' was null.");
+    }
 }

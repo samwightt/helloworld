@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Patterns.Rules;
 
 /// <summary>
@@ -32,7 +33,7 @@ internal abstract class Specification<T>
     {
         if (requirements is null)
         {
-            throw new ArgumentNullException(nameof(requirements), "A combined specification needs the requirements to combine, and 'requirements' was null.");
+            throw Absence.Needed("A combined specification", "the requirements to combine", nameof(requirements));
         }
         return requirements.Aggregate(Where("anything", static _ => true), (all, next) => all.And(Argument.NotNull(next)));
     }

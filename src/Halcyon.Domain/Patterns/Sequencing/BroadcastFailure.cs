@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Text.Lines;
 
@@ -43,7 +44,7 @@ internal sealed class BroadcastFailure : AggregateException
     {
         if (failed is null)
         {
-            throw new ArgumentNullException(nameof(failed), $"A broadcast of {members} members needs the list of members that failed, and 'failed' was null.");
+            throw Absence.Needed($"A broadcast of {members} members", "the list of members that failed", nameof(failed));
         }
         if (failed.Count == 0 || failed.Count > members)
         {

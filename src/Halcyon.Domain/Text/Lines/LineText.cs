@@ -22,7 +22,7 @@ internal static class LineText
     {
         if (text is null)
         {
-            throw new ArgumentNullException(nameof(text), "Listing what is wrong with a line needs the text, and 'text' was null.");
+            throw Absence.Needed("Listing what is wrong with a line", "the text", nameof(text));
         }
         var problems = new List<string>(2);
         if (SingleLineText.ProblemWith(text) is { } lineBreak)
@@ -87,7 +87,7 @@ internal static class LineText
     {
         if (text is null)
         {
-            throw new ArgumentNullException(nameof(text), "Squeezing a line needs the text, and 'text' was null.");
+            throw Absence.Needed("Squeezing a line", "the text", nameof(text));
         }
         Bounds.Positive(longest, "The most characters to squeeze a line to");
         var squeezed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
@@ -134,7 +134,7 @@ internal static class LineText
     {
         if (text is null)
         {
-            throw new ArgumentNullException(nameof(text), "Making control characters visible needs the text, and 'text' was null.");
+            throw Absence.Needed("Making control characters visible", "the text", nameof(text));
         }
         return string.Create(text.Length, text, static (span, source) =>
         {
@@ -156,7 +156,7 @@ internal static class LineText
     {
         if (problems is null)
         {
-            throw new ArgumentNullException(nameof(problems), "Saying what is wrong with a line needs the list of problems, and 'problems' was null.");
+            throw Absence.Needed("Saying what is wrong with a line", "the list of problems", nameof(problems));
         }
         return problems.Count == 0 ? "nothing wrong" : string.Join(" and also ", problems);
     }

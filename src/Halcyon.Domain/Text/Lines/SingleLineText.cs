@@ -39,7 +39,7 @@ internal static class SingleLineText
     {
         if (text is null)
         {
-            throw new ArgumentNullException(nameof(text), "Looking for a line break needs the text, and 'text' was null.");
+            throw Absence.Needed("Looking for a line break", "the text", nameof(text));
         }
         var at = text.AsSpan().IndexOfAny('\r', '\n');
         return at < 0 ? null : $"{Describe(text[at])} at position {at + 1}";

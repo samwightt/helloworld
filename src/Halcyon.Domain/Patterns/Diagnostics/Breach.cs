@@ -118,11 +118,11 @@ internal sealed record Breach
     {
         if (offenders is null)
         {
-            throw new ArgumentNullException(nameof(offenders), "A breach cannot be raised without the offenders to list, and 'offenders' was null.");
+            throw Absence.Without("A breach cannot be raised", "the offenders to list", nameof(offenders));
         }
         if (label is null)
         {
-            throw new ArgumentNullException(nameof(label), "A breach cannot list offenders without saying what they are, and 'label' was null.");
+            throw Absence.Without("A breach cannot list offenders", "saying what they are", nameof(label));
         }
         if (offenders.Count == 0)
         {

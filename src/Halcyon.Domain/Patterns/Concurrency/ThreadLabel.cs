@@ -18,7 +18,7 @@ internal static class ThreadLabel
     {
         if (thread is null)
         {
-            throw new ArgumentNullException(nameof(thread), "A thread cannot be labelled without the thread, and 'thread' was null.");
+            throw Absence.Without("A thread cannot be labelled", "the thread", nameof(thread));
         }
 
         var name = thread.Name;

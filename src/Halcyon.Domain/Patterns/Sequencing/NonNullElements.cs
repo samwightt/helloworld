@@ -100,7 +100,7 @@ internal static class NonNullElements
     {
         if (checkedItems is null)
         {
-            throw new ArgumentNullException(nameof(checkedItems), "Appending to a checked array needs the array already checked, and 'checkedItems' was null.");
+            throw Absence.Needed("Appending to a checked array", "the array already checked", nameof(checkedItems));
         }
         var missing = new Offenders();
         missing.Add(item is null, (checkedItems.Length + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));

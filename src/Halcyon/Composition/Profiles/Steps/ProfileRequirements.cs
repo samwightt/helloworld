@@ -47,7 +47,7 @@ internal sealed class ProfileRequirements
     {
         if (required is null)
         {
-            throw new ArgumentNullException(nameof(required), "A profile's requirements cannot be listed without the aspects it requires, and 'required' was null.");
+            throw Absence.Without("A profile's requirements cannot be listed", "the aspects it requires", nameof(required));
         }
         _required = [.. required];
         foreach (var aspect in _required)

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
@@ -16,7 +17,7 @@ internal static class ArgumentFailures
     {
         if (failure is null)
         {
-            throw new ArgumentNullException(nameof(failure), "Taking the reason out of an argument failure needs the failure, and 'failure' was null.");
+            throw Absence.Needed("Taking the reason out of an argument failure", "the failure", nameof(failure));
         }
         var suffix = $" (Parameter '{failure.ParamName}')";
         return !string.IsNullOrEmpty(failure.ParamName) && failure.Message.EndsWith(suffix, StringComparison.Ordinal)

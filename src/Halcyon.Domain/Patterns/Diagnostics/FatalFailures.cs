@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
@@ -36,7 +37,7 @@ internal static class FatalFailures
     {
         if (failure is null)
         {
-            throw new ArgumentNullException(nameof(failure), "Deciding whether a failure is fatal needs the failure, and 'failure' was null.");
+            throw Absence.Needed("Deciding whether a failure is fatal", "the failure", nameof(failure));
         }
         return Includes(failure, DepthLooked);
     }

@@ -26,7 +26,7 @@ internal static class Decorations
     {
         if (subject is null)
         {
-            throw new ArgumentNullException(nameof(subject), "Tracing the decorators around a subject needs the subject, and 'subject' was null.");
+            throw Absence.Needed("Tracing the decorators around a subject", "the subject", nameof(subject));
         }
         var seen = new List<object> { subject };
         while (seen.Count < MostNesting && seen[^1] is IWrapping wrapping)
@@ -46,7 +46,7 @@ internal static class Decorations
     {
         if (target is null)
         {
-            throw new ArgumentNullException(nameof(target), "Looking for a layer in a decorator chain needs the layer, and 'target' was null.");
+            throw Absence.Needed("Looking for a layer in a decorator chain", "the layer", nameof(target));
         }
         return Through(outer).Any(layer => ReferenceEquals(layer, target));
     }
@@ -103,7 +103,7 @@ internal static class Decorations
         Presence.NotBlank(product, "What the checked object was supposed to give");
         if (inner is null)
         {
-            throw new ArgumentNullException(nameof(inner), $"A breach about the {role} having given nothing needs the object that gave it, and 'inner' was null.");
+            throw Absence.Needed($"A breach about the {role} having given nothing", "the object that gave it", nameof(inner));
         }
 
         if (history is null)
@@ -138,11 +138,11 @@ internal static class Decorations
     {
         if (itDid is null)
         {
-            throw new ArgumentNullException(nameof(itDid), "Blaming a decorator chain needs what the subject did, and 'itDid' was null.");
+            throw Absence.Needed("Blaming a decorator chain", "what the subject did", nameof(itDid));
         }
         if (theyDid is null)
         {
-            throw new ArgumentNullException(nameof(theyDid), "Blaming a decorator chain needs what the layers beneath did, and 'theyDid' was null.");
+            throw Absence.Needed("Blaming a decorator chain", "what the layers beneath did", nameof(theyDid));
         }
         var layers = Through(subject);
         if (layers.Count == 1)
@@ -177,11 +177,11 @@ internal static class Decorations
     {
         if (made is null)
         {
-            throw new ArgumentNullException(nameof(made), "Checking a decorator kept its input needs what it made, and 'made' was null.");
+            throw Absence.Needed("Checking a decorator kept its input", "what it made", nameof(made));
         }
         if (given is null)
         {
-            throw new ArgumentNullException(nameof(given), "Checking a decorator kept its input needs what it was given, and 'given' was null.");
+            throw Absence.Needed("Checking a decorator kept its input", "what it was given", nameof(given));
         }
         return made is not IWrapping || Reaches(made, given);
     }
@@ -197,19 +197,19 @@ internal static class Decorations
     {
         if (maker is null)
         {
-            throw new ArgumentNullException(nameof(maker), "Reporting a lost decorator needs the maker's name, and 'maker' was null.");
+            throw Absence.Needed("Reporting a lost decorator", "the maker's name", nameof(maker));
         }
         if (made is null)
         {
-            throw new ArgumentNullException(nameof(made), "Reporting a lost decorator needs what the maker returned, and 'made' was null.");
+            throw Absence.Needed("Reporting a lost decorator", "what the maker returned", nameof(made));
         }
         if (given is null)
         {
-            throw new ArgumentNullException(nameof(given), "Reporting a lost decorator needs what the maker was given, and 'given' was null.");
+            throw Absence.Needed("Reporting a lost decorator", "what the maker was given", nameof(given));
         }
         if (context is null)
         {
-            throw new ArgumentNullException(nameof(context), "Reporting a lost decorator needs its context (empty if none), and 'context' was null.");
+            throw Absence.Needed("Reporting a lost decorator", "its context (empty if none)", nameof(context));
         }
         var tail = context.Length == 0 ? string.Empty : $" {context}";
         return Breach.Of($"{maker} returned a {Describe(made)} that does not wrap what it was given, a {Describe(given)}.{tail}").ToException();

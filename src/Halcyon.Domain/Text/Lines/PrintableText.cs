@@ -43,7 +43,7 @@ internal static class PrintableText
     {
         if (text is null)
         {
-            throw new ArgumentNullException(nameof(text), "Looking for unprintable characters needs the text, and 'text' was null.");
+            throw Absence.Needed("Looking for unprintable characters", "the text", nameof(text));
         }
         var first = -1;
         var others = 0;
