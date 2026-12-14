@@ -248,7 +248,7 @@ same when no `--language` is given.
 and `--case`); naming someone who is not greeted is an error.
 
 `--time-for Ada=night,Grace=2pm` opens for those people with the words of a part of the day, named or
-given as an hour (`9`, `2pm`), whatever `--at` or `--time-of-day` says for everyone else; it needs
+given as an hour (`9`, `2pm`), whatever `--at` or `--time-of-day` says for everyone else (in the `--language`'s own day-part words when it has them, so `--language french --time-for Ada=evening` says `Bonsoir`); it needs
 `--group each`. For the same person it beats `--language-for`, and `--salutation-for` beats it.
 
 `--on-for Ada=friday,Grace=2026-12-25` opens for those people with the words of a day of the week, named or

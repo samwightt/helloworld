@@ -941,6 +941,27 @@ public class CommandLineTests
         Assert.Equal("Yo", GreetingOf("--language", "french", "--time-of-day", "evening", "--salutation", "Yo")!.Salutation.ToString());
 
     [Fact]
+    public void Parse_WithALanguageAndTimeFor_UsesTheLanguagesDayPartWords()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--language", "french", "--time-for", "Ada=evening,Grace=9")!;
+        Assert.Equal(["Bonsoir", "Bonjour"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithALanguageAndATimeCycle_UsesTheLanguagesDayPartWords()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--language", "de", "--time-cycle", "morning,night")!;
+        Assert.Equal(["Guten Morgen", "Gute Nacht", "Guten Morgen"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnUnsupportedLanguageAndTimeFor_KeepsTheEnglishWords()
+    {
+        var request = RequestOf("--name", "Ada", "--group", "each", "--language", "japanese", "--time-for", "Ada=night")!;
+        Assert.Equal("Good night", request.Greeting.Salutation.ToString());
+    }
+
+    [Fact]
     public void Parse_WithATitleCycle_PutsTitlesBeforeNamesInTurn()
     {
         var request = RequestOf("--name", "Ada,Grace,Linus", "--group", "each", "--title-cycle", "Dr,Prof")!;

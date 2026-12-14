@@ -35,4 +35,12 @@ public class DayPartCycleTests
         Assert.Throws<ArgumentNullException>(() => DayPartCycle.TryRead(null!, t => t, out _, out _));
         Assert.Throws<ArgumentNullException>(() => DayPartCycle.TryRead("night", null!, out _, out _));
     }
+
+    [Fact]
+    public void TryRead_InALanguage_UsesItsWords()
+    {
+        Assert.True(DayPartCycle.TryRead("evening, 8", text => text, "italian", out var cycle, out var problem));
+        Assert.Null(problem);
+        Assert.Equal(["Buonasera", "Buongiorno"], cycle.Select(salutation => salutation.ToString()));
+    }
 }

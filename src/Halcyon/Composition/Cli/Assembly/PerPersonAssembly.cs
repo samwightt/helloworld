@@ -38,6 +38,10 @@ internal static class PerPersonAssembly
         return true;
     }
 
+    /// <summary>The <c>--language</c> typed, which gives the day-part options their words.</summary>
+    private static string? LanguageOf(IReadOnlyDictionary<string, string> values) =>
+        values.TryGetValue(CommandLine.LanguageOption, out var language) ? language : null;
+
     /// <summary>Reads <c>--language-for</c>, <c>--time-for</c>, <c>--on-for</c> and <c>--salutation-for</c>; for the same person each beats the ones before it.</summary>
     public static bool TryReadOwnSalutations(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, GreetingRoster roster, Salutation opener, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
     {
@@ -53,7 +57,7 @@ internal static class PerPersonAssembly
 
         if (values.TryGetValue(CommandLine.TimeForOption, out var timeFor))
         {
-            if (!TryReadOverrides(CommandLine.TimeForOption, "to greet each person for their own time of day", timeFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => DayPartOverrides.TryRead(text, cases.Opening, out read, out failure), out var timed, out problem))
+            if (!TryReadOverrides(CommandLine.TimeForOption, "to greet each person for their own time of day", timeFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => DayPartOverrides.TryRead(text, cases.Opening, LanguageOf(values), out read, out failure), out var timed, out problem))
             {
                 return false;
             }
@@ -172,15 +176,15 @@ internal static class PerPersonAssembly
     }
 
     /// <summary>A delegate that reads one kind of cycle list.</summary>
-    private delegate bool CycleReader(string text, Func<string, string> recase, out IReadOnlyList<Salutation> cycle, out string? problem);
+    private delegate bool CycleReader(string text, Func<string, string> recase, string? language, out IReadOnlyList<Salutation> cycle, out string? problem);
 
     /// <summary>The options that hand out opening words in turn, with what each hands out and how its list is read; at most one may be used.</summary>
     private static readonly (string Option, string Kind, CycleReader Read)[] Cycles =
     [
-        (CommandLine.LanguageCycleOption, "language", LanguageCycle.TryRead),
-        (CommandLine.SalutationCycleOption, "opening", SalutationCycle.TryRead),
+        (CommandLine.LanguageCycleOption, "language", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => LanguageCycle.TryRead(text, recase, out cycle, out problem)),
+        (CommandLine.SalutationCycleOption, "opening", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => SalutationCycle.TryRead(text, recase, out cycle, out problem)),
         (CommandLine.TimeCycleOption, "time of day", DayPartCycle.TryRead),
-        (CommandLine.OnCycleOption, "day", WeekdayCycle.TryRead),
+        (CommandLine.OnCycleOption, "day", (string text, Func<string, string> recase, string? _, out IReadOnlyList<Salutation> cycle, out string? problem) => WeekdayCycle.TryRead(text, recase, out cycle, out problem)),
     ];
 
     /// <summary>Reads <c>--language-cycle</c>, <c>--salutation-cycle</c>, <c>--time-cycle</c> or <c>--on-cycle</c>, the opening words handed out in turn.</summary>
@@ -207,7 +211,7 @@ internal static class PerPersonAssembly
             return false;
         }
 
-        return read(values[option], cases.Opening, out cycle, out problem);
+        return read(values[option], cases.Opening, LanguageOf(values), out cycle, out problem);
     }
 
     private static string JoinWithAnd(string[] items) =>

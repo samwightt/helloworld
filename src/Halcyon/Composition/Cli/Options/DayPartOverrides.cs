@@ -13,7 +13,18 @@ internal static class DayPartOverrides
     /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when every pair is <c>name=when</c> and every <c>when</c> is a known part of the day or a valid hour.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public static bool TryRead(string text, Func<string, string> recase, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
+    public static bool TryRead(string text, Func<string, string> recase, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem) =>
+        TryRead(text, recase, null, out own, out problem);
+
+    /// <summary>Reads the pairs, writing each part of the day in a language's own words when it has them.</summary>
+    /// <param name="text">What the user typed, such as <c>Ada=night,Grace=2pm</c>.</param>
+    /// <param name="recase">The letter-case rule the salutations are written in.</param>
+    /// <param name="language">The <c>--language</c> typed (name or code), or <see langword="null"/> for English.</param>
+    /// <param name="own">Each person with their salutation, in the order typed.</param>
+    /// <param name="problem">A sentence saying what was wrong, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when every pair is <c>name=when</c> and every <c>when</c> is a known part of the day or a valid hour.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="recase"/> is <see langword="null"/>.</exception>
+    public static bool TryRead(string text, Func<string, string> recase, string? language, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recase);
@@ -33,7 +44,7 @@ internal static class DayPartOverrides
                 part = DayParts.At(hour);
             }
 
-            if (!DayParts.TryFind(part, out var words))
+            if (!DayParts.TryFind(part, language, out var words))
             {
                 problem = $"Unknown time '{when}' for {name}. Choose one of: {string.Join(", ", DayParts.Names)}, or an hour such as 9 or 2pm.";
                 return false;

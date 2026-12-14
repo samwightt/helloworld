@@ -36,4 +36,12 @@ public class DayPartOverridesTests
         Assert.Throws<ArgumentNullException>(() => DayPartOverrides.TryRead(null!, text => text, out _, out _));
         Assert.Throws<ArgumentNullException>(() => DayPartOverrides.TryRead("a=b", null!, out _, out _));
     }
+
+    [Fact]
+    public void TryRead_InALanguage_UsesItsWords()
+    {
+        Assert.True(DayPartOverrides.TryRead("Ada=evening,Grace=8", text => text, "fr", out var own, out var problem));
+        Assert.Null(problem);
+        Assert.Equal(["Bonsoir", "Bonjour"], own.Select(pair => pair.Value.ToString()));
+    }
 }
