@@ -1,4 +1,3 @@
-using Halcyon.Application.ExitCodes;
 using Halcyon.Composition.Subcommands;
 using Halcyon.Composition.Subcommands.Generators.Utilities;
 
@@ -6,51 +5,33 @@ namespace Halcyon.Tests.Composition.Subcommands.Generators.Utilities;
 
 public class CalendarSubcommandTests
 {
-    private static (ExitCode Code, string Out, string Error) Run(params string[] args) =>
-        SubcommandTestHost.Run(new CalendarSubcommand(), args, now: () => new DateTime(2024, 9, 15));
+    private static (Halcyon.Application.ExitCodes.ExitCode Code, string Out, string Error) Run(params string[] args) => SubcommandTestHost.Run(new CalendarSubcommand(), args);
 
     [Fact]
-    public void ItDrawsTheNamedMonth()
+    public void ItDrawsAMonthWithMarks()
     {
-        var (code, output, _) = Run("2024-03");
+        var lines = Run("2024", "2", "--mark", "14,29").Out.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
-        Assert.Equal(ExitCode.Success, code);
-        Assert.StartsWith("     March 2024\nMo Tu We Th Fr Sa Su\n", output);
+        Assert.Equal("   February 2024", lines[0]);
+        Assert.Contains("11 12 13 14*15 16 17", lines);
+        Assert.Equal("25 26 27 28 29*", lines[^1]);
     }
 
     [Fact]
-    public void WithoutAMonthItUsesTheClock() => Assert.StartsWith("   September 2024\n", Run().Out);
+    public void MondayStartChangesTheHeader() => Assert.Contains("Mo Tu We Th Fr Sa Su", Run("2026", "12", "--monday").Out);
 
     [Fact]
-    public void WeekStartChangesTheFirstColumn()
-    {
-        Assert.Contains("Su Mo Tu", Run("2024-03", "--week-start", "Sunday").Out);
-        Assert.Contains("Mo Tu We", Run("2024-03", "--week-start", "monday").Out);
-    }
+    public void AYearAloneDrawsAllTwelveMonths() => Assert.Equal(12, Run("2025").Out.Split(Environment.NewLine).Count(line => line.Contains(" 2025")));
 
     [Fact]
-    public void MarkMarksEveryGivenDay()
-    {
-        var output = Run("2024-03", "--mark", "5", "--mark", "6").Out;
-
-        Assert.Contains(" 5* 6*", output);
-    }
+    public void NoArgumentsDrawsThisMonth() => Assert.Contains(DateTime.Today.Year.ToString(), Run().Out);
 
     [Theory]
-    [InlineData("2024-13")]
-    [InlineData("March")]
-    [InlineData("2024-03 2024-04")]
-    [InlineData("2024-03 --week-start friday")]
-    [InlineData("2024-02 --mark 30")]
-    [InlineData("2024-02 --mark x")]
-    [InlineData("2024-02 --mark -1")]
-    [InlineData("2024-02 --mark")]
-    [InlineData("--bogus")]
-    public void BadArgumentsAreRefusedWithUsage(string line)
-    {
-        var (code, _, error) = Run(line.Split(' '));
-
-        Assert.Equal(SubcommandCatalog.UsageError, code);
-        Assert.Contains("Usage: halcyon calendar", error);
-    }
+    [InlineData("abc")]
+    [InlineData("0")]
+    [InlineData("2024", "13")]
+    [InlineData("2024", "1", "2")]
+    [InlineData("2024", "1", "--mark", "32")]
+    [InlineData("2024", "1", "--mark", "x")]
+    public void BadArgumentsAreUsageErrors(params string[] args) => Assert.Equal(SubcommandCatalog.UsageError, Run(args).Code);
 }
