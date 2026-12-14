@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> and last <c>--truncate</c>, in that order.
 /// </summary>
 /// <remarks>Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.</remarks>
 internal static class NameSelection
@@ -86,6 +86,15 @@ internal static class NameSelection
             if (names.Count == 0)
             {
                 return Failed(names, $"{CommandLine.ContainsOption} leaves no one to greet.");
+            }
+        }
+
+        if (values.TryGetValue(CommandLine.StartsWithOption, out var prefix))
+        {
+            names = names.Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (names.Count == 0)
+            {
+                return Failed(names, $"{CommandLine.StartsWithOption} leaves no one to greet.");
             }
         }
 

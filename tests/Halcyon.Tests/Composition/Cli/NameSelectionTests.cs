@@ -113,6 +113,14 @@ public class NameSelectionTests
         Assert.Equal("--first-names and --last-names cannot be used together.", Run(["Ada Lovelace"], "--first-names", "--last-names").Problem);
 
     [Fact]
+    public void Apply_WithStartsWith_KeepsNamesThatBeginWithTheTextIgnoringCase() =>
+        Assert.Equal(["Grace", "gus"], Run(["Ada", "Grace", "Hugo", "gus"], "--starts-with", "G").Names);
+
+    [Fact]
+    public void Apply_WithStartsWith_DoesNotMatchInTheMiddle() =>
+        Assert.Equal("--starts-with leaves no one to greet.", Run(["Grace"], "--starts-with", "ra").Problem);
+
+    [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
         var result = Run(["d", "b", "B", "a", "c", "x"], "--unique", "--exclude", "x", "--order", "ascending", "--skip", "1", "--limit", "2");

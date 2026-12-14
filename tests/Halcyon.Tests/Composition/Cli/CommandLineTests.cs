@@ -68,6 +68,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--starts-with")]
     [InlineData("--contains")]
     [InlineData("--max-length")]
     [InlineData("--min-length")]
@@ -117,6 +118,7 @@ public class CommandLineTests
     [InlineData("--exclude")]
     [InlineData("--only")]
     [InlineData("--skip")]
+    [InlineData("--starts-with")]
     [InlineData("--contains")]
     [InlineData("--max-length")]
     [InlineData("--min-length")]
@@ -232,6 +234,10 @@ public class CommandLineTests
     [Fact]
     public void Parse_WithContains_KeepsMatchingNames() =>
         Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Ada,Grace", "--contains", "rac"));
+
+    [Fact]
+    public void Parse_WithStartsWith_KeepsMatchingNames() =>
+        Assert.Equal(GreetingOf("--name", "Grace"), GreetingOf("--name", "Ada,Grace", "--starts-with", "gr"));
 
     [Fact]
     public void Parse_WithEvery_GreetsEveryNthName() =>
