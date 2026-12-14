@@ -904,6 +904,25 @@ public class CommandLineTests
     }
 
     [Fact]
+    public void Parse_WithATimeCycle_GreetsPeopleForTimesInTurn()
+    {
+        var request = RequestOf("--name", "A,B,C", "--group", "each", "--time-cycle", "morning,2pm")!;
+        Assert.Equal(["Good morning", "Good afternoon", "Good morning"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAnUnknownTimeInTheTimeCycle_SaysSo() =>
+        Assert.Equal("Unknown time 'dusk'. Choose one of: morning, afternoon, evening, night, or an hour such as 9 or 2pm.", ProblemOf("--name", "A", "--group", "each", "--time-cycle", "dusk"));
+
+    [Fact]
+    public void Parse_WithATimeCycleWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--time-cycle needs --group each, to greet each person in the next time of day.", ProblemOf("--name", "A", "--time-cycle", "night"));
+
+    [Fact]
+    public void Parse_WithATimeCycleAndAnOnCycle_SaysTheyClash() =>
+        Assert.Equal("--time-cycle and --on-cycle cannot be used together; choose one list to hand out.", ProblemOf("--name", "A", "--group", "each", "--time-cycle", "night", "--on-cycle", "monday"));
+
+    [Fact]
     public void Parse_WithAnUnknownDayInTheOnCycle_SaysSo() =>
         Assert.Equal("Unknown day 'funday'. Choose one of: monday, tuesday, wednesday, thursday, friday, saturday, sunday, or a date such as 2026-12-25.", ProblemOf("--name", "A", "--group", "each", "--on-cycle", "funday"));
 

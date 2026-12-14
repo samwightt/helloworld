@@ -136,10 +136,11 @@ internal static class PerPersonAssembly
     [
         (CommandLine.LanguageCycleOption, "language", LanguageCycle.TryRead),
         (CommandLine.SalutationCycleOption, "opening", SalutationCycle.TryRead),
+        (CommandLine.TimeCycleOption, "time of day", DayPartCycle.TryRead),
         (CommandLine.OnCycleOption, "day", WeekdayCycle.TryRead),
     ];
 
-    /// <summary>Reads <c>--language-cycle</c>, <c>--salutation-cycle</c> or <c>--on-cycle</c>, the opening words handed out in turn.</summary>
+    /// <summary>Reads <c>--language-cycle</c>, <c>--salutation-cycle</c>, <c>--time-cycle</c> or <c>--on-cycle</c>, the opening words handed out in turn.</summary>
     public static bool TryReadCycle(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out IReadOnlyList<Salutation> cycle, out string? problem)
     {
         problem = null;
