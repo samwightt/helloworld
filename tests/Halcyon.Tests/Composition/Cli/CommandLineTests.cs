@@ -1976,16 +1976,17 @@ public class CommandLineTests
     [InlineData("percent", LineNumbering.Percent)]
     [InlineData("at", LineNumbering.At)]
     [InlineData("dollar", LineNumbering.Dollar)]
+    [InlineData("bang", LineNumbering.Bang)]
     public void Parse_WithANumbering_NumbersTheLines(string name, LineNumbering expected) =>
         Assert.Equal(expected, RequestOf("--number", name)!.Numbering);
 
     [Fact]
     public void Parse_WithAnUnknownNumbering_ListsTheKnownOnes() =>
-        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter, padded, dash, slash, arrow, pipe, star, plus, equals, tilde, caret, percent, at, dollar.", ProblemOf("--number", "hex"));
+        Assert.Equal("Unknown numbering 'hex'. Choose one of: none, dot, paren, bracket, roman, letter, hash, colon, upper-roman, upper-letter, padded, dash, slash, arrow, pipe, star, plus, equals, tilde, caret, percent, at, dollar, bang.", ProblemOf("--number", "hex"));
 
     [Fact]
     public void Parse_WithListNumberings_ListsThem() =>
-        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash", "slash", "arrow", "pipe", "star", "plus", "equals", "tilde", "caret", "percent", "at", "dollar"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
+        Assert.Equal(["none", "dot", "paren", "bracket", "roman", "letter", "hash", "colon", "upper-roman", "upper-letter", "padded", "dash", "slash", "arrow", "pipe", "star", "plus", "equals", "tilde", "caret", "percent", "at", "dollar", "bang"], InformationOf("--list", "numberings")!.Split(Environment.NewLine));
 
     [Fact]
     public void Parse_WithNoFormat_IsText() =>

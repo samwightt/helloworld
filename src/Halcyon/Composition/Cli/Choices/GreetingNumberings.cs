@@ -27,7 +27,8 @@ internal static class GreetingNumberings
         ("caret", LineNumbering.Caret),
         ("percent", LineNumbering.Percent),
         ("at", LineNumbering.At),
-        ("dollar", LineNumbering.Dollar));
+        ("dollar", LineNumbering.Dollar),
+        ("bang", LineNumbering.Bang));
 
     /// <summary>The numbering names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;
