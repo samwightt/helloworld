@@ -1,4 +1,5 @@
 using Halcyon.Domain.Patterns.Sequencing;
+using Halcyon.Application.Failures;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -20,29 +21,61 @@ internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>, IExplai
 
     /// <summary>Creates a set over rules that have already been chained.</summary>
     /// <param name="rules">The rules, in order.</param>
-    private ExitCodeRuleSet(Chain<IExitCodeRule<TResult>> rules) => _rules = rules;
+    /// <exception cref="InvalidOperationException">A rule that always decides is followed by another rule, which could never run.</exception>
+    private ExitCodeRuleSet(Chain<IExitCodeRule<TResult>> rules)
+    {
+        _rules = rules;
+        var shadowing = rules.Links.ToList().FindIndex(static rule => rule.AlwaysDecides);
+        if (shadowing >= 0 && shadowing < rules.Links.Count - 1)
+        {
+            throw Breach.Of(
+                $"Rule {shadowing + 1} ({Explanations.Of(rules.Links[shadowing])}) decides every result, " +
+                $"so rule {shadowing + 2} ({Explanations.Of(rules.Links[shadowing + 1])}) could never run. Rules: {Describe()}.").ToException();
+        }
+    }
 
     /// <summary>Makes a set from rules.</summary>
     /// <param name="rules">The rules, in the order they are asked; may be empty.</param>
     /// <returns>A set over a copy of <paramref name="rules"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> or one of its elements is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A rule that always decides is followed by another rule.</exception>
     public static ExitCodeRuleSet<TResult> Of(IEnumerable<IExitCodeRule<TResult>> rules) =>
         new(Chain<IExitCodeRule<TResult>>.Of(Argument.NotNull(rules)));
 
     /// <summary>Asks the rules in order until one names a code.</summary>
     /// <param name="result">What is being judged.</param>
     /// <returns>The first code a rule names; <see langword="null"/> when every rule declines or there are none.</returns>
+    /// <exception cref="InvalidOperationException">A rule threw something that is not fatal; the message says which rule, and the original is the inner exception.</exception>
     public ExitCode? Decide(TResult result)
     {
-        foreach (var rule in _rules.Links)
+        for (var position = 0; position < _rules.Links.Count; position++)
         {
-            if (rule.Decide(result) is { } decided)
+            if (Ask(position, result) is { } decided)
             {
                 return decided;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Asks one rule, naming it if it fails, so a broken rule is not an anonymous exception from the middle of the exit path.</summary>
+    /// <param name="position">The zero-based position of the rule.</param>
+    /// <param name="result">What is being judged.</param>
+    /// <returns>What the rule decided.</returns>
+    /// <exception cref="InvalidOperationException">The rule threw something that is not fatal.</exception>
+    private ExitCode? Ask(int position, TResult result)
+    {
+        var rule = _rules.Links[position];
+        try
+        {
+            return rule.Decide(result);
+        }
+        catch (Exception failure) when (!FatalFailures.Includes(failure))
+        {
+            throw new InvalidOperationException(
+                $"Rule {position + 1} of {_rules.Links.Count} ({Explanations.Of(rule)}) failed: {FailureMessage.From(failure)}", failure);
+        }
     }
 
     /// <summary>Lists the rules, for failures that need to say who was asked.</summary>

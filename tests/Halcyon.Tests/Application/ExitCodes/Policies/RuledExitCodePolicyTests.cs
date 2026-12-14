@@ -39,7 +39,7 @@ public class RuledExitCodePolicyTests
     public void CodeFor_DoesNotAskRulesAfterOneDecides()
     {
         var later = new DecliningRule();
-        var policy = RuledExitCodePolicy<string>.Of([ExitCodeRules.Always<string>(ExitCode.Success), later]);
+        var policy = RuledExitCodePolicy<string>.Of([new MatchingRule("x", ExitCode.Success), later]);
 
         Assert.Equal(ExitCode.Success, policy.CodeFor("x"));
         Assert.Equal(0, later.Asked);

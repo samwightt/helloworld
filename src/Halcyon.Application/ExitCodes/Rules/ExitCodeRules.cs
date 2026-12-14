@@ -23,6 +23,9 @@ internal static class ExitCodeRules
         /// <inheritdoc />
         public ExitCode? Decide(TResult result) => code;
 
+        /// <summary>An "always" rule claims every result.</summary>
+        public bool AlwaysDecides => true;
+
         /// <inheritdoc />
         public string Explain() => $"Always {code.Value}";
     }

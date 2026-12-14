@@ -14,4 +14,10 @@ internal interface IExitCodeRule<in TResult>
     /// <param name="result">What the command produced.</param>
     /// <returns>The exit code this rule chooses, or <see langword="null"/> to defer to the next rule.</returns>
     ExitCode? Decide(TResult result);
+
+    /// <summary>
+    /// Whether this rule claims every result, so that any rule after it could never run. A rule that
+    /// is conditional, or does not know, leaves this at its default.
+    /// </summary>
+    bool AlwaysDecides => false;
 }
