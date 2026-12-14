@@ -24,10 +24,16 @@ public sealed record Recipient : NonBlankValue
     /// </summary>
     /// <param name="greeter">The greeter that composes the greeting.</param>
     /// <returns>The greeting <paramref name="greeter"/> produces for this recipient.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="greeter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="greeter"/> is <see langword="null"/>; the message names the recipient.</exception>
+    /// <exception cref="InvalidOperationException">The greeter produced no greeting; the message names the greeter and the recipient.</exception>
     public Greeting GreetedBy(IGreeter greeter)
     {
-        ArgumentNullException.ThrowIfNull(greeter);
-        return greeter.Greet(this);
+        if (greeter is null)
+        {
+            throw new ArgumentNullException(nameof(greeter), $"No greeter was given to greet \"{this}\".");
+        }
+
+        var greeting = greeter.Greet(this);
+        return greeting ?? throw new InvalidOperationException($"{Halcyon.Domain.Text.TypeNames.Of(greeter)} produced no greeting for \"{this}\".");
     }
 }

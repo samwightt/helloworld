@@ -134,4 +134,13 @@ public class FramingTests
     [Fact]
     public void Frame_OfParts_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => Framing.Standard().Frame((LineParts)null!));
+
+    [Fact]
+    public void LineFor_NamesTheFramingWhenTheGreetingIsMissing()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Framing.Standard().LineFor(null!));
+
+        Assert.Equal("greeting", failure.ParamName);
+        Assert.Contains("There is no greeting to frame with the separator \", \" and terminator \"!\"", failure.Message);
+    }
 }

@@ -30,4 +30,13 @@ public class TerminatorTests
 
     [Fact]
     public void ExclamationMark_EqualsOneBuiltFromThatText() => Assert.Equal(new Terminator("!"), Terminator.ExclamationMark());
+
+    [Fact]
+    public void End_NamesTheTerminatorAndWhatItWasToEnd()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Terminator.ExclamationMark().End(null!));
+
+        Assert.Equal("text", failure.ParamName);
+        Assert.Contains("A terminator (\"!\") cannot end a missing text.", failure.Message);
+    }
 }

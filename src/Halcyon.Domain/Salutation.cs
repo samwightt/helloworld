@@ -25,7 +25,11 @@ public sealed record Salutation : NonBlankValue, IGreeter
     /// <exception cref="ArgumentNullException"><paramref name="recipient"/> is <see langword="null"/>.</exception>
     public Greeting Greet(Recipient recipient)
     {
-        ArgumentNullException.ThrowIfNull(recipient);
+        if (recipient is null)
+        {
+            throw new ArgumentNullException(nameof(recipient), $"The salutation \"{this}\" has no one to greet.");
+        }
+
         return Greeting.Of(this, recipient);
     }
 }

@@ -47,4 +47,13 @@ public class SalutationTests
     [Fact]
     public void ToString_ReturnsText() =>
         Assert.Equal("Hi", new Salutation("Hi").ToString());
+
+    [Fact]
+    public void Greet_NamesTheSalutationWhenThereIsNoRecipient()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Salutation.Hello.Greet(null!));
+
+        Assert.Equal("recipient", failure.ParamName);
+        Assert.Contains("The salutation \"Hello\" has no one to greet.", failure.Message);
+    }
 }

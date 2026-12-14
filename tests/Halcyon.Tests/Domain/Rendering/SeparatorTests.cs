@@ -36,4 +36,15 @@ public class SeparatorTests
 
     [Fact]
     public void CommaSpace_EqualsOneBuiltFromThatText() => Assert.Equal(new Separator(", "), Separator.CommaSpace());
+
+    [Fact]
+    public void Join_NamesTheSeparatorAndTheMissingPart()
+    {
+        var before = Assert.Throws<ArgumentNullException>(() => Separator.CommaSpace().Join(null!, "x"));
+        var after = Assert.Throws<ArgumentNullException>(() => Separator.CommaSpace().Join("x", null!));
+
+        Assert.Equal("before", before.ParamName);
+        Assert.Contains("A separator (\", \") cannot join a missing before.", before.Message);
+        Assert.Equal("after", after.ParamName);
+    }
 }

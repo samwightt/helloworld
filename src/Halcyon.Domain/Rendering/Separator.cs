@@ -29,8 +29,6 @@ internal sealed record Separator : PunctuationMark
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public string Join(string before, string after)
     {
-        ArgumentNullException.ThrowIfNull(before);
-        ArgumentNullException.ThrowIfNull(after);
-        return string.Concat(before, Text, after);
+        return string.Concat(Applied(before, "join", nameof(before)), Text, Applied(after, "join", nameof(after)));
     }
 }

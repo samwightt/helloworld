@@ -41,7 +41,16 @@ internal sealed record LineParts
     /// <returns>The pair of pieces.</returns>
     /// <exception cref="ArgumentNullException">Either argument is <see langword="null"/>.</exception>
     public static LineParts Of(NonBlankValue first, NonBlankValue second) =>
-        Of(Argument.NotNull(first).ToString(), Argument.NotNull(second).ToString());
+        Of(Present(first, nameof(first), "first").ToString(), Present(second, nameof(second), "second").ToString());
+
+    /// <summary>Insists a value is present, naming which of the two parts of the line is missing.</summary>
+    /// <param name="value">The value given for the part.</param>
+    /// <param name="parameter">The parameter it was passed as.</param>
+    /// <param name="place">Which part of the line it was for ("first" or "second").</param>
+    /// <returns><paramref name="value"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>; the message says which part is missing.</exception>
+    private static NonBlankValue Present(NonBlankValue? value, string parameter, string place) =>
+        value ?? throw new ArgumentNullException(parameter, $"A line needs both of its parts, and the {place} part is missing.");
 
     /// <summary>Puts the pieces together with a framing's separator and terminator.</summary>
     /// <param name="framing">Says what goes between and after the pieces.</param>

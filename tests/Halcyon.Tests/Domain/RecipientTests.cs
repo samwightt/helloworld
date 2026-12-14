@@ -91,4 +91,26 @@ public class RecipientTests
         Assert.Equal("value", failure.ParamName);
         Assert.StartsWith("A Recipient needs some text.", failure.Message);
     }
+
+    private sealed class SilentGreeter : IGreeter
+    {
+        public Greeting Greet(Recipient recipient) => null!;
+    }
+
+    [Fact]
+    public void GreetedBy_NamesTheRecipientWhenThereIsNoGreeter()
+    {
+        var failure = Assert.Throws<ArgumentNullException>(() => Recipient.World.GreetedBy(null!));
+
+        Assert.Equal("greeter", failure.ParamName);
+        Assert.Contains("No greeter was given to greet \"World\"", failure.Message);
+    }
+
+    [Fact]
+    public void GreetedBy_NamesTheGreeterThatProducedNothing()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => Recipient.World.GreetedBy(new SilentGreeter()));
+
+        Assert.Equal("SilentGreeter produced no greeting for \"World\".", failure.Message);
+    }
 }

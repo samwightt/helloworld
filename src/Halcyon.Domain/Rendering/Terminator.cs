@@ -27,7 +27,6 @@ internal sealed record Terminator : PunctuationMark
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public string End(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        return string.Concat(text, Text);
+        return string.Concat(Applied(text, "end", nameof(text)), Text);
     }
 }

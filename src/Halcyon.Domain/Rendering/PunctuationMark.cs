@@ -30,6 +30,18 @@ internal abstract record PunctuationMark
     /// <summary>The fixed text.</summary>
     public string Text { get; }
 
+    /// <summary>
+    /// Insists that text a mark is to be applied to is present, naming the mark and what it was to do
+    /// when it is not, so a missing part is reported by the mark that needed it, not as a bare null.
+    /// </summary>
+    /// <param name="text">The text handed to the mark.</param>
+    /// <param name="duty">What the mark was doing with it, for example "join" or "end".</param>
+    /// <param name="parameter">The name of the parameter that was <see langword="null"/>.</param>
+    /// <returns><paramref name="text"/>, unchanged.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>; the message names the mark, its text and its duty.</exception>
+    protected string Applied(string? text, string duty, string parameter) =>
+        text ?? throw new ArgumentNullException(parameter, $"A {GetType().Name.ToLowerInvariant()} (\"{Text}\") cannot {duty} a missing {parameter}.");
+
     /// <summary>The template token that prints this mark.</summary>
     /// <returns>A literal token for <see cref="Text"/>.</returns>
     public ILineToken ToToken() => LineTokens.Literal(Text);

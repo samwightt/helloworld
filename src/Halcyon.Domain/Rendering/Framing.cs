@@ -104,6 +104,11 @@ internal sealed record Framing
     /// <exception cref="ArgumentNullException"><paramref name="greeting"/> is <see langword="null"/>.</exception>
     public PunctuatedLine LineFor(Greeting greeting)
     {
-        return PunctuatedLine.Of(Argument.NotNull(greeting).ToLineParts(), this);
+        if (greeting is null)
+        {
+            throw new ArgumentNullException(nameof(greeting), $"There is no greeting to frame with the {Describe()}.");
+        }
+
+        return PunctuatedLine.Of(greeting.ToLineParts(), this);
     }
 }

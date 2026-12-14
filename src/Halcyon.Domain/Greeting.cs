@@ -60,7 +60,15 @@ public sealed record Greeting : IGreetingSource
     /// <param name="other">The greeting to compare with.</param>
     /// <returns><see langword="true"/> if <paramref name="other"/> has an equal salutation and recipient.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
-    public bool IsSameAs(Greeting other) => Equals(Argument.NotNull(other));
+    public bool IsSameAs(Greeting other)
+    {
+        if (other is null)
+        {
+            throw new ArgumentNullException(nameof(other), $"There is no greeting to compare {Describe()} with.");
+        }
+
+        return Equals(other);
+    }
 
     /// <summary>The longest a greeting's wording may be in a message, in visible characters.</summary>
     public const int LongestWording = 80;
@@ -87,7 +95,11 @@ public sealed record Greeting : IGreetingSource
     /// <exception cref="ArgumentException">The joined line is blank.</exception>
     public GreetingText Render(Punctuation punctuation)
     {
-        ArgumentNullException.ThrowIfNull(punctuation);
+        if (punctuation is null)
+        {
+            throw new ArgumentNullException(nameof(punctuation), $"{Describe()} cannot be rendered without punctuation.");
+        }
+
         return punctuation.ToRenderer().Render(this);
     }
 }

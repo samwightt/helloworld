@@ -144,4 +144,16 @@ public class GreetingTests
         Assert.EndsWith("…\"", described);
         Assert.Equal(Greeting.LongestWording + 2, new System.Globalization.StringInfo(described).LengthInTextElements);
     }
+
+    [Fact]
+    public void NullArguments_NameTheGreetingAndWhatWasMissing()
+    {
+        var same = Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.IsSameAs(null!));
+        var render = Assert.Throws<ArgumentNullException>(() => Greeting.HelloWorld.Render(null!));
+
+        Assert.Equal("other", same.ParamName);
+        Assert.Contains("to compare \"Hello World\" with", same.Message);
+        Assert.Equal("punctuation", render.ParamName);
+        Assert.Contains("\"Hello World\" cannot be rendered without punctuation", render.Message);
+    }
 }

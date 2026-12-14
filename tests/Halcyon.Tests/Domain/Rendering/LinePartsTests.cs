@@ -53,4 +53,16 @@ public class LinePartsTests
         Assert.Throws<ArgumentException>(() => LineParts.Of(new string('x', 201), "b"));
         Assert.Equal(200, LineParts.Of("a", new string('x', 200)).Second.Length);
     }
+
+    [Fact]
+    public void Of_SaysWhichPartIsMissing()
+    {
+        var first = Assert.Throws<ArgumentNullException>(() => LineParts.Of(null!, new Recipient("World")));
+        var second = Assert.Throws<ArgumentNullException>(() => LineParts.Of(Salutation.Hello, null!));
+
+        Assert.Equal("first", first.ParamName);
+        Assert.Contains("the first part is missing", first.Message);
+        Assert.Equal("second", second.ParamName);
+        Assert.Contains("the second part is missing", second.Message);
+    }
 }
