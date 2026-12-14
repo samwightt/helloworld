@@ -962,6 +962,28 @@ public class CommandLineTests
         Assert.Equal($"--echo needs a whole number from 1 to 10, not '{value}'.", ProblemOf("--echo", value));
 
     [Fact]
+    public void Parse_WithEchoFor_GivesThosePeopleACountOfTheirOwn()
+    {
+        var request = RequestOf("--name", "Ada,Bo,Cy", "--group", "each", "--echo", "2", "--echo-for", "A*=1,Cy=3")!;
+        Assert.Equal(["Ada", "Bo", "Bo", "Cy", "Cy", "Cy"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithEchoForWithoutGroupEach_SaysSo() =>
+        Assert.Equal("--echo-for needs --group each, to say each person's greeting a number of times of their own.", ProblemOf("--name", "Ada", "--echo-for", "Ada=2"));
+
+    [Fact]
+    public void Parse_WithEchoForNamingNobodyGreeted_SaysSo() =>
+        Assert.Equal("--echo-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--echo-for", "Z*=2"));
+
+    [Theory]
+    [InlineData("Ada=0")]
+    [InlineData("Ada=11")]
+    [InlineData("Ada=lots")]
+    public void Parse_WithABadEchoFor_SaysWhatIsAllowed(string pair) =>
+        Assert.Equal($"--echo-for needs a whole number from 1 to 10 for Ada, not '{pair[4..]}'.", ProblemOf("--name", "Ada", "--group", "each", "--echo-for", pair));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

@@ -57,6 +57,7 @@ internal static class CommandLineHelp
         $"  {CommandLine.RepeatOption} <times>      How many times to print it, 1 to {GreetingRequest.MostTimes} (default: 1).",
         $"  {CommandLine.RoundGapOption} <n>        Blank lines between the rounds of --repeat, 0 to {GreetingRequest.MostRoundGap} (default: 0).",
         $"  {CommandLine.EchoOption} <n>            Say each greeting n times in a row, 1 to {CommandLine.MostEcho} (default: 1); unlike --repeat, which repeats the whole set.",
+        $"  {CommandLine.EchoForOption} <pairs>     Say chosen people's greetings a number of times of their own, e.g. Ada=3,B*=2; needs --group each; beats --echo.",
         $"  {CommandLine.HeaderOption} <text>       A line written once before the first greeting; may be empty for a blank line; {{count}}, {{rounds}} and {{total}} count the greetings.",
         $"  {CommandLine.FooterOption} <text>       A line written once after the last greeting of a successful run; may be empty; takes the same counting placeholders.",
         $"  {CommandLine.CaseOption} <case>         Letter case of the words: {string.Join(", ", GreetingCases.Names)} (default: as typed).",

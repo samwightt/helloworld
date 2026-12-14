@@ -60,6 +60,9 @@ with `--output` (unless `--dry-run` is given).
 `--echo <n>` (1 to 10) says each greeting n times in a row where it stands (`--echo 2 --name Ada,Grace --group each`
 prints Ada twice, then Grace twice), whereas `--repeat` repeats the whole set.
 
+`--echo-for Ada=3,B*=2` gives particular people a count of their own (names may be patterns, the later entry wins,
+and it needs `--group each`); everyone else keeps `--echo`.
+
 `--header <text>` and `--footer <text>` write one line before the first greeting
 and after the last (a footer only after a successful run), to the screen or the
 `--output` file; either may be empty for a blank line, and neither is counted by

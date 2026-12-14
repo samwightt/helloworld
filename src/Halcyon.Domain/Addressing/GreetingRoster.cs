@@ -62,18 +62,32 @@ internal sealed class GreetingRoster
 
     /// <summary>Greets everyone.</summary>
     /// <param name="plan">Which salutation each person gets.</param>
-    /// <param name="echo">How many times in a row each person's greeting is said; 1 says it once.</param>
-    /// <returns>One greeting per recipient, in order, each repeated <paramref name="echo"/> times where it stands.</returns>
+    /// <param name="echo">How many times in a row each person's greeting is said unless they have a count of their own; 1 says it once.</param>
+    /// <param name="echoFor">People (by name or <see cref="NamePattern"/>) with a count of their own; when several entries match a person the later one wins.</param>
+    /// <returns>One greeting per recipient, in order, each said as many times in a row as its person's count.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="echo"/> is less than 1.</exception>
-    public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1)
+    /// <exception cref="ArgumentOutOfRangeException">A count is less than 1.</exception>
+    public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1, IEnumerable<KeyValuePair<string, int>>? echoFor = null)
     {
         Argument.NotNull(plan, typeof(GreetingRoster));
-        if (echo < 1)
+        var own = (echoFor ?? []).Select(entry => (Who: new NamePattern(entry.Key), entry.Value)).ToArray();
+        if (echo < 1 || own.Any(entry => entry.Value < 1))
         {
             throw new ArgumentOutOfRangeException(nameof(echo), echo, "A greeting is said at least once.");
         }
 
-        return plan.Greet(Recipients).SelectMany(greeting => Enumerable.Repeat(greeting, echo)).ToArray();
+        return plan.Greet(Recipients)
+            .SelectMany(greeting => Enumerable.Repeat(greeting, own.LastOrDefault(entry => entry.Who.IsMatch(greeting.Recipient.ToString())).Value is > 0 and var theirs ? theirs : echo))
+            .ToArray();
+    }
+
+    /// <summary>Finds the first name or pattern that picks out nobody being greeted.</summary>
+    /// <param name="patterns">The names or patterns given.</param>
+    /// <returns>The first that matches no recipient, or <see langword="null"/> when each matches someone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="patterns"/> is <see langword="null"/>.</exception>
+    public string? Absent(IEnumerable<string> patterns)
+    {
+        ArgumentNullException.ThrowIfNull(patterns);
+        return patterns.FirstOrDefault(pattern => !Phrases.Any(new NamePattern(pattern).IsMatch));
     }
 }

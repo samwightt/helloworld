@@ -51,7 +51,12 @@ internal static class GreetingAssembly
             return false;
         }
 
-        greetings = roster.Greet(new SalutationPlan(opener, own, cycle), echo ?? 1);
+        if (!TryReadEchoes(values, grouping, roster, out var echoFor, out problem))
+        {
+            return false;
+        }
+
+        greetings = roster.Greet(new SalutationPlan(opener, own, cycle), echo ?? 1, echoFor);
         return true;
     }
 
@@ -185,6 +190,36 @@ internal static class GreetingAssembly
             }
 
             own = [.. own, .. worded];
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
+    private static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
+    {
+        problem = null;
+        echoFor = [];
+        if (!values.TryGetValue(CommandLine.EchoForOption, out var typed))
+        {
+            return true;
+        }
+
+        if (!grouping.EachPerson)
+        {
+            problem = $"{CommandLine.EchoForOption} needs {CommandLine.GroupOption} each, to say each person's greeting a number of times of their own.";
+            return false;
+        }
+
+        if (!EchoOverrides.TryRead(typed, out echoFor, out problem))
+        {
+            return false;
+        }
+
+        if (roster.Absent(echoFor.Select(entry => entry.Key)) is { } absent)
+        {
+            problem = $"{CommandLine.EchoForOption} names '{absent}', who is not being greeted.";
+            return false;
         }
 
         return true;

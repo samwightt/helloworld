@@ -75,4 +75,25 @@ public class GreetingRosterTests
     [Fact]
     public void Greet_RefusesAnEchoBelowOne() =>
         Assert.Equal("echo", Assert.Throws<ArgumentOutOfRangeException>(() => Roster(NameGrouping.Each, null, null, "Ada").Greet(new SalutationPlan(Salutation.Hello, []), 0)).ParamName);
+
+    [Fact]
+    public void Greet_WithEchoFor_GivesThosePeopleACountOfTheirOwn()
+    {
+        var roster = Roster(NameGrouping.Each, null, null, "Ada", "Al", "Grace");
+        var greetings = roster.Greet(new SalutationPlan(Salutation.Hello, []), 1, [KeyValuePair.Create("A*", 2), KeyValuePair.Create("Al", 3)]);
+        Assert.Equal(["Ada", "Ada", "Al", "Al", "Al", "Grace"], greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Greet_RefusesAnEchoForBelowOne() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Roster(NameGrouping.Each, null, null, "Ada").Greet(new SalutationPlan(Salutation.Hello, []), 1, [KeyValuePair.Create("Ada", 0)]));
+
+    [Fact]
+    public void Absent_NamesTheFirstPatternPickingOutNobody()
+    {
+        var roster = Roster(NameGrouping.Each, null, null, "Ada", "Grace");
+        Assert.Equal("Z*", roster.Absent(["A*", "Z*", "Bob"]));
+        Assert.Null(roster.Absent(["A*", "grace"]));
+        Assert.Throws<ArgumentNullException>(() => roster.Absent(null!));
+    }
 }
