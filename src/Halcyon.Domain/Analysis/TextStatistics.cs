@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Halcyon.Domain.Text.Tokenizing;
 
 namespace Halcyon.Domain.Analysis;
 
@@ -15,7 +16,7 @@ internal sealed partial class TextStatistics
     {
         Characters = text.Length;
         Lines = text.Length == 0 ? 0 : text.Replace("\r\n", "\n").TrimEnd('\n').Split('\n').Length;
-        _words = WordPattern().Matches(text).Select(match => match.Value).ToArray();
+        _words = WordTokenizer.Words(text).ToArray();
         _frequencies = _words.GroupBy(word => word.ToLowerInvariant(), StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
         Sentences = SentenceEnd().Matches(text).Count + (text.TrimEnd().Length > 0 && !EndsSentence(text) ? 1 : 0);
     }
@@ -77,9 +78,6 @@ internal sealed partial class TextStatistics
         var trimmed = text.TrimEnd();
         return trimmed.EndsWith('.') || trimmed.EndsWith('!') || trimmed.EndsWith('?');
     }
-
-    [GeneratedRegex(@"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*")]
-    private static partial Regex WordPattern();
 
     [GeneratedRegex(@"[.!?]+(?=\s|$)")]
     private static partial Regex SentenceEnd();
