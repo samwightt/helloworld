@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns;
 using Halcyon.Output.Terminals;
 namespace Halcyon.Output.Terminals.Streams;
 
@@ -46,11 +47,36 @@ internal sealed record OutputErrorPair<T>
     /// <param name="convert">Converts one half.</param>
     /// <returns>A pair of the converted halves, output converted before error.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="convert"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="convert"/> produced nothing for a half; the message names the half.</exception>
     /// <exception cref="Exception">Whatever <paramref name="convert"/> throws propagates; the error half is not converted if the output half fails.</exception>
     public OutputErrorPair<TResult> Map<TResult>(Func<T, TResult> convert)
         where TResult : class
     {
         ArgumentNullException.ThrowIfNull(convert);
-        return OutputErrorPair<TResult>.Of(convert(Output), convert(Error));
+        return OutputErrorPair<TResult>.Of(Converted(StreamSide.Output, convert), Converted(StreamSide.Error, convert));
+    }
+
+    /// <summary>Picks one half of the pair by side.</summary>
+    /// <param name="side">Which half to pick.</param>
+    /// <returns>The output for <see cref="StreamSide.Output"/>, the error for <see cref="StreamSide.Error"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined side.</exception>
+    public T Half(StreamSide side) => side switch
+    {
+        StreamSide.Output => Output,
+        StreamSide.Error => Error,
+        _ => throw new ArgumentOutOfRangeException(nameof(side), side, "A pair has only an output half and an error half."),
+    };
+
+    /// <summary>Converts one half and insists the conversion produced something, naming the half if it did not.</summary>
+    /// <typeparam name="TResult">What the half becomes.</typeparam>
+    /// <param name="side">Which half is being converted.</param>
+    /// <param name="convert">Converts one half.</param>
+    /// <returns>What <paramref name="convert"/> produced for the half on <paramref name="side"/>.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="convert"/> produced nothing; the message names <paramref name="side"/>.</exception>
+    private TResult Converted<TResult>(StreamSide side, Func<T, TResult> convert)
+        where TResult : class
+    {
+        var breach = Breach.Of($"Converting the {side.Wording()} of the pair produced nothing.");
+        return breach.Unless(convert(Half(side)));
     }
 }

@@ -58,8 +58,20 @@ public class OutputErrorPairTests
         Assert.Throws<ArgumentNullException>(() => new OutputErrorPair<string>("a", "b").Map<string>(null!));
 
     [Fact]
-    public void Map_RejectsAConversionThatYieldsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new OutputErrorPair<string>("a", "b").Map<string>(_ => null!));
+    public void Map_NamesTheOutputHalfWhenItsConversionYieldsNull()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => new OutputErrorPair<string>("a", "b").Map<string>(_ => null!));
+
+        Assert.Contains("output half", failure.Message);
+    }
+
+    [Fact]
+    public void Map_NamesTheErrorHalfWhenOnlyItsConversionYieldsNull()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => new OutputErrorPair<string>("a", "b").Map<string>(half => half == "b" ? null! : half));
+
+        Assert.Contains("error half", failure.Message);
+    }
 
     [Fact]
     public void StreamPair_MapsItsStreamsThroughTheSamePairing()
@@ -109,5 +121,25 @@ public class OutputErrorPairTests
     {
         Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Of(null!, "b"));
         Assert.Throws<ArgumentNullException>(() => OutputErrorPair<string>.Of("a", null!));
+    }
+
+    [Fact]
+    public void Half_PicksTheSideRequested()
+    {
+        var pair = new OutputErrorPair<string>("out", "err");
+
+        Assert.Equal("out", pair.Half(StreamSide.Output));
+        Assert.Equal("err", pair.Half(StreamSide.Error));
+    }
+
+    [Fact]
+    public void Half_RejectsASideThatIsNotDefined() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new OutputErrorPair<string>("out", "err").Half((StreamSide)7));
+
+    [Fact]
+    public void Wording_NamesEachSide()
+    {
+        Assert.Equal("output half", StreamSide.Output.Wording());
+        Assert.Equal("error half", StreamSide.Error.Wording());
     }
 }
