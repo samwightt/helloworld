@@ -166,7 +166,7 @@ internal static class TextRules
         /// <inheritdoc />
         public string? Apply(string? text)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(text, "value");
+            Presence.NotBlank(text, "The value", "value");
             return text;
         }
     }

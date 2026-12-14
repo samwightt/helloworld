@@ -51,7 +51,7 @@ internal sealed class ProfileRequirements
         _required = [.. required];
         foreach (var aspect in _required)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(aspect, nameof(required));
+            Presence.NotBlank(aspect, "A required aspect", nameof(required));
         }
 
         var repeated = new Offenders();
@@ -110,7 +110,7 @@ internal sealed class ProfileRequirements
             throw new ArgumentNullException(nameof(builder), "A profile cannot be verified without the builder it configured.");
         }
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(profile);
+        Presence.NotBlank(profile, "A profile's name");
         Demand(_decided.Unmet(builder.Decided.Names), () => $"Profile: {profile}. Decided: {builder.Decided.Provenance()}.");
         return builder;
     }

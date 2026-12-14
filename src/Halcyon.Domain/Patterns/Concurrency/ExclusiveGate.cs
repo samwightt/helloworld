@@ -34,7 +34,7 @@ internal sealed class ExclusiveGate : WorkGate
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="patience"/> is not positive.</exception>
     internal ExclusiveGate(TimeSpan patience)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(patience, TimeSpan.Zero);
+        Bounds.Positive(patience, "An exclusive gate's patience");
         _patience = patience;
     }
 

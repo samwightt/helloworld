@@ -22,7 +22,7 @@ internal abstract class Named : IExplained
     /// <exception cref="ArgumentException"><paramref name="name"/> is null, blank or has a line break, which would split the "Stack:" line of a message.</exception>
     protected Named(string name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Presence.NotBlank(name, "A name");
         _name = LineText.Require(name.Trim(), LongestName);
     }
 

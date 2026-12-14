@@ -198,4 +198,12 @@ public class ProfileRequirementsTests
         Assert.Equal("required", failure.ParamName);
         Assert.Contains("aspects it requires", failure.Message);
     }
+
+    [Fact]
+    public void BlankAspect_SaysWhichKindOfThingWasBlank()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => ProfileRequirements.Of("layout", " "));
+        Assert.Equal("required", failure.ParamName);
+        Assert.Contains("A required aspect cannot be blank", failure.Message);
+    }
 }

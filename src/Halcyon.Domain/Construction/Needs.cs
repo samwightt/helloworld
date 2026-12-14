@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 namespace Halcyon.Domain.Construction;
 
 /// <summary>
@@ -15,7 +16,7 @@ internal static class Needs
     /// <exception cref="ArgumentException"><paramref name="noun"/> is null or blank.</exception>
     public static string WithArticle(string noun)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(noun);
+        Presence.NotBlank(noun, "A noun to put an article before");
         return "aeiouAEIOU".Contains(noun.TrimStart()[0]) ? $"an {noun}" : $"a {noun}";
     }
 
@@ -45,7 +46,7 @@ internal static class Needs
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="nouns"/> is empty.</exception>
     public static string Of(string subject, IReadOnlyList<string> nouns)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+        Presence.NotBlank(subject, "The subject of a requirement");
         if (nouns is null)
         {
             throw new ArgumentNullException(nameof(nouns), $"Wording what {WithArticle(subject)} needs requires its nouns, and 'nouns' was null.");

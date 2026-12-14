@@ -49,4 +49,19 @@ public class BoundsTests
         Assert.Equal("index", failure.ParamName);
         Assert.Contains($"A table has no position {index}: {range}.", failure.Message);
     }
+
+    [Fact]
+    public void Positive_AcceptsAnySpanLongerThanNone() => Assert.Equal(TimeSpan.FromMilliseconds(1), Bounds.Positive(TimeSpan.FromMilliseconds(1), "A wait"));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void Positive_NamesTheSpanThatWasNotLongerThanNone(int seconds)
+    {
+        var span = TimeSpan.FromSeconds(seconds);
+        var failure = Assert.Throws<ArgumentOutOfRangeException>(() => Bounds.Positive(span, "A gate's patience"));
+        Assert.Equal("span", failure.ParamName);
+        Assert.Equal(span, failure.ActualValue);
+        Assert.Contains($"A gate's patience must be longer than no time, but was {span}.", failure.Message);
+    }
 }

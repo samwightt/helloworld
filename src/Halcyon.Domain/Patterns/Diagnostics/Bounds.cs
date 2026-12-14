@@ -29,6 +29,22 @@ internal static class Bounds
         return value;
     }
 
+    /// <summary>Requires a span of time longer than none.</summary>
+    /// <param name="value">The span to check.</param>
+    /// <param name="what">What the span is for, as the start of a sentence ("A gate's patience").</param>
+    /// <param name="parameterName">The caller's argument expression; set by the compiler.</param>
+    /// <returns><paramref name="value"/>, known to be longer than <see cref="TimeSpan.Zero"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is zero or negative.</exception>
+    public static TimeSpan Positive(TimeSpan value, string what, [CallerArgumentExpression(nameof(value))] string? parameterName = null)
+    {
+        if (value <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(parameterName, value, $"{what} must be longer than no time, but was {value}.");
+        }
+
+        return value;
+    }
+
     /// <summary>Requires a value of zero or more.</summary>
     /// <typeparam name="T">The kind of number.</typeparam>
     /// <param name="value">The number to check.</param>

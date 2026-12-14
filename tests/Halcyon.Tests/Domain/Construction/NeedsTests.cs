@@ -66,4 +66,11 @@ public class NeedsTests
         Assert.Equal("nouns", failure.ParamName);
         Assert.Contains("what an output needs", failure.Message);
     }
+
+    [Fact]
+    public void BlankNouns_SaySoInTheOwnersWords()
+    {
+        Assert.Contains("A noun to put an article before cannot be blank, but was only white space", Assert.Throws<ArgumentException>(() => Needs.WithArticle(" ")).Message);
+        Assert.Contains("The subject of a requirement cannot be blank, but was empty", Assert.Throws<ArgumentException>(() => Needs.Of("", ["a"])).Message);
+    }
 }
