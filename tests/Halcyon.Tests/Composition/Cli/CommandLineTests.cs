@@ -1116,6 +1116,22 @@ public class CommandLineTests
         Assert.Equal($"--skip-last needs a whole number from 1 to 1000, not '{value}'.", ProblemOf("--skip-last", value));
 
     [Fact]
+    public void Parse_WithALanguage_JoinsNamesWithThatLanguagesWordForAnd() =>
+        Assert.Equal("Ada, Grace et Linus", GreetingOf("--name", "Ada,Grace,Linus", "--language", "french")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageCode_JoinsNamesWithThatLanguagesWordForAnd() =>
+        Assert.Equal("Ada und Grace", GreetingOf("--name", "Ada,Grace", "--language", "de")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithALanguageAndAConjunction_UsesTheConjunction() =>
+        Assert.Equal("Ada, Grace & Linus", GreetingOf("--name", "Ada,Grace,Linus", "--language", "french", "--conjunction", "&")!.Recipient.ToString());
+
+    [Fact]
+    public void Parse_WithoutALanguage_StillJoinsWithAnd() =>
+        Assert.Equal("Ada and Grace", GreetingOf("--name", "Ada,Grace")!.Recipient.ToString());
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

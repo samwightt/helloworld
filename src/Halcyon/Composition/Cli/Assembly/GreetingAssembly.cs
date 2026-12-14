@@ -30,7 +30,7 @@ internal static class GreetingAssembly
             return false;
         }
 
-        var roster = GreetingRoster.Of(names, grouping, values.GetValueOrDefault(CommandLine.ConjunctionOption) ?? NamePhrasing.DefaultConjunction, values.ContainsKey(CommandLine.OxfordCommaOption), casing, cases.Whole, titles);
+        var roster = GreetingRoster.Of(names, grouping, ConjunctionFor(values), values.ContainsKey(CommandLine.OxfordCommaOption), casing, cases.Whole, titles);
         if (roster.AbsentFromCasing() is { } absent)
         {
             problem = $"{CommandLine.CaseForOption} names '{absent}', who is not being greeted.";
@@ -140,4 +140,17 @@ internal static class GreetingAssembly
         return true;
     }
 
+
+    /// <summary>Picks the word that joins the last two names: <c>--conjunction</c>, else the word for "and" in the <c>--language</c>, else "and".</summary>
+    private static string ConjunctionFor(IReadOnlyDictionary<string, string> values)
+    {
+        if (values.TryGetValue(CommandLine.ConjunctionOption, out var chosen))
+        {
+            return chosen;
+        }
+
+        return values.TryGetValue(CommandLine.LanguageOption, out var language) && Languages.TryFindConjunction(language, out var word)
+            ? word
+            : NamePhrasing.DefaultConjunction;
+    }
 }

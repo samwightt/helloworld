@@ -214,9 +214,14 @@ screen or a file.
 `--language` opens the greeting in another language: `english` (default),
 `spanish`, `french`, `german`, `italian`, `portuguese`, `chinese`, `vietnamese`,
 `korean`, `lao`, `japanese`, `russian`, `hindi`, `dutch`, `swedish`, `polish`,
-`turkish`, `swahili`, `greek`, `arabic`, `thai`, `hebrew` or `indonesian` (`Hola, Ada!`). `--language-for Ada=french,Grace=german` greets those people in their own language
+`turkish`, `swahili`, `greek`, `arabic`, `thai`, `hebrew` or `indonesian` (`Hola, Ada!`). Each language may
+also be given by its two-letter code (`--language fr`; `--list codes` shows them). With several names,
+`--language` also chooses the word that joins the last two (`--language french --name Ada,Grace,Linus`
+greets `Ada, Grace et Linus`) unless `--conjunction` says otherwise.
+
+`--language-for Ada=french,Grace=german` greets those people in their own language
 (with `--group each`; names match ignoring case, and naming someone who is not being
-Each language may also be given by its two-letter code (`--language fr`, `--language-for Ada=ja`). greeted is an error); everyone else keeps `--language`. An explicit `--salutation` overrides it. `--language auto` uses the language of
+greeted is an error; languages may be given by code too, `--language-for Ada=ja`); everyone else keeps `--language`. An explicit `--salutation` overrides it. `--language auto` uses the language of
 your locale (`LC_ALL`, `LC_MESSAGES` or `LANG`, such as `fr_FR.UTF-8` for
 `french`), and `english` when it names none that is known; `HALCYON_LANGUAGE=auto` does the
 same when no `--language` is given.

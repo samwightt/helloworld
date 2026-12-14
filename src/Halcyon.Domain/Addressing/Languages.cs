@@ -3,32 +3,32 @@ namespace Halcyon.Domain.Addressing;
 /// <summary>The languages a greeting can open in, each with its word for "hello" and its two-letter code (ISO 639-1).</summary>
 internal static class Languages
 {
-    /// <summary>The languages and their word for "hello", in the order they are listed in messages.</summary>
-    private static readonly (string Name, string Word)[] Table =
+    /// <summary>The languages with their word for "hello" and their word for "and", in the order they are listed in messages.</summary>
+    private static readonly (string Name, string Word, string Conjunction)[] Table =
     [
-        ("english", "Hello"),
-        ("spanish", "Hola"),
-        ("french", "Bonjour"),
-        ("german", "Hallo"),
-        ("italian", "Ciao"),
-        ("portuguese", "Ol\u00e1"),
-        ("chinese", "\u4f60\u597d"),
-        ("vietnamese", "Xin ch\u00e0o"),
-        ("korean", "\uc548\ub155\ud558\uc138\uc694"),
-        ("lao", "\u0eaa\u0eb0\u0e9a\u0eb2\u0e8d\u0e94\u0eb5"),
-        ("japanese", "\u3053\u3093\u306b\u3061\u306f"),
-        ("russian", "\u041f\u0440\u0438\u0432\u0435\u0442"),
-        ("hindi", "\u0928\u092e\u0938\u094d\u0924\u0947"),
-        ("dutch", "Hallo"),
-        ("swedish", "Hej"),
-        ("polish", "Cze\u015b\u0107"),
-        ("turkish", "Merhaba"),
-        ("swahili", "Jambo"),
-        ("greek", "\u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5"),
-        ("arabic", "\u0645\u0631\u062d\u0628\u0627"),
-        ("thai", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35"),
-        ("hebrew", "\u05e9\u05dc\u05d5\u05dd"),
-        ("indonesian", "Halo")
+        ("english", "Hello", "and"),
+        ("spanish", "Hola", "y"),
+        ("french", "Bonjour", "et"),
+        ("german", "Hallo", "und"),
+        ("italian", "Ciao", "e"),
+        ("portuguese", "Ol\u00e1", "e"),
+        ("chinese", "\u4f60\u597d", "\u548c"),
+        ("vietnamese", "Xin ch\u00e0o", "v\u00e0"),
+        ("korean", "\uc548\ub155\ud558\uc138\uc694", "\uc640"),
+        ("lao", "\u0eaa\u0eb0\u0e9a\u0eb2\u0e8d\u0e94\u0eb5", "\u0ec1\u0ea5\u0eb0"),
+        ("japanese", "\u3053\u3093\u306b\u3061\u306f", "\u3068"),
+        ("russian", "\u041f\u0440\u0438\u0432\u0435\u0442", "\u0438"),
+        ("hindi", "\u0928\u092e\u0938\u094d\u0924\u0947", "\u0914\u0930"),
+        ("dutch", "Hallo", "en"),
+        ("swedish", "Hej", "och"),
+        ("polish", "Cze\u015b\u0107", "i"),
+        ("turkish", "Merhaba", "ve"),
+        ("swahili", "Jambo", "na"),
+        ("greek", "\u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5", "\u03ba\u03b1\u03b9"),
+        ("arabic", "\u0645\u0631\u062d\u0628\u0627", "\u0648"),
+        ("thai", "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35", "\u0e41\u0e25\u0e30"),
+        ("hebrew", "\u05e9\u05dc\u05d5\u05dd", "\u05d5"),
+        ("indonesian", "Halo", "dan")
     ];
 
     /// <summary>The two-letter locale codes (ISO 639-1) of the languages, mapped to the language name.</summary>
@@ -66,6 +66,28 @@ internal static class Languages
         }
 
         word = string.Empty;
+        return false;
+    }
+
+    /// <summary>Finds a language's word for "and", the one that joins the last two names of a list.</summary>
+    /// <param name="nameOrCode">The language name (<c>french</c>) or code (<c>fr</c>), in any case.</param>
+    /// <param name="conjunction">The word for "and", when the language is known.</param>
+    /// <returns><see langword="true"/> when <paramref name="nameOrCode"/> names a language.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="nameOrCode"/> is <see langword="null"/>.</exception>
+    public static bool TryFindConjunction(string nameOrCode, out string conjunction)
+    {
+        Argument.NotNull(nameOrCode, typeof(Languages));
+        var name = Codes.TryGetValue(nameOrCode.Trim(), out var named) ? named : nameOrCode;
+        foreach (var language in Table)
+        {
+            if (string.Equals(language.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                conjunction = language.Conjunction;
+                return true;
+            }
+        }
+
+        conjunction = string.Empty;
         return false;
     }
 

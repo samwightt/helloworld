@@ -125,4 +125,29 @@ public class LanguagesTests
             Assert.True(Languages.TryFind(code, out _), code);
         }
     }
+
+    [Theory]
+    [InlineData("english", "and")]
+    [InlineData("french", "et")]
+    [InlineData("FR", "et")]
+    [InlineData("spanish", "y")]
+    [InlineData("german", "und")]
+    public void TryFindConjunction_FindsTheWordForAnd(string language, string expected)
+    {
+        Assert.True(Languages.TryFindConjunction(language, out var conjunction));
+        Assert.Equal(expected, conjunction);
+    }
+
+    [Fact]
+    public void TryFindConjunction_EveryLanguageHasOneAndRefusesUnknownAndNull()
+    {
+        foreach (var name in Languages.Names)
+        {
+            Assert.True(Languages.TryFindConjunction(name, out var conjunction), name);
+            Assert.NotEmpty(conjunction);
+        }
+
+        Assert.False(Languages.TryFindConjunction("klingon", out _));
+        Assert.Throws<ArgumentNullException>(() => Languages.TryFindConjunction(null!, out _));
+    }
 }
