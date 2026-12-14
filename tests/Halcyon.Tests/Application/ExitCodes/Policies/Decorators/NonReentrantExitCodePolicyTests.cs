@@ -1,7 +1,9 @@
+using Halcyon.Application.ExitCodes.Policies.Decorators;
+using Halcyon.Application.ExitCodes.Policies.Stacking;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Policies;
 
-namespace Halcyon.Tests.Application.ExitCodes.Policies;
+namespace Halcyon.Tests.Application.ExitCodes.Policies.Decorators;
 
 public class NonReentrantExitCodePolicyTests
 {

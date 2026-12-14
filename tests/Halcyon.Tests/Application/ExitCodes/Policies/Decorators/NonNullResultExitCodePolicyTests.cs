@@ -1,9 +1,10 @@
+using Halcyon.Application.ExitCodes.Policies.Decorators;
 using Halcyon.Application.ExitCodes.Policies;
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Application.Delivery;
 using Halcyon.Application.ExitCodes;
 
-namespace Halcyon.Tests.Application.ExitCodes.Policies;
+namespace Halcyon.Tests.Application.ExitCodes.Policies.Decorators;
 
 public class NonNullResultExitCodePolicyTests
 {

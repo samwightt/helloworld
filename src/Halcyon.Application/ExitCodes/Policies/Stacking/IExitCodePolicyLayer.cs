@@ -1,4 +1,4 @@
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Stacking;
 
 /// <summary>
 /// One layer of the standard exit code policy stack (a Strategy for how to wrap a policy): adds a

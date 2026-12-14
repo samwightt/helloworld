@@ -80,6 +80,32 @@ internal sealed class ExitCodeRuleSet<TResult> : IExitCodeRule<TResult>, IExplai
 
     /// <summary>Lists the rules, for failures that need to say who was asked.</summary>
     /// <returns>The readable types of the rules in the order they are asked, or "none" for an empty set.</returns>
+    /// <summary>Says, rule by rule, why none of the rules decided a result.</summary>
+    /// <param name="result">The result no rule decided.</param>
+    /// <returns>For example "rule 1 (When names its greeting: 0 (success)) declined: names its greeting not met.", with "it gave no reason" for a rule that cannot say, and "There are no rules." for an empty set.</returns>
+    public string WhyUndecided(TResult result)
+    {
+        if (_rules.Links.Count == 0)
+        {
+            return "There are no rules.";
+        }
+
+        var reasons = _rules.Links.Take(MostReasons).Select((rule, position) =>
+            $"rule {position + 1} ({Explanations.Of(rule)}) declined: {rule.WhyNot(result) ?? "it gave no reason"}").ToList();
+        if (_rules.Links.Count > MostReasons)
+        {
+            reasons.Add($"and {_rules.Links.Count - MostReasons} more rules declined");
+        }
+
+        return $"{string.Join("; ", reasons)}.";
+    }
+
+    /// <summary>The most rules <see cref="WhyUndecided"/> gives a reason for; the rest are counted.</summary>
+    public const int MostReasons = 5;
+
+    /// <inheritdoc />
+    public string? WhyNot(TResult result) => WhyUndecided(result);
+
     public string Describe()
     {
         var names = string.Join(", ", _rules.Links.Select(static rule => Explanations.Of(rule)));

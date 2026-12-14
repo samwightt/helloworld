@@ -1,5 +1,6 @@
+using Halcyon.Application.ExitCodes.Policies.Decorators;
 using Halcyon.Domain.Patterns.Diagnostics;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Stacking;
 
 /// <summary>The standard layers of the exit code policy stack, one named instance per concern.</summary>
 internal static class ExitCodePolicyLayers

@@ -1,3 +1,4 @@
+using Halcyon.Domain.Text;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Rules;
 using Halcyon.Domain.Patterns;
@@ -34,5 +35,5 @@ internal sealed class RuledExitCodePolicy<TResult> : IExitCodePolicy<TResult>
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">No rule decided the code.</exception>
     public ExitCode CodeFor(TResult result) =>
-        _rules.Decide(result) ?? throw Breach.Of($"{Undecided.Message} Consulted: {_rules.Describe()}.").ToException();
+        _rules.Decide(result) ?? throw Breach.Of($"{Undecided.Message} Consulted: {_rules.Describe()}. For a {TypeNames.Of(typeof(TResult))} result: {_rules.WhyUndecided(result)}").ToException();
 }

@@ -1,9 +1,10 @@
+using Halcyon.Application.ExitCodes.Policies.Decorators;
 using Halcyon.Application.Commands.Decorators;
 using Halcyon.Application.Commands.Stacking;
 using Halcyon.Domain.Patterns.Sequencing;
 
 using Halcyon.Domain.Patterns.Layering;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Stacking;
 
 /// <summary>
 /// Assembles the production layers around an exit code policy, in one place, like the application's

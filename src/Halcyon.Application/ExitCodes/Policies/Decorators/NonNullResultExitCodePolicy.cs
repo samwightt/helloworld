@@ -1,6 +1,6 @@
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IExitCodePolicy{TResult}"/> so the policy is only ever asked about a

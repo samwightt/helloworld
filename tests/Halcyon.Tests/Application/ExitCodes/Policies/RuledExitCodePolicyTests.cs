@@ -61,7 +61,7 @@ public class RuledExitCodePolicyTests
         var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of([new DecliningRule()]).CodeFor("x"));
 
         Assert.Contains("No exit code rule", failure.Message);
-        Assert.EndsWith("Consulted: DecliningRule.", failure.Message);
+        Assert.Contains("Consulted: DecliningRule. For a String result: rule 1 (DecliningRule) declined: it gave no reason.", failure.Message);
     }
 
     [Fact]
@@ -71,7 +71,8 @@ public class RuledExitCodePolicyTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => policy.CodeFor("b"));
 
-        Assert.EndsWith("Consulted: MatchingRule, DecliningRule.", failure.Message);
+        Assert.Contains("Consulted: MatchingRule, DecliningRule. For a String result: ", failure.Message);
+        Assert.Contains("rule 2 (DecliningRule) declined: it gave no reason.", failure.Message);
     }
 
     [Fact]
@@ -79,7 +80,7 @@ public class RuledExitCodePolicyTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of([]).CodeFor("x"));
 
-        Assert.EndsWith("Consulted: none.", failure.Message);
+        Assert.EndsWith("Consulted: none. For a String result: There are no rules.", failure.Message);
     }
 
     [Fact]
@@ -104,5 +105,38 @@ public class RuledExitCodePolicyTests
 
         Assert.Equal(new ExitCode(4), rule.Decide(""));
         Assert.Equal(new ExitCode(4), rule.Decide("x"));
+    }
+
+    [Fact]
+    public void CodeFor_SaysWhichConditionOfAWhenRuleWasNotMet()
+    {
+        var condition = Halcyon.Domain.Patterns.Rules.Specification<string>.Where("is long", static text => text.Length > 5);
+        var policy = RuledExitCodePolicy<string>.Of([ExitCodeRules.When(condition, ExitCode.Failure)]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => policy.CodeFor("x"));
+
+        Assert.Contains("rule 1 (When is long: 1 (failure)) declined: is long not met.", failure.Message);
+    }
+
+    [Fact]
+    public void CodeFor_WithManyRules_GivesReasonsForTheFirstFiveAndCountsTheRest()
+    {
+        var rules = Enumerable.Range(0, 8).Select(_ => (IExitCodeRule<string>)new DecliningRule()).ToArray();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of(rules).CodeFor("x"));
+
+        Assert.Contains("rule 5 (DecliningRule) declined: it gave no reason; and 3 more rules declined.", failure.Message);
+        Assert.DoesNotContain("rule 6 (", failure.Message);
+    }
+
+    [Fact]
+    public void CodeFor_ANestedRuleSetExplainsItsOwnRules()
+    {
+        var condition = Halcyon.Domain.Patterns.Rules.Specification<string>.Where("is long", static text => text.Length > 5);
+        var inner = ExitCodeRuleSet<string>.Of([ExitCodeRules.When(condition, ExitCode.Failure)]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => RuledExitCodePolicy<string>.Of([inner]).CodeFor("x"));
+
+        Assert.Contains("declined: rule 1 (When is long: 1 (failure)) declined: is long not met.", failure.Message);
     }
 }

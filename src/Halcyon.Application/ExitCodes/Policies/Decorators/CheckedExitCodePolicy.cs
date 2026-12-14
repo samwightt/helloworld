@@ -4,7 +4,7 @@ using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IExitCodePolicy{TResult}"/> so a policy that breaks its contract by

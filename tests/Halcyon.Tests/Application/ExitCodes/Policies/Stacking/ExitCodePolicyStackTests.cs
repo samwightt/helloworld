@@ -1,7 +1,8 @@
+using Halcyon.Application.ExitCodes.Policies.Stacking;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Application.ExitCodes.Policies;
 
-namespace Halcyon.Tests.Application.ExitCodes.Policies;
+namespace Halcyon.Tests.Application.ExitCodes.Policies.Stacking;
 
 public class ExitCodePolicyStackTests
 {

@@ -47,6 +47,12 @@ internal static class ExitCodeRules
         public ExitCode? Decide(TResult result) => condition.IsSatisfiedBy(result) ? code : null;
 
         /// <inheritdoc />
+        public string? WhyNot(TResult result)
+        {
+            var unmet = condition.Unmet(result);
+            return unmet.Count == 0 ? null : $"{string.Join(" and ", unmet)} not met";
+        }
+
         public string Explain() => $"When {condition.Name}: {code.Describe()}";
     }
 }

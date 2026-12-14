@@ -20,4 +20,9 @@ internal interface IExitCodeRule<in TResult>
     /// is conditional, or does not know, leaves this at its default.
     /// </summary>
     bool AlwaysDecides => false;
+
+    /// <summary>Says why the rule did not decide a result, for the message of a policy no rule could decide for.</summary>
+    /// <param name="result">The result the rule declined.</param>
+    /// <returns>The reason, or <see langword="null"/> when the rule can give none (the default).</returns>
+    string? WhyNot(TResult result) => null;
 }

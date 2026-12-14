@@ -3,7 +3,7 @@ using Halcyon.Domain.Patterns.Concurrency;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 
 /// <summary>
 /// Decorates an <see cref="IExitCodePolicy{TResult}"/> so it refuses to decide an exit code while

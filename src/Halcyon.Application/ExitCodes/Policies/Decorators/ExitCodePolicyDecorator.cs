@@ -2,7 +2,7 @@ using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
 
 using Halcyon.Domain.Patterns.Decoration;
-namespace Halcyon.Application.ExitCodes.Policies;
+namespace Halcyon.Application.ExitCodes.Policies.Decorators;
 
 /// <summary>
 /// Base for exit code policies that wrap another <see cref="IExitCodePolicy{TResult}"/> (the
