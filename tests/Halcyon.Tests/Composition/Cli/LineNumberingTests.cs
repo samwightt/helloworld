@@ -48,4 +48,15 @@ public class LineNumberingTests
     [Fact]
     public void Prefix_RefusesAnUnknownNumbering() =>
         Assert.Equal("numbering", Assert.Throws<ArgumentOutOfRangeException>(() => ((LineNumbering)99).Prefix(1)).ParamName);
+
+    [Fact]
+    public void EveryNumbering_EndsWithASpaceAndNoneAddsNothing()
+    {
+        foreach (var numbering in Enum.GetValues<LineNumbering>())
+        {
+            var prefix = numbering.Prefix(7);
+            Assert.Equal(numbering == LineNumbering.None, prefix.Length == 0);
+            Assert.True(prefix.Length == 0 || prefix.EndsWith(' '));
+        }
+    }
 }

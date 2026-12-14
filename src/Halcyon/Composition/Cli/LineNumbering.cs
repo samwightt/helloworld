@@ -66,6 +66,22 @@ public enum LineNumbering
 /// <summary>What each numbering puts in front of a line.</summary>
 internal static class LineNumberings
 {
+    /// <summary>The numberings that are just the plain number followed by a mark, and the mark each one uses; adding such a style is one row here.</summary>
+    private static readonly Dictionary<LineNumbering, string> AfterDigits = new()
+    {
+        [LineNumbering.Dot] = ". ",
+        [LineNumbering.Paren] = ") ",
+        [LineNumbering.Colon] = ": ",
+        [LineNumbering.Arrow] = "> ",
+        [LineNumbering.Slash] = "/ ",
+        [LineNumbering.Dash] = " - ",
+        [LineNumbering.Pipe] = "| ",
+        [LineNumbering.Star] = "* ",
+        [LineNumbering.Plus] = "+ ",
+        [LineNumbering.EqualsSign] = "= ",
+        [LineNumbering.Tilde] = "~ ",
+    };
+
     /// <summary>Words the number of a line in a numbering.</summary>
     /// <param name="numbering">How lines are numbered.</param>
     /// <param name="number">The line's number, counting from 1.</param>
@@ -79,26 +95,20 @@ internal static class LineNumberings
         }
 
         var digits = number.ToString(CultureInfo.InvariantCulture);
+        if (AfterDigits.TryGetValue(numbering, out var suffix))
+        {
+            return digits + suffix;
+        }
+
         return numbering switch
         {
             LineNumbering.None => "",
-            LineNumbering.Dot => digits + ". ",
-            LineNumbering.Paren => digits + ") ",
             LineNumbering.Bracket => "[" + digits + "] ",
             LineNumbering.Roman => ToRoman(number) + ". ",
             LineNumbering.Letter => ToLetters(number) + ". ",
             LineNumbering.Hash => "#" + digits + " ",
-            LineNumbering.Colon => digits + ": ",
             LineNumbering.UpperRoman => ToRoman(number).ToUpperInvariant() + ". ",
             LineNumbering.UpperLetter => ToLetters(number).ToUpperInvariant() + ". ",
-            LineNumbering.Arrow => digits + "> ",
-            LineNumbering.Tilde => digits + "~ ",
-            LineNumbering.EqualsSign => digits + "= ",
-            LineNumbering.Plus => digits + "+ ",
-            LineNumbering.Star => digits + "* ",
-            LineNumbering.Pipe => digits + "| ",
-            LineNumbering.Slash => digits + "/ ",
-            LineNumbering.Dash => digits + " - ",
             LineNumbering.Padded => number.ToString("D2", CultureInfo.InvariantCulture) + ". ",
             _ => throw new ArgumentOutOfRangeException(nameof(numbering), numbering, "That is not a known way to number lines."),
         };
