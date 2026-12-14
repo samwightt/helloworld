@@ -15,6 +15,9 @@ using Halcyon.Domain.Sources;
 /// </summary>
 internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 {
+    /// <summary>Counts the pulls and the empty ones, to say which pull failed.</summary>
+    private readonly RequestLedger _ledger = new();
+
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -30,11 +33,15 @@ internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source returned no greeting.</exception>
-    protected override Greeting Review(Greeting? greeting) =>
-        greeting ?? throw NoGreeting().ToException();
+    protected override Greeting Review(Greeting? greeting)
+    {
+        var pull = _ledger.Begin();
+        return greeting ?? throw NoGreeting(pull).ToException();
+    }
 
-    /// <summary>Words the failure of a source that returns no greeting, naming the chain and where to look.</summary>
-    /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoGreeting() =>
-        Breach.Of($"The greeting source {Decorations.Describe(Inner)} returned no greeting. {Decorations.Blame(Inner, "returned nothing", "dropped the greeting")}");
+    /// <summary>Words the failure of a source that returns no greeting, naming the chain, where to look and when it happened.</summary>
+    /// <param name="pull">Which pull this was, counting from 1.</param>
+    /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>) and, after the first pull, the history (<see cref="RequestHistory"/>).</returns>
+    private Breach NoGreeting(long pull) =>
+        Breach.Of($"The greeting source {Decorations.Describe(Inner)} returned no greeting. {Decorations.Blame(Inner, "returned nothing", "dropped the greeting")}{_ledger.Failed(pull)}");
 }

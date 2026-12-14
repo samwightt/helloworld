@@ -18,6 +18,9 @@ internal sealed class CheckedStreamSource : IStreamSource
     /// <summary>The source whose streams are checked.</summary>
     private readonly IStreamSource _inner;
 
+    /// <summary>Counts the requests and the empty answers, to say which request came back empty.</summary>
+    private readonly RequestLedger _ledger = new();
+
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -34,11 +37,15 @@ internal sealed class CheckedStreamSource : IStreamSource
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source supplied no streams.</exception>
-    public StreamPair Streams() =>
-        _inner.Streams() ?? throw NoStreams().ToException();
+    public StreamPair Streams()
+    {
+        var request = _ledger.Begin();
+        return _inner.Streams() ?? throw NoStreams(request).ToException();
+    }
 
     /// <summary>Words the failure of a stream source that supplies nothing, naming the source chain and where to look.</summary>
     /// <returns>The breach naming the wrapped source's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoStreams() =>
-        Breach.Of($"The stream source {Decorations.Describe(_inner)} supplied no streams. {Decorations.Blame(_inner, "supplied nothing", "dropped the streams")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoStreams(long request) =>
+        Breach.Of($"The stream source {Decorations.Describe(_inner)} supplied no streams. {Decorations.Blame(_inner, "supplied nothing", "dropped the streams")}{_ledger.Failed(request)}");
 }

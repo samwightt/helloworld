@@ -40,4 +40,24 @@ public class CheckedGreetingRendererTests
     [Fact]
     public void ToRenderer_HandsOutAGuardedRenderer() =>
         Assert.IsType<GuardedGreetingRenderer>(Punctuation.Standard().ToRenderer());
+
+    private sealed class EmptyThenFine : IGreetingRenderer
+    {
+        private int _calls;
+
+        public GreetingText Render(Greeting greeting) => ++_calls == 2 ? GreetingText.Of("x") : null!;
+    }
+
+    [Fact]
+    public void Render_SaysWhichRequestCameBackEmpty()
+    {
+        var renderer = CheckedGreetingRenderer.Over(new EmptyThenFine());
+
+        var first = Assert.Throws<InvalidOperationException>(() => renderer.Render(Greeting.HelloWorld));
+        renderer.Render(Greeting.HelloWorld);
+        var third = Assert.Throws<InvalidOperationException>(() => renderer.Render(Greeting.HelloWorld));
+
+        Assert.DoesNotContain("(request", first.Message);
+        Assert.EndsWith("(request 3, after 1 earlier failure)", third.Message);
+    }
 }

@@ -68,4 +68,16 @@ public class CheckedStreamSourceTests
     [Fact]
     public void ConsoleTerminalSource_SuppliesTheStandardStreamsThroughTheCheckedSource() =>
         Assert.NotNull(ConsoleTerminalSource.Instance.Streams());
+
+    [Fact]
+    public void Streams_SaysWhichRequestCameBackEmpty()
+    {
+        var source = CheckedStreamSource.Over(new FixedSource(null));
+
+        var first = Assert.Throws<InvalidOperationException>(() => source.Streams());
+        var second = Assert.Throws<InvalidOperationException>(() => source.Streams());
+
+        Assert.DoesNotContain("(request", first.Message);
+        Assert.EndsWith("(request 2, after 1 earlier failure)", second.Message);
+    }
 }

@@ -19,6 +19,9 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The formatter to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the formatting requests and the rejected results, to say which request was rejected.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedTextFormatter(ITextFormatter<T> inner) : base(inner)
     {
     }
@@ -33,15 +36,16 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <exception cref="InvalidOperationException">The wrapped formatter returned no text.</exception>
     protected override string Review(string? text)
     {
+        var request = _ledger.Begin();
         if (text is null)
         {
-            throw NoText().ToException();
+            throw NoText(request).ToException();
         }
 
         var problems = LineText.ProblemsWith(text);
         if (problems.Count > 0)
         {
-            throw Breach.Of(Unprintable(text, problems)).ToException();
+            throw Breach.Of(Unprintable(text, problems) + _ledger.Failed(request)).ToException();
         }
 
         return text;
@@ -49,8 +53,9 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
 
     /// <summary>Words the failure of a formatter that renders nothing, naming the formatter chain and where to look.</summary>
     /// <returns>The breach naming the wrapped formatter's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoText() =>
-        Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}");
+    /// <param name="request">Which request this was, counting from 1.</param>
+    private Breach NoText(long request) =>
+        Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}{_ledger.Failed(request)}");
 
     /// <summary>Says why a formatter's text is not one printable line.</summary>
     /// <param name="text">The offending text.</param>

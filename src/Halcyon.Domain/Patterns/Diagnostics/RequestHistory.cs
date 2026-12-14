@@ -1,4 +1,4 @@
-namespace Halcyon.Output.Failures;
+namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
 /// Words where in a component's life a failed request fell ("request 3, after 1 earlier failure"),

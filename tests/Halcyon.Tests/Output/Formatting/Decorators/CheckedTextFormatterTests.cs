@@ -100,4 +100,22 @@ public class CheckedTextFormatterTests
 
         Assert.Throws<InvalidOperationException>(() => stacked.Format(1));
     }
+
+    private sealed class ByValue : ITextFormatter<int>
+    {
+        public string Format(int value) => value switch { 1 => "fine", 2 => null!, _ => "bad\u0007" };
+    }
+
+    [Fact]
+    public void Format_SaysWhichRequestWasRejectedWhetherEmptyOrUnprintable()
+    {
+        var formatter = CheckedTextFormatter<int>.Over(new ByValue());
+        formatter.Format(1);
+
+        var empty = Assert.Throws<InvalidOperationException>(() => formatter.Format(2));
+        var unprintable = Assert.Throws<InvalidOperationException>(() => formatter.Format(3));
+
+        Assert.EndsWith("(request 2)", empty.Message);
+        Assert.EndsWith("(request 3, after 1 earlier failure)", unprintable.Message);
+    }
 }

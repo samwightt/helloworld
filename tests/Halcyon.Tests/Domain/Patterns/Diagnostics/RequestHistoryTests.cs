@@ -1,6 +1,6 @@
-using Halcyon.Output.Failures;
+using Halcyon.Domain.Patterns.Diagnostics;
 
-namespace Halcyon.Tests.Output.Failures;
+namespace Halcyon.Tests.Domain.Patterns.Diagnostics;
 
 public class RequestHistoryTests
 {

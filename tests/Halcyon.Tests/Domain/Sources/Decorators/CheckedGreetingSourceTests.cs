@@ -56,4 +56,24 @@ public class CheckedGreetingSourceTests
     [Fact]
     public void Over_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => CheckedGreetingSource.Over(null!));
+
+    private sealed class EmptyEveryOther : IGreetingSource
+    {
+        private int _calls;
+
+        public Greeting Next() => ++_calls % 2 == 0 ? Greeting.HelloWorld : null!;
+    }
+
+    [Fact]
+    public void Next_SaysWhichPullCameBackEmptyAndHowManyEarlierOnesDid()
+    {
+        var source = CheckedGreetingSource.Over(new EmptyEveryOther());
+
+        var first = Assert.Throws<InvalidOperationException>(() => source.Next());
+        source.Next();
+        var third = Assert.Throws<InvalidOperationException>(() => source.Next());
+
+        Assert.DoesNotContain("(request", first.Message);
+        Assert.EndsWith("(request 3, after 1 earlier failure)", third.Message);
+    }
 }

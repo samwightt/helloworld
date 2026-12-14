@@ -14,6 +14,9 @@ internal sealed class CheckedGreetingRenderer : GreetingRendererDecorator
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The renderer to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
+    /// <summary>Counts the render requests and the empty answers, to say which request failed.</summary>
+    private readonly RequestLedger _ledger = new();
+
     private CheckedGreetingRenderer(IGreetingRenderer inner) : base(inner)
     {
     }
@@ -26,11 +29,15 @@ internal sealed class CheckedGreetingRenderer : GreetingRendererDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped renderer returned no text.</exception>
-    protected override GreetingText Review(GreetingText? text) =>
-        text ?? throw NoText().ToException();
+    protected override GreetingText Review(GreetingText? text)
+    {
+        var request = _ledger.Begin();
+        return text ?? throw NoText(request).ToException();
+    }
 
     /// <summary>Words the failure of a renderer that renders nothing, naming the chain and where to look.</summary>
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
-    private Breach NoText() =>
-        Breach.Of($"The greeting renderer {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}");
+    /// <param name="request">Which render request this was, counting from 1.</param>
+    private Breach NoText(long request) =>
+        Breach.Of($"The greeting renderer {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}{_ledger.Failed(request)}");
 }

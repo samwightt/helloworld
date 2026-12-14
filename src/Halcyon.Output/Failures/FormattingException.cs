@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Patterns;
 using Halcyon.Domain.Text;
 
