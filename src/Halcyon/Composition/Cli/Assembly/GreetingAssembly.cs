@@ -24,7 +24,7 @@ internal static class GreetingAssembly
             || !TryReadGrouping(values, names.Count, out var grouping, out problem)
             || !TryReadOpening(values, cases, out var opener, out problem)
             || !PrintableTextOptions.TryRead(values, [CommandLine.ConjunctionOption], out problem)
-            || !TryReadCasing(values, cases, grouping, out var casing, out problem))
+            || !PerPersonAssembly.TryReadCasing(values, cases, grouping, out var casing, out problem))
         {
             return false;
         }
@@ -36,12 +36,12 @@ internal static class GreetingAssembly
             return false;
         }
 
-        if (!TryReadOwnSalutations(values, cases, grouping, roster, opener, out var own, out problem))
+        if (!PerPersonAssembly.TryReadOwnSalutations(values, cases, grouping, roster, opener, out var own, out problem))
         {
             return false;
         }
 
-        if (!TryReadCycle(values, cases, grouping, out var cycle, out problem))
+        if (!PerPersonAssembly.TryReadCycle(values, cases, grouping, out var cycle, out problem))
         {
             return false;
         }
@@ -51,7 +51,7 @@ internal static class GreetingAssembly
             return false;
         }
 
-        if (!TryReadEchoes(values, grouping, roster, out var echoFor, out problem))
+        if (!PerPersonAssembly.TryReadEchoes(values, grouping, roster, out var echoFor, out problem))
         {
             return false;
         }
@@ -133,141 +133,4 @@ internal static class GreetingAssembly
         return true;
     }
 
-    /// <summary>Reads <c>--case-for</c> on top of the name case.</summary>
-    private static bool TryReadCasing(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out NameCasing casing, out string? problem)
-    {
-        problem = null;
-        IReadOnlyList<KeyValuePair<string, Func<string, string>>> own = [];
-        casing = new NameCasing(cases.Name, own);
-        if (!values.TryGetValue(CommandLine.CaseForOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.CaseForOption} needs {CommandLine.GroupOption} each, to write each person's name in their own case.";
-            return false;
-        }
-
-        if (!CaseOverrides.TryRead(typed, out own, out problem))
-        {
-            return false;
-        }
-
-        casing = new NameCasing(cases.Name, own);
-        return true;
-    }
-
-    /// <summary>Reads <c>--language-for</c>, <c>--time-for</c> and <c>--salutation-for</c>; for the same person each beats the ones before it.</summary>
-    private static bool TryReadOwnSalutations(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, GreetingRoster roster, Salutation opener, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
-    {
-        problem = null;
-        own = [];
-        if (values.TryGetValue(CommandLine.LanguageForOption, out var languageFor))
-        {
-            if (!TryReadOverrides(CommandLine.LanguageForOption, "to greet each person in their own language", languageFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => LanguageOverrides.TryRead(text, cases.Opening, out read, out failure), out own, out problem))
-            {
-                return false;
-            }
-        }
-
-        if (values.TryGetValue(CommandLine.TimeForOption, out var timeFor))
-        {
-            if (!TryReadOverrides(CommandLine.TimeForOption, "to greet each person for their own time of day", timeFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => DayPartOverrides.TryRead(text, cases.Opening, out read, out failure), out var timed, out problem))
-            {
-                return false;
-            }
-
-            own = [.. own, .. timed];
-        }
-
-        if (values.TryGetValue(CommandLine.SalutationForOption, out var salutationFor))
-        {
-            if (!TryReadOverrides(CommandLine.SalutationForOption, "to greet each person with their own words", salutationFor, grouping, roster, opener, (string text, out IReadOnlyList<KeyValuePair<string, Salutation>> read, out string? failure) => SalutationOverrides.TryRead(text, cases.Opening, out read, out failure), out var worded, out problem))
-            {
-                return false;
-            }
-
-            own = [.. own, .. worded];
-        }
-
-        return true;
-    }
-
-    /// <summary>Reads <c>--echo-for</c>, the people who are greeted a number of times of their own.</summary>
-    private static bool TryReadEchoes(IReadOnlyDictionary<string, string> values, NameGrouping grouping, GreetingRoster roster, out IReadOnlyList<KeyValuePair<string, int>> echoFor, out string? problem)
-    {
-        problem = null;
-        echoFor = [];
-        if (!values.TryGetValue(CommandLine.EchoForOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.EchoForOption} needs {CommandLine.GroupOption} each, to say each person's greeting a number of times of their own.";
-            return false;
-        }
-
-        if (!EchoOverrides.TryRead(typed, out echoFor, out problem))
-        {
-            return false;
-        }
-
-        if (roster.Absent(echoFor.Select(entry => entry.Key)) is { } absent)
-        {
-            problem = $"{CommandLine.EchoForOption} names '{absent}', who is not being greeted.";
-            return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>Reads <c>--language-cycle</c>, the languages handed out in turn.</summary>
-    private static bool TryReadCycle(IReadOnlyDictionary<string, string> values, CaseRules cases, NameGrouping grouping, out IReadOnlyList<Salutation> cycle, out string? problem)
-    {
-        problem = null;
-        cycle = [];
-        if (!values.TryGetValue(CommandLine.LanguageCycleOption, out var typed))
-        {
-            return true;
-        }
-
-        if (!grouping.EachPerson)
-        {
-            problem = $"{CommandLine.LanguageCycleOption} needs {CommandLine.GroupOption} each, to greet each person in the next language.";
-            return false;
-        }
-
-        return LanguageCycle.TryRead(typed, cases.Opening, out cycle, out problem);
-    }
-
-    /// <summary>Reads the pairs of one per-person option and checks each person is being greeted.</summary>
-    private static bool TryReadOverrides(string option, string purpose, string typed, NameGrouping grouping, GreetingRoster roster, Salutation opener, Reader read, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem)
-    {
-        own = [];
-        if (!grouping.EachPerson)
-        {
-            problem = $"{option} needs {CommandLine.GroupOption} each, {purpose}.";
-            return false;
-        }
-
-        if (!read(typed, out own, out problem))
-        {
-            return false;
-        }
-
-        if (roster.AbsentFromSalutations(opener, own) is { } absent)
-        {
-            problem = $"{option} names '{absent}', who is not being greeted.";
-            return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>Reads the pairs of a per-person salutation option.</summary>
-    private delegate bool Reader(string text, out IReadOnlyList<KeyValuePair<string, Salutation>> own, out string? problem);
 }

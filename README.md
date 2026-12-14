@@ -236,7 +236,7 @@ letters (`goodMorning` or `GoodMorning`); `sentence` capitalises only the first 
 `--examples` prints worked examples (each is checked by the tests to be a valid
 command line) and exits.
 
-`--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables|placeholders|modifiers|codes` prints the valid choices for an option (`options` lists every option, `variables` every environment variable, `placeholders` and `modifiers` what a `--template` can use, `codes` the two-letter language codes as `fr = french`), one
+`--list styles|cases|languages|times|groups|orders|alignments|output-modes|numberings|formats|options|timestamps|variables|placeholders|modifiers|codes|per-person` prints the valid choices for an option (`options` lists every option, `variables` every environment variable, `placeholders` and `modifiers` what a `--template` can use, `codes` the two-letter language codes as `fr = french`, `per-person` the options that take `name=value` pairs), one
 per line.
 
 These options can also be set with an environment variable named

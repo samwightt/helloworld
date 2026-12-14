@@ -275,6 +275,9 @@ internal abstract class CommandLine
     /// <summary>The environment variables that supply defaults, in the order the options are listed.</summary>
     public static IReadOnlyList<string> EnvironmentVariables { get; } = EnvironmentOptions.Select(VariableFor).ToArray();
 
+    /// <summary>The options that treat particular people differently, as <c>--list per-person</c> shows them.</summary>
+    private static readonly string[] PerPersonOptions = [CaseForOption, LanguageForOption, TimeForOption, SalutationForOption, EchoForOption];
+
     /// <summary>What <c>--list</c> can list, by topic, so each option's choices are one lookup away.</summary>
     private static readonly NamedTable<IReadOnlyList<string>> Listings = new(
         ("styles", GreetingStyles.Names),
@@ -292,7 +295,8 @@ internal abstract class CommandLine
         ("variables", EnvironmentVariables),
         ("placeholders", [TemplateGreetingFormatter.SalutationPlaceholder, TemplateGreetingFormatter.NamePlaceholder]),
         ("modifiers", GreetingCases.Names),
-        ("codes", Languages.CodeLines));
+        ("codes", Languages.CodeLines),
+        ("per-person", PerPersonOptions));
 
     /// <summary>Names the environment variable that supplies an option's default.</summary>
     /// <param name="option">The option, such as <c>--name</c>.</param>
