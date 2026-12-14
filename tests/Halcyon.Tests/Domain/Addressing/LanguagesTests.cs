@@ -57,6 +57,7 @@ public class LanguagesTests
     [InlineData("tagalog", "Kumusta")]
     [InlineData("welsh", "Helo")]
     [InlineData("maltese", "Bon\u0121u")]
+    [InlineData("basque", "Kaixo")]
     [InlineData("bulgarian", "\u0417\u0434\u0440\u0430\u0432\u0435\u0439")]
     public void TryFind_KnowsTheLaterLanguages(string name, string expected)
     {
@@ -93,7 +94,7 @@ public class LanguagesTests
     public void EveryLanguage_HasALocaleCode()
     {
         var found = new List<string>();
-        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt" })
+        foreach (var code in new[] { "en", "es", "fr", "de", "it", "pt", "zh", "vi", "ko", "lo", "ja", "ru", "hi", "nl", "sv", "pl", "tr", "sw", "el", "ar", "th", "he", "id", "cs", "fi", "no", "hu", "da", "ro", "is", "ca", "sk", "bg", "lt", "et", "lv", "hr", "sl", "sr", "af", "tl", "cy", "mt", "eu" })
         {
             Assert.True(Languages.TryFindByLocale(code, out var name), code);
             found.Add(name);
@@ -189,6 +190,7 @@ public class LanguagesTests
     [InlineData("tl", "at")]
     [InlineData("cy", "a")]
     [InlineData("mt", "u")]
+    [InlineData("eu", "eta")]
     [InlineData("bg", "\u0438")]
     public void TryFindConjunction_FindsTheWordForAnd(string language, string expected)
     {

@@ -48,6 +48,7 @@ internal static class Languages
         ("tagalog", "Kumusta", "at"),
         ("welsh", "Helo", "a"),
         ("maltese", "Bon\u0121u", "u"),
+        ("basque", "Kaixo", "eta"),
         ("bulgarian", "\u0417\u0434\u0440\u0430\u0432\u0435\u0439", "\u0438")
     ];
 
@@ -56,7 +57,7 @@ internal static class Languages
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian", ["da"] = "danish", ["ro"] = "romanian", ["is"] = "icelandic", ["ca"] = "catalan", ["sk"] = "slovak", ["bg"] = "bulgarian", ["lt"] = "lithuanian", ["et"] = "estonian", ["lv"] = "latvian", ["hr"] = "croatian", ["sl"] = "slovenian", ["sr"] = "serbian", ["af"] = "afrikaans", ["tl"] = "tagalog", ["cy"] = "welsh", ["mt"] = "maltese", ["eu"] = "basque",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
