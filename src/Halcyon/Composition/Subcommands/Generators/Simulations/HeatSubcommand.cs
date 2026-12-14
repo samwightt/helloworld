@@ -40,7 +40,7 @@ internal sealed class HeatSubcommand : OptionsSubcommand<(int Size, int Spots, P
             || !Edges.TryResolve(parsed, Edge, PlateEdge.Insulated, out var edge, out problem)
             || !parsed.TryGetBoundedNumber(Steps, 0, HeatDiffusion.MostSteps, 150, out var steps, out problem)
             || !parsed.TryGetBoundedNumber(Frames, 1, 20, 1, out var frames, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

@@ -35,7 +35,7 @@ internal sealed class IsingSubcommand : OptionsSubcommand<(int Size, double Temp
         if (!parsed.TryGetBoundedNumber(Size, IsingModel.LeastSize, IsingModel.MostSize, 40, out var size, out problem)
             || !parsed.TryGetBoundedDouble(Temperature, 0.01, IsingModel.MostTemperature, 2.0, out var temperature, out problem)
             || !parsed.TryGetBoundedNumber(Sweeps, 0, IsingModel.MostSweeps, 200, out var sweeps, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

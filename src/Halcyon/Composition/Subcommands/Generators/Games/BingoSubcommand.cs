@@ -27,7 +27,7 @@ internal sealed class BingoSubcommand : OptionsSubcommand<(int Cards, int Seed, 
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Cards, 1, Bingo.MostCards, 1, out var cards, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetSeed(Seed, out var seed, out problem)
             || !parsed.TryGetBoundedNumber(Calls, 0, 75, 0, out var calls, out problem))
         {
             return false;

@@ -41,7 +41,7 @@ internal sealed class LifeSubcommand : ISubcommand
         if (!parsed.TryGetBoundedNumber(Width, Life.LeastSide, Life.MostSide, 30, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Life.LeastSide, Life.MostSide, 15, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Density, 0, 100, 30, out var density, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetSeed(Seed, out var seed, out problem)
             || !parsed.TryGetBoundedNumber(Generations, 0, MostGenerations, 10, out var generations, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);

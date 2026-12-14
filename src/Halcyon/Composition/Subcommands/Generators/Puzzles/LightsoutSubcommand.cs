@@ -37,7 +37,7 @@ internal sealed class LightsoutSubcommand : OptionsSubcommand<(int Size, int See
         }
 
         if (!parsed.TryGetBoundedNumber(Size, LightsOut.LeastSize, LightsOut.MostSize, 5, out var size, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

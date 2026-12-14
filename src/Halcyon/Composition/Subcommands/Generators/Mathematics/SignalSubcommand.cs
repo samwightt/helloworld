@@ -66,7 +66,7 @@ internal sealed class SignalSubcommand : OptionsSubcommand<(IReadOnlyList<Tone> 
             || !parsed.TryGetBoundedDouble(Offset, -1e9, 1e9, 0, out var offset, out problem)
             || !parsed.TryGetBoundedDouble(Noise, 0, 1e9, 0, out var noise, out problem)
             || !parsed.TryGetBoundedNumber(Digits, 1, 15, 6, out var digits, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

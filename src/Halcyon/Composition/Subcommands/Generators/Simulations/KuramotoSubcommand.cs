@@ -38,7 +38,7 @@ internal sealed class KuramotoSubcommand : OptionsSubcommand<(int Count, double 
             || !parsed.TryGetBoundedDouble(Coupling, 0, 20, 3, out var coupling, out problem)
             || !parsed.TryGetBoundedDouble(Spread, 0, 10, 1, out var spread, out problem)
             || !parsed.TryGetBoundedDouble(Time, 1, KuramotoModel.MostDuration, 40, out var time, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

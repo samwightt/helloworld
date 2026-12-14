@@ -36,7 +36,7 @@ internal sealed class SchellingSubcommand : OptionsSubcommand<(int Size, double 
             || !parsed.TryGetBoundedDouble(Vacancy, 0.02, 0.9, 0.1, out var vacancy, out problem)
             || !parsed.TryGetBoundedDouble(Tolerance, 0, 1, 0.4, out var tolerance, out problem)
             || !parsed.TryGetBoundedNumber(Rounds, 0, SchellingModel.MostRounds, 100, out var rounds, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

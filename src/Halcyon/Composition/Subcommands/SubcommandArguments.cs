@@ -145,6 +145,14 @@ internal sealed class SubcommandArguments
         return true;
     }
 
+    /// <summary>Reads a random seed, choosing a fresh one when the option is absent so that runs differ unless the user pins them.</summary>
+    /// <param name="option">The option name.</param>
+    /// <param name="seed">The seed given, or a random one.</param>
+    /// <param name="problem">What is wrong when the value is not a whole number.</param>
+    /// <returns><see langword="true"/> when the option is absent or valid.</returns>
+    public bool TryGetSeed(string option, out int seed, out string? problem) =>
+        TryGetBoundedNumber(option, int.MinValue, int.MaxValue, Random.Shared.Next(), out seed, out problem);
+
     /// <summary>Splits arguments against a declaration of the options.</summary>
     /// <param name="args">The arguments after the subcommand's name.</param>
     /// <param name="valueOptions">The options that take a value.</param>

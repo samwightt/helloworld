@@ -37,7 +37,7 @@ internal sealed class AutomatonSubcommand : OptionsSubcommand<(int Rule, int Wid
             || !parsed.TryGetBoundedNumber(Width, ElementaryAutomaton.LeastWidth, ElementaryAutomaton.MostWidth, 61, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Generations, 1, ElementaryAutomaton.MostGenerations, 30, out var generations, out problem)
             || !Starts.TryResolve(parsed, Start, false, out var randomStart, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

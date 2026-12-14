@@ -46,7 +46,7 @@ internal sealed class SlideSubcommand : OptionsSubcommand<(int Size, int Shuffle
 
         if (!parsed.TryGetBoundedNumber(Size, SlidingPuzzle.LeastSize, SlidingPuzzle.MostSize, 3, out var size, out problem)
             || !parsed.TryGetBoundedNumber(Shuffle, 0, 1000, 30, out var shuffle, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

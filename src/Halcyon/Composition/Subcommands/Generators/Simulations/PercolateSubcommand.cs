@@ -34,7 +34,7 @@ internal sealed class PercolateSubcommand : OptionsSubcommand<(int Size, double 
         if (!parsed.TryGetBoundedNumber(Size, Percolation.LeastSize, Percolation.MostSize, 40, out var size, out problem)
             || !parsed.TryGetBoundedDouble(Probability, 0, 1, 0.6, out var probability, out problem)
             || !parsed.TryGetBoundedNumber(Trials, 0, Percolation.MostTrials, 0, out var trials, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

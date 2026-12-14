@@ -35,7 +35,7 @@ internal sealed class BoggleSubcommand : TextInputSubcommand<(string? Board, int
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Size, BoggleBoard.MinimumSize, BoggleBoard.MaximumSize, 4, out var size, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetSeed(Seed, out var seed, out problem)
             || !parsed.TryGetBoundedNumber(MinLength, 1, 50, 3, out var minLength, out problem))
         {
             return false;

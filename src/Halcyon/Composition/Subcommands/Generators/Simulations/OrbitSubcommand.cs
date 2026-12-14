@@ -37,7 +37,7 @@ internal sealed class OrbitSubcommand : OptionsSubcommand<(int Planets, int Ecce
             || !parsed.TryGetBoundedNumber(Orbits, 1, OrbitSimulation.MostOrbits, 1, out var orbits, out problem)
             || !parsed.TryGetBoundedNumber(Width, OrbitSimulation.LeastSide, OrbitSimulation.MostSide, 80, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, OrbitSimulation.LeastSide, OrbitSimulation.MostSide, 30, out var height, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

@@ -33,7 +33,7 @@ internal sealed class HammingSubcommand : TextInputSubcommand<(bool Decode, int 
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Damage, 0, 1_000_000, 0, out var damage, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

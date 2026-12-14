@@ -39,7 +39,7 @@ internal sealed class LinesSubcommand : ISubcommand
         }
 
         if (!parsed.TryGetBoundedNumber(Take, 0, int.MaxValue, int.MaxValue, out var take, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }

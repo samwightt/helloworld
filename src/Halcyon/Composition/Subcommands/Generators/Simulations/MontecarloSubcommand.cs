@@ -31,7 +31,7 @@ internal sealed class MontecarloSubcommand : OperandsSubcommand<(int Trials, int
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Trials, 1, MonteCarloExperiment.MostTrials, 100_000, out var trials, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

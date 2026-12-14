@@ -36,7 +36,7 @@ internal sealed class SudokuSubcommand : ISubcommand
         }
 
         if (!parsed.TryGetBoundedNumber(Clues, Sudoku.LeastClues, Sudoku.MostClues, DefaultClues, out var clues, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }

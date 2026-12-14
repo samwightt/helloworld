@@ -34,7 +34,7 @@ internal sealed class NonogramSubcommand : OptionsSubcommand<(int Width, int Hei
         if (!parsed.TryGetBoundedNumber(Width, Nonogram.MinimumSide, Nonogram.MaximumSide, 10, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Nonogram.MinimumSide, Nonogram.MaximumSide, width, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Density, 0, 100, 55, out var density, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

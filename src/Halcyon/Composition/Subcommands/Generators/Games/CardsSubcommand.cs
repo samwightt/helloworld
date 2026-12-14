@@ -36,7 +36,7 @@ internal sealed class CardsSubcommand : OptionsSubcommand<(int Hands, int Size, 
         var poker = parsed.Has(Poker);
         if (!parsed.TryGetBoundedNumber(Hands, 1, Deck.Size, 1, out var hands, out problem)
             || !parsed.TryGetBoundedNumber(Size, 1, Deck.Size, 5, out var size, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

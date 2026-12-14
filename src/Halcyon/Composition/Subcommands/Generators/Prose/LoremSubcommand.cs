@@ -50,7 +50,7 @@ internal sealed class LoremSubcommand : ISubcommand
 
         var unit = unitOptions.Length == 0 ? Paragraphs : unitOptions[0];
         if (!parsed.TryGetBoundedNumber(unit, 1, LoremIpsum.MostUnits, 1, out var count, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetSeed(Seed, out var seed, out problem)
             || !parsed.TryGetBoundedNumber(Wrap, TextWrapper.LeastWidth, TextWrapper.MostWidth, 0, out var width, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);

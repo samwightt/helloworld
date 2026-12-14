@@ -28,7 +28,7 @@ internal sealed class TypoSubcommand : TextInputSubcommand<(int Rate, int Seed)>
     {
         options = default;
         if (!parsed.TryGetBoundedNumber(Rate, 0, 100, 5, out var rate, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

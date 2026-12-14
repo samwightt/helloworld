@@ -34,7 +34,7 @@ internal sealed class MinesweeperSubcommand : OptionsSubcommand<(int Width, int 
         if (!parsed.TryGetBoundedNumber(Width, Minesweeper.LeastSide, Minesweeper.MostSide, 9, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Minesweeper.LeastSide, Minesweeper.MostSide, 9, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Mines, 1, (width * height) - 1, Math.Min(10, (width * height) - 1), out var mines, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

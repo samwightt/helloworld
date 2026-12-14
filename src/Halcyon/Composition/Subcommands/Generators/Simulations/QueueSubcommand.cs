@@ -37,7 +37,7 @@ internal sealed class QueueSubcommand : OptionsSubcommand<(double Arrival, doubl
             || !parsed.TryGetBoundedDouble(Service, 0.001, 1000, 1, out var service, out problem)
             || !parsed.TryGetBoundedNumber(Servers, 1, QueueSimulation.MostServers, 1, out var servers, out problem)
             || !parsed.TryGetBoundedNumber(Customers, QueueSimulation.LeastCustomers, QueueSimulation.MostCustomers, 5000, out var customers, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

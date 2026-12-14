@@ -37,7 +37,7 @@ internal sealed class WalkSubcommand : OptionsSubcommand<(int Steps, bool Avoidi
             || !parsed.TryGetBoundedNumber(Walks, 0, RandomWalk.MostWalks, 0, out var walks, out problem)
             || !parsed.TryGetBoundedNumber(Width, RandomWalk.LeastSide, RandomWalk.MostSide, 70, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, RandomWalk.LeastSide, RandomWalk.MostSide, 26, out var height, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

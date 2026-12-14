@@ -36,7 +36,7 @@ internal sealed class MadlibSubcommand : ISubcommand
         }
 
         if (!parsed.TryGetBoundedNumber(Count, 1, 1000, 1, out var count, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }

@@ -76,6 +76,29 @@ public class SubcommandArgumentsTests
     }
 
     [Fact]
+    public void TryGetSeed_UsesTheGivenSeedAcceptsNegativesAndRefusesText()
+    {
+        Assert.True(SubcommandArguments.TryParse(["--seed", "-7"], Values, Flags, out var given, out _));
+        Assert.True(given.TryGetSeed("--seed", out var seed, out var problem));
+        Assert.Equal(-7, seed);
+        Assert.Null(problem);
+
+        Assert.True(SubcommandArguments.TryParse(["--seed", "x"], Values, Flags, out var bad, out _));
+        Assert.False(bad.TryGetSeed("--seed", out _, out problem));
+        Assert.NotNull(problem);
+    }
+
+    [Fact]
+    public void TryGetSeed_ChoosesARandomSeedWhenAbsent()
+    {
+        Assert.True(SubcommandArguments.TryParse([], Values, Flags, out var parsed, out _));
+
+        Assert.True(parsed.TryGetSeed("--seed", out var seed, out var problem));
+        Assert.Null(problem);
+        Assert.InRange(seed, 0, int.MaxValue);
+    }
+
+    [Fact]
     public void TryGetBoundedNumber_UsesTheFallbackWhenAbsentAndChecksTheRangeWhenGiven()
     {
         SubcommandArguments.TryParse(["--seed", "50"], Values, Flags, out var parsed, out _);

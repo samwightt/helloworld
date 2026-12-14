@@ -30,7 +30,7 @@ internal sealed class CryptogramSubcommand : TextInputSubcommand<(SubstitutionCi
     protected override bool TryReadOptions(SubcommandArguments parsed, out (SubstitutionCipher? Cipher, string Key, bool ShowKey, bool Decode) options, out string? problem)
     {
         options = default;
-        if (!parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+        if (!parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

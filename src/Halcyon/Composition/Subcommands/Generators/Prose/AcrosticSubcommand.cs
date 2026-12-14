@@ -37,7 +37,7 @@ internal sealed class AcrosticSubcommand : ISubcommand
 
         if (!parsed.TryGetBoundedNumber(Words, 1, Acrostic.MostWordsPerLine, 5, out var wordsPerLine, out problem)
             || !parsed.TryGetBoundedNumber(Order, 1, MarkovChain.MostOrder, 1, out var order, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }

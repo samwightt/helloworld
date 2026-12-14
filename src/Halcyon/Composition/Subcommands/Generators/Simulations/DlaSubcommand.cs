@@ -36,7 +36,7 @@ internal sealed class DlaSubcommand : OptionsSubcommand<(int Width, int Height, 
             || !parsed.TryGetBoundedNumber(Height, DiffusionAggregation.LeastSide, DiffusionAggregation.MostSide, 31, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Particles, 0, DiffusionAggregation.MostParticles, 400, out var particles, out problem)
             || !parsed.TryGetBoundedNumber(Stickiness, 1, 100, 100, out var stickiness, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

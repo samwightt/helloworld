@@ -34,7 +34,7 @@ internal sealed class TerrainSubcommand : OptionsSubcommand<(int Width, int Heig
             || !parsed.TryGetBoundedNumber(Height, Terrain.LeastSide, Terrain.MostSide, 20, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Scale, Terrain.LeastScale, Terrain.MostScale, 12, out var scale, out problem)
             || !parsed.TryGetBoundedNumber(Sea, 0, Terrain.MostSea, 35, out var sea, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

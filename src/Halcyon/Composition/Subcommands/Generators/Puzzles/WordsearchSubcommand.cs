@@ -32,7 +32,7 @@ internal sealed class WordsearchSubcommand : ISubcommand
         var longest = parsed.Positionals.Select(word => word.Length).DefaultIfEmpty(0).Max();
         var fallback = Math.Clamp(Math.Max(10, longest + 2), WordSearch.LeastSize, WordSearch.MostSize);
         if (!parsed.TryGetBoundedNumber(Size, WordSearch.LeastSize, WordSearch.MostSize, fallback, out var size, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return SubcommandCatalog.Refuse(this, io, problem!);
         }

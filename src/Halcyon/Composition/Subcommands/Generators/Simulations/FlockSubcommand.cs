@@ -38,7 +38,7 @@ internal sealed class FlockSubcommand : OptionsSubcommand<(int Boids, int Steps,
             || !parsed.TryGetBoundedNumber(Frames, 1, 20, 1, out var frames, out problem)
             || !parsed.TryGetBoundedNumber(Width, FlockSimulation.LeastSide, FlockSimulation.MostSide, 70, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, FlockSimulation.LeastSide, FlockSimulation.MostSide, 24, out var height, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

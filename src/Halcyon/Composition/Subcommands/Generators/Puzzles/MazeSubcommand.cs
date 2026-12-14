@@ -36,7 +36,7 @@ internal sealed class MazeSubcommand : OptionsSubcommand<(int Width, int Height,
         options = default;
         if (!parsed.TryGetBoundedNumber(Width, Maze.LeastSide, Maze.MostSide, DefaultWidth, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, Maze.LeastSide, Maze.MostSide, DefaultHeight, out var height, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

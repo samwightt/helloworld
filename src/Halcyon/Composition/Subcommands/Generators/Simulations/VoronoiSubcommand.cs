@@ -38,7 +38,7 @@ internal sealed class VoronoiSubcommand : OptionsSubcommand<(int Width, int Heig
         if (!parsed.TryGetBoundedNumber(Width, VoronoiDiagram.LeastSide, VoronoiDiagram.MostSide, 60, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, VoronoiDiagram.LeastSide, VoronoiDiagram.MostSide, 20, out var height, out problem)
             || !parsed.TryGetBoundedNumber(Sites, VoronoiDiagram.LeastSites, VoronoiDiagram.MostSites, 8, out var sites, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem)
+            || !parsed.TryGetSeed(Seed, out var seed, out problem)
             || !Metrics.TryResolve(parsed, Metric, VoronoiMetric.Euclidean, out var metric, out problem))
         {
             return false;

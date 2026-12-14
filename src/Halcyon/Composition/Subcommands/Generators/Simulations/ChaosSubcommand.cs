@@ -38,7 +38,7 @@ internal sealed class ChaosSubcommand : OptionsSubcommand<(int Sides, int Ratio,
             || !parsed.TryGetBoundedNumber(Points, 0, ChaosGame.MostPoints, 30_000, out var points, out problem)
             || !parsed.TryGetBoundedNumber(Width, ChaosGame.LeastSide, ChaosGame.MostSide, 61, out var width, out problem)
             || !parsed.TryGetBoundedNumber(Height, ChaosGame.LeastSide, ChaosGame.MostSide, 30, out var height, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }

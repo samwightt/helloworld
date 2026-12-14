@@ -37,7 +37,7 @@ internal sealed class MastermindSubcommand : OptionsSubcommand<(int Colors, int 
         options = default;
         if (!parsed.TryGetBoundedNumber(Colors, Mastermind.LeastColors, Mastermind.MostColors, 6, out var colors, out problem)
             || !parsed.TryGetBoundedNumber(Length, Mastermind.LeastLength, Mastermind.MostLength, 4, out var length, out problem)
-            || !parsed.TryGetBoundedNumber(Seed, int.MinValue, int.MaxValue, Random.Shared.Next(), out var seed, out problem))
+            || !parsed.TryGetSeed(Seed, out var seed, out problem))
         {
             return false;
         }
