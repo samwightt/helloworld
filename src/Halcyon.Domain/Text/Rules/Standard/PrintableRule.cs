@@ -6,8 +6,8 @@ using Halcyon.Domain.Text.Measuring;
 namespace Halcyon.Domain.Text.Rules.Standard;
 
 /// <summary>The rule behind <see cref="TextRules.Printable"/>.</summary>
-internal sealed class PrintableRule() : Named("Printable"), ITextRule
+internal sealed class PrintableRule() : ValueRule("Printable", MissingText.PassOn)
 {
     /// <inheritdoc />
-    public string? Apply(string? text) => text is null ? null : PrintableText.Require(text, "value");
+    protected override string Transform(string text) => PrintableText.Require(text, "value");
 }

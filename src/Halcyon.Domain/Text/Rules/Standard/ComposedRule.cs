@@ -6,17 +6,12 @@ using Halcyon.Domain.Text.Measuring;
 namespace Halcyon.Domain.Text.Rules.Standard;
 
 /// <summary>The rule behind <see cref="TextRules.Composed"/>.</summary>
-internal sealed class ComposedRule() : Named("Composed"), ITextRule
+internal sealed class ComposedRule() : ValueRule("Composed", MissingText.PassOn)
 {
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The text is not valid Unicode (for example a lone surrogate); the parameter is named "value".</exception>
-    public string? Apply(string? text)
+    protected override string Transform(string text)
     {
-        if (text is null)
-        {
-            return null;
-        }
-
         try
         {
             return Normalizes(text) ? text : text.Normalize(System.Text.NormalizationForm.FormC);

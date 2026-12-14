@@ -6,8 +6,7 @@ using Halcyon.Domain.Text.Measuring;
 namespace Halcyon.Domain.Text.Rules.Standard;
 
 /// <summary>The rule behind <see cref="TextRules.Bounded"/> and <see cref="TextRules.AtMost(int)"/>.</summary>
-/// <param name="limit">The most characters allowed.</param>
-internal sealed class BoundedRule : Named, ITextRule
+internal sealed class BoundedRule : ValueRule
 {
     /// <summary>The most characters allowed.</summary>
     private readonly int _limit;
@@ -15,11 +14,11 @@ internal sealed class BoundedRule : Named, ITextRule
     /// <summary>Makes a rule that refuses text longer than a limit.</summary>
     /// <param name="limit">The most characters allowed; positive.</param>
     /// <exception cref="ArgumentOutOfRangeException">The limit is not positive.</exception>
-    public BoundedRule(int limit) : base("Bounded") => _limit = Bounds.Positive(limit, "The limit of a bounded text rule");
+    public BoundedRule(int limit) : base("Bounded", MissingText.PassOn) => _limit = Bounds.Positive(limit, "The limit of a bounded text rule");
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The text is longer than the limit; the message says by how much.</exception>
-    public string? Apply(string? text) => text is null || !TextExtent.Exceeds(text, _limit)
+    protected override string Transform(string text) => !TextExtent.Exceeds(text, _limit)
         ? text
         : throw new ArgumentException($"Text is at most {_limit} characters long. {TextExtent.Overflow(text, _limit)}", "value");
 }

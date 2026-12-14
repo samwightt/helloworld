@@ -6,15 +6,8 @@ using Halcyon.Domain.Text.Measuring;
 namespace Halcyon.Domain.Text.Rules.Standard;
 
 /// <summary>The rule that trims text.</summary>
-internal sealed class TrimmedRule() : Named("Trimmed"), ITextRule
+internal sealed class TrimmedRule() : ValueRule("Trimmed", MissingText.Refuse)
 {
     /// <inheritdoc />
-    public string? Apply(string? text)
-    {
-        if (text is null)
-        {
-            throw Absence.Of<string>("value", typeof(TrimmedRule));
-        }
-        return text.Trim();
-    }
+    protected override string Transform(string text) => text.Trim();
 }
