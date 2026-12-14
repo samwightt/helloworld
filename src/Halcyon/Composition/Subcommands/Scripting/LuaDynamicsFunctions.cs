@@ -27,6 +27,8 @@ internal static class LuaDynamicsFunctions
         new("queue_theory", args => Guard(() => QueueSimulation.TheoreticalWait(Real(args, 0), RealOr(args, 1, 1), CountOr(args, 2, 1)))),
         new("newton", args => Guard(() => string.Join('\n', RunNewton(args).Render()))),
         new("newton_shares", args => Guard(() => string.Join(",", RunNewton(args).BasinShares().Select(share => share.ToString("0.####", CultureInfo.InvariantCulture))))),
+        new("bandit", args => Guard(() => string.Join('\n', Bandit(args, 1).Select(o => $"{o.Strategy} {o.Reward} {o.Regret.ToString("0.#", CultureInfo.InvariantCulture)}")))),
+        new("bandit_regret", args => Guard(() => Bandit(args, 2).First(o => o.Strategy == Choose(args)).Regret)),
         new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
         new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
@@ -42,6 +44,10 @@ internal static class LuaDynamicsFunctions
     private static QueueReport RunQueue(IReadOnlyList<object?> args) => QueueSimulation.Run(Real(args, 0), RealOr(args, 1, 1), CountOr(args, 2, 1), CountOr(args, 3, 5000), new Random(Seed(args, 4)));
 
     private static NewtonFractal RunNewton(IReadOnlyList<object?> args) => NewtonFractal.Compute(CountOr(args, 0, 3), CountOr(args, 2, 70), CountOr(args, 3, 28), RealOr(args, 1, 1), RealOr(args, 4, 0), RealOr(args, 5, 0), RealOr(args, 6, 1));
+
+    private static IReadOnlyList<BanditOutcome> Bandit(IReadOnlyList<object?> args, int pulls) => BanditSimulation.Play(ParsedWords(args, 0, word => double.Parse(word, CultureInfo.InvariantCulture)), CountOr(args, pulls, 1000), 0.1, Seed(args, pulls + 1));
+
+    private static string Choose(IReadOnlyList<object?> args) => TextOr(args, 1, "thompson") is var name && BanditSimulation.Strategies.Contains(name) ? name : throw new ArgumentException($"unknown strategy '{name}'. Choose one of: {string.Join(", ", BanditSimulation.Strategies)}");
 
     private static object? Flock(IReadOnlyList<object?> args)
     {
