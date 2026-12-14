@@ -86,4 +86,25 @@ public class SalutationPlanTests
     [Fact]
     public void Constructor_RefusesACycleHoldingNull() =>
         Assert.Throws<ArgumentNullException>(() => new SalutationPlan(Salutation.Hello, [], [null!]));
+
+    [Fact]
+    public void For_WithAPattern_GreetsEveryoneItMatches()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("A*", new Salutation("Ahoy"))]);
+        Assert.Equal(["Ahoy", "Hello", "Ahoy"], plan.Greet([new Recipient("Ada"), new Recipient("Bea"), new Recipient("Al")]).Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void For_WhenSeveralEntriesMatch_TheLaterOneWins()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("A*", new Salutation("Ahoy")), KeyValuePair.Create("Ada", new Salutation("Yo"))]);
+        Assert.Equal(["Yo", "Ahoy"], plan.Greet([new Recipient("Ada"), new Recipient("Al")]).Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Unmatched_ListsPatternsThatMatchNobody()
+    {
+        var plan = new SalutationPlan(Salutation.Hello, [KeyValuePair.Create("A*", new Salutation("Ahoy")), KeyValuePair.Create("Z*", new Salutation("Yo"))]);
+        Assert.Equal(["Z*"], plan.Unmatched([new Recipient("Ada")]));
+    }
 }

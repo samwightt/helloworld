@@ -203,6 +203,11 @@ starting over after the last (Ada in French, Grace in German, Linus in Spanish, 
 `--group each`, and people named in `--language-for` or `--salutation-for` keep their own opening without
 using up a turn.
 
+The names in `--language-for`, `--time-for`, `--salutation-for` and `--case-for` may be patterns: `*` stands
+for any run of characters and `?` for exactly one, so `A*=Ahoy` greets everyone whose name starts with A and
+`*son=Hej` everyone whose name ends in son (quote them so the shell leaves the `*` alone). When several entries
+match a person the later one wins, and a pattern that matches nobody is an error like any unknown name.
+
 `--case-for Ada=upper,Grace=title` writes those people's names in their own case, the way
 `--language-for` gives them their own language; it needs `--group each`, matches names without
 regard to case, and naming someone who is not greeted is an error. Everyone else keeps `--name-case`.

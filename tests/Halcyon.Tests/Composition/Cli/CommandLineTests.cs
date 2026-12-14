@@ -928,6 +928,25 @@ public class CommandLineTests
         Assert.Equal(expected, ProblemOf(option, text));
 
     [Fact]
+    public void Parse_WithAPatternInSalutationFor_OpensForEveryoneItMatches()
+    {
+        var request = RequestOf("--name", "Ada,Grace,Al", "--group", "each", "--salutation-for", "A*=Ahoy")!;
+        Assert.Equal(["Ahoy", "Hello", "Ahoy"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithPatternsInLanguageForAndCaseFor_AppliesTheLaterEntryToEachPerson()
+    {
+        var request = RequestOf("--name", "Ada,Grace", "--group", "each", "--language-for", "*=french,Grace=german", "--case-for", "*=lower,G*=upper")!;
+        Assert.Equal(["Bonjour", "Hallo"], request.Greetings.Select(greeting => greeting.Salutation.ToString()));
+        Assert.Equal(["ada", "GRACE"], request.Greetings.Select(greeting => greeting.Recipient.ToString()));
+    }
+
+    [Fact]
+    public void Parse_WithAPatternMatchingNobody_SaysSo() =>
+        Assert.Equal("--salutation-for names 'Z*', who is not being greeted.", ProblemOf("--name", "Ada", "--group", "each", "--salutation-for", "Z*=Yo"));
+
+    [Fact]
     public void Parse_WithAnUnknownNameCase_SaysSo() =>
         Assert.Equal("Unknown case 'bogus' for --name-case. Choose one of: upper, lower, title, swap, mocking, snake, kebab, camel, pascal, reverse, sentence, train.", ProblemOf("--name-case", "bogus"));
 

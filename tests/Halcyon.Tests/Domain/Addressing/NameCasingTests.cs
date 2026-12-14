@@ -52,4 +52,13 @@ public class NameCasingTests
         Assert.Throws<ArgumentNullException>(() => Casing.Apply(null!));
         Assert.Throws<ArgumentNullException>(() => Casing.Unmatched(null!));
     }
+
+    [Fact]
+    public void Apply_WithAPattern_UsesItsRuleForEveryoneItMatches()
+    {
+        var casing = new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("*a", LetterCases.Upper)]);
+        Assert.Equal("ADA", casing.Apply("Ada"));
+        Assert.Equal("linus", casing.Apply("Linus"));
+        Assert.Equal(["Z*"], new NameCasing(LetterCases.Lower, [KeyValuePair.Create<string, Func<string, string>>("Z*", LetterCases.Upper)]).Unmatched(["Ada"]));
+    }
 }
