@@ -110,14 +110,14 @@ public class CommandLineTests
         Assert.Equal($"{option} was given more than once.", ProblemOf(option, "A", option, "B"));
 
     [Theory]
-    [InlineData("ascending", "Ada, Grace and Zed")]
-    [InlineData("descending", "Zed, Grace and Ada")]
-    [InlineData("given", "Zed, Ada and Grace")]
-    public void Parse_WithOrder_SortsTheNamesBeforeJoining(string order, string phrase)
+    [InlineData("ascending", "Ada,Grace,Zed")]
+    [InlineData("descending", "Zed,Grace,Ada")]
+    [InlineData("given", "Zed,Ada,Grace")]
+    public void Parse_WithOrder_SortsTheNamesBeforeJoining(string order, string sortedCsv)
     {
         var request = RequestOf("--name", "Zed,Ada,Grace", "--order", order)!;
 
-        Assert.Equal(GreetingOf("--name", phrase), request.Greeting);
+        Assert.Equal(GreetingOf("--name", sortedCsv), request.Greeting);
     }
 
     [Fact]
