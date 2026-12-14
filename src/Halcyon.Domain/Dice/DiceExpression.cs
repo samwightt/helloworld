@@ -12,9 +12,9 @@ internal sealed class DiceExpression
     /// <summary>The most dice in one group, the most sides on a die and the most terms in an expression.</summary>
     public const int MostDice = 100, MostSides = 1000, MostTerms = 20;
 
-    private readonly IReadOnlyList<Term> _terms;
+    private readonly IReadOnlyList<DiceTerm> _terms;
 
-    private DiceExpression(string text, IReadOnlyList<Term> terms)
+    private DiceExpression(string text, IReadOnlyList<DiceTerm> terms)
     {
         Text = text;
         _terms = terms;
@@ -39,7 +39,7 @@ internal sealed class DiceExpression
             throw new FormatException("The dice expression is empty.");
         }
 
-        var terms = new List<Term>();
+        var terms = new List<DiceTerm>();
         var position = 0;
         var sign = 1;
         if (compact[0] is '+' or '-')
@@ -123,7 +123,7 @@ internal sealed class DiceExpression
         return new DiceDistribution(total, exact);
     }
 
-    private static Term ReadTerm(string text, ref int position, int sign)
+    private static DiceTerm ReadTerm(string text, ref int position, int sign)
     {
         var start = position;
         var count = ReadNumber(text, ref position);
@@ -131,7 +131,7 @@ internal sealed class DiceExpression
         {
             return count is null
                 ? throw new FormatException($"Expected a number or dice such as 2d6 at position {start + 1}.")
-                : new Term(sign, 0, 0, 0, false, count.Value);
+                : new DiceTerm(sign, 0, 0, 0, false, count.Value);
         }
 
         position++;
@@ -175,7 +175,7 @@ internal sealed class DiceExpression
             }
         }
 
-        return new Term(sign, dice, sides, keep, lowest, 0);
+        return new DiceTerm(sign, dice, sides, keep, lowest, 0);
     }
 
     private static int? ReadNumber(string text, ref int position)
@@ -195,110 +195,4 @@ internal sealed class DiceExpression
             ? number
             : throw new FormatException($"The number at position {start + 1} is too large.");
     }
-
-    private sealed record Term(int Sign, int Dice, int Sides, int Keep, bool KeepLowest, int Constant)
-    {
-        private const double EnumerationLimit = 2_000_000;
-        private const int SampleSize = 200_000;
-
-        public (SortedDictionary<int, double> Chances, bool Exact) Outcomes()
-        {
-            if (Dice == 0)
-            {
-                return (new SortedDictionary<int, double> { [Constant] = 1 }, true);
-            }
-
-            if (Keep == Dice)
-            {
-                var sums = new SortedDictionary<int, double> { [0] = 1 };
-                for (var die = 0; die < Dice; die++)
-                {
-                    var next = new SortedDictionary<int, double>();
-                    foreach (var (sum, chance) in sums)
-                    {
-                        for (var face = 1; face <= Sides; face++)
-                        {
-                            next[sum + face] = next.GetValueOrDefault(sum + face) + chance / Sides;
-                        }
-                    }
-
-                    sums = next;
-                }
-
-                return (sums, true);
-            }
-
-            return Math.Pow(Sides, Dice) <= EnumerationLimit ? (Enumerate(), true) : (Sample(), false);
-        }
-
-        private SortedDictionary<int, double> Enumerate()
-        {
-            var counts = new Dictionary<int, long>();
-            var faces = new int[Dice];
-            var outcomes = (long)Math.Pow(Sides, Dice);
-            for (long outcome = 0; outcome < outcomes; outcome++)
-            {
-                var rest = outcome;
-                for (var die = 0; die < Dice; die++)
-                {
-                    faces[die] = (int)(rest % Sides) + 1;
-                    rest /= Sides;
-                }
-
-                var kept = KeptSum(faces);
-                counts[kept] = counts.GetValueOrDefault(kept) + 1;
-            }
-
-            return new SortedDictionary<int, double>(counts.ToDictionary(pair => pair.Key, pair => (double)pair.Value / outcomes));
-        }
-
-        private SortedDictionary<int, double> Sample()
-        {
-            var random = new Random(1);
-            var counts = new Dictionary<int, int>();
-            var faces = new int[Dice];
-            for (var sample = 0; sample < SampleSize; sample++)
-            {
-                for (var die = 0; die < Dice; die++)
-                {
-                    faces[die] = random.Next(1, Sides + 1);
-                }
-
-                var kept = KeptSum(faces);
-                counts[kept] = counts.GetValueOrDefault(kept) + 1;
-            }
-
-            return new SortedDictionary<int, double>(counts.ToDictionary(pair => pair.Key, pair => (double)pair.Value / SampleSize));
-        }
-
-        private int KeptSum(int[] faces) => (KeepLowest ? faces.Order() : faces.OrderDescending()).Take(Keep).Sum();
-
-        public (int Value, string Shown) Roll(Random random)
-        {
-            if (Dice == 0)
-            {
-                return (Constant, Constant.ToString(CultureInfo.InvariantCulture));
-            }
-
-            var rolls = Enumerable.Range(0, Dice).Select(_ => random.Next(1, Sides + 1)).ToList();
-            var order = rolls.Select((value, index) => (value, index)).OrderBy(pair => KeepLowest ? pair.value : -pair.value).ThenBy(pair => pair.index).ToList();
-            var kept = order.Take(Keep).Select(pair => pair.index).ToHashSet();
-            var shown = string.Join(", ", rolls.Select((value, index) => (kept.Contains(index) ? "" : "~") + value.ToString(CultureInfo.InvariantCulture)));
-            return (rolls.Where((_, index) => kept.Contains(index)).Sum(), $"[{shown}]");
-        }
-    }
-}
-
-/// <summary>The result of rolling a <see cref="DiceExpression" />.</summary>
-/// <param name="Total">The sum of the kept dice and numbers, added or subtracted as written.</param>
-/// <param name="Detail">The terms with every die shown in brackets; dice that were not kept are marked with <c>~</c>.</param>
-internal sealed record DiceRoll(int Total, string Detail);
-
-/// <summary>How likely each total of a <see cref="DiceExpression" /> is.</summary>
-/// <param name="Chances">Each possible total with its probability, in increasing order of total.</param>
-/// <param name="Exact">Whether the probabilities are exact rather than estimated from a sample.</param>
-internal sealed record DiceDistribution(IReadOnlyDictionary<int, double> Chances, bool Exact)
-{
-    /// <summary>Gets the average total.</summary>
-    public double Mean => Chances.Sum(pair => pair.Key * pair.Value);
 }
