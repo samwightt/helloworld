@@ -7,7 +7,7 @@ using static Halcyon.Composition.Subcommands.Scripting.LuaArguments;
 
 namespace Halcyon.Composition.Subcommands.Scripting;
 
-/// <summary>The <c>halcyon.*</c> functions for dynamical systems, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c>, <c>epidemic</c>, <c>orbit</c>, <c>flock</c>, <c>pendulum</c>, <c>ising</c>, <c>schelling</c>, <c>percolate</c>, <c>walk</c>, <c>heat</c> and <c>bezier</c> (the last one lives in <c>Mathematics</c> but is a curve evaluated like the rest).</summary>
+/// <summary>The <c>halcyon.*</c> functions for continuous dynamical systems and curves, the Lua counterparts of <c>ode</c>, <c>lorenz</c>, <c>logistic</c>, <c>epidemic</c>, <c>orbit</c>, <c>flock</c>, <c>pendulum</c> and <c>bezier</c>. Grid and lattice models live in <see cref="LuaLatticeFunctions" />.</summary>
 internal static class LuaDynamicsFunctions
 {
     /// <summary>Gets the functions, in the order they are documented.</summary>
@@ -22,50 +22,9 @@ internal static class LuaDynamicsFunctions
         new("flock", args => Guard(() => Flock(args))),
         new("pendulum", args => Guard(() => Pendulum(args))),
         new("pendulum_divergence", args => Guard(() => DivergenceOf(args))),
-        new("ising", args => Guard(() => string.Join('\n', RunIsing(args).Render()))),
-        new("ising_magnetisation", args => Guard(() => RunIsing(args).Magnetisation)),
-        new("schelling", args => Guard(() => string.Join('\n', RunSchelling(args).Render()))),
-        new("schelling_segregation", args => Guard(() => RunSchelling(args).Segregation)),
-        new("percolate", args => Guard(() => string.Join('\n', Percolation.Generate(CountOr(args, 0, 40), RealOr(args, 1, 0.6), new Random(Seed(args, 2))).Render()))),
-        new("percolate_chance", args => Guard(() => Percolation.CrossingChance(CountOr(args, 0, 40), RealOr(args, 1, 0.6), CountOr(args, 2, 200), new Random(Seed(args, 3))))),
-        new("walk", args => Guard(() => string.Join('\n', RandomWalk.Take(CountOr(args, 0, 500), Flag(args, 1), new Random(Seed(args, 2))).Render(CountOr(args, 3, 70), CountOr(args, 4, 26))))),
-        new("walk_spread", args => Guard(() => RandomWalk.Spread(CountOr(args, 0, 500), CountOr(args, 1, 200), Flag(args, 2), new Random(Seed(args, 3))).RootMeanSquare)),
-        new("heat", args => Guard(() => string.Join('\n', RunHeat(args).Render()))),
-        new("heat_peak", args => Guard(() => RunHeat(args).Peak)),
-        new("heat_total", args => Guard(() => RunHeat(args).Total)),
-        new("morphogen", args => Guard(() => string.Join('\n', RunMorphogen(args).Render()))),
-        new("morphogen_coverage", args => Guard(() => RunMorphogen(args).Coverage)),
         new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
         new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
-
-    private static HeatDiffusion RunHeat(IReadOnlyList<object?> args)
-    {
-        var plate = HeatDiffusion.Heat(CountOr(args, 0, 24), CountOr(args, 1, 3), Choice(args, 3, PlateEdge.Insulated), new Random(Seed(args, 4)));
-        plate.Run(CountOr(args, 2, 150));
-        return plate;
-    }
-
-    private static ReactionDiffusion RunMorphogen(IReadOnlyList<object?> args)
-    {
-        var field = ReactionDiffusion.Seed(CountOr(args, 4, 64), CountOr(args, 5, 28), RealOr(args, 0, 0.0545), RealOr(args, 1, 0.062), new Random(Seed(args, 3)));
-        field.Run(CountOr(args, 2, 2000));
-        return field;
-    }
-
-    private static IsingModel RunIsing(IReadOnlyList<object?> args)
-    {
-        var model = IsingModel.Create(CountOr(args, 0, 40), Flag(args, 4), new Random(Seed(args, 3)));
-        model.Run(CountOr(args, 2, 200), RealOr(args, 1, 2));
-        return model;
-    }
-
-    private static SchellingModel RunSchelling(IReadOnlyList<object?> args)
-    {
-        var model = SchellingModel.Create(CountOr(args, 0, 30), RealOr(args, 1, 0.1), new Random(Seed(args, 4)));
-        model.Run(CountOr(args, 3, 100), RealOr(args, 2, 0.4));
-        return model;
-    }
 
     private static BezierCurve Curve(IReadOnlyList<object?> args) => BezierCurve.Of(ParsedWords(args, 0, BezierCurve.ParsePoint));
 
