@@ -41,6 +41,13 @@ internal static class NameOrders
     public static IReadOnlyList<string> MostVowelsFirst(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).OrderByDescending(name => name.Count(letter => "aeiouAEIOU".Contains(letter))).ToArray();
 
+    /// <summary>Starts with the middle name and works outwards, the opposite of <see cref="OutsideIn"/>.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names in the reverse of the outside-in order, so the two ends are greeted last: <c>A B C D E</c> becomes <c>C D B E A</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> MiddleOut(IReadOnlyList<string> names) =>
+        OutsideIn(names).Reverse().ToArray();
+
     /// <summary>Weaves the first half of the given order with the second, like riffling two halves of a deck.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the first of the second half, the second name, the second of the second half, and so on; with an odd count the first half is the longer one and ends the list.</returns>

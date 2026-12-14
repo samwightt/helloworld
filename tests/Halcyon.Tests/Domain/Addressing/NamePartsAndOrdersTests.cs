@@ -62,6 +62,23 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.MostVowelsFirst(names));
     }
 
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("a", "a")]
+    [InlineData("a b", "b a")]
+    [InlineData("a b c d", "c b d a")]
+    [InlineData("a b c d e", "c d b e a")]
+    public void MiddleOut_StartsInTheMiddleAndWorksOutwards(string typed, string expected)
+    {
+        var names = typed.Length == 0 ? [] : typed.Split(' ');
+
+        Assert.Equal(expected.Length == 0 ? [] : expected.Split(' '), NameOrders.MiddleOut(names));
+    }
+
+    [Fact]
+    public void MiddleOut_WithNull_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => NameOrders.MiddleOut(null!));
+
     [Fact]
     public void MostVowelsFirst_WithNull_Throws() =>
         Assert.Throws<ArgumentNullException>(() => NameOrders.MostVowelsFirst(null!));
