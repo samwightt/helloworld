@@ -48,6 +48,6 @@ internal sealed class CheckedApplicationFactory : WrappingApplicationFactory
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoApplication(long request)
     {
-        return Breach.Of($"The application factory {Decorations.Describe(Inner)} created no application. {Decorations.Blame(Inner, "created nothing", "dropped the application")}{_ledger.Failed(request)}");
+        return Decorations.Emptied("application factory", Inner, "created", "application", _ledger.Failed(request));
     }
 }

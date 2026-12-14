@@ -44,5 +44,5 @@ internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDe
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoPipeline(long request) =>
-        Breach.Of($"The pipeline factory {Decorations.Describe(Inner)} assembled no pipeline. {Decorations.Blame(Inner, "assembled nothing", "dropped the pipeline")}{_ledger.Failed(request)}");
+        Decorations.Emptied("pipeline factory", Inner, "assembled", "pipeline", _ledger.Failed(request));
 }

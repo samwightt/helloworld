@@ -40,5 +40,5 @@ internal sealed class CheckedGreetingRenderer : GreetingRendererDecorator
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which render request this was, counting from 1.</param>
     private Breach NoText(long request) =>
-        Breach.Of($"The greeting renderer {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}{_ledger.Failed(request)}");
+        Decorations.Emptied("greeting renderer", Inner, "returned", "text", _ledger.Failed(request));
 }

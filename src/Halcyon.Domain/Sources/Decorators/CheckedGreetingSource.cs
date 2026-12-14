@@ -44,5 +44,5 @@ internal sealed class CheckedGreetingSource : GreetingSourceDecorator
     /// <param name="pull">Which pull this was, counting from 1.</param>
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>) and, after the first pull, the history (<see cref="RequestHistory"/>).</returns>
     private Breach NoGreeting(long pull) =>
-        Breach.Of($"The greeting source {Decorations.Describe(Inner)} returned no greeting. {Decorations.Blame(Inner, "returned nothing", "dropped the greeting")}{_ledger.Failed(pull)}");
+        Decorations.Emptied("greeting source", Inner, "returned", "greeting", _ledger.Failed(pull));
 }

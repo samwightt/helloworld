@@ -155,4 +155,57 @@ public class DecorationsTests
         Assert.Contains("what the maker was given", Message(() => Decorations.Lost("m", o, null!, "")));
         Assert.Contains("its context", Message(() => Decorations.Lost("m", o, o, null!)));
     }
+
+    [Fact]
+    public void Emptied_NamesTheRoleTheInnerObjectAndWhoToBlame()
+    {
+        var inner = new object();
+
+        var breach = Decorations.Emptied("greeting source", inner, "returned", "greeting", " (request 2)");
+
+        Assert.Equal(
+            $"The greeting source {Decorations.Describe(inner)} returned no greeting. {Decorations.Blame(inner, "returned nothing", "dropped the greeting")} (request 2)",
+            breach.Message);
+    }
+
+    [Fact]
+    public void Emptied_CanAddDetailAndNameWhatADecoratorDropped()
+    {
+        var breach = Decorations.Emptied("policy", Nest(new Leaf(), 1), "answered", "exit code", string.Empty, "for a Foo result", "code");
+
+        Assert.Contains("answered no exit code for a Foo result. ", breach.Message);
+        Assert.Contains("dropped the code", breach.Message);
+        Assert.DoesNotContain("dropped the exit code", breach.Message);
+    }
+
+    [Fact]
+    public void Emptied_RefusesMissingOrBlankParts()
+    {
+        var inner = new object();
+
+        Assert.Equal("inner", Assert.Throws<ArgumentNullException>(() => Decorations.Emptied("x", null!, "made", "y", "")).ParamName);
+        Assert.Equal("history", Assert.Throws<ArgumentNullException>(() => Decorations.Emptied("x", inner, "made", "y", null!)).ParamName);
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Decorations.Emptied(" ", inner, "made", "y", "")).Message);
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Decorations.Emptied("x", inner, "", "y", "")).Message);
+        Assert.Contains("cannot be blank", Assert.Throws<ArgumentException>(() => Decorations.Emptied("x", inner, "made", "", "")).Message);
+    }
+
+    [Theory]
+    [InlineData("for a Foo result")]
+    [InlineData("  for a Foo result. ")]
+    public void Emptied_SpacesAndEndsTheDetailItself(string detail)
+    {
+        var breach = Decorations.Emptied("policy", new object(), "answered", "code", string.Empty, detail);
+
+        Assert.Contains("answered no code for a Foo result. ", breach.Message);
+        Assert.DoesNotContain("..", breach.Message);
+    }
+
+    [Fact]
+    public void Emptied_IgnoresABlankDetailAndDroppedName()
+    {
+        var breach = Decorations.Emptied("policy", new object(), "answered", "code", string.Empty, "  ", " ");
+
+        Assert.Contains("answered no code. It answered nothing itself.", breach.Message);
+    }
 }

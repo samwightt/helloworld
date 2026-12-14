@@ -47,5 +47,5 @@ internal sealed class CheckedExitCodePolicy<TResult> : ExitCodePolicyDecorator<T
     /// <returns>The breach naming the wrapped policy's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoCode(long request) =>
-        Breach.Of($"The exit code policy {Decorations.Describe(Inner)} answered no exit code for a {TypeNames.Of(typeof(TResult))} result. {Decorations.Blame(Inner, "answered nothing", "dropped the code")}{_ledger.Failed(request)}");
+        Decorations.Emptied("exit code policy", Inner, "answered", "exit code", _ledger.Failed(request), detail: $"for a {TypeNames.Of(typeof(TResult))} result", dropped: "code");
 }

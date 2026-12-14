@@ -44,5 +44,5 @@ internal sealed class CheckedGreetingWriterFactory : GreetingWriterFactoryDecora
     /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoWriter(long request) =>
-        Breach.Of($"The greeting writer factory {Decorations.Describe(Inner)} created no writer. {Decorations.Blame(Inner, "created nothing", "dropped the writer")}{_ledger.Failed(request)}");
+        Decorations.Emptied("greeting writer factory", Inner, "created", "writer", _ledger.Failed(request));
 }

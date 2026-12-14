@@ -45,5 +45,5 @@ internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactory
     /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoDeliverer(long request) =>
-        Breach.Of($"The deliverer factory {Decorations.Describe(Inner)} created no deliverer. {Decorations.Blame(Inner, "created nothing", "dropped the deliverer")}{_ledger.Failed(request)}");
+        Decorations.Emptied("deliverer factory", Inner, "created", "deliverer", _ledger.Failed(request));
 }

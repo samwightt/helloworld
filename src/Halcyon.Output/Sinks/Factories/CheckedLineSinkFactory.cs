@@ -42,5 +42,5 @@ internal sealed class CheckedLineSinkFactory : LineSinkFactoryDecorator
     /// <returns>The breach naming the wrapped factory's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoSink(long request) =>
-        Breach.Of($"The line sink factory {Decorations.Describe(Inner)} created no sink. {Decorations.Blame(Inner, "created nothing", "dropped the sink")}{_ledger.Failed(request)}");
+        Decorations.Emptied("line sink factory", Inner, "created", "sink", _ledger.Failed(request));
 }

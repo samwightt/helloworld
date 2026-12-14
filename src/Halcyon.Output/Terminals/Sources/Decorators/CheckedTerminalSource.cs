@@ -46,5 +46,5 @@ internal sealed class CheckedTerminalSource : TerminalSourceDecorator
     /// <returns>The breach naming the wrapped source's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoTerminal(long request) =>
-        Breach.Of($"The terminal source {Decorations.Describe(Inner)} opened no terminal. {Decorations.Blame(Inner, "opened nothing", "dropped the terminal")}{_ledger.Failed(request)}");
+        Decorations.Emptied("terminal source", Inner, "opened", "terminal", _ledger.Failed(request));
 }

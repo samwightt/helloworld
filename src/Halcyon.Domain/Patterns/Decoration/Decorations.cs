@@ -1,3 +1,4 @@
+using Halcyon.Domain.Patterns.Guarding;
 using Halcyon.Domain.Patterns.Diagnostics;
 using Halcyon.Domain.Text;
 
@@ -79,6 +80,46 @@ internal static class Decorations
 
     /// <summary>The most decorators <see cref="Blame"/> names one by one; more are counted instead, to keep the message short.</summary>
     private const int MostNamedSuspects = 3;
+
+    /// <summary>
+    /// Makes the breach of a checking decorator whose inner object handed back nothing: names the inner
+    /// object, says what it failed to give, and blames either it or a decorator above it. Every checking
+    /// decorator used to assemble this sentence itself.
+    /// </summary>
+    /// <param name="role">What kind of object the decorator checks, as it reads after "The" ("greeting source").</param>
+    /// <param name="inner">The object that handed back nothing; also the bottom of the stack that is blamed.</param>
+    /// <param name="verb">What the inner object was supposed to do, in the past tense ("returned", "created").</param>
+    /// <param name="product">What it was supposed to give ("greeting").</param>
+    /// <param name="history">Where the failure fell in the decorator's life, as <see cref="Requests.RequestHistory"/> words it; may be empty.</param>
+    /// <param name="detail">Anything that follows the missing product in the first sentence ("for a Foo result"); trimmed, and a trailing full stop is dropped; empty if nothing does.</param>
+    /// <param name="dropped">What a decorator above may have dropped, if that is not the product itself ("code" for an "exit code"); defaults to <paramref name="product"/>.</param>
+    /// <returns>A breach that reads "The greeting source X returned no greeting. Either X, the innermost, returned nothing or ... dropped the greeting."</returns>
+    /// <exception cref="ArgumentNullException">Any argument but <paramref name="detail"/> and <paramref name="dropped"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Any of the sentence parts is blank.</exception>
+    public static Breach Emptied(string role, object inner, string verb, string product, string history, string detail = "", string? dropped = null)
+    {
+        Presence.NotBlank(role, "The role of a checked object");
+        Presence.NotBlank(verb, "What the checked object was supposed to do");
+        Presence.NotBlank(product, "What the checked object was supposed to give");
+        if (inner is null)
+        {
+            throw new ArgumentNullException(nameof(inner), $"A breach about the {role} having given nothing needs the object that gave it, and 'inner' was null.");
+        }
+
+        if (history is null)
+        {
+            throw new ArgumentNullException(nameof(history), $"A breach about the {role} having given nothing needs where it fell, and 'history' was null (use an empty string for none).");
+        }
+
+        var lost = string.IsNullOrWhiteSpace(dropped) ? product : dropped.Trim();
+        var more = string.IsNullOrWhiteSpace(detail) ? string.Empty : $" {detail.Trim()}";
+        if (more.EndsWith('.'))
+        {
+            more = more.TrimEnd('.');
+        }
+
+        return Breach.Of($"The {role} {Describe(inner)} {verb} no {product}{more}. {Blame(inner, $"{verb} nothing", $"dropped the {lost}")}{history}");
+    }
 
     /// <summary>
     /// Says who to suspect when something at the bottom of a decorator stack went missing: the innermost object itself, or

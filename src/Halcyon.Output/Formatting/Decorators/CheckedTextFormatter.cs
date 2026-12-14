@@ -56,7 +56,7 @@ internal sealed class CheckedTextFormatter<T> : TextFormatterDecorator<T>
     /// <returns>The breach naming the wrapped formatter's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
     /// <param name="request">Which request this was, counting from 1.</param>
     private Breach NoText(long request) =>
-        Breach.Of($"The formatter {Decorations.Describe(Inner)} returned no text. {Decorations.Blame(Inner, "returned nothing", "dropped the text")}{_ledger.Failed(request)}");
+        Decorations.Emptied("formatter", Inner, "returned", "text", _ledger.Failed(request));
 
     /// <summary>Says why a formatter's text is not one printable line.</summary>
     /// <param name="text">The offending text.</param>
