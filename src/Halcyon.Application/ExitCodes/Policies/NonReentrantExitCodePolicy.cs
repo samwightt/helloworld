@@ -25,7 +25,7 @@ internal sealed class NonReentrantExitCodePolicy<TResult> : Decorator<IExitCodeP
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantExitCodePolicy(IExitCodePolicy<TResult> inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a policy so it cannot be re-entered.</summary>

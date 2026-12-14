@@ -72,8 +72,8 @@ internal sealed class Assembled<T>
         _attempts++;
         try
         {
-            return Breach.Of($"The assembly of a {Name} produced nothing{Retried()}.")
-                .Unless(_assembling.Compute(_assembly, static assembly => assembly()));
+            var assembled = _assembling.Compute(_assembly, static assembly => assembly());
+            return assembled ?? throw Breach.Of($"The assembly of a {Name} produced nothing{Retried()}.").ToException();
         }
         catch (Exception failure)
         {

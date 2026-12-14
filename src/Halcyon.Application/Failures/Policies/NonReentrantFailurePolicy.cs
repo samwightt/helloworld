@@ -27,7 +27,7 @@ internal sealed class NonReentrantFailurePolicy : Decorator<IFailurePolicy>, IFa
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantFailurePolicy(IFailurePolicy inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a policy so it cannot be re-entered.</summary>

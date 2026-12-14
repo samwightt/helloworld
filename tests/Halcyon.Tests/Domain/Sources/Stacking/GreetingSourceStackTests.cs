@@ -40,7 +40,7 @@ public class GreetingSourceStackTests
         var ex = Assert.Throws<InvalidOperationException>(() => safe.Next());
 
         Assert.Contains("already producing one", ex.Message);
-        Assert.EndsWith("[CheckedGreetingSource] It is being re-entered on the thread that is already running it.", ex.Message);
+        Assert.EndsWith("[CheckedGreetingSource > SelfAskingSource] Either SelfAskingSource, the innermost, called back into the stack or the decorator CheckedGreetingSource called back into it. The stack beneath has 2 layers. It is being re-entered on the thread that is already running it.", ex.Message);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class GreetingSourceStackTests
     {
         var failure = Assert.Throws<InvalidOperationException>(() => GreetingSourceStack.Safe(new EmptySource()).Next());
 
-        Assert.Equal("The greeting source returned no greeting. [EmptySource]", failure.Message);
+        Assert.Equal("The greeting source EmptySource returned no greeting. It returned nothing itself.", failure.Message);
     }
 
     [Fact]

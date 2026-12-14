@@ -90,7 +90,7 @@ internal sealed record OutputErrorPair<T>
     /// <exception cref="InvalidOperationException"><paramref name="make"/> made nothing; the message names <paramref name="side"/>.</exception>
     private static T Made(StreamSide side, Func<StreamSide, T> make)
     {
-        var breach = Breach.Of($"Making the {side.Wording()} of the pair produced nothing.");
-        return breach.Unless(make(side));
+        var made = make(side);
+        return made ?? throw Breach.Of($"Making the {side.Wording()} of the pair produced nothing.").ToException();
     }
 }

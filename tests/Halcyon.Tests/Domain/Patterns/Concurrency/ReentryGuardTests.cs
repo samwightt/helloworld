@@ -18,6 +18,50 @@ public class ReentryGuardTests
         Assert.Equal(["a"], seen);
     }
 
+    private sealed class Inner;
+
+    private sealed class Layer(object inner) : Halcyon.Domain.Patterns.Decoration.Decorator<object>(inner);
+
+    [Fact]
+    public void Beneath_OfALoneObject_NamesItAndBlamesItAlone()
+    {
+        var guard = ReentryGuard.Beneath(Reentered, new Inner());
+        var failure = Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => guard.Run(0, _ => { })));
+
+        Assert.StartsWith("Re-entered. [Inner] It called back into the stack itself.", failure.Message);
+    }
+
+    [Fact]
+    public void Beneath_OfAChain_NamesTheChainAndTheSuspects()
+    {
+        var guard = ReentryGuard.Beneath(Reentered, new Layer(new Inner()));
+        var failure = Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => guard.Run(0, _ => { })));
+
+        Assert.StartsWith("Re-entered. [Layer > Inner] Either Inner, the innermost, called back into the stack or the decorator Layer called back into it. The stack beneath has 2 layers.", failure.Message);
+    }
+
+    [Fact]
+    public void Beneath_OfAVeryDeepChain_SaysTheCountIsAtLeastWhatWasCounted()
+    {
+        object stack = new Inner();
+        for (var i = 0; i < 30; i++)
+        {
+            stack = new Layer(stack);
+        }
+
+        var guard = ReentryGuard.Beneath(Reentered, stack);
+        var failure = Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => guard.Run(0, _ => { })));
+
+        Assert.Contains("The stack beneath has at least 16 layers.", failure.Message);
+    }
+
+    [Fact]
+    public void Beneath_RejectsMissingArguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => ReentryGuard.Beneath(null!, new Inner()));
+        Assert.Throws<ArgumentNullException>(() => ReentryGuard.Beneath(Reentered, null!));
+    }
+
     [Fact]
     public void Run_AllowsSuccessiveRuns()
     {

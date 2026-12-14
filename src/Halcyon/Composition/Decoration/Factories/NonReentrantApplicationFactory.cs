@@ -30,7 +30,7 @@ internal sealed class NonReentrantApplicationFactory : IApplicationFactory
     private NonReentrantApplicationFactory(IApplicationFactory inner)
     {
         _inner = Require.NotNull(inner);
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Guards a factory against re-entrant creation.</summary>

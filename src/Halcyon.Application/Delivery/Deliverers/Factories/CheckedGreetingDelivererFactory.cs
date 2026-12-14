@@ -1,6 +1,7 @@
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Deliverers.Factories;
@@ -15,9 +16,6 @@ namespace Halcyon.Application.Delivery.Deliverers.Factories;
 /// </summary>
 internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactoryDecorator
 {
-    /// <summary>The breach of a factory that creates nothing.</summary>
-    private static readonly Breach NoDeliverer = Breach.Of("The deliverer factory created no deliverer.");
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -33,5 +31,11 @@ internal sealed class CheckedGreetingDelivererFactory : GreetingDelivererFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no deliverer.</exception>
-    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer) => NoDeliverer.About(Inner).Unless(deliverer);
+    protected override IGreetingDeliverer Review(IGreetingDeliverer? deliverer) =>
+        deliverer ?? throw NoDeliverer().ToException();
+
+    /// <summary>Words the failure of a factory that creates no deliverer, naming the chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoDeliverer() =>
+        Breach.Of($"The deliverer factory {Decorations.Describe(Inner)} created no deliverer. {Decorations.Blame(Inner, "created nothing", "dropped the deliverer")}");
 }

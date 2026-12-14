@@ -1,5 +1,6 @@
 using Halcyon.Application.Delivery.Receipts;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Sources;
 using Halcyon.Application.Delivery.Deliverers;
 using Halcyon.Domain.Patterns.Diagnostics;
@@ -31,7 +32,6 @@ internal sealed class PulledDelivery
     public static PulledDelivery From(IGreetingSource source) => new(source);
 
     /// <summary>The breach of a source that supplies nothing when asked for the next greeting.</summary>
-    private static readonly Breach NothingDrawn = Breach.Of("The source supplied no greeting to deliver.");
 
     /// <summary>Pulls the next greeting and delivers it: draws it, then hands it to the deliverer.</summary>
     /// <param name="deliverer">Delivers the greeting the source supplies.</param>
@@ -54,6 +54,12 @@ internal sealed class PulledDelivery
     /// <exception cref="Exception">Whatever the source throws propagates.</exception>
     public DrawnGreeting Draw()
     {
-        return DrawnGreeting.Of(NothingDrawn.Unless(_source.Next()));
+        var greeting = _source.Next();
+        return DrawnGreeting.Of(greeting ?? throw NothingDrawn().ToException());
     }
+
+    /// <summary>Words the failure of a source that supplies no greeting to deliver, naming the source chain and where to look.</summary>
+    /// <returns>The breach naming the whole chain of the source, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NothingDrawn() =>
+        Breach.Of($"The source {Decorations.Describe(_source)} supplied no greeting to deliver. {Decorations.Blame(_source, "supplied nothing", "dropped the greeting")}");
 }

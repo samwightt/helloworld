@@ -80,7 +80,7 @@ public class NonReentrantApplicationFactoryTests
 
         var error = Assert.Throws<InvalidOperationException>(guarded.Create);
 
-        Assert.Equal("The application factory was asked to create an application while it was already creating one. [LoopingFactory] It is being re-entered on the thread that is already running it.", error.Message);
+        Assert.Equal("The application factory was asked to create an application while it was already creating one. [LoopingFactory] It called back into the stack itself. It is being re-entered on the thread that is already running it.", error.Message);
     }
 
     [Fact]

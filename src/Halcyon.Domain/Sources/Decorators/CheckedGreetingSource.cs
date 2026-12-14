@@ -1,6 +1,7 @@
 using Halcyon.Domain.Sources.Decorators;
 using Halcyon.Domain.Sources.Stacking;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Sources.Decorators;
@@ -14,9 +15,6 @@ using Halcyon.Domain.Sources;
 /// </summary>
 internal sealed class CheckedGreetingSource : GreetingSourceDecorator
 {
-    /// <summary>The breach of a source that supplies nothing.</summary>
-    private static readonly Breach NoGreeting = Breach.Of("The greeting source returned no greeting.");
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The source to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -33,5 +31,10 @@ internal sealed class CheckedGreetingSource : GreetingSourceDecorator
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped source returned no greeting.</exception>
     protected override Greeting Review(Greeting? greeting) =>
-        NoGreeting.About(Inner).Unless(greeting);
+        greeting ?? throw NoGreeting().ToException();
+
+    /// <summary>Words the failure of a source that returns no greeting, naming the chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoGreeting() =>
+        Breach.Of($"The greeting source {Decorations.Describe(Inner)} returned no greeting. {Decorations.Blame(Inner, "returned nothing", "dropped the greeting")}");
 }

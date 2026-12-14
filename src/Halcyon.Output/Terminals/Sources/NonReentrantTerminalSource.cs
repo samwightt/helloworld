@@ -24,7 +24,7 @@ internal sealed class NonReentrantTerminalSource : Decorator<ITerminalSource>, I
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantTerminalSource(ITerminalSource inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a source so it cannot be re-entered.</summary>

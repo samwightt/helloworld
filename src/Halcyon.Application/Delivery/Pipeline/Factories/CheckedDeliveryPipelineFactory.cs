@@ -1,6 +1,7 @@
 using Halcyon.Application.Delivery.Pipeline.Running;
 using Halcyon.Application.Delivery.Pipeline.Plans;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Application.Delivery.Pipeline.Factories;
@@ -14,9 +15,6 @@ namespace Halcyon.Application.Delivery.Pipeline.Factories;
 /// </summary>
 internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDecorator
 {
-    /// <summary>The breach of a factory that assembles nothing.</summary>
-    private static readonly Breach NoPipeline = Breach.Of("The pipeline factory assembled no pipeline.");
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -32,5 +30,11 @@ internal sealed class CheckedDeliveryPipelineFactory : DeliveryPipelineFactoryDe
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory assembled no pipeline.</exception>
-    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline) => NoPipeline.About(Inner).Unless(pipeline);
+    protected override DeliveryPipeline Review(DeliveryPipeline? pipeline) =>
+        pipeline ?? throw NoPipeline().ToException();
+
+    /// <summary>Words the failure of a factory that assembles no pipeline, naming the chain and where to look.</summary>
+    /// <returns>The breach naming the wrapped object's whole chain, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    private Breach NoPipeline() =>
+        Breach.Of($"The pipeline factory {Decorations.Describe(Inner)} assembled no pipeline. {Decorations.Blame(Inner, "assembled nothing", "dropped the pipeline")}");
 }

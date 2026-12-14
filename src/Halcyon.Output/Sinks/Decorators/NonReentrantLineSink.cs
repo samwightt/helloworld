@@ -19,7 +19,7 @@ internal sealed class NonReentrantLineSink : GatedLineSink
     /// <summary>Creates a re-entrancy guard.</summary>
     /// <param name="inner">The sink to guard.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
-    private NonReentrantLineSink(ILineSink inner) : base(inner, ReentryGuard.Reporting(Reentered.About(Argument.NotNull(inner))))
+    private NonReentrantLineSink(ILineSink inner) : base(inner, ReentryGuard.Beneath(Reentered, Argument.NotNull(inner)))
     {
     }
 

@@ -1,5 +1,7 @@
 using Halcyon.Domain.Text.Rules;
 using Halcyon.Domain.Text;
+using Halcyon.Domain.Patterns.Decoration;
+
 namespace Halcyon.Domain.Patterns.Diagnostics;
 
 /// <summary>
@@ -36,7 +38,7 @@ internal sealed record Breach
     /// <exception cref="ArgumentNullException"><paramref name="subject"/> is <see langword="null"/>.</exception>
     public Breach About(object subject)
     {
-        var tag = $"[{TypeNames.Of(subject)}]";
+        var tag = $"[{Decorations.Describe(subject)}]";
         return Message.EndsWith(tag, StringComparison.Ordinal) ? this : new Breach($"{Message} {tag}");
     }
 

@@ -24,7 +24,7 @@ internal sealed class NonReentrantGreetingRenderer : Decorator<IGreetingRenderer
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantGreetingRenderer(IGreetingRenderer inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a renderer so it cannot be re-entered.</summary>

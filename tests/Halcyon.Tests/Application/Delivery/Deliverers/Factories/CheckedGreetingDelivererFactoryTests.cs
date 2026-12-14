@@ -50,7 +50,7 @@ public class CheckedGreetingDelivererFactoryTests
         var thrown = Assert.Throws<InvalidOperationException>(() =>
             CheckedGreetingDelivererFactory.Over(new Factory(null)).Create(new Writer(), new Observer()));
 
-        Assert.Equal("The deliverer factory created no deliverer. [Factory]", thrown.Message);
+        Assert.Equal("The deliverer factory Factory created no deliverer. It created nothing itself.", thrown.Message);
     }
 
     [Fact]

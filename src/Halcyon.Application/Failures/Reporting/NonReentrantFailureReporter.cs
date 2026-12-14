@@ -26,7 +26,7 @@ internal sealed class NonReentrantFailureReporter : Decorator<IFailureReporter>,
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantFailureReporter(IFailureReporter inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a reporter so it cannot be re-entered.</summary>

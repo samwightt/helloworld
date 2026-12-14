@@ -27,7 +27,7 @@ internal sealed class NonReentrantGreetingDeliverer : Decorator<IGreetingDeliver
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     private NonReentrantGreetingDeliverer(IGreetingDeliverer inner) : base(inner)
     {
-        _guard = ReentryGuard.Reporting(Reentered.About(inner));
+        _guard = ReentryGuard.Beneath(Reentered, inner);
     }
 
     /// <summary>Wraps a deliverer so it cannot be re-entered.</summary>

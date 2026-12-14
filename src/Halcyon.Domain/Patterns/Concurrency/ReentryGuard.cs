@@ -1,5 +1,6 @@
 using Halcyon.Domain;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Domain.Patterns.Concurrency;
@@ -33,6 +34,37 @@ internal sealed class ReentryGuard : WorkGate
     /// <returns>A guard with no work running.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="reentered"/> is <see langword="null"/>.</exception>
     public static ReentryGuard Reporting(Breach reentered) => new(reentered);
+
+    /// <summary>
+    /// Creates a guard for the top of a stack of decorators, whose refusal names the whole stack beneath it and says where the
+    /// call that came back in must have started: the innermost object, or one of the decorators between it and the guard.
+    /// </summary>
+    /// <param name="reentered">The breach the guard reports, without the stack; say it once for the class.</param>
+    /// <param name="inner">What the guarded decorator wraps, which is where a loop back into the guard must begin.</param>
+    /// <returns>A guard whose refusal is <paramref name="reentered"/> about <paramref name="inner"/>, followed by who to suspect (<see cref="Decorations.Blame"/>).</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static ReentryGuard Beneath(Breach reentered, object inner)
+    {
+        ArgumentNullException.ThrowIfNull(reentered);
+        ArgumentNullException.ThrowIfNull(inner);
+        var about = reentered.About(inner);
+        var layers = Decorations.Through(inner).Count;
+        return Reporting(Breach.Of($"{about.Message} {Decorations.Blame(inner, "called back into the stack", "called back into it")}{Depth(layers)}"));
+    }
+
+    /// <summary>Says how deep the stack beneath a guard is, when it is more than the one object.</summary>
+    /// <param name="layers">How many objects <see cref="Decorations.Through"/> listed.</param>
+    /// <returns>An empty string for a lone object; otherwise a sentence giving the count, "at least" when the listing was cut short at <see cref="Decorations.MostNesting"/>.</returns>
+    private static string Depth(int layers)
+    {
+        if (layers == 1)
+        {
+            return string.Empty;
+        }
+
+        var counted = layers >= Decorations.MostNesting ? "at least " : string.Empty;
+        return $" The stack beneath has {counted}{layers} layers.";
+    }
 
     /// <summary>Runs work on a value, refusing if guarded work is already running.</summary>
     /// <typeparam name="TState">The type of the value handed to the work.</typeparam>
