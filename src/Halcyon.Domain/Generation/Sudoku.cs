@@ -11,7 +11,8 @@ internal sealed class Sudoku
     /// <summary>The fewest and most clues a puzzle may be asked to keep.</summary>
     public const int LeastClues = 22, MostClues = 81;
 
-    private const int Cells = 81;
+    /// <summary>The number of cells in a grid.</summary>
+    public const int Cells = 81;
 
     private Sudoku(int[] puzzle, int[] solution)
     {

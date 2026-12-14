@@ -20,6 +20,7 @@ internal static class GeneratorSubcommands
         new MazeSubcommand(),
         new GrammarSubcommand(),
         new SudokuSubcommand(),
+        new SudokuSolveSubcommand(),
         new LifeSubcommand(),
         new CalendarSubcommand(),
         new DiceSubcommand(),
