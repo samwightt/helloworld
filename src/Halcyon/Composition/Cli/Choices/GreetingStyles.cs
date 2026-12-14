@@ -14,7 +14,9 @@ internal static class GreetingStyles
         ("casual", new GreetingLayout(" ", "")),
         ("question", new GreetingLayout(", ", "?")),
         ("dramatic", new GreetingLayout(", ", "...")),
-        ("dash", new GreetingLayout(" - ", "")));
+        ("dash", new GreetingLayout(" - ", "")),
+        ("colon", new GreetingLayout(": ", "")),
+        ("shout", new GreetingLayout(", ", "!!")));
 
     /// <summary>The style names, in the order they are listed in messages.</summary>
     public static IReadOnlyList<string> Names => Table.Names;

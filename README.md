@@ -192,7 +192,7 @@ the variable, and a blank variable is ignored.
 `--style` picks the punctuation: `classic` (`Hello, World!`, the default),
 `formal` (`Hello, World.`), `excited` (`Hello, World!!!`), `casual`
 (`Hello World`), `question` (`Hello, World?`), `dramatic` (`Hello, World...`) or
-`dash` (`Hello - World`).
+`dash` (`Hello - World`), `colon` (`Hello: World`) or `shout` (`Hello, World!!`).
 
 An unknown option or style, a missing or blank value, or an option given twice prints the problem and a usage
 line on standard error and exits with code 2.
