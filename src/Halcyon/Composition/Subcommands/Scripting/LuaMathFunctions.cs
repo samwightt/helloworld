@@ -57,6 +57,7 @@ internal static class LuaMathFunctions
         new("lp", args => Guard(() => Optimum(args)?.Values is { } values ? string.Join(' ', values.Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))) : null)),
         new("lp_value", args => Guard(() => Optimum(args)?.Objective)),
         new("bayes", args => Guard(() => new DiagnosticTest(Real(args, 0), Real(args, 1), Real(args, 2)).Sequence(args.Count > 3 && args[3] is not null ? Words(args, 3).Select(ParseResult) : [true]).Last())),
+        new("trend", args => Guard(() => Trend(args))),
         new("truth", args => Guard(() => string.Join('\n', BooleanExpression.Parse(Text(args, 0)).RenderTable()))),
         new("equivalent", args => Guard(() => BooleanExpression.Parse(Text(args, 0)).DescribeComparison(BooleanExpression.Parse(Text(args, 1))))),
     ];
@@ -66,6 +67,19 @@ internal static class LuaMathFunctions
         var tones = Words(args, 0).Select(SignalSynthesizer.ParseTone).ToList();
         var samples = SignalSynthesizer.Synthesize(tones, Choice(args, 4, Waveform.Sine), CountOr(args, 1, 64), RealOr(args, 2, 1), RealOr(args, 5, 0), RealOr(args, 6, 0), new Random(Seed(args, 3)));
         return string.Join('\n', samples.Select(value => (Math.Round(value, 12) + 0.0).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    private static object? Trend(IReadOnlyList<object?> args)
+    {
+        var result = TrendTest.Of(SeriesFilter.Parse(Text(args, 0)));
+        return TextOr(args, 1, "p").ToLowerInvariant() switch
+        {
+            "p" => result.PValue,
+            "slope" => result.Slope,
+            "tau" => result.Tau,
+            "z" => result.Z,
+            _ => throw new ArgumentException("The statistic must be p, slope, tau or z."),
+        };
     }
 
     private static bool ParseResult(string word) => word.ToLowerInvariant() switch
