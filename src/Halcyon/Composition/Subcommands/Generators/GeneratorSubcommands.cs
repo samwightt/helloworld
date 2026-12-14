@@ -51,6 +51,7 @@ internal static class GeneratorSubcommands
         new LogisticSubcommand(),
         new EpidemicSubcommand(),
         new OrbitSubcommand(),
+        new FlockSubcommand(),
         new AutomatonSubcommand(),
         new LsystemSubcommand(),
         new UlamSubcommand(),
