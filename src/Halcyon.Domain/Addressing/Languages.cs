@@ -31,7 +31,8 @@ internal static class Languages
         ("indonesian", "Halo", "dan"),
         ("czech", "Ahoj", "a"),
         ("finnish", "Hei", "ja"),
-        ("norwegian", "Hei", "og")
+        ("norwegian", "Hei", "og"),
+        ("hungarian", "Szia", "\u00e9s")
     ];
 
     /// <summary>The two-letter locale codes (ISO 639-1) of the languages, mapped to the language name.</summary>
@@ -39,7 +40,7 @@ internal static class Languages
     {
         ["en"] = "english", ["es"] = "spanish", ["fr"] = "french", ["de"] = "german", ["it"] = "italian", ["pt"] = "portuguese",
         ["zh"] = "chinese", ["vi"] = "vietnamese", ["ko"] = "korean", ["lo"] = "lao", ["ja"] = "japanese", ["ru"] = "russian",
-        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian",
+        ["hi"] = "hindi", ["nl"] = "dutch", ["sv"] = "swedish", ["pl"] = "polish", ["tr"] = "turkish", ["sw"] = "swahili", ["el"] = "greek", ["ar"] = "arabic", ["th"] = "thai", ["he"] = "hebrew", ["id"] = "indonesian", ["cs"] = "czech", ["fi"] = "finnish", ["no"] = "norwegian", ["hu"] = "hungarian",
     };
 
     /// <summary>The language names, in the order they are listed in messages.</summary>
