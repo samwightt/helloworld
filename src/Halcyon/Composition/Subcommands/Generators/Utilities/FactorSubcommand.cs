@@ -5,48 +5,54 @@ using Halcyon.Domain.Calculation;
 namespace Halcyon.Composition.Subcommands.Generators.Utilities;
 
 /// <summary><c>halcyon factor</c>: splits whole numbers into prime factors, optionally listing their divisors and totient.</summary>
-internal sealed class FactorSubcommand : ISubcommand
+internal sealed class FactorSubcommand : OperandsSubcommand<SubcommandArguments, long>
 {
     private const string Divisors = "--divisors";
     private const string Totient = "--totient";
     private const string Ascii = "--ascii";
 
     /// <inheritdoc />
-    public string Name => "factor";
+    public override string Name => "factor";
 
     /// <inheritdoc />
-    public string Summary => "Split numbers into prime factors; optionally list divisors and the totient.";
+    public override string Summary => "Split numbers into prime factors; optionally list divisors and the totient.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon factor <number>... [{Divisors}] [{Totient}] [{Ascii}]";
+    public override string Usage => $"Usage: halcyon factor <number>... [{Divisors}] [{Totient}] [{Ascii}]";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override string MissingOperands => "Give at least one number to factor.";
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Divisors, Totient, Ascii];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out SubcommandArguments options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [], [Divisors, Totient, Ascii], out var parsed, out var problem))
+        options = parsed;
+        problem = null;
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override bool TryReadOperand(string text, SubcommandArguments options, out long operand, out string? problem)
+    {
+        problem = null;
+        if (!long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out operand) || operand < Factorization.Least || operand > Factorization.Most)
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            problem = $"'{text}' is not a whole number from {Factorization.Least} to {Factorization.Most}.";
+            return false;
         }
 
-        if (parsed.Positionals.Count == 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, "Give at least one number to factor.");
-        }
+        return true;
+    }
 
-        var numbers = new List<long>();
-        foreach (var text in parsed.Positionals)
+    /// <inheritdoc />
+    protected override ExitCode Execute(SubcommandArguments options, IReadOnlyList<long> operands, SubcommandIo io)
+    {
+        foreach (var number in operands)
         {
-            if (!long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < Factorization.Least || number > Factorization.Most)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"'{text}' is not a whole number from {Factorization.Least} to {Factorization.Most}.");
-            }
-
-            numbers.Add(number);
-        }
-
-        foreach (var number in numbers)
-        {
-            Print(number, parsed, io);
+            Print(number, options, io);
         }
 
         return ExitCode.Success;

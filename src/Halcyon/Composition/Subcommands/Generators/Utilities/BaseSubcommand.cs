@@ -5,8 +5,14 @@ using Halcyon.Domain.Calculation;
 namespace Halcyon.Composition.Subcommands.Generators.Utilities;
 
 /// <summary><c>halcyon base</c>: converts whole numbers between bases 2 to 36 and can draw their bits.</summary>
-internal sealed class BaseSubcommand : ISubcommand
+internal sealed class BaseSubcommand : OperandsSubcommand<BaseSubcommand.BaseOptions, BigInteger>
 {
+    /// <summary>The validated options of <c>halcyon base</c>.</summary>
+    /// <param name="From">The base the digits are in, or <see langword="null" /> to let a prefix decide.</param>
+    /// <param name="To">The single base to print in, or <see langword="null" /> for the usual four.</param>
+    /// <param name="Bits">Whether to draw the bits.</param>
+    internal sealed record BaseOptions(int? From, int? To, bool Bits);
+
     private const string From = "--from";
     private const string To = "--to";
     private const string Bits = "--bits";
@@ -14,49 +20,60 @@ internal sealed class BaseSubcommand : ISubcommand
     private static readonly (string Name, int Base)[] Table = [("binary", 2), ("octal", 8), ("decimal", 10), ("hex", 16)];
 
     /// <inheritdoc />
-    public string Name => "base";
+    public override string Name => "base";
 
     /// <inheritdoc />
-    public string Summary => "Convert whole numbers between bases 2 to 36 and draw their bits.";
+    public override string Summary => "Convert whole numbers between bases 2 to 36 and draw their bits.";
 
     /// <inheritdoc />
-    public string Usage => $"Usage: halcyon base <number>... [{From} <base>] [{To} <base>] [{Bits}]   (0x, 0b and 0o prefixes are understood)";
+    public override string Usage => $"Usage: halcyon base <number>... [{From} <base>] [{To} <base>] [{Bits}]   (0x, 0b and 0o prefixes are understood)";
 
     /// <inheritdoc />
-    public ExitCode Run(IReadOnlyList<string> args, SubcommandIo io)
+    protected override string MissingOperands => "Give at least one number to convert.";
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> ValueOptions => [From, To];
+
+    /// <inheritdoc />
+    protected override IReadOnlyList<string> FlagOptions => [Bits];
+
+    /// <inheritdoc />
+    protected override bool TryReadOptions(SubcommandArguments parsed, out BaseOptions options, out string? problem)
     {
-        if (!SubcommandArguments.TryParse(args, [From, To], [Bits], out var parsed, out var problem))
-        {
-            return SubcommandCatalog.Refuse(this, io, problem!);
-        }
-
-        if (parsed.Positionals.Count == 0)
-        {
-            return SubcommandCatalog.Refuse(this, io, "Give at least one number to convert.");
-        }
-
+        options = new BaseOptions(null, null, parsed.Has(Bits));
         if (!parsed.TryGetBoundedNumber(From, NumberBases.LeastBase, NumberBases.MostBase, 0, out var from, out problem)
             || !parsed.TryGetBoundedNumber(To, NumberBases.LeastBase, NumberBases.MostBase, 0, out var to, out problem))
         {
-            return SubcommandCatalog.Refuse(this, io, problem!);
+            return false;
         }
 
-        var values = new List<BigInteger>();
-        foreach (var text in parsed.Positionals)
-        {
-            try
-            {
-                values.Add(NumberBases.Parse(text, parsed.TryGet(From, out _) ? from : null));
-            }
-            catch (FormatException failure)
-            {
-                return SubcommandCatalog.Refuse(this, io, $"'{text}': {failure.Message}");
-            }
-        }
+        options = new BaseOptions(parsed.TryGet(From, out _) ? from : null, parsed.TryGet(To, out _) ? to : null, parsed.Has(Bits));
+        return true;
+    }
 
-        foreach (var value in values)
+    /// <inheritdoc />
+    protected override bool TryReadOperand(string text, BaseOptions options, out BigInteger operand, out string? problem)
+    {
+        problem = null;
+        try
         {
-            Print(value, parsed.TryGet(To, out _) ? to : null, parsed.Has(Bits), io);
+            operand = NumberBases.Parse(text, options.From);
+            return true;
+        }
+        catch (FormatException failure)
+        {
+            operand = BigInteger.Zero;
+            problem = $"'{text}': {failure.Message}";
+            return false;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override ExitCode Execute(BaseOptions options, IReadOnlyList<BigInteger> operands, SubcommandIo io)
+    {
+        foreach (var value in operands)
+        {
+            Print(value, options.To, options.Bits, io);
         }
 
         return ExitCode.Success;
