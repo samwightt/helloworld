@@ -5,7 +5,7 @@ namespace Halcyon.Composition.Cli;
 
 /// <summary>
 /// The pipeline that narrows the names a user typed down to the names to greet:
-/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--rename</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> <c>--truncate</c> and last <c>--title</c>, in that order.
+/// <c>--unique</c>, then <c>--only</c>, <c>--exclude</c>, <c>--rename</c>, <c>--min-length</c>, <c>--max-length</c>, <c>--contains</c>, <c>--starts-with</c>, <c>--ends-with</c>, <c>--order</c>, <c>--shuffle</c>, <c>--skip</c>, <c>--every</c>, <c>--limit</c>, <c>--first-names</c> or <c>--last-names</c>, <c>--initials</c> <c>--truncate</c> and last <c>--title</c>, in that order.
 /// </summary>
 /// <remarks>
 /// Kept apart from <see cref="CommandLine"/> so each new name-shaping option adds a step here, not to the parser.
@@ -66,6 +66,7 @@ internal static class NameSelection
             GreetingOrders.TryFind(orderName, out var arrange)
                 ? new Selected(arrange(names), null)
                 : Failed(names, $"Unknown order '{orderName}'. Choose one of: {string.Join(", ", GreetingOrders.Names)}.")),
+        new(CommandLine.ShuffleOption, Shuffle),
         Counting(CommandLine.SkipOption, (skip, names) => KeepMatching(names.Skip(skip).ToArray(), CommandLine.SkipOption, _ => true)),
         Counting(CommandLine.EveryOption, (step, names) => new Selected(names.Where((_, index) => index % step == 0).ToArray(), null)),
         Counting(CommandLine.LimitOption, (keep, names) => new Selected(names.Take(keep).ToArray(), null)),
@@ -129,6 +130,28 @@ internal static class NameSelection
         }
 
         return new Selected(names.Select(name => swaps.TryGetValue(name, out var swapped) ? swapped : name).ToArray(), null);
+    }
+
+    /// <summary>Puts the names in a random-looking order that a seed fixes.</summary>
+    /// <param name="seedText">The option's value: a whole number from 0 to <see cref="int.MaxValue"/>.</param>
+    /// <param name="names">The names so far.</param>
+    /// <returns>The names shuffled with a Fisher-Yates shuffle driven by the seed, so the same seed and names always give the same order; a problem when the seed is not a whole number.</returns>
+    private static Selected Shuffle(string seedText, IReadOnlyList<string> names)
+    {
+        if (!int.TryParse(seedText, NumberStyles.None, CultureInfo.InvariantCulture, out var seed))
+        {
+            return Failed(names, $"{CommandLine.ShuffleOption} needs a whole number from 0 to {int.MaxValue}, not '{seedText}'.");
+        }
+
+        var random = new Random(seed);
+        var shuffled = names.ToArray();
+        for (var i = shuffled.Length - 1; i > 0; i--)
+        {
+            var j = random.Next(i + 1);
+            (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+        }
+
+        return new Selected(shuffled, null);
     }
 
     /// <summary>Keeps the names a text test accepts.</summary>

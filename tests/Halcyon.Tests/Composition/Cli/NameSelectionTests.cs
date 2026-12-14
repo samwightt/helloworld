@@ -174,6 +174,35 @@ public class NameSelectionTests
     public void Apply_WithTitle_RunsAfterTruncate() =>
         Assert.Equal(["Ms Gra..."], Run(["Grace"], "--truncate", "3", "--title", "Ms").Names);
 
+    private static readonly string[] Letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+
+    [Fact]
+    public void Apply_WithShuffle_KeepsEveryNameOnce() =>
+        Assert.Equal(Letters, Run(Letters, "--shuffle", "7").Names.Order());
+
+    [Fact]
+    public void Apply_WithShuffle_GivesTheSameOrderForTheSameSeed() =>
+        Assert.Equal(Run(Letters, "--shuffle", "42").Names, Run(Letters, "--shuffle", "42").Names);
+
+    [Fact]
+    public void Apply_WithShuffle_CanGiveDifferentOrdersForDifferentSeeds() =>
+        Assert.Contains(Enumerable.Range(1, 20), seed => !Run(Letters, "--shuffle", seed.ToString()).Names.SequenceEqual(Letters));
+
+    [Fact]
+    public void Apply_WithShuffleOnOneName_KeepsIt() =>
+        Assert.Equal(["a"], Run(["a"], "--shuffle", "0").Names);
+
+    [Fact]
+    public void Apply_WithShuffle_RunsAfterOrder() =>
+        Assert.Equal(Run(Letters.Reverse().ToArray(), "--shuffle", "3").Names, Run(Letters.Reverse().ToArray(), "--order", "given", "--shuffle", "3").Names);
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("x")]
+    [InlineData("2147483648")]
+    public void Apply_WithABadShuffleSeed_IsAProblem(string value) =>
+        Assert.Equal($"--shuffle needs a whole number from 0 to {int.MaxValue}, not '{value}'.", Run(["a"], "--shuffle", value).Problem);
+
     [Fact]
     public void Apply_RunsStepsInOrder_UniqueExcludeOrderSkipLimit()
     {
