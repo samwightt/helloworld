@@ -11,8 +11,8 @@ internal sealed class NameCasing
     /// <summary>The rule for everyone without one of their own.</summary>
     private readonly Func<string, string> fallback;
 
-    /// <summary>The people (or patterns of people) with their own rule, in the order given; the last one that matches a person wins.</summary>
-    private readonly List<(NamePattern Who, Func<string, string> Rule)> own;
+    /// <summary>The people (or patterns of people) with their own rule.</summary>
+    private readonly PersonalRules<Func<string, string>> own;
 
     /// <summary>Creates the casing rules.</summary>
     /// <param name="fallback">The rule for everyone without one of their own.</param>
@@ -22,42 +22,22 @@ internal sealed class NameCasing
     {
         this.fallback = Argument.NotNull(fallback, typeof(NameCasing));
         ArgumentNullException.ThrowIfNull(own);
-        this.own = [];
-        foreach (var (name, rule) in own)
-        {
-            this.own.Add((new NamePattern(name), Argument.NotNull(rule, typeof(NameCasing))));
-        }
+        this.own = new PersonalRules<Func<string, string>>(own.Select(entry => KeyValuePair.Create(entry.Key, Argument.NotNull(entry.Value, typeof(NameCasing)))));
     }
 
     /// <summary>Whether any person has a rule of their own.</summary>
-    public bool HasOwnRules => own.Count > 0;
+    public bool HasOwnRules => !own.IsEmpty;
 
     /// <summary>Writes a name in the case its person is given.</summary>
     /// <param name="name">The name as typed.</param>
     /// <returns>The name rewritten by the person's own rule, or by the default one.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
-    public string Apply(string name)
-    {
-        Argument.NotNull(name, typeof(NameCasing));
-        for (var index = own.Count - 1; index >= 0; index--)
-        {
-            if (own[index].Who.IsMatch(name))
-            {
-                return own[index].Rule(name);
-            }
-        }
-
-        return fallback(name);
-    }
+    public string Apply(string name) =>
+        own.TryFind(Argument.NotNull(name, typeof(NameCasing)), out var rule) ? rule(name) : fallback(name);
 
     /// <summary>Finds the people with their own rule who are not among the names.</summary>
     /// <param name="names">The names being greeted, as typed.</param>
     /// <returns>The names (as given to the casing) that match none of <paramref name="names"/>, in no particular order; empty when every one is greeted.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
-    public IReadOnlyList<string> Unmatched(IEnumerable<string> names)
-    {
-        ArgumentNullException.ThrowIfNull(names);
-        var greeted = names.ToArray();
-        return own.Select(entry => entry.Who).Where(who => !greeted.Any(who.IsMatch)).Select(who => who.ToString()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-    }
+    public IReadOnlyList<string> Unmatched(IEnumerable<string> names) => own.Unmatched(names);
 }

@@ -70,14 +70,14 @@ internal sealed class GreetingRoster
     public IReadOnlyList<Greeting> Greet(SalutationPlan plan, int echo = 1, IEnumerable<KeyValuePair<string, int>>? echoFor = null)
     {
         Argument.NotNull(plan, typeof(GreetingRoster));
-        var own = (echoFor ?? []).Select(entry => (Who: new NamePattern(entry.Key), entry.Value)).ToArray();
-        if (echo < 1 || own.Any(entry => entry.Value < 1))
+        var counts = new PersonalRules<int>(echoFor ?? []);
+        if (echo < 1 || (echoFor ?? []).Any(entry => entry.Value < 1))
         {
             throw new ArgumentOutOfRangeException(nameof(echo), echo, "A greeting is said at least once.");
         }
 
         return plan.Greet(Recipients)
-            .SelectMany(greeting => Enumerable.Repeat(greeting, own.LastOrDefault(entry => entry.Who.IsMatch(greeting.Recipient.ToString())).Value is > 0 and var theirs ? theirs : echo))
+            .SelectMany(greeting => Enumerable.Repeat(greeting, counts.TryFind(greeting.Recipient.ToString(), out var theirs) ? theirs : echo))
             .ToArray();
     }
 
@@ -88,6 +88,6 @@ internal sealed class GreetingRoster
     public string? Absent(IEnumerable<string> patterns)
     {
         ArgumentNullException.ThrowIfNull(patterns);
-        return patterns.FirstOrDefault(pattern => !Phrases.Any(new NamePattern(pattern).IsMatch));
+        return new PersonalRules<bool>(patterns.Select(pattern => KeyValuePair.Create(pattern, true))).Unmatched(Phrases).FirstOrDefault();
     }
 }

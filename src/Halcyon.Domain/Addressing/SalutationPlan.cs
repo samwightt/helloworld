@@ -11,8 +11,8 @@ internal sealed class SalutationPlan
     /// <summary>The salutation of everyone without one of their own.</summary>
     private readonly Salutation fallback;
 
-    /// <summary>The people (or patterns of people) with their own salutation, in the order given; the last one that matches a person wins.</summary>
-    private readonly List<(NamePattern Who, Salutation Salutation)> own;
+    /// <summary>The people (or patterns of people) with their own salutation.</summary>
+    private readonly PersonalRules<Salutation> own;
 
     /// <summary>The salutations handed out in turn to people without one of their own; empty to use the default for them.</summary>
     private readonly IReadOnlyList<Salutation> cycle;
@@ -27,18 +27,14 @@ internal sealed class SalutationPlan
         this.cycle = (cycle ?? []).Select(salutation => Argument.NotNull(salutation, typeof(SalutationPlan))).ToArray();
         this.fallback = Argument.NotNull(fallback, typeof(SalutationPlan));
         ArgumentNullException.ThrowIfNull(own);
-        this.own = [];
-        foreach (var (name, salutation) in own)
-        {
-            this.own.Add((new NamePattern(name), Argument.NotNull(salutation, typeof(SalutationPlan))));
-        }
+        this.own = new PersonalRules<Salutation>(own.Select(entry => KeyValuePair.Create(entry.Key, Argument.NotNull(entry.Value, typeof(SalutationPlan)))));
     }
 
     /// <summary>Whether salutations are handed out in turn to people without one of their own.</summary>
     public bool Cycles => cycle.Count > 0;
 
     /// <summary>Whether any person has a salutation of their own.</summary>
-    public bool HasOwnSalutations => own.Count > 0;
+    public bool HasOwnSalutations => !own.IsEmpty;
 
     /// <summary>Picks the salutation a recipient is greeted with.</summary>
     /// <param name="recipient">Who is greeted.</param>
@@ -72,22 +68,10 @@ internal sealed class SalutationPlan
     public IReadOnlyList<string> Unmatched(IEnumerable<Recipient> recipients)
     {
         ArgumentNullException.ThrowIfNull(recipients);
-        var greeted = recipients.Select(recipient => recipient.ToString()).ToArray();
-        return own.Select(entry => entry.Who).Where(who => !greeted.Any(who.IsMatch)).Select(who => who.ToString()).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return own.Unmatched(recipients.Select(recipient => recipient.ToString()));
     }
 
     /// <summary>Finds the salutation of a recipient's own, the last one given that matches them.</summary>
-    private Salutation? Own(Recipient recipient)
-    {
-        var name = recipient.ToString();
-        for (var index = own.Count - 1; index >= 0; index--)
-        {
-            if (own[index].Who.IsMatch(name))
-            {
-                return own[index].Salutation;
-            }
-        }
-
-        return null;
-    }
+    private Salutation? Own(Recipient recipient) =>
+        own.TryFind(recipient.ToString(), out var salutation) ? salutation : null;
 }
