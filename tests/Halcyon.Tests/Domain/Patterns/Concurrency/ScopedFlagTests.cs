@@ -169,4 +169,36 @@ public class ScopedFlagTests
         Assert.Contains("cannot be held without the work", hold.Message);
         Assert.Contains("cannot be tried without the work", tryHold.Message);
     }
+
+    [Fact]
+    public void WhyRefused_NamesTheHoldingThreadItsNameAndHowLongItHasBeenIn()
+    {
+        var flag = new ScopedFlag();
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() => flag.TryHold(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        })) { Name = "greeter" };
+        holder.Start();
+        inside.Wait();
+
+        var why = flag.WhyRefused();
+
+        Assert.Matches($@"^It is in use by thread {holder.ManagedThreadId} \(greeter\)( for [0-9.]+ seconds), and this is ", why);
+        Assert.EndsWith($"and this is {ThreadLabel.Current()}.", why);
+        release.Set();
+        holder.Join();
+    }
+
+    [Fact]
+    public void WhyRefused_GoesBackToAnonymousOnceTheHolderLeaves()
+    {
+        var flag = new ScopedFlag();
+
+        flag.TryHold(0, _ => { });
+
+        Assert.Equal("It is in use by another thread.", flag.WhyRefused());
+    }
 }

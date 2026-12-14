@@ -320,4 +320,25 @@ public class ExclusiveGateTests
     [Fact]
     public void For_RefusesAMissingOwner() =>
         Assert.Contains("owner that was not given", Assert.Throws<ArgumentNullException>(() => ExclusiveGate.For(null!)).Message);
+
+    [Fact]
+    public void Run_SaysHowDeepTheHolderHasNestedItself()
+    {
+        var gate = new ExclusiveGate("gate", TimeSpan.FromMilliseconds(60));
+        using var inside = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() => gate.Run(0, _ => gate.Run(0, _ =>
+        {
+            inside.Set();
+            release.Wait();
+        })));
+        holder.Start();
+        inside.Wait();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => gate.Run(0, _ => { }));
+
+        Assert.Contains(", nested 2 deep", failure.Message);
+        release.Set();
+        holder.Join();
+    }
 }

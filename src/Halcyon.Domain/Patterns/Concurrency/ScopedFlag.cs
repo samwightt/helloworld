@@ -11,11 +11,8 @@ internal sealed class ScopedFlag
     /// <summary>The atomic state the scope raises and lowers.</summary>
     private readonly AtomicFlag _flag = new();
 
-    /// <summary>The value of <see cref="_holder"/> when nothing is running; no managed thread has this id.</summary>
-    private const int NoHolder = 0;
-
-    /// <summary>The managed id of the thread running the work that holds the flag, or <see cref="NoHolder"/>.</summary>
-    private volatile int _holder = NoHolder;
+    /// <summary>Who is running the work that holds the flag, or <see langword="null"/> when nothing is running.</summary>
+    private volatile Holding? _holder;
 
     /// <summary>Whether work is running under this flag right now.</summary>
     public bool IsRaised => _flag.IsRaised;
@@ -68,14 +65,14 @@ internal sealed class ScopedFlag
             return false;
         }
 
-        _holder = Environment.CurrentManagedThreadId;
+        _holder = Holding.ByCurrentThread();
         try
         {
             work(state);
         }
         finally
         {
-            _holder = NoHolder;
+            _holder = null;
         }
 
         return true;
@@ -91,14 +88,14 @@ internal sealed class ScopedFlag
     public string WhyRefused()
     {
         var holder = _holder;
-        if (holder == Environment.CurrentManagedThreadId)
+        if (holder?.IsCurrentThread == true)
         {
             return "It is being re-entered on the thread that is already running it.";
         }
 
-        return holder == NoHolder
+        return holder is null
             ? "It is in use by another thread."
-            : $"It is in use by thread {holder}, and this is thread {Environment.CurrentManagedThreadId}.";
+            : $"It is in use by {holder.Describe()}, and this is {ThreadLabel.Current()}.";
     }
 
     /// <summary>

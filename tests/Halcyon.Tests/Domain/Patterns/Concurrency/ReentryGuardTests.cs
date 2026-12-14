@@ -169,21 +169,21 @@ public class ReentryGuardTests
     {
         var guard = ReentryGuard.Reporting(Reentered);
         string? message = null;
-        var holder = Environment.CurrentManagedThreadId;
-        var refused = 0;
+        var holder = ThreadLabel.Current();
+        var refused = string.Empty;
 
         guard.Run(0, _ =>
         {
             var other = new Thread(() =>
             {
-                refused = Environment.CurrentManagedThreadId;
+                refused = ThreadLabel.Current();
                 message = Assert.Throws<InvalidOperationException>(() => guard.Run(0, _ => { })).Message;
             });
             other.Start();
             other.Join();
         });
 
-        Assert.Equal($"Re-entered. It is in use by thread {holder}, and this is thread {refused}.", message);
+        Assert.Matches($"^Re-entered\\. It is in use by {System.Text.RegularExpressions.Regex.Escape(holder)}( for [0-9.]+ seconds)?, and this is {System.Text.RegularExpressions.Regex.Escape(refused)}\\.$", message);
     }
 
     [Fact]

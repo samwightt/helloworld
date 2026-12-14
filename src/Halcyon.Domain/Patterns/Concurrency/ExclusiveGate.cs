@@ -21,16 +21,13 @@ internal sealed class ExclusiveGate : WorkGate
     private readonly TimeSpan _patience;
 
     /// <summary>Which thread is inside the gate, or <see langword="null"/> when none is; read by callers that are kept waiting.</summary>
-    private volatile string? _holder;
+    private volatile Holding? _holder;
 
     /// <summary>How many times the holding thread has entered the gate (it can re-enter); only touched while holding the lock.</summary>
     private int _depth;
 
     /// <summary>What the gate guards, named in its failures.</summary>
     private readonly string _subject;
-
-    /// <summary>When the holding thread went in, as a <see cref="System.Diagnostics.Stopwatch"/> timestamp; read by callers that are kept waiting.</summary>
-    private long _enteredAt;
 
     /// <summary>How many callers are waiting to enter right now, the one that is asking included while it waits.</summary>
     private int _waiting;
@@ -86,8 +83,11 @@ internal sealed class ExclusiveGate : WorkGate
         {
             if (_depth++ == 0)
             {
-                Volatile.Write(ref _enteredAt, System.Diagnostics.Stopwatch.GetTimestamp());
-                _holder = CurrentThread();
+                _holder = Holding.ByCurrentThread();
+            }
+            else
+            {
+                _holder?.Nest();
             }
 
             action(state);
@@ -98,28 +98,13 @@ internal sealed class ExclusiveGate : WorkGate
             {
                 _holder = null;
             }
+            else
+            {
+                _holder?.Unnest();
+            }
 
             Monitor.Exit(_lock);
         }
-    }
-
-    /// <summary>Says how long the current holder has been inside, to tell a slow caller from a stuck one.</summary>
-    /// <returns>" for 12.3 seconds", or an empty string when the holder has just left.</returns>
-    private string HeldFor()
-    {
-        var since = Volatile.Read(ref _enteredAt);
-        return _holder is null || since == 0
-            ? string.Empty
-            : $" for {System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalSeconds:0.###} seconds";
-    }
-
-    /// <summary>Names the calling thread for the message a kept-waiting caller gets.</summary>
-    /// <returns>"thread 7", or "thread 7 (worker)" when the thread has been given a name.</returns>
-    private static string CurrentThread()
-    {
-        var name = Thread.CurrentThread.Name;
-        var id = Environment.CurrentManagedThreadId;
-        return string.IsNullOrWhiteSpace(name) ? $"thread {id}" : $"thread {id} ({name.Trim()})";
     }
 
     /// <summary>Says how many other callers were queued behind the gate when one gave up, to tell one unlucky caller from a pile-up.</summary>
@@ -154,7 +139,7 @@ internal sealed class ExclusiveGate : WorkGate
     private InvalidOperationException Refusal(int others)
     {
         var waited = $"{_patience.TotalSeconds:0.###} seconds";
-        var holder = _holder ?? "another thread";
-        return Breach.Of($"The {_subject} could not be entered within {waited}; it is held by {holder}{HeldFor()}{Crowd(others)}. This is likely a deadlock.").ToException();
+        var holder = _holder?.Describe() ?? "another thread";
+        return Breach.Of($"The {_subject} could not be entered within {waited}; it is held by {holder}{Crowd(others)}. This is likely a deadlock.").ToException();
     }
 }
