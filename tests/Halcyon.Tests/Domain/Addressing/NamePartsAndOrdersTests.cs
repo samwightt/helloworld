@@ -44,6 +44,14 @@ public class NamePartsAndOrdersTests
         Assert.Equal(expected, NameParts.ReverseWords(name));
 
     [Fact]
+    public void ByLengthThenAlphabet_SortsByLengthThenAlphabeticallyIgnoringCase()
+    {
+        Assert.Equal(["Al", "Bo", "cyd", "Dionne"], NameOrders.ByLengthThenAlphabet(Typed));
+        Assert.Equal(["al", "Bo", "Ann", "Zed", "Grace"], NameOrders.ByLengthThenAlphabet(["Grace", "Zed", "Bo", "Ann", "al"]));
+        Assert.Equal(["\u00e9", "ab"], NameOrders.ByLengthThenAlphabet(["ab", "\u00e9"]));
+    }
+
+    [Fact]
     public void Orders_PutNamesInOrder()
     {
         Assert.Equal(Typed, NameOrders.Given(Typed));

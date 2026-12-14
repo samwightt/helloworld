@@ -28,6 +28,12 @@ internal static class NameOrders
     public static IReadOnlyList<string> Reversed(IReadOnlyList<string> names) =>
         Argument.NotNull(names, typeof(NameOrders)).Reverse().ToArray();
 
+    /// <summary>Sorts the shortest name first, counting visible characters, and puts names of equal length in alphabetical order.</summary>
+    /// <param name="names">The names.</param>
+    /// <returns>The names by length, then alphabetically ignoring case; names equal in both keep their given order.</returns>
+    public static IReadOnlyList<string> ByLengthThenAlphabet(IReadOnlyList<string> names) =>
+        Argument.NotNull(names, typeof(NameOrders)).OrderBy(TextExtent.Measure).ThenBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+
     /// <summary>Takes names alternately from the front and the back of the given order, so the two ends are greeted first.</summary>
     /// <param name="names">The names.</param>
     /// <returns>The first name, the last, the second, the second to last, and so on until the middle.</returns>

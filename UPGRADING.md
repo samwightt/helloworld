@@ -56,6 +56,14 @@ Lines containing control characters, including tabs, are refused, so options suc
 as `--prefix`, `--separator` and `--template` cannot introduce tabs. `--format`
 offers `text`, `json`, `csv`, `xml` and `yaml`.
 
+## `--summary` wording
+
+`--summary` used to say only `halcyon: printed 4 lines.` Runs of more than one line
+now add the number of different people and, with `--repeat`, the rounds:
+`halcyon: printed 4 lines (2 people, 2 rounds).` A single line is unchanged
+(`printed 1 line.`). Scripts that match the whole message should match the
+`printed N line(s)` start instead.
+
 ## Configuration precedence
 
 Arguments beat a `--config` file, which beats `HALCYON_*` environment variables,
