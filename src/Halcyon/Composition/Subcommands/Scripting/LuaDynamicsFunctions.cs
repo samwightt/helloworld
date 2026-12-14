@@ -33,6 +33,8 @@ internal static class LuaDynamicsFunctions
         new("heat", args => Guard(() => string.Join('\n', RunHeat(args).Render()))),
         new("heat_peak", args => Guard(() => RunHeat(args).Peak)),
         new("heat_total", args => Guard(() => RunHeat(args).Total)),
+        new("morphogen", args => Guard(() => string.Join('\n', RunMorphogen(args).Render()))),
+        new("morphogen_coverage", args => Guard(() => RunMorphogen(args).Coverage)),
         new("bezier", args => Guard(() => string.Join('\n', Curve(args).Render(CountOr(args, 1, 60), CountOr(args, 2, 20))))),
         new("bezier_at", args => Guard(() => BezierAt(args))),
     ];
@@ -42,6 +44,13 @@ internal static class LuaDynamicsFunctions
         var plate = HeatDiffusion.Heat(CountOr(args, 0, 24), CountOr(args, 1, 3), Choice(args, 3, PlateEdge.Insulated), new Random(Seed(args, 4)));
         plate.Run(CountOr(args, 2, 150));
         return plate;
+    }
+
+    private static ReactionDiffusion RunMorphogen(IReadOnlyList<object?> args)
+    {
+        var field = ReactionDiffusion.Seed(CountOr(args, 4, 64), CountOr(args, 5, 28), RealOr(args, 0, 0.0545), RealOr(args, 1, 0.062), new Random(Seed(args, 3)));
+        field.Run(CountOr(args, 2, 2000));
+        return field;
     }
 
     private static IsingModel RunIsing(IReadOnlyList<object?> args)
