@@ -80,6 +80,15 @@ public class LuaSubcommandTests
     }
 
     [Fact]
+    public void TheCipherFunction_EncodesAndDecodes()
+    {
+        var script = "print(halcyon.cipher('caesar', 'abc', 1)) print(halcyon.cipher('caesar', 'bcd', 1, true))"
+            + " print(halcyon.cipher('vigenere', 'attack', 'lemon')) print(halcyon.cipher('rot13', 'hi')) print(halcyon.cipher('morse', 'e'))";
+
+        Assert.Equal("bcd\nabc\nlxfopv\nuv\n.\n", Run(["-e", script]).Out);
+    }
+
+    [Fact]
     public void ThePatternFunction_FillsInTheGenerators()
     {
         var (code, output, _) = Run(["-e", "print(halcyon.pattern('id-{int:5-5}-{pick:x}-{{y}}', 1))"]);
@@ -96,6 +105,8 @@ public class LuaSubcommandTests
     [InlineData("halcyon.markov('a b c d', 0, 1)", "Ask for between 1 and 100000 words.")]
     [InlineData("halcyon.pattern('{nope}')", "Unknown generator '{nope}' at position 1.")]
     [InlineData("halcyon.banner('@')", "Cannot draw '@'")]
+    [InlineData("halcyon.cipher('nope', 'x')", "Unknown method 'nope'.")]
+    [InlineData("halcyon.cipher('vigenere', 'x')", "vigenere needs a key word.")]
     [InlineData("halcyon.wrap(5, 10)", "halcyon.wrap: argument 1 must be a string.")]
     [InlineData("halcyon.case('nope', 'x')", "unknown case 'nope'.")]
     [InlineData("halcyon.greeting('klingon')", "unknown language 'klingon'.")]

@@ -20,6 +20,7 @@ internal static class LuaApi
         new("markov", args => MarkovChain.Learn(Text(args, 0), args.Count > 3 && args[3] is not null ? Count(args, 3) : 2).Generate(Count(args, 1), Seed(args, 2))),
         new("pattern", args => Pattern.Parse(Text(args, 0)).Generate(new Random(Seed(args, 1)))),
         new("banner", args => BlockLetters.Draw(Text(args, 0), '#', 1, 0)),
+        new("cipher", Cipher),
         new("wrap", args => TextWrapper.Wrap(Text(args, 0), Count(args, 1))),
         new("case", Recase),
         new("greeting", Greeting),
@@ -35,6 +36,14 @@ internal static class LuaApi
 
     private static int Seed(IReadOnlyList<object?> args, int index) =>
         args.Count > index && args[index] is not null ? Count(args, index) : 0;
+
+    private static object? Cipher(IReadOnlyList<object?> args)
+    {
+        var parameter = args.Count > 2 ? args[2] : null;
+        var cipher = CipherFactory.Create(Text(args, 0), parameter is double ? Count(args, 2) : 3, parameter as string);
+        var text = Text(args, 1);
+        return args.Count > 3 && args[3] is true ? cipher.Decode(text) : cipher.Encode(text);
+    }
 
     private static object? Recase(IReadOnlyList<object?> args)
     {
