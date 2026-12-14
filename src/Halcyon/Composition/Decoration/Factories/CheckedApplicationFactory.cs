@@ -1,6 +1,8 @@
 using Halcyon.Composition.Factories;
 using Halcyon.Application;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
+using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
 namespace Halcyon.Composition.Decoration.Factories;
@@ -13,9 +15,6 @@ namespace Halcyon.Composition.Decoration.Factories;
 /// </summary>
 internal sealed class CheckedApplicationFactory : WrappingApplicationFactory
 {
-    /// <summary>The breach of a factory that creates nothing.</summary>
-    private static readonly Breach NoApplication = Breach.Of("The application factory created no application.");
-
     /// <summary>Creates a checking decorator.</summary>
     /// <param name="inner">The factory to check.</param>
     /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
@@ -31,5 +30,16 @@ internal sealed class CheckedApplicationFactory : WrappingApplicationFactory
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped factory created no application.</exception>
-    protected override IApplication Wrap(IApplication application) => NoApplication.Unless(application);
+    protected override IApplication Wrap(IApplication application) =>
+        application ?? throw NoApplication().ToException();
+
+    /// <summary>Words the failure of a factory that creates nothing, naming the factory and where to look.</summary>
+    /// <returns>
+    /// The breach naming the whole chain of the wrapped factory; in a chain, either the innermost factory created nothing or
+    /// one of the factories wrapped around it replaced the application with nothing.
+    /// </returns>
+    private Breach NoApplication()
+    {
+        return Breach.Of($"The application factory {Decorations.Describe(Inner)} created no application. {Decorations.Blame(Inner, "created nothing", "dropped the application")}");
+    }
 }

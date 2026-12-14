@@ -1,6 +1,7 @@
 using Halcyon.Application.Stacking;
 using Halcyon.Application.ExitCodes;
 using Halcyon.Domain.Patterns;
+using Halcyon.Domain.Patterns.Decoration;
 using Halcyon.Domain.Text;
 using Halcyon.Domain.Patterns.Diagnostics;
 
@@ -30,11 +31,20 @@ internal sealed class CheckedApplication : ApplicationDecorator
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">The wrapped application returned no exit code.</exception>
-    public override ExitCode Run() => NoExitCodeFrom(Inner).Unless(Inner.Run());
+    public override ExitCode Run()
+    {
+        var code = Inner.Run();
+        return code ?? throw NoExitCodeFrom(Inner).ToException();
+    }
 
-    /// <summary>Words the failure of an application that finishes without an exit code, naming the application.</summary>
+    /// <summary>Words the failure of an application that finishes without an exit code, naming the application and where to look.</summary>
     /// <param name="application">The application that returned no exit code.</param>
-    /// <returns>The breach naming the type of <paramref name="application"/>, so a decorator chain says which link broke the contract.</returns>
-    private static Breach NoExitCodeFrom(IApplication application) =>
-        Breach.Of($"The application {TypeNames.Of(application)} finished without an exit code.");
+    /// <returns>
+    /// The breach naming the whole chain of <paramref name="application"/>, then who is to blame: a lone application returned
+    /// nothing itself; in a chain, either the innermost application returned nothing or one of the decorators above it dropped the code.
+    /// </returns>
+    private static Breach NoExitCodeFrom(IApplication application)
+    {
+        return Breach.Of($"The application {Decorations.Describe(application)} finished without an exit code. {Decorations.Blame(application, "returned nothing", "dropped the code")}");
+    }
 }

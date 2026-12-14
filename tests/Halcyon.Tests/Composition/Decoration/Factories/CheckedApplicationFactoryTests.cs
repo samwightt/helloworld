@@ -43,6 +43,32 @@ public class CheckedApplicationFactoryTests
     }
 
     [Fact]
+    public void Create_OfALoneFactory_NamesItAndSaysItCreatedNothingItself()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedApplicationFactory.Over(new NullReturningFactory()).Create());
+
+        Assert.Contains("The application factory NullReturningFactory created no application. It created nothing itself.", failure.Message);
+    }
+
+    [Fact]
+    public void Create_OfAChain_NamesTheChainAndBlamesTheInnermostOrTheFactoriesAroundIt()
+    {
+        var chain = CheckedApplicationFactory.Over(CheckedApplicationFactory.Over(new FixedFactory(new FixedApplication(ExitCode.Success))));
+        var broken = CheckedApplicationFactory.Over(new DroppingFactory(new FixedFactory(new FixedApplication(ExitCode.Success))));
+
+        Assert.NotNull(chain.Create());
+        var failure = Assert.Throws<InvalidOperationException>(() => broken.Create());
+
+        Assert.Contains("DroppingFactory > FixedFactory created no application.", failure.Message);
+        Assert.Contains("Either FixedFactory, the innermost, created nothing or the decorator DroppingFactory dropped the application.", failure.Message);
+    }
+
+    private sealed class DroppingFactory(IApplicationFactory inner) : Halcyon.Domain.Patterns.Decoration.Decorator<IApplicationFactory>(inner), IApplicationFactory
+    {
+        public IApplication Create() => null!;
+    }
+
+    [Fact]
     public void Over_RejectsNull() =>
         Assert.Throws<ArgumentNullException>(() => CheckedApplicationFactory.Over(null!));
 

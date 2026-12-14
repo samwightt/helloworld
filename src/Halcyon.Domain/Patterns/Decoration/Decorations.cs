@@ -72,6 +72,35 @@ internal static class Decorations
     }
 
     /// <summary>
+    /// Says who to suspect when something at the bottom of a decorator stack went missing: the innermost object itself, or
+    /// a decorator that sits above it. One place words that for every checking decorator, so each reads the same way.
+    /// </summary>
+    /// <param name="subject">The outermost object of the stack that was found wanting.</param>
+    /// <param name="itDid">What the innermost object may have done wrong, as a past-tense phrase ("returned nothing").</param>
+    /// <param name="theyDid">What a decorator above it may have done wrong, as a past-tense phrase ("dropped the code").</param>
+    /// <returns>
+    /// "It returned nothing itself." for a lone object; otherwise "Either X, the innermost, returned nothing or the decorator Y
+    /// dropped the code." (one decorator above) or "...or one of the N decorators around it (outermost Y) dropped the code."
+    /// </returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static string Blame(object subject, string itDid, string theyDid)
+    {
+        ArgumentNullException.ThrowIfNull(itDid);
+        ArgumentNullException.ThrowIfNull(theyDid);
+        var layers = Through(subject);
+        if (layers.Count == 1)
+        {
+            return $"It {itDid} itself.";
+        }
+
+        var around = layers.Count - 1;
+        var suspects = around == 1
+            ? $"the decorator {TypeNames.Of(layers[0])}"
+            : $"one of the {around} decorators around it (outermost {TypeNames.Of(layers[0])})";
+        return $"Either {TypeNames.Of(layers[^1])}, the innermost, {itDid} or {suspects} {theyDid}.";
+    }
+
+    /// <summary>
     /// Says whether what a layer or factory returned still contains what it was given: it is the same object, or a
     /// decorator (possibly under further decorators it added) that wraps it. Anything else means the maker replaced the
     /// subject, silently dropping every decorator applied before it.

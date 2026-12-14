@@ -26,6 +26,30 @@ public class ApplicationStackTests
         Assert.Equal(1, inner.Runs);
     }
 
+    private sealed class DroppingApplication(IApplication inner) : ApplicationDecorator(inner)
+    {
+        public override ExitCode Run() => null!;
+    }
+
+    [Fact]
+    public void Run_OfALoneApplication_SaysItReturnedNothingItself()
+    {
+        var failure = Assert.Throws<InvalidOperationException>(() => CheckedApplication.Over(new FixedApplication(null)).Run());
+
+        Assert.Contains("The application FixedApplication finished without an exit code. It returned nothing itself.", failure.Message);
+    }
+
+    [Fact]
+    public void Run_OfAChain_NamesTheChainAndBlamesTheInnermostOrTheDecoratorsAroundIt()
+    {
+        var chain = CheckedApplication.Over(new DroppingApplication(new FixedApplication(ExitCode.Success)));
+
+        var failure = Assert.Throws<InvalidOperationException>(() => chain.Run());
+
+        Assert.Contains("The application DroppingApplication > FixedApplication finished without an exit code.", failure.Message);
+        Assert.Contains("Either FixedApplication, the innermost, returned nothing or the decorator DroppingApplication dropped the code.", failure.Message);
+    }
+
     [Fact]
     public void Run_NamesTheBreachWhenTheApplicationReturnsNoCode()
     {

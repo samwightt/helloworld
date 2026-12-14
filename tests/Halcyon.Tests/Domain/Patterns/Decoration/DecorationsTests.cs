@@ -55,6 +55,29 @@ public class DecorationsTests
     }
 
     [Fact]
+    public void Blame_OfALoneObject_SaysItDidItItself() =>
+        Assert.Equal("It returned nothing itself.", Decorations.Blame(new Leaf(), "returned nothing", "dropped it"));
+
+    [Fact]
+    public void Blame_WithOneDecoratorAbove_NamesItAsTheOnlySuspectBesidesTheInnermost() =>
+        Assert.Equal(
+            "Either Leaf, the innermost, returned nothing or the decorator Wrapper dropped it.",
+            Decorations.Blame(Nest(new Leaf(), 1), "returned nothing", "dropped it"));
+
+    [Fact]
+    public void Blame_WithSeveralDecoratorsAbove_CountsThemAndNamesTheOutermost() =>
+        Assert.Equal(
+            "Either Leaf, the innermost, returned nothing or one of the 3 decorators around it (outermost Wrapper) dropped it.",
+            Decorations.Blame(Nest(new Leaf(), 3), "returned nothing", "dropped it"));
+
+    [Fact]
+    public void Blame_RejectsMissingPhrases()
+    {
+        Assert.Throws<ArgumentNullException>(() => Decorations.Blame(new Leaf(), null!, "x"));
+        Assert.Throws<ArgumentNullException>(() => Decorations.Blame(new Leaf(), "x", null!));
+    }
+
+    [Fact]
     public void Describe_NamesTheTypesOutermostFirstAndCountsRuns() =>
         Assert.Equal("Wrapper ×2 > Leaf", Decorations.Describe(Nest(new Leaf(), 2)));
 
